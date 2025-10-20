@@ -113,7 +113,6 @@ void initializeRectangleHurtbox(struct hurtbox* targetHuB, CP_Vector pos, CP_Vec
 }
 void updateHurtbox(struct hurtbox* targetHuB, CP_Vector newPos) {
 	targetHuB->body.pos = newPos;
-	destroyHurtbox(targetHuB);
 	if (targetHuB->isActive && targetHuB->state == INVULNERABLE) {
 		targetHuB->timeSinceHit += CP_System_GetDt();
 		if (targetHuB->timeSinceHit >= targetHuB->invul_time) {
