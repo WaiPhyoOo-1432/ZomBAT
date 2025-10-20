@@ -40,7 +40,6 @@ void initializeHitbox(struct hitbox* targetHiB, struct Entity* attackerBod, CP_V
 
 void updateHitbox(struct hitbox* targetHiB, CP_Vector newPos) {
 	if (targetHiB->isActive) {
-
 		if (targetHiB->state == Startup && targetHiB->currenttime > targetHiB->startuptime) {
 			targetHiB->state = Active;
 			
@@ -114,7 +113,7 @@ void initializeRectangleHurtbox(struct hurtbox* targetHuB, CP_Vector pos, CP_Vec
 }
 void updateHurtbox(struct hurtbox* targetHuB, CP_Vector newPos) {
 	targetHuB->body.pos = newPos;
-
+	destroyHurtbox(targetHuB);
 	if (targetHuB->isActive && targetHuB->state == INVULNERABLE) {
 		targetHuB->timeSinceHit += CP_System_GetDt();
 		if (targetHuB->timeSinceHit >= targetHuB->invul_time) {

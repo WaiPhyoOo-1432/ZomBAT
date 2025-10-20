@@ -1,13 +1,8 @@
-﻿  Player.c
-C:\Users\Kazuven\Desktop\Digipen\Y1T1\CSD1401f25 (Software Engineering Project 1)\Solo Work\Game in C\Entity.h(21,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
-C:\Users\Kazuven\Desktop\Digipen\Y1T1\CSD1401f25 (Software Engineering Project 1)\Solo Work\Game in C\hb.h(17,2): warning C4091: 'typedef ': ignored on left of 'hitbox' when no variable is declared
-C:\Users\Kazuven\Desktop\Digipen\Y1T1\CSD1401f25 (Software Engineering Project 1)\Solo Work\Game in C\hb.h(36,2): warning C4091: 'typedef ': ignored on left of 'hurtbox' when no variable is declared
-C:\Users\Kazuven\Desktop\Digipen\Y1T1\CSD1401f25 (Software Engineering Project 1)\Solo Work\Game in C\Player.h(16,2): warning C4091: 'typedef ': ignored on left of 'Player' when no variable is declared
-C:\Users\Kazuven\Desktop\Digipen\Y1T1\CSD1401f25 (Software Engineering Project 1)\Solo Work\Game in C\Player.c(10,22): warning C4244: '=': conversion from 'float' to 'int', possible loss of data
-C:\Users\Kazuven\Desktop\Digipen\Y1T1\CSD1401f25 (Software Engineering Project 1)\Solo Work\Game in C\Player.c(23,113): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
-C:\Users\Kazuven\Desktop\Digipen\Y1T1\CSD1401f25 (Software Engineering Project 1)\Solo Work\Game in C\Player.c(30,99): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
-C:\Users\Kazuven\Desktop\Digipen\Y1T1\CSD1401f25 (Software Engineering Project 1)\Solo Work\Game in C\Player.c(112,69): warning C4305: 'function': truncation from 'double' to 'float'
-  Imgae_Manipulation.vcxproj -> C:\Users\Kazuven\Desktop\Digipen\Y1T1\CSD1401f25 (Software Engineering Project 1)\Solo Work\Game in C\bin\Debug-x64\Image_Manipulation.exe
+﻿  Entity.c
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Entity.h(21,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
+  (compiling source file 'Entity.c')
+  
+  Imgae_Manipulation.vcxproj -> C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\bin\Debug-x64\Image_Manipulation.exe
   3 File(s) copied
   1 File(s) copied
   1 File(s) copied
