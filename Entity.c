@@ -1,8 +1,25 @@
 #include "Entity.h"
 #include "cprocessing.h"
 
+void initializeStaticRectangleEntity(struct Entity* targetEntity, CP_Vector pos, CP_Vector area) {
+	targetEntity->isActive = 1;
+	targetEntity->isStatic = 1;
+	targetEntity->pos = pos;
+	targetEntity->area = area;
+	targetEntity->shapeType = rectangle;
+}
+
+void initializeStaticCircleEntity(struct Entity* targetEntity, CP_Vector pos, float diameter) {
+	targetEntity->isActive = 1;
+	targetEntity->isStatic = 1;
+	targetEntity->pos = pos;
+	targetEntity->diameter = diameter;
+	targetEntity->shapeType = circle;
+}
+
 void initializeRectangleEntity(struct Entity* targetEntity, CP_Vector pos, CP_Vector area, float MaxSpeed, float speedIncrease) {
 	targetEntity->isActive = 1;
+	targetEntity->isStatic = 0;
 	targetEntity->pos = pos;
 	targetEntity->area = area;
 	targetEntity->shapeType = rectangle;
@@ -10,15 +27,19 @@ void initializeRectangleEntity(struct Entity* targetEntity, CP_Vector pos, CP_Ve
 	targetEntity->iniSpeed = MaxSpeed;
 	targetEntity->curMaxSpeed = MaxSpeed;
 	targetEntity->curSpeed = 0.0f;
+	targetEntity->iniaccel = speedIncrease;
 	targetEntity->accel = speedIncrease;
 
 	targetEntity->direction = CP_Vector_Zero();
 	targetEntity->velocity = CP_Vector_Zero();
 	targetEntity->acceleration = CP_Vector_Zero();
+
+	targetEntity->state = IDLE;
 }
 
 void initializeCircle(struct Entity* targetEntity, CP_Vector pos, float diameter, float MaxSpeed, float speedIncrease) {
-	int isActive = 1; targetEntity->isActive = 1;
+	targetEntity->isActive = 1;
+	targetEntity->isStatic = 0;
 	targetEntity->pos = pos;
 	targetEntity->diameter = diameter;
 	targetEntity->shapeType = circle;
@@ -26,15 +47,20 @@ void initializeCircle(struct Entity* targetEntity, CP_Vector pos, float diameter
 	targetEntity->iniSpeed = MaxSpeed;
 	targetEntity->curMaxSpeed = MaxSpeed;
 	targetEntity->curSpeed = 0.0f;
+	targetEntity->iniaccel = speedIncrease;
 	targetEntity->accel = speedIncrease;
 
 	targetEntity->direction = CP_Vector_Zero();
 	targetEntity->velocity = CP_Vector_Zero();
 	targetEntity->acceleration = CP_Vector_Zero();
+
+	targetEntity->state = IDLE;
 }
 
 void updateEntity(struct Entity* targetEntity) {
-	if (targetEntity->isActive) {
+	//if the target is initilaized and is not static then apply physics
+	if (targetEntity->isActive && !targetEntity->isStatic) {
+		//acceleration		
 		if (targetEntity->acceleration.x != 0 || targetEntity->acceleration.y != 0) {
 			targetEntity->velocity.x += targetEntity->acceleration.x * CP_System_GetDt();
 			targetEntity->velocity.y += targetEntity->acceleration.y * CP_System_GetDt();
@@ -43,6 +69,7 @@ void updateEntity(struct Entity* targetEntity) {
 			targetEntity->velocity.y = CP_Math_ClampFloat(targetEntity->velocity.y, -targetEntity->curMaxSpeed, targetEntity->curMaxSpeed);
 		}
 
+		//deceleration
 		if (targetEntity->acceleration.x == 0 && targetEntity->acceleration.y == 0) {
 			if (targetEntity->velocity.x > 0) {
 				targetEntity->velocity.x -= targetEntity->accel * CP_System_GetDt();
@@ -73,8 +100,4 @@ void updateEntity(struct Entity* targetEntity) {
 void applyAcceleration(struct Entity* target, CP_Vector direction) {
 	target->acceleration.x = target->accel * direction.x;
 	target->acceleration.y = target->accel * direction.y;
-}
-
-void setAcceleration(struct Entity* target, CP_Vector newAccel) {
-	target->acceleration = newAccel;
 }

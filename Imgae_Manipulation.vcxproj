@@ -10,6 +10,25 @@
       <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Enemy.h" />
+    <ClInclude Include="Entity.h" />
+    <ClInclude Include="hb.h" />
+    <ClInclude Include="Player.h" />
+    <ClInclude Include="scale.h" />
+    <ClInclude Include="util.h" />
+    <ClInclude Include="World.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Enemy.c" />
+    <ClCompile Include="Entity.c" />
+    <ClCompile Include="hb.c" />
+    <ClCompile Include="main.c" />
+    <ClCompile Include="Player.c" />
+    <ClCompile Include="scale.c" />
+    <ClCompile Include="util.c" />
+    <ClCompile Include="World.c" />
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
@@ -98,23 +117,6 @@ xcopy "$(SolutionDir)Extern\CProcessing\lib\x64\CProcessing.dll" "$(OutDir)" /s 
 xcopy "$(SolutionDir)Extern\CProcessing\lib\x64\fmod.dll" "$(OutDir)" /s /r /y /q</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
-  <ItemGroup>
-    <ClCompile Include="Entity.c" />
-    <ClCompile Include="hb.c" />
-    <ClCompile Include="main.c" />
-    <ClCompile Include="Player.c" />
-    <ClCompile Include="scale.c" />
-    <ClCompile Include="util.c" />
-    <ClCompile Include="World.c" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Entity.h" />
-    <ClInclude Include="hb.h" />
-    <ClInclude Include="Player.h" />
-    <ClInclude Include="scale.h" />
-    <ClInclude Include="util.h" />
-    <ClInclude Include="World.h" />
-  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

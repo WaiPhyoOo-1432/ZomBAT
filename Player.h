@@ -10,6 +10,7 @@ typedef struct Player {
 	int isAlive;
 	int invulTime;
 	float maxSpeed, speedincrease;
+	enum PlayerState playerState;
 	struct Entity PlayerBod;
 	struct hitbox hitbox;
 	struct hurtbox hurtbox;

@@ -4,6 +4,7 @@
 struct hitbox createHitbox() {
 	struct hitbox newHitbox;
 	newHitbox.isActive = 0;
+	newHitbox.isStatic = 0;
 	newHitbox.body.pos = CP_Vector_Zero();
 	newHitbox.body.area = CP_Vector_Zero();
 	newHitbox.startuptime = 0.0f;
@@ -17,7 +18,7 @@ struct hitbox createHitbox() {
 }
 void initializeHitbox(struct hitbox* targetHiB, struct Entity* attackerBod, CP_Vector area, float startuptime, float activetime, float recoverytime) {
 	float attackRange = 20.f;
-
+	targetHiB->isStatic = 0;
 	targetHiB->startuptime = startuptime;
 	targetHiB->activetime = activetime;
 	targetHiB->recoverytime = recoverytime;
@@ -38,8 +39,18 @@ void initializeHitbox(struct hitbox* targetHiB, struct Entity* attackerBod, CP_V
 
 }
 
-void updateHitbox(struct hitbox* targetHiB, CP_Vector newPos) {
-	if (targetHiB->isActive) {
+void initializeStaticHitbox(struct hitbox* targetHiB, struct Entity* attackerBod) {
+	targetHiB->isStatic = 1;
+	targetHiB->state = Active;
+	targetHiB->body.pos = attackerBod->pos;
+	targetHiB->body.diameter = attackerBod->diameter - 10.0f;
+	targetHiB->body.shapeType = circle;
+	targetHiB->isActive = 1;
+}
+
+void updateHitbox(struct hitbox* targetHiB, struct Entity* attackerBod) {
+	//if not static do this
+	if (targetHiB->isActive && !targetHiB->isStatic) {
 		if (targetHiB->state == Startup && targetHiB->currenttime > targetHiB->startuptime) {
 			targetHiB->state = Active;
 			
@@ -50,8 +61,14 @@ void updateHitbox(struct hitbox* targetHiB, CP_Vector newPos) {
 		else;
 
 		targetHiB->currenttime += CP_System_GetDt();
-		if (targetHiB->currenttime >= targetHiB->totalTime) { destroyHitbox(targetHiB); }
+		if (targetHiB->currenttime >= targetHiB->totalTime) { destroyHitbox(targetHiB,attackerBod); }
 	}
+	//If static do this
+	else if (targetHiB->isActive && targetHiB->isStatic) {
+		targetHiB->body.pos = attackerBod->pos;
+	}
+
+	// change color based on state
 	if (targetHiB->state == Startup) {
 		targetHiB->color = yellow;
 	}
@@ -62,9 +79,14 @@ void updateHitbox(struct hitbox* targetHiB, CP_Vector newPos) {
 		targetHiB->color = blue;
 	}
 }
-
-void destroyHitbox(struct hitbox* targetHiB) {
+void destroyHitbox(struct hitbox* targetHiB,struct Entity* attackBod) {
+	// make the state idle again for non static hitboxs
+	if (!attackBod->isStatic) {
+		attackBod->state = IDLE;
+		attackBod->accel = attackBod->iniaccel;
+	}
 	targetHiB->isActive = 0;
+	targetHiB->isStatic = 0;
 	targetHiB->body.pos = CP_Vector_Zero();
 	targetHiB->body.area = CP_Vector_Zero();
 	targetHiB->startuptime = 0.0f;
@@ -113,6 +135,7 @@ void initializeRectangleHurtbox(struct hurtbox* targetHuB, CP_Vector pos, CP_Vec
 }
 void updateHurtbox(struct hurtbox* targetHuB, CP_Vector newPos) {
 	targetHuB->body.pos = newPos;
+
 	if (targetHuB->isActive && targetHuB->state == INVULNERABLE) {
 		targetHuB->timeSinceHit += CP_System_GetDt();
 		if (targetHuB->timeSinceHit >= targetHuB->invul_time) {

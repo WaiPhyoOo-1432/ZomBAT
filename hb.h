@@ -10,7 +10,7 @@ enum hitboxState { Startup, Active, Recovery };
 
 typedef struct hitbox {
 	struct Entity body;
-	int isActive;
+	int isActive, isStatic;
 	int color;
 	enum hitboxState state;
 	float totalTime, startuptime, activetime, recoverytime, currenttime;
@@ -18,8 +18,9 @@ typedef struct hitbox {
 
 struct hitbox createHitbox();
 void initializeHitbox(struct hitbox* targetHiB, struct Entity* attackerBod, CP_Vector area, float startuptime, float activetime, float recoverytime);
-void updateHitbox(struct hitbox* targetHiB, CP_Vector newPos);
-void destroyHitbox(struct hitbox* targetHiB);
+void initializeStaticHitbox(struct hitbox* targetHiB, struct Entity* attackerBod);
+void updateHitbox(struct hitbox* targetHiB, struct Entity* attackerBod);
+void destroyHitbox(struct hitbox* targetHiB, struct Entity* attackerBod);
 
 //===============================================================================================================================================
 

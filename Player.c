@@ -38,41 +38,40 @@ void initializePlayer(struct Player* player, enum EntityShape shape, CP_Vector p
 int updatePlayer(struct Player* player) {
 	float dx = 0.0f;
 	float dy = 0.0f;
-	if (CP_Input_KeyDown(KEY_W)) { 
-		dy--; }
-	if (CP_Input_KeyDown(KEY_S)) { dy++; }
-	if (CP_Input_KeyDown(KEY_A)) { dx--; }
-	if (CP_Input_KeyDown(KEY_D)) { dx++; }
-
-	if (CP_Input_MouseTriggered(MOUSE_BUTTON_1)) {
-		if (CP_Input_MouseDown(KEY_LEFT_SHIFT)) {
-			heavy_attack(&player->hitbox, &player->PlayerBod);
-		}
-		else {
-			light_attack(&player->hitbox, &player->PlayerBod);
-		}
-	}
+	if (player->playerState != ATTACKING && (CP_Input_KeyDown(KEY_W))) { dy--; }
+	if (player->playerState != ATTACKING && (CP_Input_KeyDown(KEY_S))) { dy++; }
+	if (player->playerState != ATTACKING && (CP_Input_KeyDown(KEY_A))) { dx--; }
+	if (player->playerState != ATTACKING && (CP_Input_KeyDown(KEY_D))) { dx++; }
 
 	CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
+	if (player->playerState != ATTACKING && (dx != 0 || dy != 0)) player->playerState = MOVING;
+	
 	//update body
 	applyAcceleration(&player->PlayerBod, direction);
 	updateEntity(&player->PlayerBod);
 	//update hurtbox
 	updateHurtbox(&player->hurtbox, player->PlayerBod.pos);
-	updateHitbox(&player->hitbox,player->PlayerBod.pos);
+
+	if (CP_Input_MouseTriggered(MOUSE_BUTTON_1)) {
+		light_attack(&player->hitbox, &player->PlayerBod);
+	}
+	if (CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
+		heavy_attack(&player->hitbox, &player->PlayerBod);
+	}
+	//after attack finishes
+	updateHitbox(&player->hitbox,&player->PlayerBod);
 
 	return player->isAlive;
 }
 
 void renderPlayer(struct Player* player){
 	if (player->isAlive) {
+		float playerX = player->PlayerBod.pos.x;
+		float playerY = player->PlayerBod.pos.y;
 		switch (player->PlayerBod.shapeType)
 		{
 		case circle:
 		{
-			float playerX = player->PlayerBod.pos.x;
-			float playerY = player->PlayerBod.pos.y;
-
 			CP_Settings_Fill(CP_Color_CreateHex(white));
 			CP_Graphics_DrawCircle(playerX, playerY, player->PlayerBod.diameter);
 
@@ -91,7 +90,7 @@ void renderPlayer(struct Player* player){
 		case rectangle:
 		{
 			CP_Settings_Fill(CP_Color_CreateHex(white));
-			CP_Graphics_DrawRect(player->PlayerBod.pos.x, player->PlayerBod.pos.y, player->PlayerBod.area.x, player->PlayerBod.area.y);
+			CP_Graphics_DrawRect(playerX, playerY, player->PlayerBod.area.x, player->PlayerBod.area.y);
 			break;
 		}
 		default:
@@ -106,8 +105,14 @@ void renderPlayer(struct Player* player){
 }
 
 void heavy_attack(struct hitbox* AtkHitbox,struct Entity* attackerBod) {
+	attackerBod->state = ATTACKING;
+	attackerBod->accel = 0.0f;
+	attackerBod->velocity = CP_Vector_Set(attackerBod->velocity.x * 0.5f, attackerBod->velocity.y * 0.5f);
 	initializeHitbox(AtkHitbox, attackerBod, CP_Vector_Set(50, 50), 0.5f, 0.3f, 0.2f);
 }
 void light_attack(struct hitbox* AtkHitbox, struct Entity* attackerBod) {
+	attackerBod->state = ATTACKING;
+	attackerBod->accel = 0.0f;
+	attackerBod->velocity = CP_Vector_Set(attackerBod->velocity.x * 0.5f, attackerBod->velocity.y * 0.5f);
 	initializeHitbox(AtkHitbox, attackerBod, CP_Vector_Set(50, 50), 0.3, 0.3f, 0.1f);
 }
