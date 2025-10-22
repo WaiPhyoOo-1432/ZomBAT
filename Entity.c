@@ -96,12 +96,6 @@ void updateEntity(struct Entity* targetEntity) {
 		if (targetEntity->acceleration.x == 0 && targetEntity->acceleration.y == 0) {
 			targetEntity->velocity.x += -targetEntity->velocity.x * targetEntity->CoDrag * CP_System_GetDt();
 			targetEntity->velocity.y += -targetEntity->velocity.y * targetEntity->CoDrag * CP_System_GetDt();
-
-			//clamp values to 0
-			/*if (targetEntity->velocity.x > 0 && targetEntity->velocity.x < 0.1f) targetEntity->velocity.x = 0.0f;
-			if (targetEntity->velocity.y > 0 && targetEntity->velocity.y < 0.1f) targetEntity->velocity.y = 0.0f;
-			if (targetEntity->velocity.x > -0.1f && targetEntity->velocity.x < 0.0f) targetEntity->velocity.x = 0.0f;
-			if (targetEntity->velocity.y > -0.1f && targetEntity->velocity.x < 0.0f) targetEntity->velocity.y = 0.0f;*/
 		}
 
 		//deceleration

@@ -57,22 +57,22 @@ void world_update() {
 	updatePlayer(&pl1);
 
 	//check collision for hitboxes and hurtboxes
-	//for (int i = 0; i < enArrsize; ++i) {
+	for (int i = 0; i < enArrsize; ++i) {
 
-	//	for (int j = i + 1; j < enArrsize; ++j) {
-	//		int intersect = interSectCircleToCircle(enemyArr[i].Bod.pos.x, enemyArr[i].Bod.pos.y, enemyArr[i].Bod.diameter,
-	//												enemyArr[j].Bod.pos.x, enemyArr[j].Bod.pos.y, enemyArr[j].Bod.diameter);
-	//		//bodies intersect
-	//		if (intersect) 
-	//		{
-	//			CollisionResolveCTC(&enemyArr[i],&enemyArr[j]);
-	//		}
-	//	}
+		for (int j = i + 1; j < enArrsize; ++j) {
+			int intersect = interSectCircleToCircle(enemyArr[i].Bod.pos.x, enemyArr[i].Bod.pos.y, enemyArr[i].Bod.diameter,
+													enemyArr[j].Bod.pos.x, enemyArr[j].Bod.pos.y, enemyArr[j].Bod.diameter);
+			//bodies intersect
+			if (intersect) 
+			{
+				CollisionResolveCTC(&enemyArr[i],&enemyArr[j]);
+			}
+		}
 
-	//	checkHBCollision(&pl1.hitbox,&enemyArr[i].Bod, &enemyArr[i].hurtbox);	//check if player hits enemies
-	//	checkHBCollision(&enemyArr[i].hitbox, &pl1.PlayerBod , &pl1.hurtbox);
-	//	updateEnemy(&enemyArr[i]);
-	//}
+		checkHBCollision(&pl1.hitbox,&enemyArr[i].Bod, &enemyArr[i].hurtbox);	//check if player hits enemies
+		checkHBCollision(&enemyArr[i].hitbox, &pl1.PlayerBod , &pl1.hurtbox);
+		updateEnemy(&enemyArr[i]);
+	}
 
 	//checkHBCollision(&pl1.hitbox, &enemy.Bod, &enemy.hurtbox);	//check if player hits enemies
 	//checkHBCollision(&enemy.hitbox, &pl1.PlayerBod , &pl1.hurtbox);
@@ -163,28 +163,6 @@ void render() {
 		CP_Settings_TextSize(20);
 		CP_Font_Set(font);
 		CP_Font_DrawTextBox(playervelo, 30, 130, 300);
-
-		//enemy delete later
-		/*char enemyState[50] = { 0 };
-		sprintf_s(enemyState, 50, "Player State: %d", enemy.Bod.state);
-		CP_Settings_Fill(CP_Color_CreateHex(black));
-		CP_Settings_TextSize(20);
-		CP_Font_Set(font);
-		CP_Font_DrawTextBox(enemyState, 1400, 70, 300);
-
-		char enemyHP[50] = { 0 };
-		sprintf_s(enemyHP, 50, "Enemy HP: %d", (int)enemy.hurtbox.curHP);
-		CP_Settings_Fill(CP_Color_CreateHex(black));
-		CP_Settings_TextSize(20);
-		CP_Font_Set(font);
-		CP_Font_DrawTextBox(enemyHP, 1400, 90, 300);
-
-		char enemyAcceleration[50] = { 0 };
-		sprintf_s(enemyAcceleration, 50, "Enemy Acceleration: %.1f,%.1f", enemy.Bod.acceleration.x, enemy.Bod.acceleration.y);
-		CP_Settings_Fill(CP_Color_CreateHex(black));
-		CP_Settings_TextSize(20);
-		CP_Font_Set(font);
-		CP_Font_DrawTextBox(enemyAcceleration, 1400, 110, 300);*/
 	}
 }
 
@@ -232,11 +210,3 @@ void spawnEnemy() {
 		}
 	}
 }
-
-//void spawnEnemy(struct Enemy* enemyarray,int arraySize) {
-//	for (int i = 0; i < arraySize; ++i) {
-//		if (!enemyarray[i]->isAlive) {
-//			initializeEnemy(&enemyarray[i], circle, CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY()), 200.0f, 200.0f, 2.0f);
-//		}
-//	}
-//}
