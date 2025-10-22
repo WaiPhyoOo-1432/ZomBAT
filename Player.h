@@ -9,14 +9,14 @@
 typedef struct Player {
 	int isAlive;
 	int invulTime;
-	float maxSpeed, speedincrease;
-	enum PlayerState playerState;
+	float attackCD, curattackCD;
 	struct Entity PlayerBod;
 	struct hitbox hitbox;
 	struct hurtbox hurtbox;
+
 };
 
-void initializePlayer(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd,float speedincrease);
+void initializePlayer(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd,float speedincrease,float drag,float maxHP);
 int updatePlayer(struct Player* player);
 void renderPlayer(struct Player* player);
 

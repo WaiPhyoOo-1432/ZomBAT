@@ -10,11 +10,9 @@ int intersectPointToCircle(float pointX, float pointY, float circleX, float circ
 	if (distanceSquared <= radius * radius)
 	{
 		return 1;
-		int i = 0;
 	}
 	else {
 		return 0; 
-		int i = 0;
 	}
 }
 
@@ -63,6 +61,4 @@ int interSectRectToCircle(float rX, float rY, float rW, float rH, float cX, floa
 	//if nearest point intersect with circle then it is intersecting.
 	if (intersectPointToCircle(nearestX, nearestY, cX, cY, cD)) return 1;
 	else return 0;
-		
-
 }

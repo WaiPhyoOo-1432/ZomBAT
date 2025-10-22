@@ -2,14 +2,7 @@
 #ifndef UTIL_HEADER
 #define UTIL_HEADER
 
-#include "cprocessing.h"
-
-#define red	0xFF0000FF
-#define yellow 0xFDFF00FF
-#define green 0x00FF00FF
-#define blue 0x0000FFFF
-#define white 0xFFFFFFFF
-#define black 0x000000FF
+#include "Global.h"
 
 int intersectPointToCircle(float pointX, float pointY, float circleX, float circleY, float diameter);
 int interSectRectToRect(float r1X, float r1Y, float r1W, float r1H, float r2X, float r2Y, float r2W, float r2H);

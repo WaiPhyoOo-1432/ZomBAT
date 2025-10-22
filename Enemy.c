@@ -1,21 +1,19 @@
 #include "Enemy.h"
 #include "cprocessing.h"
 
-void initializeEnemy(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease) {
+void initializeEnemy(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease,float drag,float maxHP) {
 
 	float diameter = 50.0f;
 	float padding = 0.0f;	//hurtbox padding for actual body
 
-	enemy->maxSpeed = maxSpd;
-	enemy->speedincrease = speedincrease;
 	enemy->invulTime = 1.0f;
 
 	enemy->isAlive = 1;
-	initializeCircle(&enemy->Bod, pos,diameter, enemy->maxSpeed, enemy->speedincrease);
+	initializeCircle(&enemy->Bod, pos,diameter, maxSpd, speedincrease,drag);
 
 	enemy->hitbox = createHitbox();	//create hitbox not initialized yet
 
-	initializeStaticHitbox(&enemy->hitbox,&enemy->Bod);
+	initializeStaticHitbox(&enemy->hitbox,&enemy->Bod,10.0f);
 
 	enemy->hurtbox = createHurtbox();	//create hurtbox not initialized yet
 
@@ -23,21 +21,27 @@ void initializeEnemy(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos,
 	{
 	case circle:
 	{
-		initializeCircleHurtbox(&enemy->hurtbox, enemy->Bod.pos, enemy->Bod.diameter - padding, enemy->invulTime);
+		initializeCircleHurtbox(&enemy->hurtbox, enemy->Bod.pos, enemy->Bod.diameter - padding,maxHP, enemy->invulTime);
 		break;
 	}
 	case rectangle:
 	{
 		float x = enemy->Bod.area.x - padding;
 		float y = enemy->Bod.area.y - padding;
-		initializeRectangleHurtbox(&enemy->hurtbox, enemy->Bod.pos, CP_Vector_Set(x, y), enemy->invulTime);
+		initializeRectangleHurtbox(&enemy->hurtbox, enemy->Bod.pos, CP_Vector_Set(x, y),maxHP, enemy->invulTime);
 		break;
 	}
 	default:
 		break;
 	}
 }
-int updateEnemy(struct Enemy* enemy) {
+int updateEnemy(struct Enemy* enemy){
+
+	if (!enemy->hurtbox.isActive) { 
+		enemy->isAlive = 0; 
+		destroyHitbox(&enemy->hitbox,&enemy->Bod);
+	}
+
 	updateEntity(&enemy->Bod);
 	//update hurtbox
 	updateHurtbox(&enemy->hurtbox, enemy->Bod.pos);
