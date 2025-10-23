@@ -72,7 +72,6 @@ void updateHitbox(struct hitbox* targetHiB, struct Entity* attackerBod) {
 		//CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(x, y));
 		//float X = attackerBod->pos.x + direction.x * (attackerBod->diameter * 0.5f + targetHiB->attackRange);
 		//float Y = attackerBod->pos.y + direction.y * (attackerBod->diameter * 0.5f + targetHiB->attackRange);
-
 		//targetHiB->body.pos = CP_Vector_Set(X, Y);
 
 		if (targetHiB->state == Startup && targetHiB->currenttime > targetHiB->startuptime) {
@@ -107,7 +106,9 @@ void destroyHitbox(struct hitbox* targetHiB,struct Entity* attackBod) {
 	targetHiB->isActive = 0;
 	targetHiB->isStatic = 0;
 	targetHiB->body.pos = CP_Vector_Zero();
-	targetHiB->body.area = CP_Vector_Zero();
+	targetHiB->body.area = CP_Vector_Zero(); 
+	targetHiB->previousPos = CP_Vector_Zero();
+	targetHiB->attackerBodyPreviousPos = CP_Vector_Zero();
 	targetHiB->body.diameter = 0.0f;
 	targetHiB->startuptime = 0.0f;
 	targetHiB->activetime = 0.0f;
@@ -115,8 +116,6 @@ void destroyHitbox(struct hitbox* targetHiB,struct Entity* attackBod) {
 	targetHiB->totalTime = 0.0f;
 	targetHiB->currenttime = 0.0f;
 	targetHiB->color = white;
-	
-	attackBod->accel = attackBod->iniaccel;
 	attackBod->state = IDLE;
 }
 
@@ -199,9 +198,11 @@ void isHitHUB(struct hurtbox* targetHuB,struct Entity* victimBody,struct hitbox*
 			CP_Vector acceleratedForce = CP_Vector_Set(forceDirection.x * attack->force,forceDirection.y * attack->force);
 
 			//apply force and add launched time;
-			victimBody->acceleration = acceleratedForce;
-			victimBody->state = LAUNCHED;
-			victimBody->launchedTime = 0.001f;
+			if (!victimBody->isStatic) {
+				victimBody->acceleration = acceleratedForce;
+				victimBody->state = LAUNCHED;
+				victimBody->launchedTime = 0.001f;
+			}
 			
 		}
 		if (targetHuB->curHP <= 0) destroyHurtbox(targetHuB);

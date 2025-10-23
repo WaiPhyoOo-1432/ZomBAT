@@ -3,14 +3,15 @@
 
 void initializePlayer(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd, float speedincrease,float drag,float maxHP) {
 	float diameter = 50.0f;
-	float padding = 7.0f;	//hurtbox padding for actual body
+	float padding = 0.0f;	//hurtbox padding for actual body
+	float playerVelocityClamp = 3.0f;
 
 	player->attackCD = 1.4f;
 	player->curattackCD = 0.0f;
 	player->invulTime = 2.0f;
 
 	player->isAlive = 1;
-	initializeCircle(&player->PlayerBod,pos,diameter,maxSpd,speedincrease,drag);
+	initializeCircle(&player->PlayerBod,pos,diameter,maxSpd,speedincrease,drag,playerVelocityClamp);
 
 	player->hitbox = createHitbox();	//create hitbox not initialized yet
 
@@ -35,10 +36,18 @@ void initializePlayer(struct Player* player, enum EntityShape shape, CP_Vector p
 	}
 }
 
+void destroyPlayer(struct Player* player) {
+	destroyHurtbox(&player->hurtbox);
+	destroyEntity(&player->PlayerBod);
+}
+
 int updatePlayer(struct Player* player) {
 
 	if (player->isAlive) {
-		if (!player->hurtbox.isActive) { player->isAlive = 0; }
+		if (!player->hurtbox.isActive) {
+			player->isAlive = 0;
+			destroyPlayer(player);
+		}
 
 		float dx = 0.0f;
 		float dy = 0.0f;
@@ -48,11 +57,13 @@ int updatePlayer(struct Player* player) {
 		if ((CP_Input_KeyDown(KEY_D))) { dx++; }
 
 		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
-		if (player->PlayerBod.state != ATTACKING && (dx != 0 || dy != 0)) player->PlayerBod.state = MOVING;
+		if (player->PlayerBod.state != ATTACKING && (dx != 0 || dy != 0)) {
+			player->PlayerBod.state = MOVING;
+			move(&player->PlayerBod, direction);
+		}
 		if (player->PlayerBod.state != ATTACKING && (dx == 0 && dy == 0)) player->PlayerBod.state = IDLE;
 
 		//update body
-		move(&player->PlayerBod, direction);
 		updateEntity(&player->PlayerBod);
 		//update hurtbox
 		updateHurtbox(&player->hurtbox, player->PlayerBod.pos);
@@ -113,13 +124,9 @@ void renderPlayer(struct Player* player){
 
 void heavy_attack(struct hitbox* AtkHitbox,struct Entity* attackerBod) {
 	attackerBod->state = ATTACKING;
-	attackerBod->accel = attackerBod->accel * 0.5f;
-	attackerBod->velocity = CP_Vector_Set(attackerBod->velocity.x * 0.5f, attackerBod->velocity.y * 0.5f);
-	initializeHitbox(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.5f, 0.3f, 0.2f,1000.0f);
+	initializeHitbox(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.5f, 0.3f, 0.2f,500.0f);
 }
 void light_attack(struct hitbox* AtkHitbox, struct Entity* attackerBod) {
 	attackerBod->state = ATTACKING;
-	attackerBod->accel = attackerBod->accel*0.5f;
-	attackerBod->velocity = CP_Vector_Set(attackerBod->velocity.x * 0.5f, attackerBod->velocity.y * 0.5f);
-	initializeHitbox(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.3, 0.3f, 0.1f,500.0f);
+	initializeHitbox(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.3, 0.3f, 0.1f,250.0f);
 }

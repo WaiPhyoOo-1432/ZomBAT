@@ -13,8 +13,8 @@ int enArrsize = sizeof(enemyArr) / sizeof(enemyArr[0]);
 CP_Font font;
 int isDebug = 0;
 
-float p_maxSpeed = 150.0f, p_speedIncrease = 200.0f, p_drag = 1.8f, p_HP = 3.0f;
-float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 0.8f, e_HP = 3.0f;
+float p_maxSpeed = 150.0f, p_speedIncrease = 200.0f, p_drag = 0.8f, p_HP = 3.0f;
+float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 0.8f, e_HP = 11.0f;
 
 void render();
 void checkHBCollision(struct hitbox* hib, struct hurtbox* hub);
@@ -59,16 +59,12 @@ void world_update() {
 	//check collision for hitboxes and hurtboxes
 	for (int i = 0; i < enArrsize; ++i) {
 
-		for (int j = i + 1; j < enArrsize; ++j) {
-			int intersect = interSectCircleToCircle(enemyArr[i].Bod.pos.x, enemyArr[i].Bod.pos.y, enemyArr[i].Bod.diameter,
-													enemyArr[j].Bod.pos.x, enemyArr[j].Bod.pos.y, enemyArr[j].Bod.diameter);
-			//bodies intersect
-			if (intersect) 
-			{
-				CollisionResolveCTC(&enemyArr[i],&enemyArr[j]);
+		for (int j = 0; j < enArrsize; ++j) {
+			if (enemyArr[i].isAlive && enemyArr[j].isAlive && &enemyArr[i] != &enemyArr[j]) {
+				checkEntityCollision(&enemyArr[i].Bod, &enemyArr[j].Bod);
 			}
 		}
-
+		checkEntityCollision(&pl1.PlayerBod, &enemyArr[i].hitbox);
 		checkHBCollision(&pl1.hitbox,&enemyArr[i].Bod, &enemyArr[i].hurtbox);	//check if player hits enemies
 		checkHBCollision(&enemyArr[i].hitbox, &pl1.PlayerBod , &pl1.hurtbox);
 		updateEnemy(&enemyArr[i]);
@@ -150,45 +146,37 @@ void render() {
 		CP_Font_Set(font);
 		CP_Font_DrawTextBox(playerHP, 30, 90, 300);
 
-		char playerAcceleration[50] = { 0 };
-		sprintf_s(playerAcceleration, 50, "Player Acceleration: %.1f,%.1f", pl1.PlayerBod.acceleration.x,pl1.PlayerBod.acceleration.y);
+		char playerforce[50] = { 0 };
+		sprintf_s(playerforce, 50, "Player Force: %.1f,%.1f", pl1.PlayerBod.applied_force.x, pl1.PlayerBod.applied_force.y);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(font);
-		CP_Font_DrawTextBox(playerAcceleration, 30, 110, 300);
+		CP_Font_DrawTextBox(playerforce, 30, 110, 300);
+
+		char playerAcceleration[50] = { 0 };
+		sprintf_s(playerAcceleration, 50, "Player Acceleration: %.1f,%.1f", pl1.PlayerBod.acceleration.x, pl1.PlayerBod.acceleration.y);
+		CP_Settings_Fill(CP_Color_CreateHex(black));
+		CP_Settings_TextSize(20);
+		CP_Font_Set(font);
+		CP_Font_DrawTextBox(playerAcceleration, 30, 130, 300);
 
 		char playervelo[50] = { 0 };
 		sprintf_s(playervelo, 50, "Player Velocity: %.1f,%.1f", pl1.PlayerBod.velocity.x, pl1.PlayerBod.velocity.y);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(font);
-		CP_Font_DrawTextBox(playervelo, 30, 130, 300);
-	}
-}
+		CP_Font_DrawTextBox(playervelo, 30, 150, 300);
 
-void checkHBCollision(struct hitbox* hib, struct Entity* victimBody,struct hurtbox* hub) {
-	int intersect = 0;
-	switch (hib->body.shapeType)
-	{
-	case rectangle: {
-		if (hib->isActive && hub->isActive) {
-			intersect = (interSectRectToCircle(hib->body.pos.x, hib->body.pos.y, hib->body.area.x, hib->body.area.y, hub->body.pos.x, hub->body.pos.y, hub->body.diameter));
-			//if hitbox is in active frame and hurtbox can be hit
+		for (int i = 0; i < enArrsize; ++i) {
+			char enemyStats[150] = { 0 };
+
+			sprintf_s(enemyStats, 150, "Enemy %d: Velocity %.1f,%.1f, Acceleration %.1f,%.1f IA: %d HP: %d Enemy Body Active : %d", i ,enemyArr[i].Bod.velocity.x, enemyArr[i].Bod.velocity.y,
+				enemyArr[i].Bod.acceleration.x, enemyArr[i].Bod.acceleration.y,enemyArr[i].isAlive,(int)enemyArr[i].hurtbox.curHP,enemyArr[i].Bod.isActive);
+			CP_Settings_Fill(CP_Color_CreateHex(black));
+			CP_Settings_TextSize(20);
+			CP_Font_Set(font);
+			CP_Font_DrawTextBox(enemyStats, 1000, (i * 20)+100 , 600);
 		}
-		break;
-	}
-	case circle: {
-		if (hib->isActive && hub->isActive) {
-			intersect = interSectCircleToCircle(hib->body.pos.x,hib->body.pos.y,hib->body.diameter,hub->body.pos.x, hub->body.pos.y, hub->body.diameter);
-			//if hitbox is in active frame and hurtbox can be hit
-		}
-		break;
-	}
-	default:
-		break;
-	}
-	if ((hib->state == Active) && (hub->canBehit) && intersect) {
-		isHitHUB(hub, victimBody ,hib);
 	}
 }
 

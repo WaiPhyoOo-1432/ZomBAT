@@ -19,6 +19,7 @@ typedef struct Player {
 void initializePlayer(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd,float speedincrease,float drag,float maxHP);
 int updatePlayer(struct Player* player);
 void renderPlayer(struct Player* player);
+void destroyPlayer(struct Player* player);
 
 //player moves
 void heavy_attack(struct hitbox* AtkHitbox,struct Entity* attackerBod);

@@ -1,6 +1,7 @@
 #pragma once
 #ifndef HB_HEADER
 #define HB_HEADER
+
 #include "util.h"
 #include "cprocessing.h"
 #include "Entity.h"

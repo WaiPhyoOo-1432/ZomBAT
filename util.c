@@ -1,13 +1,17 @@
 #include "util.h"
 #include "cprocessing.h"
 
+float absolute(float num) {
+	return (num < 0) ? -num : num;
+}
+
 int intersectPointToCircle(float pointX, float pointY, float circleX, float circleY, float diameter) {
 	float radius = diameter * 0.5f;
 	float dx = pointX - circleX;
 	float dy = pointY - circleY;
 	float distanceSquared = (dx*dx+dy*dy);
 
-	if (distanceSquared <= radius * radius)
+	if (distanceSquared < radius * radius)
 	{
 		return 1;
 	}
@@ -27,8 +31,8 @@ int interSectRectToRect(float r1X, float r1Y, float r1W, float r1H, float r2X, f
 	float r2_minY = r2Y - r2H * 0.5f;
 	float r2_maxY = r2Y + r2H * 0.5f;
 
-	if (r1_minX <= r2_maxX && r1_maxX >= r2_minX &&
-		r1_minY <= r2_maxY && r1_maxY >= r2_minY)
+	if (r1_minX < r2_maxX && r1_maxX > r2_minX &&
+		r1_minY < r2_maxY && r1_maxY > r2_minY)
 	{
 		return 1;
 	}
@@ -44,7 +48,7 @@ int interSectCircleToCircle(float c1X, float c1Y, float c1D, float c2X, float c2
 	float dy = c1Y - c2Y;
 	float distanceSquared = dx * dx + dy * dy;
 
-	if (distanceSquared <= radii * radii) return 1;
+	if (distanceSquared < radii * radii) return 1;
 	else return 0;
 }
 

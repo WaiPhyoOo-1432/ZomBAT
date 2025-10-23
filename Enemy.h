@@ -17,5 +17,6 @@ typedef struct Enemy {
 void initializeEnemy(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease,float drag,float maxHP);
 int updateEnemy(struct Enemy* enemy);
 void renderEnemy(struct Enemy* enemy);
+void destroyEnemy(struct Enemy* enemy);
 
 #endif // !ENEMY_HEADER

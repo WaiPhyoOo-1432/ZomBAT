@@ -5,11 +5,12 @@ void initializeEnemy(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos,
 
 	float diameter = 50.0f;
 	float padding = 0.0f;	//hurtbox padding for actual body
+	float enemyVelocityClamp = 3.0f;
 
 	enemy->invulTime = 1.0f;
 
 	enemy->isAlive = 1;
-	initializeCircle(&enemy->Bod, pos,diameter, maxSpd, speedincrease,drag);
+	initializeCircle(&enemy->Bod, pos,diameter, maxSpd, speedincrease,drag,enemyVelocityClamp);
 
 	enemy->hitbox = createHitbox();	//create hitbox not initialized yet
 
@@ -39,7 +40,7 @@ int updateEnemy(struct Enemy* enemy){
 
 	if (!enemy->hurtbox.isActive) { 
 		enemy->isAlive = 0; 
-		destroyHitbox(&enemy->hitbox,&enemy->Bod);
+		destroyEnemy(enemy);
 	}
 
 	updateEntity(&enemy->Bod);
@@ -71,4 +72,10 @@ void renderEnemy(struct Enemy* enemy) {
 			break;
 		}
 	}
+}
+
+void destroyEnemy(struct Enemy* enemy) {
+	destroyHitbox(&enemy->hitbox,&enemy->Bod);
+	destroyHurtbox(&enemy->hurtbox);
+	destroyEntity(&enemy->Bod);
 }
