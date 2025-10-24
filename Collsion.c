@@ -36,11 +36,11 @@ void checkHBCollision(struct hitbox* hib, struct Entity* victimBody, struct hurt
 
 int CollisionResolveCTC(struct Entity* entity1, struct Entity* entity2) {
 	if (entity1->isActive && entity2->isActive) {
-		CP_Vector currentAccel = CP_Vector_Set(entity1->acceleration.x, entity1->acceleration.y);
-		CP_Vector currentVelocity = CP_Vector_Set(entity1->velocity.x, entity1->velocity.y);
+		CP_Vector currentAccel = entity2->acceleration;
+		CP_Vector currentVelocity = entity2->velocity;
 
-		entity1->acceleration = CP_Vector_Zero();
-		entity1->velocity = CP_Vector_Zero();
+		entity2->acceleration = CP_Vector_Zero();
+		entity2->velocity = CP_Vector_Zero();
 
 		float r1 = entity1->diameter * 0.5f;
 		float r2 = entity2->diameter * 0.5f;
@@ -53,7 +53,7 @@ int CollisionResolveCTC(struct Entity* entity1, struct Entity* entity2) {
 		float distance = CP_Vector_Distance(entity1->pos,entity2->pos);
 
 		float depth = radii - distance;
-		float overlap = depth * 0.5 + 0.1f;
+		float overlap = depth * 0.5 + 0.9f;
 
 		entity1->pos.x -= overlap * direction.x;	//displace position opposite to the target object 
 		entity1->pos.y -= overlap * direction.y;
@@ -61,10 +61,14 @@ int CollisionResolveCTC(struct Entity* entity1, struct Entity* entity2) {
 		entity2->pos.x += overlap * direction.x;	//displace position opposite to the target object 
 		entity2->pos.y += overlap * direction.y;
 
-		entity1->velocity.x = -currentVelocity.x * 0.5f;
-		entity1->velocity.y = -currentVelocity.y * 0.5f;
+		entity2->acceleration.x = -currentAccel.x * 0.2f;
+		entity2->acceleration.y = -currentAccel.y * 0.2f;
+		entity2->velocity.x = -currentVelocity.x * 0.2f;
+		entity2->velocity.y = -currentVelocity.y * 0.2f;
 
-		entity2->velocity.x = currentVelocity.x * 0.5f;
-		entity2->velocity.y = currentVelocity.y * 0.5f;
+		entity1->acceleration.x = currentAccel.x * 0.8f;
+		entity1->acceleration.y = currentAccel.y * 0.8f;
+		entity1->velocity.x = currentVelocity.x * 0.8f;
+		entity1->velocity.y = currentVelocity.y * 0.8f;
 	}
 }

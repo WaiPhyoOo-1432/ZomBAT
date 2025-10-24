@@ -58,21 +58,21 @@ void updateHitbox(struct hitbox* targetHiB, struct Entity* attackerBod) {
 	//if not static do this
 	if (targetHiB->isActive && !targetHiB->isStatic) {
 
-		float newPosX = attackerBod->pos.x - targetHiB->attackerBodyPreviousPos.x;
+		/*float newPosX = attackerBod->pos.x - targetHiB->attackerBodyPreviousPos.x;
 		float newPosY = attackerBod->pos.y - targetHiB->attackerBodyPreviousPos.y;
 
 		targetHiB->body.pos = CP_Vector_Set(targetHiB->previousPos.x + newPosX, targetHiB->previousPos.y + newPosY);
 
 		targetHiB->previousPos = targetHiB->body.pos;
-		targetHiB->attackerBodyPreviousPos = attackerBod->pos;
+		targetHiB->attackerBodyPreviousPos = attackerBod->pos;*/
 
-		////attach the hitbox to attackerbody //determine new position
-		//float x = CP_Input_GetMouseX() - attackerBod->pos.x;
-		//float y = CP_Input_GetMouseY() - attackerBod->pos.y;
-		//CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(x, y));
-		//float X = attackerBod->pos.x + direction.x * (attackerBod->diameter * 0.5f + targetHiB->attackRange);
-		//float Y = attackerBod->pos.y + direction.y * (attackerBod->diameter * 0.5f + targetHiB->attackRange);
-		//targetHiB->body.pos = CP_Vector_Set(X, Y);
+		//attach the hitbox to attackerbody //determine new position
+		float x = CP_Input_GetMouseX() - attackerBod->pos.x;
+		float y = CP_Input_GetMouseY() - attackerBod->pos.y;
+		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(x, y));
+		float X = attackerBod->pos.x + direction.x * (attackerBod->diameter * 0.5f + targetHiB->attackRange);
+		float Y = attackerBod->pos.y + direction.y * (attackerBod->diameter * 0.5f + targetHiB->attackRange);
+		targetHiB->body.pos = CP_Vector_Set(X, Y);
 
 		if (targetHiB->state == Startup && targetHiB->currenttime > targetHiB->startuptime) {
 			targetHiB->state = Active;

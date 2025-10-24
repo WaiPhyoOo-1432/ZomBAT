@@ -1,31 +1,12 @@
-﻿  Entity.c
-C:\Git\csd1401f25_team_ilchicken\Entity.h(21,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
-  hb.c
-C:\Git\csd1401f25_team_ilchicken\Entity.h(21,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
-C:\Git\csd1401f25_team_ilchicken\hb.h(17,2): warning C4091: 'typedef ': ignored on left of 'hitbox' when no variable is declared
-C:\Git\csd1401f25_team_ilchicken\hb.h(36,2): warning C4091: 'typedef ': ignored on left of 'hurtbox' when no variable is declared
-  main.c
-C:\Git\csd1401f25_team_ilchicken\main.c(8,29): warning C4113: 'void (__cdecl *)()' differs in parameter lists from 'FunctionPtr'
-C:\Git\csd1401f25_team_ilchicken\main.c(8,41): warning C4113: 'void (__cdecl *)()' differs in parameter lists from 'FunctionPtr'
-C:\Git\csd1401f25_team_ilchicken\main.c(8,55): warning C4113: 'void (__cdecl *)()' differs in parameter lists from 'FunctionPtr'
-  Player.c
-C:\Git\csd1401f25_team_ilchicken\Entity.h(21,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
-C:\Git\csd1401f25_team_ilchicken\hb.h(17,2): warning C4091: 'typedef ': ignored on left of 'hitbox' when no variable is declared
-C:\Git\csd1401f25_team_ilchicken\hb.h(36,2): warning C4091: 'typedef ': ignored on left of 'hurtbox' when no variable is declared
-C:\Git\csd1401f25_team_ilchicken\Player.h(16,2): warning C4091: 'typedef ': ignored on left of 'Player' when no variable is declared
-C:\Git\csd1401f25_team_ilchicken\Player.c(10,22): warning C4244: '=': conversion from 'float' to 'int', possible loss of data
-C:\Git\csd1401f25_team_ilchicken\Player.c(23,113): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
-C:\Git\csd1401f25_team_ilchicken\Player.c(30,99): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
-C:\Git\csd1401f25_team_ilchicken\Player.c(112,69): warning C4305: 'function': truncation from 'double' to 'float'
-  scale.c
-  util.c
-  World.c
-C:\Git\csd1401f25_team_ilchicken\Entity.h(21,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
-C:\Git\csd1401f25_team_ilchicken\hb.h(17,2): warning C4091: 'typedef ': ignored on left of 'hitbox' when no variable is declared
-C:\Git\csd1401f25_team_ilchicken\hb.h(36,2): warning C4091: 'typedef ': ignored on left of 'hurtbox' when no variable is declared
-C:\Git\csd1401f25_team_ilchicken\Player.h(16,2): warning C4091: 'typedef ': ignored on left of 'Player' when no variable is declared
-C:\Git\csd1401f25_team_ilchicken\World.c(90,3): warning C4013: 'sprintf_s' undefined; assuming extern returning int
-  Generating Code...
+﻿  World.c
+C:\Git\csd1401f25_team_ilchicken\Entity.h(26,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
+C:\Git\csd1401f25_team_ilchicken\hb.h(21,2): warning C4091: 'typedef ': ignored on left of 'hitbox' when no variable is declared
+C:\Git\csd1401f25_team_ilchicken\hb.h(42,2): warning C4091: 'typedef ': ignored on left of 'hurtbox' when no variable is declared
+C:\Git\csd1401f25_team_ilchicken\Player.h(17,2): warning C4091: 'typedef ': ignored on left of 'Player' when no variable is declared
+C:\Git\csd1401f25_team_ilchicken\Enemy.h(15,2): warning C4091: 'typedef ': ignored on left of 'Enemy' when no variable is declared
+C:\Git\csd1401f25_team_ilchicken\World.c(66,40): warning C4133: 'function': incompatible types - from 'hitbox *' to 'Entity *'
+C:\Git\csd1401f25_team_ilchicken\World.c(121,3): warning C4013: 'sprintf_s' undefined; assuming extern returning int
+C:\Git\csd1401f25_team_ilchicken\World.c(177,50): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
   Imgae_Manipulation.vcxproj -> C:\Git\csd1401f25_team_ilchicken\bin\Debug-x64\Image_Manipulation.exe
   3 File(s) copied
   1 File(s) copied

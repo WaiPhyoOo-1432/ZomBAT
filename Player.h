@@ -8,7 +8,8 @@
 
 typedef struct Player {
 	int isAlive;
-	int invulTime;
+	float invulTime;
+	int canAttack;
 	float attackCD, curattackCD;
 	struct Entity PlayerBod;
 	struct hitbox hitbox;
@@ -20,6 +21,7 @@ void initializePlayer(struct Player* player, enum EntityShape shape, CP_Vector p
 int updatePlayer(struct Player* player);
 void renderPlayer(struct Player* player);
 void destroyPlayer(struct Player* player);
+void attack(struct Player* player);
 
 //player moves
 void heavy_attack(struct hitbox* AtkHitbox,struct Entity* attackerBod);

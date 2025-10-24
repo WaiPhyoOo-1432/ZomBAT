@@ -6,9 +6,10 @@ void initializePlayer(struct Player* player, enum EntityShape shape, CP_Vector p
 	float padding = 0.0f;	//hurtbox padding for actual body
 	float playerVelocityClamp = 3.0f;
 
-	player->attackCD = 1.4f;
+	player->attackCD = 1.0f;
 	player->curattackCD = 0.0f;
 	player->invulTime = 2.0f;
+	player->canAttack = 1;
 
 	player->isAlive = 1;
 	initializeCircle(&player->PlayerBod,pos,diameter,maxSpd,speedincrease,drag,playerVelocityClamp);
@@ -37,6 +38,10 @@ void initializePlayer(struct Player* player, enum EntityShape shape, CP_Vector p
 }
 
 void destroyPlayer(struct Player* player) {
+	player->invulTime = 0.0f;
+	player->attackCD = 0.0f;
+	player->curattackCD = 0.0f;
+	player->canAttack = 0;
 	destroyHurtbox(&player->hurtbox);
 	destroyEntity(&player->PlayerBod);
 }
@@ -49,6 +54,16 @@ int updatePlayer(struct Player* player) {
 			destroyPlayer(player);
 		}
 
+		if (!player->canAttack) {
+			if (player->curattackCD >= player->attackCD) {
+				player->canAttack = 1;
+				player->curattackCD = 0.0f;
+			}
+			else {
+				player->curattackCD += CP_System_GetDt();
+			}
+		}
+
 		float dx = 0.0f;
 		float dy = 0.0f;
 		if ((CP_Input_KeyDown(KEY_W))) { dy--; }
@@ -57,8 +72,10 @@ int updatePlayer(struct Player* player) {
 		if ((CP_Input_KeyDown(KEY_D))) { dx++; }
 
 		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
-		if (player->PlayerBod.state != ATTACKING && (dx != 0 || dy != 0)) {
+		if (dx != 0 || dy != 0) {
+			if(player->PlayerBod.state != ATTACKING) {
 			player->PlayerBod.state = MOVING;
+			}
 			move(&player->PlayerBod, direction);
 		}
 		if (player->PlayerBod.state != ATTACKING && (dx == 0 && dy == 0)) player->PlayerBod.state = IDLE;
@@ -68,11 +85,9 @@ int updatePlayer(struct Player* player) {
 		//update hurtbox
 		updateHurtbox(&player->hurtbox, player->PlayerBod.pos);
 
-		if (CP_Input_MouseTriggered(MOUSE_BUTTON_1)) {
-			light_attack(&player->hitbox, &player->PlayerBod);
-		}
-		if (CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
-			heavy_attack(&player->hitbox, &player->PlayerBod);
+		//check attack
+		if (player->canAttack) {
+			attack(player);
 		}
 		//after attack finishes
 		updateHitbox(&player->hitbox, &player->PlayerBod);
@@ -122,11 +137,21 @@ void renderPlayer(struct Player* player){
 	}
 }
 
+void attack(struct Player* player) {
+	if (CP_Input_MouseTriggered(MOUSE_BUTTON_1)) {
+		player->canAttack = 0;
+		light_attack(&player->hitbox, &player->PlayerBod);
+	}
+	if (CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
+		player->canAttack = 0;
+		heavy_attack(&player->hitbox, &player->PlayerBod);
+	}
+}
 void heavy_attack(struct hitbox* AtkHitbox,struct Entity* attackerBod) {
 	attackerBod->state = ATTACKING;
-	initializeHitbox(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.5f, 0.3f, 0.2f,500.0f);
+	initializeHitbox(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.5f, 0.3f, 0.2f,1000.0f);
 }
 void light_attack(struct hitbox* AtkHitbox, struct Entity* attackerBod) {
 	attackerBod->state = ATTACKING;
-	initializeHitbox(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.3, 0.3f, 0.1f,250.0f);
+	initializeHitbox(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.3, 0.3f, 0.1f,500.0f);
 }

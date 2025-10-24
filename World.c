@@ -13,8 +13,8 @@ int enArrsize = sizeof(enemyArr) / sizeof(enemyArr[0]);
 CP_Font font;
 int isDebug = 0;
 
-float p_maxSpeed = 150.0f, p_speedIncrease = 200.0f, p_drag = 0.8f, p_HP = 3.0f;
-float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 0.8f, e_HP = 11.0f;
+float p_maxSpeed = 200.0f, p_speedIncrease = 200.0f, p_drag = 3.0f, p_HP = 3.0f;
+float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 0.8f, e_HP = 2.0f;
 
 void render();
 void checkHBCollision(struct hitbox* hib, struct hurtbox* hub);
@@ -58,15 +58,14 @@ void world_update() {
 
 	//check collision for hitboxes and hurtboxes
 	for (int i = 0; i < enArrsize; ++i) {
-
+		checkHBCollision(&pl1.hitbox,&enemyArr[i].Bod, &enemyArr[i].hurtbox);	//check if player hits enemies
+		checkHBCollision(&enemyArr[i].hitbox, &pl1.PlayerBod , &pl1.hurtbox);
 		for (int j = 0; j < enArrsize; ++j) {
 			if (enemyArr[i].isAlive && enemyArr[j].isAlive && &enemyArr[i] != &enemyArr[j]) {
 				checkEntityCollision(&enemyArr[i].Bod, &enemyArr[j].Bod);
 			}
 		}
-		checkEntityCollision(&pl1.PlayerBod, &enemyArr[i].hitbox);
-		checkHBCollision(&pl1.hitbox,&enemyArr[i].Bod, &enemyArr[i].hurtbox);	//check if player hits enemies
-		checkHBCollision(&enemyArr[i].hitbox, &pl1.PlayerBod , &pl1.hurtbox);
+		checkEntityCollision(&enemyArr[i].hitbox ,&pl1.PlayerBod);
 		updateEnemy(&enemyArr[i]);
 	}
 
@@ -166,6 +165,13 @@ void render() {
 		CP_Settings_TextSize(20);
 		CP_Font_Set(font);
 		CP_Font_DrawTextBox(playervelo, 30, 150, 300);
+
+		char playerCanAttack[50] = { 0 };
+		sprintf_s(playerCanAttack, 50, "Player CanAttack: %.d, Player AttackCD: %.2f", pl1.canAttack,pl1.curattackCD);
+		CP_Settings_Fill(CP_Color_CreateHex(black));
+		CP_Settings_TextSize(20);
+		CP_Font_Set(font);
+		CP_Font_DrawTextBox(playerCanAttack, 30, 170, 300);
 
 		for (int i = 0; i < enArrsize; ++i) {
 			char enemyStats[150] = { 0 };
