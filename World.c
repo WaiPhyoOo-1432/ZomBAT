@@ -55,6 +55,9 @@ void world_update() {
 		//spawnEnemy(&enemyArr,enArrsize);
 		spawnEnemy();
 	}
+	if (CP_Input_KeyDown(KEY_M)) {
+		timer_reset(&shake_timer);
+	}
 	//look here when u code player
 	updatePlayer(&pl1);
 

@@ -3,44 +3,76 @@
   "WorkspaceRootPath": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Player.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:Player.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\hb.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:hb.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Player.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:Player.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Enemy.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:Enemy.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\World.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:World.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Entity.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:Entity.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Entity.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:Entity.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\hb.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:hb.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\timer.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:timer.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\camera.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:camera.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\timer.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:timer.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Collision.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:Collision.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Entity.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:Entity.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\hb.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:hb.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Player.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:Player.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Enemy.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:Enemy.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\menu.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:menu.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Global.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:Global.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Enemy.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:Enemy.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\camera.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:camera.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\World.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:World.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Collsion.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:Collsion.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\util.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:util.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\hb.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:hb.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Player.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:Player.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Entity.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:Entity.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\menu.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
@@ -49,14 +81,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\main.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:main.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\menu.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:menu.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\util.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|solutionrelative:util.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{9303D40C-06CB-4BD1-AB0F-BB34978BE725}|Imgae_Manipulation.vcxproj|C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\util.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
@@ -73,63 +97,141 @@
       "DocumentGroups": [
         {
           "DockedHeight": 200,
-          "SelectedChildIndex": 9,
+          "SelectedChildIndex": 5,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 9,
+              "Title": "Global.h",
+              "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Global.h",
+              "RelativeDocumentMoniker": "Global.h",
+              "ToolTip": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Global.h",
+              "RelativeToolTip": "Global.h",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2025-10-25T14:54:26.579Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Collision.h",
+              "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Collision.h",
+              "RelativeDocumentMoniker": "Collision.h",
+              "ToolTip": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Collision.h",
+              "RelativeToolTip": "Collision.h",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2025-10-25T14:54:25.868Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "Enemy.h",
+              "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Enemy.h",
+              "RelativeDocumentMoniker": "Enemy.h",
+              "ToolTip": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Enemy.h",
+              "RelativeToolTip": "Enemy.h",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2025-10-25T14:54:25.371Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "Collsion.c",
+              "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Collsion.c",
+              "RelativeDocumentMoniker": "Collsion.c",
+              "ToolTip": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Collsion.c",
+              "RelativeToolTip": "Collsion.c",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
+              "WhenOpened": "2025-10-25T14:46:33.243Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "timer.h",
+              "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\timer.h",
+              "RelativeDocumentMoniker": "timer.h",
+              "ToolTip": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\timer.h",
+              "RelativeToolTip": "timer.h",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAfAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2025-10-25T14:21:20.806Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "timer.c",
+              "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\timer.c",
+              "RelativeDocumentMoniker": "timer.c",
+              "ToolTip": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\timer.c",
+              "RelativeToolTip": "timer.c",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
+              "WhenOpened": "2025-10-25T14:21:08.792Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
               "Title": "World.c",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\World.c",
               "RelativeDocumentMoniker": "World.c",
               "ToolTip": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\World.c",
               "RelativeToolTip": "World.c",
-              "ViewState": "AgIAAGwAAAAAAAAAAAAAAHQAAAAOAAAAAAAAAA==",
+              "ViewState": "AgIAACoAAAAAAAAAAAAAADoAAAANAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
               "WhenOpened": "2025-10-25T13:40:07.438Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 7,
               "Title": "Enemy.c",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Enemy.c",
               "RelativeDocumentMoniker": "Enemy.c",
               "ToolTip": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Enemy.c",
               "RelativeToolTip": "Enemy.c",
-              "ViewState": "AgIAAC4AAAAAAAAAAAAAADEAAAANAAAAAAAAAA==",
+              "ViewState": "AgIAACUAAAAAAAAAAAAAAC4AAAANAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
               "WhenOpened": "2025-10-25T13:11:12.589Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 11,
               "Title": "camera.h",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\camera.h",
               "RelativeDocumentMoniker": "camera.h",
               "ToolTip": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\camera.h",
               "RelativeToolTip": "camera.h",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAATAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAjAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
               "WhenOpened": "2025-10-25T13:02:26.319Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 1,
               "Title": "camera.c",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\camera.c",
               "RelativeDocumentMoniker": "camera.c",
               "ToolTip": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\camera.c",
               "RelativeToolTip": "camera.c",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAoAAAAAAAAAA==",
+              "ViewState": "AgIAAAwAAAAAAAAAAAAAABMAAAAZAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
               "WhenOpened": "2025-10-25T12:59:52.804Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 8,
               "Title": "menu.h",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\menu.h",
               "RelativeDocumentMoniker": "menu.h",
@@ -142,7 +244,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 18,
               "Title": "menu.c",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\menu.c",
               "RelativeDocumentMoniker": "menu.c",
@@ -155,7 +257,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 21,
               "Title": "util.c",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\SIT_CSD1401f25_FINAL_BACKUP\\util.c",
               "RelativeDocumentMoniker": "..\\SIT_CSD1401f25_FINAL_BACKUP\\util.c",
@@ -168,7 +270,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 20,
               "Title": "util.c",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\util.c",
               "RelativeDocumentMoniker": "util.c",
@@ -181,46 +283,46 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 4,
               "Title": "Entity.c",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Entity.c",
               "RelativeDocumentMoniker": "Entity.c",
               "ToolTip": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Entity.c",
               "RelativeToolTip": "Entity.c",
-              "ViewState": "AgIAAI0AAAAAAAAAAAAAAF4AAAARAAAAAAAAAA==",
+              "ViewState": "AgIAAI0AAAAAAAAAAAAAABEAAAAaAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
               "WhenOpened": "2025-10-20T06:09:51.083Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 6,
               "Title": "Player.c",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Player.c",
               "RelativeDocumentMoniker": "Player.c",
               "ToolTip": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Player.c",
               "RelativeToolTip": "Player.c",
-              "ViewState": "AgIAAGIAAAAAAAAAAAAAAHEAAAAmAAAAAAAAAA==",
+              "ViewState": "AgIAAHoAAAAAAAAAAAAAAGoAAAADAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
               "WhenOpened": "2025-10-20T06:09:51.083Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 5,
               "Title": "hb.c",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\hb.c",
               "RelativeDocumentMoniker": "hb.c",
               "ToolTip": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\hb.c",
               "RelativeToolTip": "hb.c",
-              "ViewState": "AgIAADUAAAAAAAAAAAAAAEgAAAA1AAAAAAAAAA==",
+              "ViewState": "AgIAAKQAAAAAAAAAAAAAAEcAAAA4AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
               "WhenOpened": "2025-10-20T06:09:51.085Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 15,
               "Title": "hb.h",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\hb.h",
               "RelativeDocumentMoniker": "hb.h",
@@ -233,7 +335,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 16,
               "Title": "Player.h",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Player.h",
               "RelativeDocumentMoniker": "Player.h",
@@ -246,7 +348,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 14,
               "Title": "util.h",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\util.h",
               "RelativeDocumentMoniker": "util.h",
@@ -259,7 +361,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 17,
               "Title": "Entity.h",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\Entity.h",
               "RelativeDocumentMoniker": "Entity.h",
@@ -272,7 +374,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 19,
               "Title": "main.c",
               "DocumentMoniker": "C:\\Users\\User\\Documents\\SIT\\git\\csd1401f25_team_ilchicken\\main.c",
               "RelativeDocumentMoniker": "main.c",

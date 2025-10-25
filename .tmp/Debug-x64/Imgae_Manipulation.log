@@ -1,18 +1,9 @@
-﻿  Player.c
-C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Entity.h(26,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
-  (compiling source file 'Player.c')
-  
-C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\hb.h(21,2): warning C4091: 'typedef ': ignored on left of 'hitbox' when no variable is declared
-  (compiling source file 'Player.c')
-  
-C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\hb.h(42,2): warning C4091: 'typedef ': ignored on left of 'hurtbox' when no variable is declared
-  (compiling source file 'Player.c')
-  
-C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Player.h(18,2): warning C4091: 'typedef ': ignored on left of 'Player' when no variable is declared
-  (compiling source file 'Player.c')
-  
-C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Player.c(157,66): warning C4305: 'function': truncation from 'double' to 'float'
-C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Player.c(98,1): warning C4715: 'updatePlayer': not all control paths return a value
+﻿  camera.c
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\camera.c(16,2): warning C4091: 'typedef ': ignored on left of 'Effect' when no variable is declared
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\camera.c(35,68): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\camera.c(35,99): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
+  timer.c
+  Generating Code...
   Imgae_Manipulation.vcxproj -> C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\bin\Debug-x64\Image_Manipulation.exe
   3 File(s) copied
   1 File(s) copied

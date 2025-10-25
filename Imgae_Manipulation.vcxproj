@@ -20,6 +20,7 @@
     <ClInclude Include="menu.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="scale.h" />
+    <ClInclude Include="timer.h" />
     <ClInclude Include="util.h" />
     <ClInclude Include="World.h" />
   </ItemGroup>
@@ -34,6 +35,7 @@
     <ClCompile Include="options.c" />
     <ClCompile Include="Player.c" />
     <ClCompile Include="scale.c" />
+    <ClCompile Include="timer.c" />
     <ClCompile Include="util.c" />
     <ClCompile Include="World.c" />
   </ItemGroup>
