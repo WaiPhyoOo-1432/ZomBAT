@@ -5,6 +5,7 @@
 #include "Player.h"
 #include "Enemy.h"
 #include "World.h"
+#include "camera.h"
 
 struct Player pl1;
 struct Enemy enemyArr[15];
@@ -22,8 +23,10 @@ void respawn();
 void spawnEnemy();
 
 void world_init() {
-	//font = CP_Font_Load("Assets/PixelAE_Regular.ttf");
+	font = CP_Font_Load("Assets/PixelAE_Regular.ttf");
 	
+	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
+	camera_init();
 	//when creating player look at this
 	initializePlayer(&pl1, circle, CP_Vector_Set(100.0f, 100.0f),p_maxSpeed,p_speedIncrease,p_drag,p_HP);
 	
@@ -82,6 +85,8 @@ void world_exit() {
 //=====================================================
 
 void render() {
+
+	camera_update(pl1.PlayerBod.pos.x, pl1.PlayerBod.pos.y);
 	//render alive enemies
 	for (int i = 0; i < enArrsize; ++i) {
 		if (enemyArr[i].isAlive) {
@@ -89,10 +94,10 @@ void render() {
 		}
 		if (isDebug) {
 			CP_Settings_Fill(CP_Color_CreateHex(enemyArr[i].hurtbox.color));
-			CP_Graphics_DrawCircle(enemyArr[i].hurtbox.body.pos.x, enemyArr[i].hurtbox.body.pos.y, enemyArr[i].hurtbox.body.diameter);
+			CP_Graphics_DrawCircle(enemyArr[i].hurtbox.body.posOS.x, enemyArr[i].hurtbox.body.posOS.y, enemyArr[i].hurtbox.body.diameter);
 
 			CP_Settings_Fill(CP_Color_CreateHex(enemyArr[i].hitbox.color));
-			CP_Graphics_DrawCircle(enemyArr[i].hitbox.body.pos.x, enemyArr[i].hitbox.body.pos.y, enemyArr[i].hitbox.body.diameter);
+			CP_Graphics_DrawCircle(enemyArr[i].hitbox.body.posOS.x, enemyArr[i].hitbox.body.posOS.y, enemyArr[i].hitbox.body.diameter);
 		}
 	}
 
@@ -114,7 +119,7 @@ void render() {
 
 	if (isDebug) {
 		CP_Settings_Fill(CP_Color_CreateHex(pl1.hurtbox.color));
-		CP_Graphics_DrawCircle(pl1.hurtbox.body.pos.x, pl1.hurtbox.body.pos.y, pl1.hurtbox.body.diameter);
+		CP_Graphics_DrawCircle(pl1.hurtbox.body.posOS.x, pl1.hurtbox.body.posOS.y, pl1.hurtbox.body.diameter);
 
 		char buffer[50] = { 0 };
 		sprintf_s(buffer, 50, "Current HitboxTime: %.2f", pl1.hitbox.currenttime);
@@ -202,4 +207,8 @@ void spawnEnemy() {
 			break;
 		}
 	}
+}
+
+void update_position() {
+
 }

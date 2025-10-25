@@ -1,5 +1,6 @@
 #include "hb.h"
 #include "cprocessing.h"
+#include "camera.h"
 
 struct hitbox createHitbox() {
 	struct hitbox newHitbox;
@@ -31,6 +32,7 @@ void initializeHitbox(struct hitbox* targetHiB, struct Entity* attackerBod, CP_V
 	float x = CP_Input_GetMouseX() - attackerBod->pos.x;
 	float y = CP_Input_GetMouseY() - attackerBod->pos.y;
 	CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(x, y));
+
 	float X = attackerBod->pos.x + direction.x * (attackerBod->diameter * 0.5f + targetHiB->attackRange);
 	float Y = attackerBod->pos.y + direction.y * (attackerBod->diameter * 0.5f + targetHiB->attackRange);
 
@@ -67,12 +69,14 @@ void updateHitbox(struct hitbox* targetHiB, struct Entity* attackerBod) {
 		targetHiB->attackerBodyPreviousPos = attackerBod->pos;*/
 
 		//attach the hitbox to attackerbody //determine new position
-		float x = CP_Input_GetMouseX() - attackerBod->pos.x;
-		float y = CP_Input_GetMouseY() - attackerBod->pos.y;
+		float x = CP_Input_GetMouseX() - attackerBod->posOS.x;
+		float y = CP_Input_GetMouseY() - attackerBod->posOS.y;
 		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(x, y));
 		float X = attackerBod->pos.x + direction.x * (attackerBod->diameter * 0.5f + targetHiB->attackRange);
 		float Y = attackerBod->pos.y + direction.y * (attackerBod->diameter * 0.5f + targetHiB->attackRange);
 		targetHiB->body.pos = CP_Vector_Set(X, Y);
+		targetHiB->body.posOS = CP_Vector_Set(X + offset.x, Y + offset.y);
+
 
 		if (targetHiB->state == Startup && targetHiB->currenttime > targetHiB->startuptime) {
 			targetHiB->state = Active;
@@ -167,6 +171,9 @@ void initializeRectangleHurtbox(struct hurtbox* targetHuB, CP_Vector pos, CP_Vec
 }
 void updateHurtbox(struct hurtbox* targetHuB, CP_Vector newPos) {
 	targetHuB->body.pos = newPos;
+	targetHuB->body.posOS.x = newPos.x + offset.x;
+	targetHuB->body.posOS.y = newPos.y + offset.y;
+	
 
 	if (targetHuB->isActive && targetHuB->state == INVULNERABLE) {
 		targetHuB->timeSinceHit += CP_System_GetDt();

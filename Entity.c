@@ -1,10 +1,12 @@
 #include "Entity.h"
 #include "cprocessing.h"
+#include "camera.h"
 
 void initializeStaticRectangleEntity(struct Entity* targetEntity, CP_Vector pos, CP_Vector area) {
 	targetEntity->isActive = 1;
 	targetEntity->isStatic = 1;
 	targetEntity->pos = pos;
+	targetEntity->posOS = pos;
 	targetEntity->area = area;
 	targetEntity->shapeType = rectangle;
 }
@@ -13,6 +15,7 @@ void initializeStaticCircleEntity(struct Entity* targetEntity, CP_Vector pos, fl
 	targetEntity->isActive = 1;
 	targetEntity->isStatic = 1;
 	targetEntity->pos = pos;
+	targetEntity->posOS = pos;
 	targetEntity->diameter = diameter;
 	targetEntity->shapeType = circle;
 }
@@ -22,6 +25,7 @@ void initializeRectangleEntity(struct Entity* targetEntity, CP_Vector pos, CP_Ve
 	targetEntity->isStatic = 0;
 	targetEntity->launchedTime = 0.0f;
 	targetEntity->pos = pos;
+	targetEntity->posOS = pos;
 	targetEntity->area = area;
 	targetEntity->shapeType = rectangle;
 
@@ -45,6 +49,7 @@ void initializeCircle(struct Entity* targetEntity, CP_Vector pos, float diameter
 	targetEntity->isStatic = 0;
 	targetEntity->launchedTime = 0.0f;
 	targetEntity->pos = pos;
+	targetEntity->posOS = pos;
 	targetEntity->diameter = diameter;
 	targetEntity->shapeType = circle;
 
@@ -81,6 +86,7 @@ void destroyEntity(struct Entity* targetEntity) {
 	targetEntity->velocityClamp = 0.0f;
 	//CP_Vector
 	targetEntity->pos = CP_Vector_Zero();
+	targetEntity->posOS = CP_Vector_Zero();
 	targetEntity->velocity = CP_Vector_Zero();
 	targetEntity->acceleration = CP_Vector_Zero();
 	targetEntity->applied_force = CP_Vector_Zero();
@@ -145,6 +151,10 @@ void updateEntity(struct Entity* targetEntity) {
 			targetEntity->pos.x += targetEntity->velocity.x * CP_System_GetDt();
 			targetEntity->pos.y += targetEntity->velocity.y * CP_System_GetDt();
 		}
+
+		targetEntity->posOS.x = targetEntity->pos.x + offset.x;
+		targetEntity->posOS.y = targetEntity->pos.y + offset.y;
+		
 	}
 }
 

@@ -1,5 +1,6 @@
 #include "Enemy.h"
 #include "cprocessing.h"
+#include "camera.h"
 
 void initializeEnemy(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease,float drag,float maxHP) {
 
@@ -52,8 +53,8 @@ int updateEnemy(struct Enemy* enemy){
 }
 void renderEnemy(struct Enemy* enemy) {
 	if (enemy->isAlive) {
-		float enemyX = enemy->Bod.pos.x;
-		float enemyY = enemy->Bod.pos.y;
+		float enemyX = enemy->Bod.posOS.x;
+		float enemyY = enemy->Bod.posOS.y;
 		switch (enemy->Bod.shapeType)
 		{
 		case circle:

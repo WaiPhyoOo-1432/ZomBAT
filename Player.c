@@ -1,5 +1,6 @@
 #include "Player.h"
 #include "cprocessing.h"
+#include "camera.h"
 
 void initializePlayer(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd, float speedincrease,float drag,float maxHP) {
 	float diameter = 50.0f;
@@ -98,8 +99,8 @@ int updatePlayer(struct Player* player) {
 
 void renderPlayer(struct Player* player){
 	if (player->isAlive) {
-		float playerX = player->PlayerBod.pos.x;
-		float playerY = player->PlayerBod.pos.y;
+		float playerX = player->PlayerBod.posOS.x;
+		float playerY = player->PlayerBod.posOS.y;
 		switch (player->PlayerBod.shapeType)
 		{
 		case circle:
@@ -109,8 +110,8 @@ void renderPlayer(struct Player* player){
 
 			//draw a line the indicate the direction to mouse from player
 			if (player->PlayerBod.state != ATTACKING) {
-				float x = CP_Input_GetMouseX() - player->PlayerBod.pos.x;
-				float y = CP_Input_GetMouseY() - player->PlayerBod.pos.y;
+				float x = CP_Input_GetMouseX() - playerX;
+				float y = CP_Input_GetMouseY() - playerY;
 				CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(x, y));
 				float lineEndPointX = playerX + direction.x * player->PlayerBod.diameter * 0.5f;
 				float lineEndPointY = playerY + direction.y * player->PlayerBod.diameter * 0.5f;
@@ -132,7 +133,7 @@ void renderPlayer(struct Player* player){
 
 		if (player->hitbox.isActive) {
 			CP_Settings_Fill(CP_Color_CreateHex(player->hitbox.color));
-			CP_Graphics_DrawRect(player->hitbox.body.pos.x, player->hitbox.body.pos.y, player->hitbox.body.area.x, player->hitbox.body.area.y);
+			CP_Graphics_DrawRect(player->hitbox.body.posOS.x, player->hitbox.body.posOS.y, player->hitbox.body.area.x, player->hitbox.body.area.y);
 		}
 	}
 }
