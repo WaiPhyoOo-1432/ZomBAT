@@ -16,6 +16,7 @@
     <ClInclude Include="Entity.h" />
     <ClInclude Include="Global.h" />
     <ClInclude Include="hb.h" />
+    <ClInclude Include="menu.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="scale.h" />
     <ClInclude Include="util.h" />
@@ -27,6 +28,8 @@
     <ClCompile Include="Entity.c" />
     <ClCompile Include="hb.c" />
     <ClCompile Include="main.c" />
+    <ClCompile Include="menu.c" />
+    <ClCompile Include="options.c" />
     <ClCompile Include="Player.c" />
     <ClCompile Include="scale.c" />
     <ClCompile Include="util.c" />

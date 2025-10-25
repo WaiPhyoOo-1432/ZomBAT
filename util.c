@@ -66,3 +66,10 @@ int interSectRectToCircle(float rX, float rY, float rW, float rH, float cX, floa
 	if (intersectPointToCircle(nearestX, nearestY, cX, cY, cD)) return 1;
 	else return 0;
 }
+
+int IsAreaClicked(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y)
+{
+	return ((click_x >= area_center_x - area_width / 2 && click_x <= area_center_x + area_width / 2) &&
+		(click_y >= area_center_y - area_height / 2 && click_y <= area_center_y + area_height / 2))
+		? 1 : 0;
+}

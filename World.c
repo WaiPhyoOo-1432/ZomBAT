@@ -17,13 +17,12 @@ float p_maxSpeed = 200.0f, p_speedIncrease = 200.0f, p_drag = 3.0f, p_HP = 3.0f;
 float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 0.8f, e_HP = 2.0f;
 
 void render();
-void checkHBCollision(struct hitbox* hib, struct hurtbox* hub);
 void respawn();
 //void spawnEnemy(struct Enemy* enemyarray, int arraySize);
 void spawnEnemy();
 
 void world_init() {
-	font = CP_Font_Load("Assets/PixelAE_Regular.ttf");
+	//font = CP_Font_Load("Assets/PixelAE_Regular.ttf");
 	
 	//when creating player look at this
 	initializePlayer(&pl1, circle, CP_Vector_Set(100.0f, 100.0f),p_maxSpeed,p_speedIncrease,p_drag,p_HP);
