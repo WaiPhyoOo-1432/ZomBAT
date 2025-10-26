@@ -1,10 +1,150 @@
-﻿  camera.c
+﻿C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(538,5): warning MSB8028: The intermediate directory (C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\.tmp\Debug-x64\) contains files shared from another project (backup.vcxproj, Image_Manipulation.vcxproj).  This can lead to incorrect clean and rebuild behavior.
+  audio.c
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\audio.c(65,27): warning C4244: '-=': conversion from 'double' to 'float', possible loss of data
+  camera.c
 C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\camera.c(16,2): warning C4091: 'typedef ': ignored on left of 'Effect' when no variable is declared
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\camera.c(20,27): warning C4305: 'function': truncation from 'double' to 'float'
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\camera.c(20,32): warning C4305: 'function': truncation from 'double' to 'float'
 C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\camera.c(35,68): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
 C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\camera.c(35,99): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
+  Collsion.c
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Entity.h(26,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
+  (compiling source file 'Collsion.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\hb.h(21,2): warning C4091: 'typedef ': ignored on left of 'hitbox' when no variable is declared
+  (compiling source file 'Collsion.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\hb.h(42,2): warning C4091: 'typedef ': ignored on left of 'hurtbox' when no variable is declared
+  (compiling source file 'Collsion.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Collsion.c(56,31): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+  Enemy.c
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Entity.h(26,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
+  (compiling source file 'Enemy.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\hb.h(21,2): warning C4091: 'typedef ': ignored on left of 'hitbox' when no variable is declared
+  (compiling source file 'Enemy.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\hb.h(42,2): warning C4091: 'typedef ': ignored on left of 'hurtbox' when no variable is declared
+  (compiling source file 'Enemy.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Enemy.h(15,2): warning C4091: 'typedef ': ignored on left of 'Enemy' when no variable is declared
+  (compiling source file 'Enemy.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Enemy.c(11,21): warning C4244: '=': conversion from 'float' to 'int', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Enemy.c(26,102): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Enemy.c(33,95): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
+  Entity.c
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Entity.h(26,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
+  (compiling source file 'Entity.c')
+  
+  hb.c
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Entity.h(26,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
+  (compiling source file 'hb.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\hb.h(21,2): warning C4091: 'typedef ': ignored on left of 'hitbox' when no variable is declared
+  (compiling source file 'hb.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\hb.h(42,2): warning C4091: 'typedef ': ignored on left of 'hurtbox' when no variable is declared
+  (compiling source file 'hb.c')
+  
+  main.c
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\main.c(10,29): warning C4113: 'void (__cdecl *)()' differs in parameter lists from 'FunctionPtr'
+  menu.c
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.h(14,2): warning C4091: 'typedef ': ignored on left of 'Sprite' when no variable is declared
+  (compiling source file 'menu.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(24,5): warning C4142: 'alpha': benign redefinition of type
+      C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.h(18,14):
+      see declaration of 'alpha'
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(34,45): warning C4244: 'function': conversion from 'unsigned int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(43,92): warning C4244: 'function': conversion from 'float' to 'int', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(43,117): warning C4244: 'function': conversion from 'float' to 'int', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(61,44): warning C4244: 'function': conversion from 'float' to 'int', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(64,50): warning C4244: 'function': conversion from 'float' to 'int', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(78,29): warning C4113: 'void (__cdecl *)()' differs in parameter lists from 'FunctionPtr'
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(78,41): warning C4113: 'void (__cdecl *)()' differs in parameter lists from 'FunctionPtr'
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(78,55): warning C4113: 'void (__cdecl *)()' differs in parameter lists from 'FunctionPtr'
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(82,29): warning C4113: 'void (__cdecl *)()' differs in parameter lists from 'FunctionPtr'
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(82,43): warning C4113: 'void (__cdecl *)()' differs in parameter lists from 'FunctionPtr'
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(82,59): warning C4113: 'void (__cdecl *)()' differs in parameter lists from 'FunctionPtr'
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(89,22): warning C4244: '-=': conversion from 'double' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(96,34): warning C4244: '+=': conversion from 'double' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(102,34): warning C4244: '-=': conversion from 'double' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(108,87): warning C4244: 'function': conversion from 'double' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(109,51): warning C4244: 'function': conversion from 'double' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(114,45): warning C4244: 'function': conversion from 'float' to 'int', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(116,43): warning C4244: 'function': conversion from 'float' to 'int', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(122,50): warning C4244: 'function': conversion from 'float' to 'int', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(125,23): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(142,30): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\menu.c(142,58): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
+  options.c
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\options.c(86,40): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\options.c(86,68): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\options.c(111,52): warning C4244: 'function': conversion from 'float' to 'int', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\options.c(112,46): warning C4244: 'function': conversion from 'float' to 'int', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\options.c(113,61): warning C4244: 'function': conversion from 'float' to 'int', possible loss of data
+  Player.c
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Entity.h(26,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
+  (compiling source file 'Player.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\hb.h(21,2): warning C4091: 'typedef ': ignored on left of 'hitbox' when no variable is declared
+  (compiling source file 'Player.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\hb.h(42,2): warning C4091: 'typedef ': ignored on left of 'hurtbox' when no variable is declared
+  (compiling source file 'Player.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Player.h(18,2): warning C4091: 'typedef ': ignored on left of 'Player' when no variable is declared
+  (compiling source file 'Player.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Player.c(158,66): warning C4305: 'function': truncation from 'double' to 'float'
+  scale.c
+  tilemap.c
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.h(14,2): warning C4091: 'typedef ': ignored on left of 'Sprite' when no variable is declared
+  (compiling source file 'tilemap.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.c(21,24): warning C4244: 'return': conversion from 'double' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.c(24,14): warning C4244: 'return': conversion from 'double' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.c(18,40): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.c(39,15): warning C4244: '=': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.c(40,15): warning C4244: '=': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.c(41,14): warning C4244: '=': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.c(42,14): warning C4244: '=': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.c(51,31): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.c(52,32): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.c(54,38): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.c(55,35): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.c(57,44): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.c(58,41): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.c(85,30): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\tilemap.c(85,46): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
   timer.c
+  util.c
+  World.c
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Entity.h(26,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
+  (compiling source file 'World.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\hb.h(21,2): warning C4091: 'typedef ': ignored on left of 'hitbox' when no variable is declared
+  (compiling source file 'World.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\hb.h(42,2): warning C4091: 'typedef ': ignored on left of 'hurtbox' when no variable is declared
+  (compiling source file 'World.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Player.h(18,2): warning C4091: 'typedef ': ignored on left of 'Player' when no variable is declared
+  (compiling source file 'World.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Enemy.h(15,2): warning C4091: 'typedef ': ignored on left of 'Enemy' when no variable is declared
+  (compiling source file 'World.c')
+  
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\World.c(73,24): warning C4133: 'function': incompatible types - from 'hitbox *' to 'Entity *'
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\World.c(128,3): warning C4013: 'sprintf_s' undefined; assuming extern returning int
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\World.c(191,50): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
   Generating Code...
-  Imgae_Manipulation.vcxproj -> C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\bin\Debug-x64\Image_Manipulation.exe
-  3 File(s) copied
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Player.c(99,1): warning C4715: 'updatePlayer': not all control paths return a value
+C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\Collsion.c(74,1): warning C4716: 'CollisionResolveCTC': must return a value
+  Imgae_Manipulation.vcxproj -> C:\Users\User\Documents\SIT\git\csd1401f25_team_ilchicken\bin\Debug-x64\GAM100.exe
+  9 File(s) copied
   1 File(s) copied
   1 File(s) copied

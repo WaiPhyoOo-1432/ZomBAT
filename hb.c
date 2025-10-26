@@ -1,6 +1,7 @@
 #include "hb.h"
 #include "cprocessing.h"
 #include "camera.h"
+#include "audio.h"
 
 struct hitbox createHitbox() {
 	struct hitbox newHitbox;
@@ -77,9 +78,14 @@ void updateHitbox(struct hitbox* targetHiB, struct Entity* attackerBod) {
 		targetHiB->body.pos = CP_Vector_Set(X, Y);
 		targetHiB->body.posOS = CP_Vector_Set(X + offset.x, Y + offset.y);
 
+		if (targetHiB->state == Startup && targetHiB->currenttime == 0) {
+			play_sound(0);
+		}
 
-		if (targetHiB->state == Startup && targetHiB->currenttime > targetHiB->startuptime) {
+		else if (targetHiB->state == Startup && targetHiB->currenttime > targetHiB->startuptime) {
 			targetHiB->state = Active;
+			play_sound(1);
+			timer_reset(&shake_timer);
 		}
 		else if (targetHiB->state == Active && targetHiB->currenttime > targetHiB->startuptime + targetHiB->activetime) {
 			targetHiB->state = Recovery;

@@ -11,6 +11,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="audio.h" />
     <ClInclude Include="camera.h" />
     <ClInclude Include="Collision.h" />
     <ClInclude Include="Enemy.h" />
@@ -18,13 +19,16 @@
     <ClInclude Include="Global.h" />
     <ClInclude Include="hb.h" />
     <ClInclude Include="menu.h" />
+    <ClInclude Include="options.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="scale.h" />
+    <ClInclude Include="tilemap.h" />
     <ClInclude Include="timer.h" />
     <ClInclude Include="util.h" />
     <ClInclude Include="World.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="audio.c" />
     <ClCompile Include="camera.c" />
     <ClCompile Include="Collsion.c" />
     <ClCompile Include="Enemy.c" />
@@ -35,6 +39,7 @@
     <ClCompile Include="options.c" />
     <ClCompile Include="Player.c" />
     <ClCompile Include="scale.c" />
+    <ClCompile Include="tilemap.c" />
     <ClCompile Include="timer.c" />
     <ClCompile Include="util.c" />
     <ClCompile Include="World.c" />
@@ -45,7 +50,7 @@
     <ProjectGuid>{9303d40c-06cb-4bd1-ab0f-bb34978be725}</ProjectGuid>
     <RootNamespace>ImgaeManipulation</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
-    <ProjectName>Image_Manipulation</ProjectName>
+    <ProjectName>GAM100</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">

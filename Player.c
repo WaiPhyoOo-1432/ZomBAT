@@ -1,6 +1,7 @@
 #include "Player.h"
 #include "cprocessing.h"
 #include "camera.h"
+#include "audio.h"
 
 void initializePlayer(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd, float speedincrease,float drag,float maxHP) {
 	float diameter = 50.0f;
