@@ -3,15 +3,16 @@
 #include "World.h"
 #include <math.h>
 #include "menu.h"
-//#include "audio.h"
+#include "audio.h"
 #include "options.h"
+#include "tilemap.h"
 
-
+CP_Vector menu_background[64][64];
 
 //declare 2 rectangle with the type Rectange
-struct Button start_button = {0};
-struct Button option_button = {0};
-struct Button exit_button = {0};
+Button start_button = {0};
+Button option_button = {0};
+Button exit_button = {0};
 
 //declare window size
 CP_Vector window_size;
@@ -23,6 +24,26 @@ CP_Vector mouse_position;
 int alpha;
 
 float exit_timer;
+float menu_offset;
+
+
+void background_menu_init() {
+	CP_Random_Seed(1);
+	for (int i = 0; i < 64; i++) {
+		for (int j = 0; j < 64; j++) {
+			menu_background[i][j] = CP_Vector_Set(0, CP_Random_RangeInt(0, 3));
+		}
+	}
+}
+
+void background_render(float* offset) {
+	
+	for (int i = 0; i < 64; i++) {
+		for (int j = 0; j < 64; j++) {
+			draw_tile(tilemap_map, i * 64 * 2 + *offset, j * 64 * 2 + *offset, menu_background[i][j].x, menu_background[i][j].y, 20, 27, 2, FALSE, 0);
+		}
+	}
+}
 
 
 void Main_Menu_Exit(void)
@@ -31,10 +52,16 @@ void Main_Menu_Exit(void)
 }
 
 void draw_text(float position_x, float position_y, float size, const char* text, float* alpha) {
-	CP_Settings_Fill(CP_Color_Create(255, 255, 255, *alpha));
 	CP_Font_Set(font_menu);
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
 	CP_Settings_TextSize(size);
+
+
+
+	CP_Settings_Fill(CP_Color_Create(0, 0, 0, *alpha));
+	CP_Font_DrawText(text, position_x + 5, position_y + 5);
+
+	CP_Settings_Fill(CP_Color_Create(255, 255, 255, *alpha));
 	CP_Font_DrawText(text, position_x, position_y);
 }
 
@@ -42,7 +69,7 @@ void draw_text(float position_x, float position_y, float size, const char* text,
 
 void exit_menu(void) {
 	//CP_Font_Free(font);
-	//free_audio();
+	free_audio();
 	CP_Font_Free(font_menu);
 	CP_Engine_Terminate();
 }
@@ -60,7 +87,7 @@ void rect_button(struct Button* rect, CP_Vector mouse_position, void (*func)(voi
 	if (rect->exit_activation == TRUE) {
 		exit_timer += CP_System_GetDt();
 		*alpha -= (*alpha) * (1 - exp(-CP_System_GetDt() * 5));
-		if (exit_timer >= 0.5) {
+		if (exit_timer >= 0.6) {
 			func();
 		}
 	}
@@ -81,10 +108,15 @@ void rect_button(struct Button* rect, CP_Vector mouse_position, void (*func)(voi
 	CP_Vector draw_scale = CP_Vector_Set((CP_Math_LerpFloat(rect->scale.x, rect->scale.x * 1.05, rect->lerp)),
 		(CP_Math_LerpFloat(rect->scale.y, rect->scale.y * 1.05, rect->lerp)));
 
-	rect->color = CP_Color_Create(10, 10, 100, *alpha);
-	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, *alpha));
+	CP_Settings_RectMode(CP_POSITION_CENTER);
+
+
+	rect->color = CP_Color_Create(10, 50, 100, *alpha);
+	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 0));
+	CP_Settings_Fill(CP_Color_Create(0,0, 0, *alpha));
+	CP_Graphics_DrawRectAdvanced(rect->position.x + 5, rect->position.y + 10, draw_scale.x, draw_scale.y, 0, 25);
 	CP_Settings_Fill(rect->color);
-	CP_Graphics_DrawRect(rect->position.x, rect->position.y, draw_scale.x, draw_scale.y);
+	CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y, draw_scale.x, draw_scale.y, 0, 25);
 
 
 	CP_Settings_Fill(CP_Color_Create(255, 255, 255, *alpha));
@@ -106,6 +138,7 @@ void rect_button(struct Button* rect, CP_Vector mouse_position, void (*func)(voi
 void Main_Menu_Init(void)
 {
 	//get window size
+	menu_offset = 0;
 	window_size = CP_Vector_Set(CP_System_GetWindowWidth(), CP_System_GetWindowHeight());
 	exit_timer = 0;
 
@@ -130,15 +163,26 @@ void Main_Menu_Init(void)
 	exit_button.exit_activation = FALSE;
 	font_menu = CP_Font_Load("Assets/PixelAE_Regular.ttf");
 
-	//init_audio();
-	//play_music();
+	tile_init();
+	background_menu_init();
+}
+
+void Main_Menu_Start() {
+	Main_Menu_Init();
+	init_audio();
+	play_music();
 }
 
 void Main_Menu_Update(void)
 {
 	mouse_position = CP_Vector_Set(CP_Input_GetMouseWorldX(), CP_Input_GetMouseWorldY());
 
+	//menu_offset -= CP_System_GetDt() * 10;
+
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(0x91ffff));
+
+	//background_render(&menu_offset);
+
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 
 	draw_text(window_size.x / 4, window_size.y / 4, 200, "ZomBAT", &alpha);
@@ -147,5 +191,8 @@ void Main_Menu_Update(void)
 	rect_button(&option_button, mouse_position, options_menu, "OPTION", &alpha);
 	rect_button(&exit_button, mouse_position, exit_menu, "EXIT", &alpha);
 
+	audio_engine();
+
 }
+
 

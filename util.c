@@ -73,3 +73,17 @@ int IsAreaClicked(float area_center_x, float area_center_y, float area_width, fl
 		(click_y >= area_center_y - area_height / 2 && click_y <= area_center_y + area_height / 2))
 		? 1 : 0;
 }
+
+int isSliderClicked(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y) {
+	if (click_x <= right_x && click_x >= left_x && click_y <= right_y && click_y >= left_y) {
+		return 1;
+	}
+	else {
+		return 0;
+	}
+}
+
+float SliderDragReturn(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y)
+{
+		return (click_x - left_x) / (right_x - left_x);
+}
