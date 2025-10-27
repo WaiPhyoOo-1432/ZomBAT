@@ -6,6 +6,7 @@ int checkEntityCollision(struct Entity* entity1,struct Entity* entity2) {
 	if (intersect) {
 		CollisionResolveCTC(entity1,entity2);
 	}
+	return intersect;
 }
 
 void checkHBCollision(struct hitbox* hib, struct Entity* victimBody, struct hurtbox* hub) {

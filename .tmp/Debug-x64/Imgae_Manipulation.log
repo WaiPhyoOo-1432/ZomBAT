@@ -11,9 +11,7 @@ C:\Git\csd1401f25_team_ilchicken\camera.c(35,99): warning C4244: 'function': con
 C:\Git\csd1401f25_team_ilchicken\Entity.h(26,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
 C:\Git\csd1401f25_team_ilchicken\hb.h(21,2): warning C4091: 'typedef ': ignored on left of 'hitbox' when no variable is declared
 C:\Git\csd1401f25_team_ilchicken\hb.h(42,2): warning C4091: 'typedef ': ignored on left of 'hurtbox' when no variable is declared
-C:\Git\csd1401f25_team_ilchicken\Collsion.c(3,6): error C2371: 'checkEntityCollision': redefinition; different basic types
-C:\Git\csd1401f25_team_ilchicken\Collision.h(10,5): message : see declaration of 'checkEntityCollision'
-C:\Git\csd1401f25_team_ilchicken\Collsion.c(56,31): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Git\csd1401f25_team_ilchicken\Collsion.c(57,31): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
   Enemy.c
 C:\Git\csd1401f25_team_ilchicken\Entity.h(26,2): warning C4091: 'typedef ': ignored on left of 'Entity' when no variable is declared
 C:\Git\csd1401f25_team_ilchicken\hb.h(21,2): warning C4091: 'typedef ': ignored on left of 'hitbox' when no variable is declared
@@ -99,3 +97,8 @@ C:\Git\csd1401f25_team_ilchicken\World.c(131,3): warning C4013: 'sprintf_s' unde
 C:\Git\csd1401f25_team_ilchicken\World.c(194,50): warning C4244: 'function': conversion from 'int' to 'float', possible loss of data
   Generating Code...
 C:\Git\csd1401f25_team_ilchicken\Player.c(99): warning C4715: 'updatePlayer': not all control paths return a value
+C:\Git\csd1401f25_team_ilchicken\Collsion.c(75): warning C4716: 'CollisionResolveCTC': must return a value
+  Imgae_Manipulation.vcxproj -> C:\Git\csd1401f25_team_ilchicken\bin\Debug-x64\GAM100.exe
+  9 File(s) copied
+  1 File(s) copied
+  1 File(s) copied

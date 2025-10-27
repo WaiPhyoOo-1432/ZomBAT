@@ -193,6 +193,7 @@ void Main_Menu_Update(void)
 
 	audio_engine();
 
+	if(CP_Input_KeyDown(KEY_P)) {}
 }
 
 

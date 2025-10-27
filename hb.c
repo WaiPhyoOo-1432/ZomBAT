@@ -84,8 +84,6 @@ void updateHitbox(struct hitbox* targetHiB, struct Entity* attackerBod) {
 
 		else if (targetHiB->state == Startup && targetHiB->currenttime > targetHiB->startuptime) {
 			targetHiB->state = Active;
-			play_sound(1);
-			timer_reset(&shake_timer);
 		}
 		else if (targetHiB->state == Active && targetHiB->currenttime > targetHiB->startuptime + targetHiB->activetime) {
 			targetHiB->state = Recovery;
@@ -218,6 +216,8 @@ void isHitHUB(struct hurtbox* targetHuB,struct Entity* victimBody,struct hitbox*
 			}
 			
 		}
+		play_sound(1);
+		timer_reset(&shake_timer);
 		if (targetHuB->curHP <= 0) destroyHurtbox(targetHuB);
 	}
 }
