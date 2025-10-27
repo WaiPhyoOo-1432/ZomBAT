@@ -6,6 +6,7 @@
 #include "Enemy.h"
 #include "World.h"
 #include "camera.h"
+#include "audio.h"
 
 struct Player pl1;
 struct Enemy enemyArr[15];
@@ -14,7 +15,7 @@ int enArrsize = sizeof(enemyArr) / sizeof(enemyArr[0]);
 CP_Font font;
 int isDebug = 0;
 
-float p_maxSpeed = 200.0f, p_speedIncrease = 200.0f, p_drag = 3.0f, p_HP = 3.0f;
+float p_maxSpeed = 200.0f, p_speedIncrease = 500.0f, p_drag = 5.0f, p_HP = 3.0f;
 float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 0.8f, e_HP = 2.0f;
 
 void render();
@@ -67,7 +68,9 @@ void world_update() {
 		checkHBCollision(&enemyArr[i].hitbox, &pl1.PlayerBod , &pl1.hurtbox);
 		for (int j = 0; j < enArrsize; ++j) {
 			if (enemyArr[i].isAlive && enemyArr[j].isAlive && &enemyArr[i] != &enemyArr[j]) {
-				checkEntityCollision(&enemyArr[i].Bod, &enemyArr[j].Bod);
+				int hit = 0;
+				hit = checkEntityCollision(&enemyArr[i].Bod, &enemyArr[j].Bod);
+				if (hit) { play_sound(2); }
 			}
 		}
 		checkEntityCollision(&enemyArr[i].hitbox ,&pl1.PlayerBod);
