@@ -1,6 +1,6 @@
 #include "Collision.h"
 
-void checkEntityCollision(struct Entity* entity1,struct Entity* entity2) {
+int checkEntityCollision(struct Entity* entity1,struct Entity* entity2) {
 	int intersect = 0;
 	intersect = interSectCircleToCircle(entity1->pos.x, entity1->pos.y, entity1->diameter, entity2->pos.x, entity2->pos.y, entity2->diameter);
 	if (intersect) {
