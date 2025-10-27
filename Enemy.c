@@ -1,6 +1,62 @@
-#include "Enemy.h"
+﻿#include "Enemy.h"
 #include "cprocessing.h"
 #include "camera.h"
+#include <math.h>
+
+//Collision (Zejin)
+int if_inRange(CP_Vector player1, float radius1, CP_Vector player2, float radius2)
+{
+	float rr = (radius1 + radius2) + 100;
+	float dx = player1.x - player2.x;
+	float dy = player1.y - player2.y;
+	return (dx * dx + dy * dy) <= rr * rr;
+}
+
+static inline int finite2(float x, float y) { return isfinite(x) && isfinite(y); }
+
+// Simple AI sets velocity toward target, NaN-proof, preserves knockback if caller skips it on hit
+void enemy_chase_vel(struct Enemy* e, CP_Vector target,
+	float move_speed, float arrive_radius, float dt)
+{
+	// Guard bad inputs
+	if (!finite2(e->Bod.pos.x, e->Bod.pos.y) || !finite2(target.x, target.y)) {
+		// don't propagate NaNs; stop steering this frame
+		e->Bod.acceleration.x = 0.0f;
+		e->Bod.acceleration.y = 0.0f;
+		return;
+	}
+
+	float dx = target.x - e->Bod.pos.x;
+	float dy = target.y - e->Bod.pos.y;
+	if (!finite2(dx, dy)) {
+		e->Bod.acceleration.x = 0.0f;
+		e->Bod.acceleration.y = 0.0f;
+		return;
+	}
+
+	float d2 = dx * dx + dy * dy;
+	if (!(d2 > 1e-6f) || !isfinite(d2)) {
+		// close or invalid distance → no steering change
+		e->Bod.acceleration.x = 0.0f;
+		e->Bod.acceleration.y = 0.0f;
+		return;
+	}
+
+	float d = sqrtf(d2);
+	float ux = dx / d;
+	float uy = dy / d;
+
+	// Arrive slowdown
+	float speed = (d < arrive_radius) ? (move_speed * (d / fmaxf(arrive_radius, 1e-3f))) : move_speed;
+
+	// Set desired velocity
+	e->Bod.velocity.x = ux * speed;
+	e->Bod.velocity.y = uy * speed;
+
+	// Ensure integrator doesn't fight us this frame
+	e->Bod.acceleration.x = 0.0f;
+	e->Bod.acceleration.y = 0.0f;
+}
 
 void initializeEnemy(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease,float drag,float maxHP) {
 
@@ -19,6 +75,7 @@ void initializeEnemy(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos,
 
 	enemy->hurtbox = createHurtbox();	//create hurtbox not initialized yet
 
+
 	switch (shape)	//initialize hurtbox based on shape
 	{
 	case circle:
@@ -36,6 +93,17 @@ void initializeEnemy(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos,
 	default:
 		break;
 	}
+	enemy->lastHP = enemy->hurtbox.curHP;    //baseline for damage detection
+
+	// start with an "idle" timer (not running)
+	enemy->ai_cd = timer_init(0.0f, 0.0f);
+	enemy->ai_cd.start = FALSE;   // important: don't run until hit
+
+	//AI Logic (Zejin)
+	enemy->alerted = 0;
+	enemy->detect_radius = 250.0f;   // tweak to taste
+	enemy->lose_radius = 800.0f;   // must be > detect_radius
+
 }
 int updateEnemy(struct Enemy* enemy){
 

@@ -76,7 +76,7 @@ int updatePlayer(struct Player* player) {
 		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
 		if (dx != 0 || dy != 0) {
 			if(player->PlayerBod.state != ATTACKING) {
-			player->PlayerBod.state = MOVING;
+			player->PlayerBod.state = MOVING; //entity
 			}
 			move(&player->PlayerBod, direction);
 		}
