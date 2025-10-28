@@ -58,6 +58,38 @@ void enemy_chase_vel(struct Enemy* e, CP_Vector target,
 	e->Bod.acceleration.y = 0.0f;
 }
 
+// Apply stun when two enemies collide and one was launched (Zejin)
+void enemy_stun_on_collision(struct Enemy* a, struct Enemy* b)
+{
+	if (!a || !b || !a->isAlive || !b->isAlive) return;
+
+	// circle overlap check
+	float ra = a->Bod.diameter * 0.5f;
+	float rb = b->Bod.diameter * 0.5f;
+	float dx = a->Bod.pos.x - b->Bod.pos.x;
+	float dy = a->Bod.pos.y - b->Bod.pos.y;
+	float rr = ra + rb;
+
+	if ((dx * dx + dy * dy) > rr * rr)
+		return; // not colliding
+
+	// If one is launched and the other isn't, apply 1.5s stun
+	if (a->Bod.state == LAUNCHED && b->Bod.state != LAUNCHED)
+	{
+		b->Bod.state = LAUNCHED;
+		b->Bod.launchedTime = 1.5f;
+		b->Bod.velocity.x = b->Bod.velocity.y = 0.0f;
+		b->Bod.acceleration.x = b->Bod.acceleration.y = 0.0f;
+	}
+	else if (b->Bod.state == LAUNCHED && a->Bod.state != LAUNCHED)
+	{
+		a->Bod.state = LAUNCHED;
+		a->Bod.launchedTime = 1.5f;
+		a->Bod.velocity.x = a->Bod.velocity.y = 0.0f;
+		a->Bod.acceleration.x = a->Bod.acceleration.y = 0.0f;
+	}
+}
+
 void initializeEnemy(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease,float drag,float maxHP) {
 
 	float diameter = 50.0f;

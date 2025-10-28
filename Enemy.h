@@ -7,11 +7,10 @@
 #include "cprocessing.h"
 #include "timer.h"
 
-//chase prototype (Zejin)
+//AI Logic prototypes (Zejin)
 void enemy_chase_vel(struct Enemy* e, CP_Vector target, float accel_per_sec, float arrive_radius, float dt);
 int if_inRange(CP_Vector player1, float radius1, CP_Vector player2, float radius2);
-
-
+void enemy_stun_on_collision(struct Enemy* a, struct Enemy* b);
 
 typedef struct Enemy {
 	int isAlive;
