@@ -23,26 +23,34 @@ void respawn();
 //void spawnEnemy(struct Enemy* enemyarray, int arraySize);
 void spawnEnemy();
 
+//AI Status
+BOOL ai_status;
+
 void world_init() {
+	ai_status = 1; //AI on at launch
 	font = CP_Font_Load("Assets/PixelAE_Regular.ttf");
-	
+
 	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
 	camera_init();
 	//when creating player look at this
-	initializePlayer(&pl1, circle, CP_Vector_Set(100.0f, 100.0f),p_maxSpeed,p_speedIncrease,p_drag,p_HP);
-	
+	initializePlayer(&pl1, circle, CP_Vector_Set(100.0f, 100.0f), p_maxSpeed, p_speedIncrease, p_drag, p_HP);
+
 	//initialize Enemy
 	for (int i = 0; i < enArrsize; ++i) {
 		float padding = 100.0f;
 		float x = CP_Random_RangeFloat(0.0f + padding, CP_System_GetWindowWidth() - padding);
 		float y = CP_Random_RangeFloat(0.0f + padding, CP_System_GetWindowHeight() - padding);
-		initializeEnemy(&enemyArr[i],circle,CP_Vector_Set(x,y),e_maxSpeed,e_speedIncrease,e_drag,e_HP);
+		initializeEnemy(&enemyArr[i], circle, CP_Vector_Set(x, y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
 	}
 	//initializeEnemy(&enemy, circle, CP_Vector_Set(800, 450), 200.0f, 200.0f, 2.0f);
 }
+
 void world_update() {
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(white));
 	//user inputs
+	if (CP_Input_KeyTriggered(KEY_F2)) {
+		ai_status = !ai_status;
+	}
 	if (CP_Input_KeyTriggered(KEY_F1)) {
 		isDebug = !isDebug;
 	}
@@ -62,18 +70,59 @@ void world_update() {
 	//look here when u code player
 	updatePlayer(&pl1);
 
+	float dt = CP_System_GetDt();
+	CP_Vector playerPos = pl1.PlayerBod.pos;
+
 	//check collision for hitboxes and hurtboxes
 	for (int i = 0; i < enArrsize; ++i) {
-		checkHBCollision(&pl1.hitbox,&enemyArr[i].Bod, &enemyArr[i].hurtbox);	//check if player hits enemies
-		checkHBCollision(&enemyArr[i].hitbox, &pl1.PlayerBod , &pl1.hurtbox);
-		for (int j = 0; j < enArrsize; ++j) {
+		checkHBCollision(&pl1.hitbox, &enemyArr[i].Bod, &enemyArr[i].hurtbox);	//check if player hits enemies
+		checkHBCollision(&enemyArr[i].hitbox, &pl1.PlayerBod, &pl1.hurtbox);
+		for (int j = i + 1/*to compare 2 enemies*/; j < enArrsize; ++j) {
 			if (enemyArr[i].isAlive && enemyArr[j].isAlive && &enemyArr[i] != &enemyArr[j]) {
-				int hit = 0;
-				hit = checkEntityCollision(&enemyArr[i].Bod, &enemyArr[j].Bod);
-				if (hit) { play_sound(2); }
+				enemy_stun_on_collision(&enemyArr[i], &enemyArr[j]); //Stun (Zejin)
+				checkEntityCollision(&enemyArr[i].Bod, &enemyArr[j].Bod);
 			}
 		}
-		checkEntityCollision(&enemyArr[i].hitbox ,&pl1.PlayerBod);
+		checkEntityCollision(&enemyArr[i].hitbox, &pl1.PlayerBod);
+
+		CP_Vector enemyPos = enemyArr[i].Bod.pos;
+
+		// squared distance (faster, no sqrt unless you want it)
+		float dx = playerPos.x - enemyPos.x;
+		float dy = playerPos.y - enemyPos.y;
+		float d2 = dx * dx + dy * dy;
+
+		// squared thresholds
+		float detect2 = enemyArr[i].detect_radius * enemyArr[i].detect_radius;
+		float lose2 = enemyArr[i].lose_radius * enemyArr[i].lose_radius;
+
+		//blind vs alerted
+		if (!enemyArr[i].alerted) {
+			//become alerted if player is close enough
+			if (d2 <= detect2) enemyArr[i].alerted = 1;
+		}
+		else {
+			//stay alerted; chase until player is far enough away
+			if (d2 > lose2) enemyArr[i].alerted = 0;
+		}
+
+		//AI CD
+		float curHP = enemyArr[i].hurtbox.curHP;
+		int   wasHit = (curHP + 1e-4f) < enemyArr[i].lastHP;
+		enemyArr[i].lastHP = curHP;
+		if (wasHit) {
+			enemyArr[i].ai_cd.max_time = 3.0f;
+			timer_reset(&enemyArr[i].ai_cd);
+		}
+		int cooldownActive = timer_update(&enemyArr[i].ai_cd);
+
+		//Only chase if: AI on, alerted, not cooling down, not launched
+		if (ai_status && enemyArr[i].alerted && !cooldownActive && enemyArr[i].Bod.state != LAUNCHED) {
+			const float move_speed = 100.0f;
+			enemy_chase_vel(&enemyArr[i], playerPos, move_speed, 25.0f, dt);
+		}
+
+		// integrate AFTER steering
 		updateEnemy(&enemyArr[i]);
 	}
 
@@ -183,15 +232,52 @@ void render() {
 		CP_Font_Set(font);
 		CP_Font_DrawTextBox(playerCanAttack, 30, 170, 300);
 
-		for (int i = 0; i < enArrsize; ++i) {
-			char enemyStats[150] = { 0 };
+		char AI_STATUS[50] = { 0 };
+		sprintf_s(AI_STATUS, 50, "AI STATUS: %s", (ai_status) ? "ON" : "OFF");
+		CP_Settings_Fill(CP_Color_CreateHex(black));
+		CP_Settings_TextSize(20);
+		CP_Font_Set(font);
+		CP_Font_DrawTextBox(AI_STATUS, 30, 190, 300);
 
-			sprintf_s(enemyStats, 150, "Enemy %d: Velocity %.1f,%.1f, Acceleration %.1f,%.1f IA: %d HP: %d Enemy Body Active : %d", i ,enemyArr[i].Bod.velocity.x, enemyArr[i].Bod.velocity.y,
-				enemyArr[i].Bod.acceleration.x, enemyArr[i].Bod.acceleration.y,enemyArr[i].isAlive,(int)enemyArr[i].hurtbox.curHP,enemyArr[i].Bod.isActive);
-			CP_Settings_Fill(CP_Color_CreateHex(black));
+		for (int i = 0; i < enArrsize; ++i) {
+
+			//Color logic black if alive, red if dead
+			CP_Color isEnemy_alive= enemyArr[i].isAlive
+				? CP_Color_CreateHex(black)     // red when alive
+				: CP_Color_CreateHex(red);  // black or dark gray when dead
+
+			char enemyStats[256] = { 0 };
+			char stateText[48] = { 0 };
+
+			// --- State logic ---
+			if (enemyArr[i].Bod.state == LAUNCHED) {
+				float stunRemain = enemyArr[i].Bod.launchedTime;
+				if (stunRemain < 0.0f) stunRemain = 0.0f;
+				sprintf_s(stateText, sizeof(stateText), "Stunned %.1fs", stunRemain);
+			}
+			else if (enemyArr[i].ai_cd.start && enemyArr[i].ai_cd.current_time < enemyArr[i].ai_cd.max_time) {
+				float cdRemain = enemyArr[i].ai_cd.max_time - enemyArr[i].ai_cd.current_time;
+				if (cdRemain < 0.0f) cdRemain = 0.0f;
+				sprintf_s(stateText, sizeof(stateText), "Recover %.1fs", cdRemain);
+			}
+			else {
+				const char* chaseState = enemyArr[i].alerted ? "Chasing" : "Idle";
+				sprintf_s(stateText, sizeof(stateText), "%s", chaseState);
+			}
+
+			sprintf_s(enemyStats, sizeof(enemyStats),
+				"Enemy %d: Vel(%.1f, %.1f) Acc(%.1f, %.1f) State: %s | HP: %d | Active: %d",
+				i,
+				enemyArr[i].Bod.velocity.x, enemyArr[i].Bod.velocity.y,
+				enemyArr[i].Bod.acceleration.x, enemyArr[i].Bod.acceleration.y,
+				stateText,
+				(int)enemyArr[i].hurtbox.curHP,
+				enemyArr[i].Bod.isActive);
+
+			CP_Settings_Fill(isEnemy_alive);
 			CP_Settings_TextSize(20);
 			CP_Font_Set(font);
-			CP_Font_DrawTextBox(enemyStats, 1000, (i * 20)+100 , 600);
+			CP_Font_DrawTextBox(enemyStats, 1000, (i * 20) + 100, 600);
 		}
 	}
 }
