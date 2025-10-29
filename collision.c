@@ -1,28 +1,28 @@
-#include "Collision.h"
+#include "collision.h"
 
-int checkEntityCollision(struct Entity* entity1,struct Entity* entity2) {
+int entity_collision_check(struct Entity* entity1,struct Entity* entity2) {
 	int intersect = 0;
-	intersect = interSectCircleToCircle(entity1->pos.x, entity1->pos.y, entity1->diameter, entity2->pos.x, entity2->pos.y, entity2->diameter);
+	intersect = circle2circle_intersect(entity1->pos.x, entity1->pos.y, entity1->diameter, entity2->pos.x, entity2->pos.y, entity2->diameter);
 	if (intersect) {
-		CollisionResolveCTC(entity1,entity2);
+		CTC_collision_resolve(entity1,entity2);
 	}
 	return intersect;
 }
 
-void checkHBCollision(struct hitbox* hib, struct Entity* victimBody, struct hurtbox* hub) {
+void HB_collision_check(struct HitBox* hib, struct Entity* victimBody, struct HurtBox* hub) {
 	int intersect = 0;
 	switch (hib->body.shapeType)
 	{
-	case rectangle: {
-		if (hib->isActive && hub->isActive) {
-			intersect = (interSectRectToCircle(hib->body.pos.x, hib->body.pos.y, hib->body.area.x, hib->body.area.y, hub->body.pos.x, hub->body.pos.y, hub->body.diameter));
+	case RECTANGLE: {
+		if (hib->is_active && hub->is_active) {
+			intersect = (rect2circle_intersect(hib->body.pos.x, hib->body.pos.y, hib->body.area.x, hib->body.area.y, hub->body.pos.x, hub->body.pos.y, hub->body.diameter));
 			//if hitbox is in active frame and hurtbox can be hit
 		}
 		break;
 	}
-	case circle: {
-		if (hib->isActive && hub->isActive) {
-			intersect = interSectCircleToCircle(hib->body.pos.x, hib->body.pos.y, hib->body.diameter, hub->body.pos.x, hub->body.pos.y, hub->body.diameter);
+	case CIRCLE: {
+		if (hib->is_active && hub->is_active) {
+			intersect = circle2circle_intersect(hib->body.pos.x, hib->body.pos.y, hib->body.diameter, hub->body.pos.x, hub->body.pos.y, hub->body.diameter);
 			//if hitbox is in active frame and hurtbox can be hit
 		}
 		break;
@@ -30,13 +30,13 @@ void checkHBCollision(struct hitbox* hib, struct Entity* victimBody, struct hurt
 	default:
 		break;
 	}
-	if ((hib->state == Active) && (hub->canBehit) && intersect) {
-		isHitHUB(hub, victimBody, hib);
+	if ((hib->state == ACTIVE) && (hub->can_be_hit) && intersect) {
+		is_Hit_HUB(hub, victimBody, hib);
 	}
 }
 
-int CollisionResolveCTC(struct Entity* entity1, struct Entity* entity2) {
-	if (entity1->isActive && entity2->isActive) {
+int CTC_collision_resolve(struct Entity* entity1, struct Entity* entity2) {
+	if (entity1->is_active && entity2->is_active) {
 		CP_Vector currentAccel = entity2->acceleration;
 		CP_Vector currentVelocity = entity2->velocity;
 

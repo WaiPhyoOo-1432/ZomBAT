@@ -14,18 +14,18 @@ typedef struct Button {
 	CP_BOOL exit_activation;
 }Button;
 
-extern CP_Vector mouse_position;
-extern float alpha;
-extern float exit_timer;
-extern CP_Font font_menu;
+extern CP_Vector g_mouse_position;
+extern float g_alpha;
+extern float g_exit_timer;
+extern CP_Font g_font_menu;
 
 
-void rect_button(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, float* alpha);
-void Main_Menu_Init(void);
-void Main_Menu_Update(void);
-void Main_Menu_Start();
-void Main_Menu_Exit(void);
-void exit_menu(void);
-void nextState(void);
+void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, float* alpha);
+void menu_init(void);
+void menu_update(void);
+void menu_start();
+void menu_exit(void);
+void menu_quit(void);
+void menu_next_state(void);
 
 #endif // MENU

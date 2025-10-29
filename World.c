@@ -1,10 +1,10 @@
 #include "util.h"
-#include "Collision.h"
-#include "Entity.h"
+#include "collision.h"
+#include "entity.h"
 #include "hb.h"
-#include "Player.h"
-#include "Enemy.h"
-#include "World.h"
+#include "player.h"
+#include "enemy.h"
+#include "world.h"
 #include "camera.h"
 #include "audio.h"
 
@@ -33,14 +33,14 @@ void world_init() {
 	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
 	camera_init();
 	//when creating player look at this
-	initializePlayer(&pl1, circle, CP_Vector_Set(100.0f, 100.0f), p_maxSpeed, p_speedIncrease, p_drag, p_HP);
+	player_init(&pl1, CIRCLE, CP_Vector_Set(100.0f, 100.0f), p_maxSpeed, p_speedIncrease, p_drag, p_HP);
 
 	//initialize Enemy
 	for (int i = 0; i < enArrsize; ++i) {
 		float padding = 100.0f;
 		float x = CP_Random_RangeFloat(0.0f + padding, CP_System_GetWindowWidth() - padding);
 		float y = CP_Random_RangeFloat(0.0f + padding, CP_System_GetWindowHeight() - padding);
-		initializeEnemy(&enemyArr[i], circle, CP_Vector_Set(x, y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
+		enemy_init(&enemyArr[i], CIRCLE, CP_Vector_Set(x, y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
 	}
 	//initializeEnemy(&enemy, circle, CP_Vector_Set(800, 450), 200.0f, 200.0f, 2.0f);
 }
@@ -65,27 +65,27 @@ void world_update() {
 		spawnEnemy();
 	}
 	if (CP_Input_KeyDown(KEY_M)) {
-		timer_reset(&shake_timer);
+		timer_reset(&g_shake_timer);
 	}
 	//look here when u code player
-	updatePlayer(&pl1);
+	player_update(&pl1);
 
 	float dt = CP_System_GetDt();
-	CP_Vector playerPos = pl1.PlayerBod.pos;
+	CP_Vector playerPos = pl1.player_body.pos;
 
 	//check collision for hitboxes and hurtboxes
 	for (int i = 0; i < enArrsize; ++i) {
-		checkHBCollision(&pl1.hitbox, &enemyArr[i].Bod, &enemyArr[i].hurtbox);	//check if player hits enemies
-		checkHBCollision(&enemyArr[i].hitbox, &pl1.PlayerBod, &pl1.hurtbox);
+		HB_collision_check(&pl1.hitbox, &enemyArr[i].body, &enemyArr[i].hurt_box);	//check if player hits enemies
+		HB_collision_check(&enemyArr[i].hit_box, &pl1.player_body, &pl1.hurtbox);
 		for (int j = i + 1/*to compare 2 enemies*/; j < enArrsize; ++j) {
-			if (enemyArr[i].isAlive && enemyArr[j].isAlive && &enemyArr[i] != &enemyArr[j]) {
+			if (enemyArr[i].is_alive && enemyArr[j].is_alive && &enemyArr[i] != &enemyArr[j]) {
 				enemy_stun_on_collision(&enemyArr[i], &enemyArr[j]); //Stun (Zejin)
-				checkEntityCollision(&enemyArr[i].Bod, &enemyArr[j].Bod);
+				entity_collision_check(&enemyArr[i].body, &enemyArr[j].body);
 			}
 		}
-		checkEntityCollision(&enemyArr[i].hitbox, &pl1.PlayerBod);
+		entity_collision_check(&enemyArr[i].hit_box, &pl1.player_body);
 
-		CP_Vector enemyPos = enemyArr[i].Bod.pos;
+		CP_Vector enemyPos = enemyArr[i].body.pos;
 
 		// squared distance (faster, no sqrt unless you want it)
 		float dx = playerPos.x - enemyPos.x;
@@ -107,9 +107,9 @@ void world_update() {
 		}
 
 		//AI CD
-		float curHP = enemyArr[i].hurtbox.curHP;
-		int   wasHit = (curHP + 1e-4f) < enemyArr[i].lastHP;
-		enemyArr[i].lastHP = curHP;
+		float curHP = enemyArr[i].hurt_box.curHP;
+		int   wasHit = (curHP + 1e-4f) < enemyArr[i].last_HP;
+		enemyArr[i].last_HP = curHP;
 		if (wasHit) {
 			enemyArr[i].ai_cd.max_time = 3.0f;
 			timer_reset(&enemyArr[i].ai_cd);
@@ -117,13 +117,13 @@ void world_update() {
 		int cooldownActive = timer_update(&enemyArr[i].ai_cd);
 
 		//Only chase if: AI on, alerted, not cooling down, not launched
-		if (ai_status && enemyArr[i].alerted && !cooldownActive && enemyArr[i].Bod.state != LAUNCHED) {
+		if (ai_status && enemyArr[i].alerted && !cooldownActive && enemyArr[i].body.state != LAUNCHED) {
 			const float move_speed = 100.0f;
 			enemy_chase_vel(&enemyArr[i], playerPos, move_speed, 25.0f, dt);
 		}
 
 		// integrate AFTER steering
-		updateEnemy(&enemyArr[i]);
+		enemy_update(&enemyArr[i]);
 	}
 
 	//checkHBCollision(&pl1.hitbox, &enemy.Bod, &enemy.hurtbox);	//check if player hits enemies
@@ -141,18 +141,18 @@ void world_exit() {
 
 void render() {
 
-	camera_update(pl1.PlayerBod.pos.x, pl1.PlayerBod.pos.y);
+	camera_update(pl1.player_body.pos.x, pl1.player_body.pos.y);
 	//render alive enemies
 	for (int i = 0; i < enArrsize; ++i) {
-		if (enemyArr[i].isAlive) {
-			renderEnemy(&enemyArr[i]);
+		if (enemyArr[i].is_alive) {
+			enemy_render(&enemyArr[i]);
 		}
 		if (isDebug) {
-			CP_Settings_Fill(CP_Color_CreateHex(enemyArr[i].hurtbox.color));
-			CP_Graphics_DrawCircle(enemyArr[i].hurtbox.body.posOS.x, enemyArr[i].hurtbox.body.posOS.y, enemyArr[i].hurtbox.body.diameter);
+			CP_Settings_Fill(CP_Color_CreateHex(enemyArr[i].hurt_box.color));
+			CP_Graphics_DrawCircle(enemyArr[i].hurt_box.body.pos_on_screen.x, enemyArr[i].hurt_box.body.pos_on_screen.y, enemyArr[i].hurt_box.body.diameter);
 
-			CP_Settings_Fill(CP_Color_CreateHex(enemyArr[i].hitbox.color));
-			CP_Graphics_DrawCircle(enemyArr[i].hitbox.body.posOS.x, enemyArr[i].hitbox.body.posOS.y, enemyArr[i].hitbox.body.diameter);
+			CP_Settings_Fill(CP_Color_CreateHex(enemyArr[i].hit_box.color));
+			CP_Graphics_DrawCircle(enemyArr[i].hit_box.body.pos_on_screen.x, enemyArr[i].hit_box.body.pos_on_screen.y, enemyArr[i].hit_box.body.diameter);
 		}
 	}
 
@@ -168,16 +168,16 @@ void render() {
 	}*/
 
 	//player always on top and rendering player
-	if (pl1.isAlive) {
-		renderPlayer(&pl1);
+	if (pl1.is_alive) {
+		player_render(&pl1);
 	}
 
 	if (isDebug) {
 		CP_Settings_Fill(CP_Color_CreateHex(pl1.hurtbox.color));
-		CP_Graphics_DrawCircle(pl1.hurtbox.body.posOS.x, pl1.hurtbox.body.posOS.y, pl1.hurtbox.body.diameter);
+		CP_Graphics_DrawCircle(pl1.hurtbox.body.pos_on_screen.x, pl1.hurtbox.body.pos_on_screen.y, pl1.hurtbox.body.diameter);
 
 		char buffer[50] = { 0 };
-		sprintf_s(buffer, 50, "Current HitboxTime: %.2f", pl1.hitbox.currenttime);
+		sprintf_s(buffer, 50, "Current HitboxTime: %.2f", pl1.hitbox.current_time);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(font);
@@ -191,7 +191,7 @@ void render() {
 		CP_Font_DrawTextBox(dt, 30, 50, 300);
 
 		char playerState[50] = { 0 };
-		sprintf_s(playerState, 50, "Player State: %d", pl1.PlayerBod.state);
+		sprintf_s(playerState, 50, "Player State: %d", pl1.player_body.state);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(font);
@@ -205,28 +205,28 @@ void render() {
 		CP_Font_DrawTextBox(playerHP, 30, 90, 300);
 
 		char playerforce[50] = { 0 };
-		sprintf_s(playerforce, 50, "Player Force: %.1f,%.1f", pl1.PlayerBod.applied_force.x, pl1.PlayerBod.applied_force.y);
+		sprintf_s(playerforce, 50, "Player Force: %.1f,%.1f", pl1.player_body.applied_force.x, pl1.player_body.applied_force.y);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(font);
 		CP_Font_DrawTextBox(playerforce, 30, 110, 300);
 
 		char playerAcceleration[50] = { 0 };
-		sprintf_s(playerAcceleration, 50, "Player Acceleration: %.1f,%.1f", pl1.PlayerBod.acceleration.x, pl1.PlayerBod.acceleration.y);
+		sprintf_s(playerAcceleration, 50, "Player Acceleration: %.1f,%.1f", pl1.player_body.acceleration.x, pl1.player_body.acceleration.y);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(font);
 		CP_Font_DrawTextBox(playerAcceleration, 30, 130, 300);
 
 		char playervelo[50] = { 0 };
-		sprintf_s(playervelo, 50, "Player Velocity: %.1f,%.1f", pl1.PlayerBod.velocity.x, pl1.PlayerBod.velocity.y);
+		sprintf_s(playervelo, 50, "Player Velocity: %.1f,%.1f", pl1.player_body.velocity.x, pl1.player_body.velocity.y);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(font);
 		CP_Font_DrawTextBox(playervelo, 30, 150, 300);
 
 		char playerCanAttack[50] = { 0 };
-		sprintf_s(playerCanAttack, 50, "Player CanAttack: %.d, Player AttackCD: %.2f", pl1.canAttack,pl1.curattackCD);
+		sprintf_s(playerCanAttack, 50, "Player CanAttack: %.d, Player AttackCD: %.2f", pl1.can_attack,pl1.curattack_CD);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(font);
@@ -242,7 +242,7 @@ void render() {
 		for (int i = 0; i < enArrsize; ++i) {
 
 			//Color logic black if alive, red if dead
-			CP_Color isEnemy_alive= enemyArr[i].isAlive
+			CP_Color isEnemy_alive= enemyArr[i].is_alive
 				? CP_Color_CreateHex(black)     // red when alive
 				: CP_Color_CreateHex(red);  // black or dark gray when dead
 
@@ -250,8 +250,8 @@ void render() {
 			char stateText[48] = { 0 };
 
 			// --- State logic ---
-			if (enemyArr[i].Bod.state == LAUNCHED) {
-				float stunRemain = enemyArr[i].Bod.launchedTime;
+			if (enemyArr[i].body.state == LAUNCHED) {
+				float stunRemain = enemyArr[i].body.launched_time;
 				if (stunRemain < 0.0f) stunRemain = 0.0f;
 				sprintf_s(stateText, sizeof(stateText), "Stunned %.1fs", stunRemain);
 			}
@@ -268,11 +268,11 @@ void render() {
 			sprintf_s(enemyStats, sizeof(enemyStats),
 				"Enemy %d: Vel(%.1f, %.1f) Acc(%.1f, %.1f) State: %s | HP: %d | Active: %d",
 				i,
-				enemyArr[i].Bod.velocity.x, enemyArr[i].Bod.velocity.y,
-				enemyArr[i].Bod.acceleration.x, enemyArr[i].Bod.acceleration.y,
+				enemyArr[i].body.velocity.x, enemyArr[i].body.velocity.y,
+				enemyArr[i].body.acceleration.x, enemyArr[i].body.acceleration.y,
 				stateText,
-				(int)enemyArr[i].hurtbox.curHP,
-				enemyArr[i].Bod.isActive);
+				(int)enemyArr[i].hurt_box.curHP,
+				enemyArr[i].body.is_active);
 
 			CP_Settings_Fill(isEnemy_alive);
 			CP_Settings_TextSize(20);
@@ -283,7 +283,7 @@ void render() {
 }
 
 void respawn() {
-	if (!pl1.isAlive) initializePlayer(&pl1, circle, CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY()), p_maxSpeed, p_speedIncrease, p_drag, p_HP);
+	if (!pl1.is_alive) player_init(&pl1, CIRCLE, CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY()), p_maxSpeed, p_speedIncrease, p_drag, p_HP);
 }
 
 void spawnEnemy() {
@@ -293,9 +293,9 @@ void spawnEnemy() {
 		float x = CP_Random_RangeFloat(0.0f + padding, CP_System_GetWindowWidth() - padding);
 		float y = CP_Random_RangeFloat(0.0f + padding, CP_System_GetWindowHeight() - padding);
 
-		if (!enemyArr[i].isAlive) {
+		if (!enemyArr[i].is_alive) {
 			//initializeEnemy(&enemyArr[i], circle, CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY()), 200.0f, 200.0f, 2.0f);
-			initializeEnemy(&enemyArr[i], circle, CP_Vector_Set(x, y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
+			enemy_init(&enemyArr[i], CIRCLE, CP_Vector_Set(x, y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
 			break;
 		}
 	}

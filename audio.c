@@ -7,40 +7,40 @@
 
 */
 
-CP_Sound SFX[10];
-CP_Sound music;
+CP_Sound g_SFX[10];
+CP_Sound g_music;
 float lerping;
 
-AudioSetting au;
+AudioSetting g_au;
 
 
 void load_music() {
-	music = CP_Sound_Load("Assets/distill.wav");
+	g_music = CP_Sound_Load("Assets/distill.wav");
 }
 
 void load_sfx() {
-	SFX[0] = CP_Sound_Load("Assets/sfx/bat_swing.wav");
-	SFX[1] = CP_Sound_Load("Assets/sfx/bat_hit.wav");
-	SFX[2] = CP_Sound_Load("Assets/sfx/body_hit.wav");
+	g_SFX[0] = CP_Sound_Load("Assets/sfx/bat_swing.wav");
+	g_SFX[1] = CP_Sound_Load("Assets/sfx/bat_hit.wav");
+	g_SFX[2] = CP_Sound_Load("Assets/sfx/body_hit.wav");
 }
 
-void init_audio() {
+void audio_init() {
 	load_music();
 	load_sfx();
-	au.music.volume = 0.1f;
-	au.music.pitch = 1.0f;
-	au.music.looping = TRUE;
-	au.music.group = CP_SOUND_GROUP_1;
+	g_au.music.volume = 0.1f;
+	g_au.music.pitch = 1.0f;
+	g_au.music.looping = TRUE;
+	g_au.music.group = CP_SOUND_GROUP_1;
 
-	au.sfx.volume = 0.3f;
-	au.sfx.pitch = 1.0f;
-	au.sfx.looping = FALSE;
-	au.sfx.group = CP_SOUND_GROUP_2;
+	g_au.sfx.volume = 0.3f;
+	g_au.sfx.pitch = 1.0f;
+	g_au.sfx.looping = FALSE;
+	g_au.sfx.group = CP_SOUND_GROUP_2;
 
-	au.ambience.volume = 0.5f;
-	au.ambience.pitch = 1.0f;
-	au.ambience.looping = TRUE;
-	au.ambience.group = CP_SOUND_GROUP_3;
+	g_au.ambience.volume = 0.5f;
+	g_au.ambience.pitch = 1.0f;
+	g_au.ambience.looping = TRUE;
+	g_au.ambience.group = CP_SOUND_GROUP_3;
 
 	lerping = 1.0f;
 }
@@ -49,33 +49,33 @@ void init_audio() {
 
 
 
-void play_music() {
-	CP_Sound_PlayAdvanced(music, au.music.volume, au.music.pitch, au.music.looping, au.music.group);
+void music_play() {
+	CP_Sound_PlayAdvanced(g_music, g_au.music.volume, g_au.music.pitch, g_au.music.looping, g_au.music.group);
 }
 
-void play_sound(int index) {
-	CP_Sound_PlayAdvanced(SFX[index], au.sfx.volume, au.sfx.pitch, au.sfx.looping, au.sfx.group);
+void sound_play(int index) {
+	CP_Sound_PlayAdvanced(g_SFX[index], g_au.sfx.volume, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
 }
 
-void free_audio() {
-	CP_Sound_Free(music);
+void audio_free() {
+	CP_Sound_Free(g_music);
 }
 
-void exit_music() {
+void music_exit() {
 	lerping -= (1 - lerping) * (1 - exp(-CP_System_GetDt() * 7));
 	if (lerping < 0) {
 		lerping = 0;
 	}
-	float current_volume = CP_Math_LerpFloat(0, au.music.volume, lerping);
-	CP_Sound_SetGroupVolume(au.music.group, current_volume);
+	float current_volume = CP_Math_LerpFloat(0, g_au.music.volume, lerping);
+	CP_Sound_SetGroupVolume(g_au.music.group, current_volume);
 	
 	if (lerping == 0) {
-		free_audio();
+		audio_free();
 	}
 }
 
-void audio_engine() {
-	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_1, au.music.volume);
-	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_2, au.sfx.volume);
-	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_3, au.ambience.volume);
+void audio_update() {
+	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_1, g_au.music.volume);
+	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_2, g_au.sfx.volume);
+	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_3, g_au.ambience.volume);
 }

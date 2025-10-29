@@ -2,15 +2,15 @@
 #include "tilemap.h"
 #include "math.h"
 
-CP_Image tilemap_map;
-CP_Image tilemap_player;
+CP_Image g_tilemap_map;
+CP_Image g_tilemap_player;
 
 
 const float square(float x) {
 	return x * x;
 }
 
-float anglecal(float origin_x, float origin_y, float end1_x , float end1_y, float end2_x, float end2_y) {
+float angle_cal_return(float origin_x, float origin_y, float end1_x , float end1_y, float end2_x, float end2_y) {
 	const double PI = 3.1415926;
 	CP_Vector v1 = CP_Vector_Set(end1_x - origin_x, (end1_y - origin_y));
 	CP_Vector v2 = CP_Vector_Set(end2_x - origin_x, (end2_y - origin_y));
@@ -29,9 +29,9 @@ float anglecal(float origin_x, float origin_y, float end1_x , float end1_y, floa
 
 
 
-void tile_init() {
-	tilemap_map = CP_Image_Load("Assets/tilesheet_complete_2X.png");
-	tilemap_player = CP_Image_Load("Assets/spritesheet_characters.png");
+void tilesheet_init() {
+	g_tilemap_map = CP_Image_Load("Assets/tilesheet_complete_2X.png");
+	g_tilemap_player = CP_Image_Load("Assets/spritesheet_characters.png");
 }
 
 void sprite_init(struct Sprite* p,const char *filepath, int index_x, int index_y, int width, int height) {
@@ -44,7 +44,7 @@ void sprite_init(struct Sprite* p,const char *filepath, int index_x, int index_y
 
 
 
-void draw_tile(CP_Image tilemap, float position_x, float position_y, int index_row, int index_collumn, int row, int collumn, int scale, CP_BOOL flip, float rotation) {
+void sprite_draw(CP_Image tilemap, float position_x, float position_y, int index_row, int index_collumn, int row, int collumn, int scale, CP_BOOL flip, float rotation) {
 	int tm_width = CP_Image_GetWidth(tilemap);
 	int tm_height = CP_Image_GetHeight(tilemap);
 
@@ -66,7 +66,7 @@ void draw_tile(CP_Image tilemap, float position_x, float position_y, int index_r
 	}
 }
 
-void generate_tile(CP_Image tilemap, int row, int collumn, int scale) {
+void sprite_generate(CP_Image tilemap, int row, int collumn, int scale) {
 	int tm_width = CP_Image_GetWidth(tilemap);
 	int tm_height = CP_Image_GetHeight(tilemap);
 
@@ -82,7 +82,7 @@ void generate_tile(CP_Image tilemap, int row, int collumn, int scale) {
 		for (int j = 0; j < window_height / (th * scale) * 2; j++) {
 			int random_index_row = CP_Random_RangeInt(2, 5);
 			int random_index_collumn = CP_Random_RangeInt(0, 2);
-			draw_tile(tilemap, i * tw * scale, j * th * scale, random_index_collumn, random_index_row, row, collumn, scale, FALSE, 0);
+			sprite_draw(tilemap, i * tw * scale, j * th * scale, random_index_collumn, random_index_row, row, collumn, scale, FALSE, 0);
 		}
 	}
 }

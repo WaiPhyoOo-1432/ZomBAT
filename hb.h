@@ -7,45 +7,45 @@
 #include "Entity.h"
 
 //==========================================================Hitbox===============================================================================
-enum hitboxState { Startup, Active, Recovery };
+enum HitboxState { STARTUP, ACTIVE, RECOVERY };
 
-typedef struct hitbox {
+typedef struct HitBox {
 	struct Entity body;
-	int isActive, isStatic;
+	int is_active, is_static;
 	float force;
 	int color;
-	enum hitboxState state;
-	float totalTime, startuptime, activetime, recoverytime, currenttime;
-	CP_Vector attackerBodyPreviousPos, previousPos;
-	float attackRange;
+	enum HitboxState state;
+	float total_time, startup_time, active_time, recovery_time, current_time;
+	CP_Vector attacker_body_previous_pos, previous_pos;
+	float attack_range;
 };
 
-struct hitbox createHitbox();
-void initializeHitbox(struct hitbox* targetHiB, struct Entity* attackerBod, CP_Vector area, float startuptime, float activetime, float recoverytime,float force);
-void initializeStaticHitbox(struct hitbox* targetHiB, struct Entity* attackerBod,float force);
-void updateHitbox(struct hitbox* targetHiB, struct Entity* attackerBod);
-void destroyHitbox(struct hitbox* targetHiB, struct Entity* attackerBod);
+struct HitBox hitbox_create();
+void hitbox_initialize(struct HitBox* targetHiB, struct Entity* attackerBod, CP_Vector area, float startuptime, float activetime, float recoverytime,float force);
+void static_hitbox_initialize(struct HitBox* targetHiB, struct Entity* attackerBod,float force);
+void hitbox_update(struct HitBox* targetHiB, struct Entity* attackerBod);
+void hitbox_destroy(struct HitBox* targetHiB, struct Entity* attackerBod);
 
 //===============================================================================================================================================
 
 //==========================================================Hurtbox==============================================================================
-enum hurtboxState { UNINITIALIZED, HUB_IDLE , INVULNERABLE };
+enum HurtboxState { UNINITIALIZED, HUB_IDLE , INVULNERABLE };
 
-typedef struct hurtbox {
-	float inimaxHP, maxHP, curHP;
+typedef struct HurtBox {
+	float initial_maxHP, maxHP, curHP;
 	struct Entity body;
-	int isActive, canBehit;
+	int is_active, can_be_hit;
 	int color;
-	enum hurtboxState state;
-	float invul_time, timeSinceHit;
-	enum hurtboxShape shape;
+	enum HurtboxState state;
+	float invul_time, time_since_hit;
+	enum HurtboxShape shape;
 };
 
-struct hurtbox createHurtbox();
-void initializeCircleHurtbox(struct hurtbox* targetHuB, CP_Vector pos, float diameter, float maxHP, float invulTime);
-void initializeRectangleHurtbox(struct hurtbox* targetHuB, CP_Vector pos, CP_Vector area, float maxHP, float invulTime);
+struct HurtBox hurtbox_create();
+void circle_hurtbox_initialize(struct HurtBox* targetHuB, CP_Vector pos, float diameter, float maxHP, float invulTime);
+void rectangle_hurtbox_initialize(struct HurtBox* targetHuB, CP_Vector pos, CP_Vector area, float maxHP, float invulTime);
 
-void updateHurtbox(struct hurtbox* targetHuB,CP_Vector newPos);
-void isHitHUB(struct hurtbox* targetHuB,struct Entity* victimBody, struct hitbox* attack);
-void destroyHurtbox(struct hurtbox* targetHuB);
+void hurtbox_update(struct HurtBox* targetHuB,CP_Vector newPos);
+void is_Hit_HUB(struct HurtBox* targetHuB,struct Entity* victimBody, struct HitBox* attack);
+void hurtbox_destroy(struct HurtBox* targetHuB);
 #endif // !HB_HEADER

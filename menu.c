@@ -1,6 +1,6 @@
 #include "cprocessing.h"
 #include "util.h"
-#include "World.h"
+#include "world.h"
 #include <math.h>
 #include "menu.h"
 #include "audio.h"
@@ -16,14 +16,14 @@ Button exit_button = {0};
 
 //declare window size
 CP_Vector window_size;
-CP_Font font_menu;
+CP_Font g_font_menu;
 
-CP_Vector mouse_position;
+CP_Vector g_mouse_position;
 
 
-int alpha;
+int g_alpha;
 
-float exit_timer;
+float g_exit_timer;
 float menu_offset;
 
 
@@ -40,19 +40,19 @@ void background_render(float* offset) {
 	
 	for (int i = 0; i < 64; i++) {
 		for (int j = 0; j < 64; j++) {
-			draw_tile(tilemap_map, i * 64 * 2 + *offset, j * 64 * 2 + *offset, menu_background[i][j].x, menu_background[i][j].y, 20, 27, 2, FALSE, 0);
+			sprite_draw(g_tilemap_map, i * 64 * 2 + *offset, j * 64 * 2 + *offset, menu_background[i][j].x, menu_background[i][j].y, 20, 27, 2, FALSE, 0);
 		}
 	}
 }
 
 
-void Main_Menu_Exit(void)
+void menu_exit(void)
 {
 
 }
 
 void draw_text(float position_x, float position_y, float size, const char* text, float* alpha) {
-	CP_Font_Set(font_menu);
+	CP_Font_Set(g_font_menu);
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
 	CP_Settings_TextSize(size);
 
@@ -67,14 +67,14 @@ void draw_text(float position_x, float position_y, float size, const char* text,
 
 
 
-void exit_menu(void) {
+void menu_quit(void) {
 	//CP_Font_Free(font);
-	free_audio();
-	CP_Font_Free(font_menu);
+	audio_free();
+	CP_Font_Free(g_font_menu);
 	CP_Engine_Terminate();
 }
 
-void nextState(void) {
+void menu_next_state(void) {
 	CP_Engine_SetNextGameState(world_init, world_update, world_exit);
 }
 
@@ -83,16 +83,16 @@ void options_menu(void) {
 }
 
 //draw a rectangle and check if its being clicked
-void rect_button(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, float* alpha) {
+void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, float* alpha) {
 	if (rect->exit_activation == TRUE) {
-		exit_timer += CP_System_GetDt();
+		g_exit_timer += CP_System_GetDt();
 		*alpha -= (*alpha) * (1 - exp(-CP_System_GetDt() * 5));
-		if (exit_timer >= 0.6) {
+		if (g_exit_timer >= 0.6) {
 			func();
 		}
 	}
 
-	if (IsAreaClicked(rect->position.x, rect->position.y, rect->scale.x, rect->scale.y, mouse_position.x, mouse_position.y)) {
+	if (is_area_clicked(rect->position.x, rect->position.y, rect->scale.x, rect->scale.y, mouse_position.x, mouse_position.y)) {
 		rect->lerp += (1 - rect->lerp) * (1 - exp(-CP_System_GetDt() * 5));
 		if (rect->lerp >= 1) {
 			rect->lerp = 1;
@@ -120,14 +120,14 @@ void rect_button(struct Button* rect, CP_Vector mouse_position, void (*func)(voi
 
 
 	CP_Settings_Fill(CP_Color_Create(255, 255, 255, *alpha));
-	CP_Font_Set(font_menu);
+	CP_Font_Set(g_font_menu);
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
 	CP_Settings_TextSize(CP_Math_LerpInt(50, 60, rect->lerp));
 	CP_Font_DrawText(text, rect->position.x, rect->position.y);
 
 
 	if (CP_Input_MouseClicked()) {
-		if (IsAreaClicked(rect->position.x, rect->position.y, rect->scale.x, rect->scale.y, mouse_position.x, mouse_position.y)) {
+		if (is_area_clicked(rect->position.x, rect->position.y, rect->scale.x, rect->scale.y, mouse_position.x, mouse_position.y)) {
 			rect->exit_activation = TRUE;
 		}
 	}
@@ -135,14 +135,14 @@ void rect_button(struct Button* rect, CP_Vector mouse_position, void (*func)(voi
 }
 
 
-void Main_Menu_Init(void)
+void menu_init(void)
 {
 	//get window size
 	menu_offset = 0;
 	window_size = CP_Vector_Set(CP_System_GetWindowWidth(), CP_System_GetWindowHeight());
-	exit_timer = 0;
+	g_exit_timer = 0;
 
-	alpha = 255;
+	g_alpha = 255;
 
 	//set position, width and height for start button
 	start_button.position = CP_Vector_Set(window_size.x / 6, window_size.y / 2);
@@ -161,21 +161,21 @@ void Main_Menu_Init(void)
 	exit_button.scale = CP_Vector_Set(window_size.x / 6, window_size.y / 8);
 	exit_button.lerp = 0;
 	exit_button.exit_activation = FALSE;
-	font_menu = CP_Font_Load("Assets/PixelAE_Regular.ttf");
+	g_font_menu = CP_Font_Load("Assets/PixelAE_Regular.ttf");
 
-	tile_init();
+	tilesheet_init();
 	background_menu_init();
 }
 
-void Main_Menu_Start() {
-	Main_Menu_Init();
-	init_audio();
-	play_music();
+void menu_start() {
+	menu_init();
+	audio_init();
+	music_play();
 }
 
-void Main_Menu_Update(void)
+void menu_update(void)
 {
-	mouse_position = CP_Vector_Set(CP_Input_GetMouseWorldX(), CP_Input_GetMouseWorldY());
+	g_mouse_position = CP_Vector_Set(CP_Input_GetMouseWorldX(), CP_Input_GetMouseWorldY());
 
 	//menu_offset -= CP_System_GetDt() * 10;
 
@@ -185,13 +185,13 @@ void Main_Menu_Update(void)
 
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 
-	draw_text(window_size.x / 4, window_size.y / 4, 200, "ZomBAT", &alpha);
+	draw_text(window_size.x / 4, window_size.y / 4, 200, "ZomBAT", &g_alpha);
 
-	rect_button(&start_button, mouse_position, nextState, "START", &alpha);
-	rect_button(&option_button, mouse_position, options_menu, "OPTION", &alpha);
-	rect_button(&exit_button, mouse_position, exit_menu, "EXIT", &alpha);
+	rect_button_draw(&start_button, g_mouse_position, menu_next_state, "START", &g_alpha);
+	rect_button_draw(&option_button, g_mouse_position, options_menu, "OPTION", &g_alpha);
+	rect_button_draw(&exit_button, g_mouse_position, menu_quit, "EXIT", &g_alpha);
 
-	audio_engine();
+	audio_update();
 
 	if(CP_Input_KeyDown(KEY_P)) {}
 }

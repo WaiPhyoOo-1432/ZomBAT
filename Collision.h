@@ -7,8 +7,8 @@
 #include "hb.h"
 #include <math.h>
 
-int checkEntityCollision(struct Entity* entity1, struct Entity* entity2);
-void checkHBCollision(struct hitbox* hib, struct Entity* victimBody, struct hurtbox* hub);
-int CollisionResolveCTC(struct Entity* entity1,struct Entity* entity2);
+int entity_collision_check(struct Entity* entity1, struct Entity* entity2);
+void HB_collision_check(struct HitBox* hib, struct Entity* victimBody, struct HurtBox* hub);
+int CTC_collision_resolve(struct Entity* entity1,struct Entity* entity2);
 
 #endif // !COLLISION_HEADER

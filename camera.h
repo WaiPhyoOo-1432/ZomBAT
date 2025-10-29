@@ -6,8 +6,8 @@
 #include "timer.h"
 
 
-extern CP_Vector offset;
-extern Timer shake_timer;
+extern CP_Vector g_offset;
+extern Timer g_shake_timer;
 
 
 void camera_init();

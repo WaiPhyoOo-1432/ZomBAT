@@ -1,37 +1,37 @@
-#include "Player.h"
+#include "player.h"
 #include "cprocessing.h"
 #include "camera.h"
 #include "audio.h"
 
-void initializePlayer(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd, float speedincrease,float drag,float maxHP) {
+void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd, float speedincrease,float drag,float maxHP) {
 	float diameter = 50.0f;
 	float padding = 0.0f;	//hurtbox padding for actual body
 	float playerVelocityClamp = 3.0f;
 
-	player->attackCD = 1.0f;
-	player->curattackCD = 0.0f;
-	player->invulTime = 2.0f;
-	player->canAttack = 1;
+	player->attack_CD = 1.0f;
+	player->curattack_CD = 0.0f;
+	player->invul_time = 2.0f;
+	player->can_attack = 1;
 
-	player->isAlive = 1;
-	initializeCircle(&player->PlayerBod,pos,diameter,maxSpd,speedincrease,drag,playerVelocityClamp);
+	player->is_alive = 1;
+	circle_initialize(&player->player_body,pos,diameter,maxSpd,speedincrease,drag,playerVelocityClamp);
 
-	player->hitbox = createHitbox();	//create hitbox not initialized yet
+	player->hitbox = hitbox_create();	//create hitbox not initialized yet
 
-	player->hurtbox = createHurtbox();	//create hurtbox not initialized yet
+	player->hurtbox = hurtbox_create();	//create hurtbox not initialized yet
 
 	switch (shape)	//initialize hurtbox based on shape
 	{
-		case circle:
+		case CIRCLE:
 		{
-			initializeCircleHurtbox(&player->hurtbox, player->PlayerBod.pos, player->PlayerBod.diameter - padding ,maxHP,player->invulTime);
+			circle_hurtbox_initialize(&player->hurtbox, player->player_body.pos, player->player_body.diameter - padding ,maxHP,player->invul_time);
 			break;
 		}
-		case rectangle:
+		case RECTANGLE:
 		{
-			float x = player->PlayerBod.area.x - padding;
-			float y = player->PlayerBod.area.y - padding;
-			initializeRectangleHurtbox(&player->hurtbox, player->PlayerBod.pos, CP_Vector_Set(x, y),maxHP, player->invulTime);
+			float x = player->player_body.area.x - padding;
+			float y = player->player_body.area.y - padding;
+			rectangle_hurtbox_initialize(&player->hurtbox, player->player_body.pos, CP_Vector_Set(x, y),maxHP, player->invul_time);
 			break;
 		}
 		default:
@@ -39,30 +39,30 @@ void initializePlayer(struct Player* player, enum EntityShape shape, CP_Vector p
 	}
 }
 
-void destroyPlayer(struct Player* player) {
-	player->invulTime = 0.0f;
-	player->attackCD = 0.0f;
-	player->curattackCD = 0.0f;
-	player->canAttack = 0;
-	destroyHurtbox(&player->hurtbox);
-	destroyEntity(&player->PlayerBod);
+void player_destroy(struct Player* player) {
+	player->invul_time = 0.0f;
+	player->attack_CD = 0.0f;
+	player->curattack_CD = 0.0f;
+	player->can_attack = 0;
+	hurtbox_destroy(&player->hurtbox);
+	entity_destroy(&player->player_body);
 }
 
-int updatePlayer(struct Player* player) {
+int player_update(struct Player* player) {
 
-	if (player->isAlive) {
-		if (!player->hurtbox.isActive) {
-			player->isAlive = 0;
-			destroyPlayer(player);
+	if (player->is_alive) {
+		if (!player->hurtbox.is_active) {
+			player->is_alive = 0;
+			player_destroy(player);
 		}
 
-		if (!player->canAttack) {
-			if (player->curattackCD >= player->attackCD) {
-				player->canAttack = 1;
-				player->curattackCD = 0.0f;
+		if (!player->can_attack) {
+			if (player->curattack_CD >= player->attack_CD) {
+				player->can_attack = 1;
+				player->curattack_CD = 0.0f;
 			}
 			else {
-				player->curattackCD += CP_System_GetDt();
+				player->curattack_CD += CP_System_GetDt();
 			}
 		}
 
@@ -75,85 +75,85 @@ int updatePlayer(struct Player* player) {
 
 		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
 		if (dx != 0 || dy != 0) {
-			if(player->PlayerBod.state != ATTACKING) {
-			player->PlayerBod.state = MOVING; //entity
+			if(player->player_body.state != ATTACKING) {
+			player->player_body.state = MOVING; //entity
 			}
-			move(&player->PlayerBod, direction);
+			move(&player->player_body, direction);
 		}
-		if (player->PlayerBod.state != ATTACKING && (dx == 0 && dy == 0)) player->PlayerBod.state = IDLE;
+		if (player->player_body.state != ATTACKING && (dx == 0 && dy == 0)) player->player_body.state = IDLE;
 
 		//update body
-		updateEntity(&player->PlayerBod);
+		entity_update(&player->player_body);
 		//update hurtbox
-		updateHurtbox(&player->hurtbox, player->PlayerBod.pos);
+		hurtbox_update(&player->hurtbox, player->player_body.pos);
 
 		//check attack
-		if (player->canAttack) {
+		if (player->can_attack) {
 			attack(player);
 		}
 		//after attack finishes
-		updateHitbox(&player->hitbox, &player->PlayerBod);
+		hitbox_update(&player->hitbox, &player->player_body);
 
-		return player->isAlive;
+		return player->is_alive;
 	}
 }
 
-void renderPlayer(struct Player* player){
-	if (player->isAlive) {
-		float playerX = player->PlayerBod.posOS.x;
-		float playerY = player->PlayerBod.posOS.y;
-		switch (player->PlayerBod.shapeType)
+void player_render(struct Player* player){
+	if (player->is_alive) {
+		float playerX = player->player_body.pos_on_screen.x;
+		float playerY = player->player_body.pos_on_screen.y;
+		switch (player->player_body.shapeType)
 		{
-		case circle:
+		case CIRCLE:
 		{
 			CP_Settings_Fill(CP_Color_CreateHex(white));
-			CP_Graphics_DrawCircle(playerX, playerY, player->PlayerBod.diameter);
+			CP_Graphics_DrawCircle(playerX, playerY, player->player_body.diameter);
 
 			//draw a line the indicate the direction to mouse from player
-			if (player->PlayerBod.state != ATTACKING) {
+			if (player->player_body.state != ATTACKING) {
 				float x = CP_Input_GetMouseX() - playerX;
 				float y = CP_Input_GetMouseY() - playerY;
 				CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(x, y));
-				float lineEndPointX = playerX + direction.x * player->PlayerBod.diameter * 0.5f;
-				float lineEndPointY = playerY + direction.y * player->PlayerBod.diameter * 0.5f;
+				float lineEndPointX = playerX + direction.x * player->player_body.diameter * 0.5f;
+				float lineEndPointY = playerY + direction.y * player->player_body.diameter * 0.5f;
 				CP_Settings_Fill(CP_Color_CreateHex(black));
 				CP_Graphics_DrawLine(playerX, playerY, lineEndPointX, lineEndPointY);
 			}
 
 			break;
 		}
-		case rectangle:
+		case RECTANGLE:
 		{
 			CP_Settings_Fill(CP_Color_CreateHex(white));
-			CP_Graphics_DrawRect(playerX, playerY, player->PlayerBod.area.x, player->PlayerBod.area.y);
+			CP_Graphics_DrawRect(playerX, playerY, player->player_body.area.x, player->player_body.area.y);
 			break;
 		}
 		default:
 			break;
 		}
 
-		if (player->hitbox.isActive) {
+		if (player->hitbox.is_active) {
 			CP_Settings_Fill(CP_Color_CreateHex(player->hitbox.color));
-			CP_Graphics_DrawRect(player->hitbox.body.posOS.x, player->hitbox.body.posOS.y, player->hitbox.body.area.x, player->hitbox.body.area.y);
+			CP_Graphics_DrawRect(player->hitbox.body.pos_on_screen.x, player->hitbox.body.pos_on_screen.y, player->hitbox.body.area.x, player->hitbox.body.area.y);
 		}
 	}
 }
 
 void attack(struct Player* player) {
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_1)) {
-		player->canAttack = 0;
-		light_attack(&player->hitbox, &player->PlayerBod);
+		player->can_attack = 0;
+		light_attack(&player->hitbox, &player->player_body);
 	}
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
-		player->canAttack = 0;
-		heavy_attack(&player->hitbox, &player->PlayerBod);
+		player->can_attack = 0;
+		heavy_attack(&player->hitbox, &player->player_body);
 	}
 }
-void heavy_attack(struct hitbox* AtkHitbox,struct Entity* attackerBod) {
+void heavy_attack(struct HitBox* AtkHitbox,struct Entity* attackerBod) {
 	attackerBod->state = ATTACKING;
-	initializeHitbox(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.5f, 0.3f, 0.2f,1000.0f);
+	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.5f, 0.3f, 0.2f,1000.0f);
 }
-void light_attack(struct hitbox* AtkHitbox, struct Entity* attackerBod) {
+void light_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod) {
 	attackerBod->state = ATTACKING;
-	initializeHitbox(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.3, 0.3f, 0.1f,500.0f);
+	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.3, 0.3f, 0.1f,500.0f);
 }

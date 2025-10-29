@@ -3,63 +3,63 @@
 #include "camera.h"
 #include "audio.h"
 
-struct hitbox createHitbox() {
-	struct hitbox newHitbox;
-	newHitbox.isActive = 0;
-	newHitbox.isStatic = 0;
-	newHitbox.attackRange = 20.0f;
+struct HitBox hitbox_create() {
+	struct HitBox newHitbox;
+	newHitbox.is_active = 0;
+	newHitbox.is_static = 0;
+	newHitbox.attack_range = 20.0f;
 	newHitbox.body.pos = CP_Vector_Zero();
 	newHitbox.body.area = CP_Vector_Zero();
-	newHitbox.startuptime = 0.0f;
-	newHitbox.activetime = 0.0f;
-	newHitbox.recoverytime = 0.0f;
-	newHitbox.totalTime = 0.0f;
-	newHitbox.currenttime = 0.0f;
-	newHitbox.attackerBodyPreviousPos = CP_Vector_Zero();
+	newHitbox.startup_time = 0.0f;
+	newHitbox.active_time = 0.0f;
+	newHitbox.recovery_time = 0.0f;
+	newHitbox.total_time = 0.0f;
+	newHitbox.current_time = 0.0f;
+	newHitbox.attacker_body_previous_pos = CP_Vector_Zero();
 	newHitbox.color = white;
 
 	return newHitbox;
 }
-void initializeHitbox(struct hitbox* targetHiB, struct Entity* attackerBod, CP_Vector area, float startuptime, float activetime, float recoverytime,float force) {
+void hitbox_initialize(struct HitBox* targetHiB, struct Entity* attackerBod, CP_Vector area, float startuptime, float activetime, float recoverytime,float force) {
 	
-	targetHiB->isStatic = 0;
+	targetHiB->is_static = 0;
 	targetHiB->force = force;
-	targetHiB->startuptime = startuptime;
-	targetHiB->activetime = activetime;
-	targetHiB->recoverytime = recoverytime;
-	targetHiB->totalTime = startuptime + activetime + recoverytime;
+	targetHiB->startup_time = startuptime;
+	targetHiB->active_time = activetime;
+	targetHiB->recovery_time = recoverytime;
+	targetHiB->total_time = startuptime + activetime + recoverytime;
 
 	//attach the hitbox to attackerbody //determine new position
 	float x = CP_Input_GetMouseX() - attackerBod->pos.x;
 	float y = CP_Input_GetMouseY() - attackerBod->pos.y;
 	CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(x, y));
 
-	float X = attackerBod->pos.x + direction.x * (attackerBod->diameter * 0.5f + targetHiB->attackRange);
-	float Y = attackerBod->pos.y + direction.y * (attackerBod->diameter * 0.5f + targetHiB->attackRange);
+	float X = attackerBod->pos.x + direction.x * (attackerBod->diameter * 0.5f + targetHiB->attack_range);
+	float Y = attackerBod->pos.y + direction.y * (attackerBod->diameter * 0.5f + targetHiB->attack_range);
 
 	targetHiB->body.pos = CP_Vector_Set(X,Y);
 	targetHiB->body.area = area;
-	targetHiB->body.shapeType = rectangle;
-	targetHiB->isActive = 1;
-	targetHiB->state = Startup;
+	targetHiB->body.shapeType = RECTANGLE;
+	targetHiB->is_active = 1;
+	targetHiB->state = STARTUP;
 
-	targetHiB->previousPos = CP_Vector_Set(X, Y);
-	targetHiB->attackerBodyPreviousPos = attackerBod->pos;
+	targetHiB->previous_pos = CP_Vector_Set(X, Y);
+	targetHiB->attacker_body_previous_pos = attackerBod->pos;
 }
 
-void initializeStaticHitbox(struct hitbox* targetHiB, struct Entity* attackerBod,float force) {
-	targetHiB->isStatic = 1;
-	targetHiB->state = Active;
+void static_hitbox_initialize(struct HitBox* targetHiB, struct Entity* attackerBod,float force) {
+	targetHiB->is_static = 1;
+	targetHiB->state = ACTIVE;
 	targetHiB->force = force;
 	targetHiB->body.pos = attackerBod->pos;
 	targetHiB->body.diameter = attackerBod->diameter - 10.0f;
-	targetHiB->body.shapeType = circle;
-	targetHiB->isActive = 1;
+	targetHiB->body.shapeType = CIRCLE;
+	targetHiB->is_active = 1;
 }
 
-void updateHitbox(struct hitbox* targetHiB, struct Entity* attackerBod) {
+void hitbox_update(struct HitBox* targetHiB, struct Entity* attackerBod) {
 	//if not static do this
-	if (targetHiB->isActive && !targetHiB->isStatic) {
+	if (targetHiB->is_active && !targetHiB->is_static) {
 
 		/*float newPosX = attackerBod->pos.x - targetHiB->attackerBodyPreviousPos.x;
 		float newPosY = attackerBod->pos.y - targetHiB->attackerBodyPreviousPos.y;
@@ -70,120 +70,120 @@ void updateHitbox(struct hitbox* targetHiB, struct Entity* attackerBod) {
 		targetHiB->attackerBodyPreviousPos = attackerBod->pos;*/
 
 		//attach the hitbox to attackerbody //determine new position
-		float x = CP_Input_GetMouseX() - attackerBod->posOS.x;
-		float y = CP_Input_GetMouseY() - attackerBod->posOS.y;
+		float x = CP_Input_GetMouseX() - attackerBod->pos_on_screen.x;
+		float y = CP_Input_GetMouseY() - attackerBod->pos_on_screen.y;
 		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(x, y));
-		float X = attackerBod->pos.x + direction.x * (attackerBod->diameter * 0.5f + targetHiB->attackRange);
-		float Y = attackerBod->pos.y + direction.y * (attackerBod->diameter * 0.5f + targetHiB->attackRange);
+		float X = attackerBod->pos.x + direction.x * (attackerBod->diameter * 0.5f + targetHiB->attack_range);
+		float Y = attackerBod->pos.y + direction.y * (attackerBod->diameter * 0.5f + targetHiB->attack_range);
 		targetHiB->body.pos = CP_Vector_Set(X, Y);
-		targetHiB->body.posOS = CP_Vector_Set(X + offset.x, Y + offset.y);
+		targetHiB->body.pos_on_screen = CP_Vector_Set(X + g_offset.x, Y + g_offset.y);
 
-		if (targetHiB->state == Startup && targetHiB->currenttime == 0) {
-			play_sound(0);
+		if (targetHiB->state == STARTUP && targetHiB->current_time == 0) {
+			sound_play(0);
 		}
 
-		else if (targetHiB->state == Startup && targetHiB->currenttime > targetHiB->startuptime) {
-			targetHiB->state = Active;
+		else if (targetHiB->state == STARTUP && targetHiB->current_time > targetHiB->startup_time) {
+			targetHiB->state = ACTIVE;
 		}
-		else if (targetHiB->state == Active && targetHiB->currenttime > targetHiB->startuptime + targetHiB->activetime) {
-			targetHiB->state = Recovery;
+		else if (targetHiB->state == ACTIVE && targetHiB->current_time > targetHiB->startup_time + targetHiB->active_time) {
+			targetHiB->state = RECOVERY;
 		}
 		else;
 
-		targetHiB->currenttime += CP_System_GetDt();
-		if (targetHiB->currenttime >= targetHiB->totalTime) { destroyHitbox(targetHiB,attackerBod); }
+		targetHiB->current_time += CP_System_GetDt();
+		if (targetHiB->current_time >= targetHiB->total_time) { hitbox_destroy(targetHiB,attackerBod); }
 	}
 	//If static do this
-	else if (targetHiB->isActive && targetHiB->isStatic) {
+	else if (targetHiB->is_active && targetHiB->is_static) {
 		targetHiB->body.pos = attackerBod->pos;
 	}
 
 	// change color based on state
-	if (targetHiB->state == Startup) {
+	if (targetHiB->state == STARTUP) {
 		targetHiB->color = yellow;
 	}
-	if (targetHiB->state == Active) {
+	if (targetHiB->state == ACTIVE) {
 		targetHiB->color = red;
 	}
-	if (targetHiB->state == Recovery) {
+	if (targetHiB->state == RECOVERY) {
 		targetHiB->color = blue;
 	}
 }
-void destroyHitbox(struct hitbox* targetHiB,struct Entity* attackBod) {
+void hitbox_destroy(struct HitBox* targetHiB,struct Entity* attackBod) {
 	targetHiB->force = 0.0f;
-	targetHiB->isActive = 0;
-	targetHiB->isStatic = 0;
+	targetHiB->is_active = 0;
+	targetHiB->is_static = 0;
 	targetHiB->body.pos = CP_Vector_Zero();
 	targetHiB->body.area = CP_Vector_Zero(); 
-	targetHiB->previousPos = CP_Vector_Zero();
-	targetHiB->attackerBodyPreviousPos = CP_Vector_Zero();
+	targetHiB->previous_pos = CP_Vector_Zero();
+	targetHiB->attacker_body_previous_pos = CP_Vector_Zero();
 	targetHiB->body.diameter = 0.0f;
-	targetHiB->startuptime = 0.0f;
-	targetHiB->activetime = 0.0f;
-	targetHiB->recoverytime = 0.0f;
-	targetHiB->totalTime = 0.0f;
-	targetHiB->currenttime = 0.0f;
+	targetHiB->startup_time = 0.0f;
+	targetHiB->active_time = 0.0f;
+	targetHiB->recovery_time = 0.0f;
+	targetHiB->total_time = 0.0f;
+	targetHiB->current_time = 0.0f;
 	targetHiB->color = white;
 	attackBod->state = IDLE;
 }
 
 //=====================================================
 
-struct hurtbox createHurtbox() {
-	struct hurtbox newHurtbox;
-	newHurtbox.isActive = 0;
-	newHurtbox.canBehit = 0;
+struct HurtBox hurtbox_create() {
+	struct HurtBox newHurtbox;
+	newHurtbox.is_active = 0;
+	newHurtbox.can_be_hit = 0;
 	newHurtbox.body.pos = CP_Vector_Zero();
 	newHurtbox.body.area = CP_Vector_Zero();
 	newHurtbox.body.diameter = 0.0f;
 	newHurtbox.state = UNINITIALIZED;
 	newHurtbox.invul_time = 0.0f;
-	newHurtbox.timeSinceHit = 0.0f;
+	newHurtbox.time_since_hit = 0.0f;
 	newHurtbox.color = white;
 
 	return newHurtbox;
 }
-void initializeCircleHurtbox(struct hurtbox* targetHuB, CP_Vector pos, float diameter,float maxHP,float invulTime) {
-	targetHuB->isActive = 1;
+void circle_hurtbox_initialize(struct HurtBox* targetHuB, CP_Vector pos, float diameter,float maxHP,float invulTime) {
+	targetHuB->is_active = 1;
 
-	targetHuB->inimaxHP = maxHP;
+	targetHuB->initial_maxHP = maxHP;
 	targetHuB->maxHP = maxHP;
 	targetHuB->curHP = maxHP;
 
 	targetHuB->body.pos = pos;
 	targetHuB->body.diameter = diameter;
-	targetHuB->body.shapeType = circle;
-	targetHuB->canBehit = 1;
+	targetHuB->body.shapeType = CIRCLE;
+	targetHuB->can_be_hit = 1;
 	targetHuB->state = HUB_IDLE;
 	targetHuB->invul_time = invulTime;
-	targetHuB->timeSinceHit = 0.0f;
+	targetHuB->time_since_hit = 0.0f;
 }
-void initializeRectangleHurtbox(struct hurtbox* targetHuB, CP_Vector pos, CP_Vector area, float maxHP, float invulTime) {
-	targetHuB->isActive = 1;
+void rectangle_hurtbox_initialize(struct HurtBox* targetHuB, CP_Vector pos, CP_Vector area, float maxHP, float invulTime) {
+	targetHuB->is_active = 1;
 
-	targetHuB->inimaxHP = maxHP;
+	targetHuB->initial_maxHP = maxHP;
 	targetHuB->maxHP = maxHP;
 	targetHuB->curHP = maxHP;
 
 	targetHuB->body.pos = pos;
 	targetHuB->body.area = area;
-	targetHuB->body.shapeType = rectangle;
-	targetHuB->canBehit = 1;
+	targetHuB->body.shapeType = RECTANGLE;
+	targetHuB->can_be_hit = 1;
 	targetHuB->state = HUB_IDLE;
 	targetHuB->invul_time = invulTime;
-	targetHuB->timeSinceHit = 0.0f;
+	targetHuB->time_since_hit = 0.0f;
 }
-void updateHurtbox(struct hurtbox* targetHuB, CP_Vector newPos) {
+void hurtbox_update(struct HurtBox* targetHuB, CP_Vector newPos) {
 	targetHuB->body.pos = newPos;
-	targetHuB->body.posOS.x = newPos.x + offset.x;
-	targetHuB->body.posOS.y = newPos.y + offset.y;
+	targetHuB->body.pos_on_screen.x = newPos.x + g_offset.x;
+	targetHuB->body.pos_on_screen.y = newPos.y + g_offset.y;
 	
 
-	if (targetHuB->isActive && targetHuB->state == INVULNERABLE) {
-		targetHuB->timeSinceHit += CP_System_GetDt();
-		if (targetHuB->timeSinceHit >= targetHuB->invul_time) {
-			targetHuB->canBehit = 1;
-			targetHuB->timeSinceHit = 0.0f;
+	if (targetHuB->is_active && targetHuB->state == INVULNERABLE) {
+		targetHuB->time_since_hit += CP_System_GetDt();
+		if (targetHuB->time_since_hit >= targetHuB->invul_time) {
+			targetHuB->can_be_hit = 1;
+			targetHuB->time_since_hit = 0.0f;
 			targetHuB->state = HUB_IDLE;
 		}
 	}
@@ -195,12 +195,12 @@ void updateHurtbox(struct hurtbox* targetHuB, CP_Vector newPos) {
 		targetHuB->color = green;
 	}
 }
-void isHitHUB(struct hurtbox* targetHuB,struct Entity* victimBody,struct hitbox* attack) {
-	if (targetHuB->isActive) {
+void is_Hit_HUB(struct HurtBox* targetHuB,struct Entity* victimBody,struct HitBox* attack) {
+	if (targetHuB->is_active) {
 		if (targetHuB->state == HUB_IDLE) {
 			targetHuB->state = INVULNERABLE;
-			targetHuB->canBehit = 0;
-			targetHuB->timeSinceHit = 0.0f;
+			targetHuB->can_be_hit = 0;
+			targetHuB->time_since_hit = 0.0f;
 			--targetHuB->curHP;
 
 			float forceX = (victimBody->pos.x - attack->body.pos.x);
@@ -209,31 +209,31 @@ void isHitHUB(struct hurtbox* targetHuB,struct Entity* victimBody,struct hitbox*
 			CP_Vector acceleratedForce = CP_Vector_Set(forceDirection.x * attack->force,forceDirection.y * attack->force);
 
 			//apply force and add launched time;
-			if (!victimBody->isStatic) {
+			if (!victimBody->is_static) {
 				victimBody->acceleration = acceleratedForce;
 				victimBody->state = LAUNCHED;
-				victimBody->launchedTime = 0.001f;
+				victimBody->launched_time = 0.001f;
 			}
 			
 		}
-		play_sound(1);
-		timer_reset(&shake_timer);
-		if (targetHuB->curHP <= 0) destroyHurtbox(targetHuB);
+		sound_play(1);
+		timer_reset(&g_shake_timer);
+		if (targetHuB->curHP <= 0) hurtbox_destroy(targetHuB);
 	}
 }
-void destroyHurtbox(struct hurtbox* targetHuB) {
+void hurtbox_destroy(struct HurtBox* targetHuB) {
 
-	targetHuB->inimaxHP = 0.0f;
+	targetHuB->initial_maxHP = 0.0f;
 	targetHuB->maxHP = 0.0f;
 	targetHuB->curHP = 0.0f;
 
-	targetHuB->isActive = 0;
+	targetHuB->is_active = 0;
 	targetHuB->body.pos = CP_Vector_Zero();
 	targetHuB->body.area = CP_Vector_Zero();
 	targetHuB->body.diameter = 0.0f;
 	targetHuB->state = UNINITIALIZED;
 	targetHuB->invul_time = 0.0f;
-	targetHuB->canBehit = 0;
-	targetHuB->timeSinceHit = 0.0f;
+	targetHuB->can_be_hit = 0;
+	targetHuB->time_since_hit = 0.0f;
 	targetHuB->color = white;
 }

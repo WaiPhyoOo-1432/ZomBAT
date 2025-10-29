@@ -16,13 +16,15 @@ typedef struct AudioSetting {
 	struct SoundSetting music;
 }AudioSetting;
 
-extern AudioSetting au;
+extern AudioSetting g_au;
 
-void play_music();
-void play_sound(int index);
-void init_audio();
-void exit_music();
-void free_audio();
-void audio_engine();
+void sound_play(int index);
+
+void music_exit();
+void music_play();
+
+void audio_init();
+void audio_update();
+void audio_free();
 
 #endif // !AUDIO_HEADER

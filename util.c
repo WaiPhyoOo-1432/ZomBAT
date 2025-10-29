@@ -1,11 +1,11 @@
 #include "util.h"
 #include "cprocessing.h"
 
-float absolute(float num) {
+float absolute_return(float num) {
 	return (num < 0) ? -num : num;
 }
 
-int intersectPointToCircle(float pointX, float pointY, float circleX, float circleY, float diameter) {
+int point2circle_intersect(float pointX, float pointY, float circleX, float circleY, float diameter) {
 	float radius = diameter * 0.5f;
 	float dx = pointX - circleX;
 	float dy = pointY - circleY;
@@ -20,7 +20,7 @@ int intersectPointToCircle(float pointX, float pointY, float circleX, float circ
 	}
 }
 
-int interSectRectToRect(float r1X, float r1Y, float r1W, float r1H, float r2X, float r2Y, float r2W, float r2H) {
+int rect2rect_intersect(float r1X, float r1Y, float r1W, float r1H, float r2X, float r2Y, float r2W, float r2H) {
 	float r1_minX = r1X - r1W * 0.5f;
 	float r1_maxX = r1X + r1W * 0.5f;
 	float r1_minY = r1Y - r1H * 0.5f;
@@ -39,7 +39,7 @@ int interSectRectToRect(float r1X, float r1Y, float r1W, float r1H, float r2X, f
 	else return 0;
 }
 
-int interSectCircleToCircle(float c1X, float c1Y, float c1D, float c2X, float c2Y, float c2D) {
+int circle2circle_intersect(float c1X, float c1Y, float c1D, float c2X, float c2Y, float c2D) {
 	float r1 = c1D * 0.5f;
 	float r2 = c2D * 0.5f;
 	float radii = r1 + r2;
@@ -52,7 +52,7 @@ int interSectCircleToCircle(float c1X, float c1Y, float c1D, float c2X, float c2
 	else return 0;
 }
 
-int interSectRectToCircle(float rX, float rY, float rW, float rH, float cX, float cY, float cD) {
+int rect2circle_intersect(float rX, float rY, float rW, float rH, float cX, float cY, float cD) {
 	float minX = rX - rW * 0.5f;
 	float maxX = rX + rW * 0.5f;
 
@@ -63,18 +63,18 @@ int interSectRectToCircle(float rX, float rY, float rW, float rH, float cX, floa
 	float nearestY = CP_Math_ClampFloat(cY, minY, maxY);
 
 	//if nearest point intersect with circle then it is intersecting.
-	if (intersectPointToCircle(nearestX, nearestY, cX, cY, cD)) return 1;
+	if (point2circle_intersect(nearestX, nearestY, cX, cY, cD)) return 1;
 	else return 0;
 }
 
-int IsAreaClicked(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y)
+int is_area_clicked(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y)
 {
 	return ((click_x >= area_center_x - area_width / 2 && click_x <= area_center_x + area_width / 2) &&
 		(click_y >= area_center_y - area_height / 2 && click_y <= area_center_y + area_height / 2))
 		? 1 : 0;
 }
 
-int isSliderClicked(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y) {
+int is_slider_clicked(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y) {
 	if (click_x <= right_x && click_x >= left_x && click_y <= right_y && click_y >= left_y) {
 		return 1;
 	}
@@ -83,7 +83,7 @@ int isSliderClicked(float left_x, float left_y, float right_x, float right_y, fl
 	}
 }
 
-float SliderDragReturn(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y)
+float sliderDrag_return(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y)
 {
 		return (click_x - left_x) / (right_x - left_x);
 }
