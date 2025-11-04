@@ -21,6 +21,6 @@ int grid_find_i(float start_pos_y, int max_i, float grid_height, float point_y);
 int grid_find_j(float start_pos_x, int max_j ,float grid_width, float point_x);
 int on_grid(float grid_center_x, float grid_center_y, float grid_start_x, float grid_start_y, float grid_width, float grid_height, float point_x, float point_y);
 
-void transform();
+void transform_2D(CP_Vector transform_row1,CP_Vector transform_row2,CP_Vector input);
 
 #endif // !UTIL_HEADER
