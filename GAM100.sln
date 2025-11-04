@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.7.34202.233
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Image_Manipulation", "Imgae_Manipulation.vcxproj", "{9303D40C-06CB-4BD1-AB0F-BB34978BE725}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "GAM100", "GAM100.vcxproj", "{9303D40C-06CB-4BD1-AB0F-BB34978BE725}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
