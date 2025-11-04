@@ -10,5 +10,11 @@
 #define blue 0x0000FFFF
 #define white 0xFFFFFFFF
 #define black 0x000000FF
+#define grey 0x808080FF
+
+#define GRID_WIDTH 64
+#define GRID_HEIGHT 64
+#define MAXGRID_I 64
+#define MAXGRID_J 64
 
 #endif // !GLOBAL_HEADER

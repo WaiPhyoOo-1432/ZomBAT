@@ -16,4 +16,11 @@ int rect2circle_intersect(float rX, float rY, float rW, float rH, float cX, floa
 int is_area_clicked(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y);
 int is_slider_clicked(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y);
 float sliderDrag_return(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y);
+
+int grid_find_i(float start_pos_y, int max_i, float grid_height, float point_y);
+int grid_find_j(float start_pos_x, int max_j ,float grid_width, float point_x);
+int on_grid(float grid_center_x, float grid_center_y, float grid_start_x, float grid_start_y, float grid_width, float grid_height, float point_x, float point_y);
+
+void transform();
+
 #endif // !UTIL_HEADER

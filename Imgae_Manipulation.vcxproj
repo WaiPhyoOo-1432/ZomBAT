@@ -13,34 +13,40 @@
   <ItemGroup>
     <ClInclude Include="audio.h" />
     <ClInclude Include="camera.h" />
-    <ClInclude Include="collision.h" />
-    <ClInclude Include="enemy.h" />
-    <ClInclude Include="entity.h" />
-    <ClInclude Include="global.h" />
+    <ClInclude Include="Collision.h" />
+    <ClInclude Include="Enemy.h" />
+    <ClInclude Include="Entity.h" />
+    <ClInclude Include="Global.h" />
     <ClInclude Include="hb.h" />
+    <ClInclude Include="level_editor.h" />
     <ClInclude Include="menu.h" />
     <ClInclude Include="options.h" />
-    <ClInclude Include="player.h" />
+    <ClInclude Include="Player.h" />
+    <ClInclude Include="scale.h" />
     <ClInclude Include="tilemap.h" />
+    <ClInclude Include="tilepiece.h" />
     <ClInclude Include="timer.h" />
     <ClInclude Include="util.h" />
-    <ClInclude Include="world.h" />
+    <ClInclude Include="World.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="audio.c" />
     <ClCompile Include="camera.c" />
     <ClCompile Include="collision.c" />
-    <ClCompile Include="enemy.c" />
-    <ClCompile Include="entity.c" />
+    <ClCompile Include="Enemy.c" />
+    <ClCompile Include="Entity.c" />
     <ClCompile Include="hb.c" />
+    <ClCompile Include="level_editor.c" />
     <ClCompile Include="main.c" />
     <ClCompile Include="menu.c" />
     <ClCompile Include="options.c" />
     <ClCompile Include="Player.c" />
+    <ClCompile Include="scale.c" />
+    <ClCompile Include="tilepiece.c" />
     <ClCompile Include="tilemap.c" />
     <ClCompile Include="timer.c" />
     <ClCompile Include="util.c" />
-    <ClCompile Include="world.c" />
+    <ClCompile Include="World.c" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>

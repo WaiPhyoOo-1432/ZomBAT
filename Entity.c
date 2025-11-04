@@ -86,6 +86,7 @@ void entity_destroy(struct Entity* targetEntity) {
 	targetEntity->velocity_clamp = 0.0f;
 	//CP_Vector
 	targetEntity->pos = CP_Vector_Zero();
+	targetEntity->area = CP_Vector_Zero();
 	targetEntity->pos_on_screen = CP_Vector_Zero();
 	targetEntity->velocity = CP_Vector_Zero();
 	targetEntity->acceleration = CP_Vector_Zero();

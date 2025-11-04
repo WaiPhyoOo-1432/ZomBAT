@@ -87,3 +87,12 @@ float sliderDrag_return(float left_x, float left_y, float right_x, float right_y
 {
 		return (click_x - left_x) / (right_x - left_x);
 }
+int grid_find_i(float start_pos_y, int max_i, float grid_height, float point_y) {
+	return CP_Math_ClampInt((int)((point_y - start_pos_y) / grid_height),0,max_i - 1);
+}
+int grid_find_j(float start_pos_x, int max_j, float grid_width, float point_x) {
+	return CP_Math_ClampInt((int)((point_x - start_pos_x) / grid_width),0,max_j - 1);
+}
+int on_grid(float grid_center_x, float grid_center_y, float grid_start_x, float grid_start_y, float grid_width, float grid_height , float point_x, float point_y) {
+	return is_area_clicked(grid_center_x + grid_start_x, grid_center_y + grid_start_y, grid_width, grid_height, point_x, point_y);
+}

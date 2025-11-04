@@ -1,7 +1,14 @@
 #pragma once
 #ifndef LEVEL_EDITOR_HEADER
+#define LEVEL_EDITOR_HEADER
 
+#include "cprocessing.h"
 
+typedef struct Grid {
+	CP_Vector pos;
+	float width, height;
+	float total_width,total_height;
+};
 
 void level_editor_init();
 void level_editor_update();
