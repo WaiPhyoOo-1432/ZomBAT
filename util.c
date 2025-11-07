@@ -1,5 +1,9 @@
 #include "util.h"
 #include "cprocessing.h"
+#include "Entity.h"
+#include "timer.h"
+#include <stdio.h>
+#include <stdlib.h>
 
 float absolute_return(float num) {
 	return (num < 0) ? -num : num;
@@ -11,13 +15,8 @@ int point2circle_intersect(float pointX, float pointY, float circleX, float circ
 	float dy = pointY - circleY;
 	float distanceSquared = (dx*dx+dy*dy);
 
-	if (distanceSquared < radius * radius)
-	{
-		return 1;
-	}
-	else {
-		return 0; 
-	}
+	if (distanceSquared < radius * radius) return 1;
+	else return 0;
 }
 
 int rect2rect_intersect(float r1X, float r1Y, float r1W, float r1H, float r2X, float r2Y, float r2W, float r2H) {
@@ -95,4 +94,41 @@ int grid_find_j(float start_pos_x, int max_j, float grid_width, float point_x) {
 }
 int on_grid(float grid_center_x, float grid_center_y, float grid_start_x, float grid_start_y, float grid_width, float grid_height , float point_x, float point_y) {
 	return is_area_clicked(grid_center_x + grid_start_x, grid_center_y + grid_start_y, grid_width, grid_height, point_x, point_y);
+}
+
+int load_level(char const* level_name, struct Entity* collidables, int collisionLayer[][MAXGRID_J],int grid_with_collision[]) {
+	char level_path[50];
+	sprintf_s(level_path, 50, "Levels/%s.txt", level_name);
+	FILE* level_data_file;
+	fopen_s(&level_data_file, level_path, "r");
+	if (level_data_file == NULL) { return -1; }
+
+	int counter = 0;
+
+	char current_line[17];
+	while (fgets(current_line,sizeof(current_line),level_data_file)) {
+		//checks if the label is substring of the current line read from file
+		if (strstr(current_line,"Collision_Layer")) {
+			for (int i = 0; i < MAXGRID_I; ++i) {
+				for (int j = 0; j < MAXGRID_J; ++j) {
+					int value;
+					fscanf_s(level_data_file, "%d,", &value);
+					collisionLayer[i][j] = value;
+					if (value != 0) {
+						grid_with_collision[counter] = i * MAXGRID_I + j;
+						counter++;
+					}
+				}
+			}
+		}
+		if (strstr(current_line, "Collidables")) {
+			for (int i = 0; i < (MAXGRID_I * MAXGRID_J * 2); ++i) {
+				int a;
+				float x, y, w, h;
+				fscanf_s(level_data_file,"%d-%f-%f-%f-%f",&a,&x,&y,&w,&h);
+				static_RectangleEntity_initialize(&collidables[i], CP_Vector_Set(x, y), CP_Vector_Set(w, h));
+			}
+		}
+	}
+	return counter;
 }

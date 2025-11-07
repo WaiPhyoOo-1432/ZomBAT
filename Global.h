@@ -12,9 +12,9 @@
 #define black 0x000000FF
 #define grey 0x808080FF
 
-#define GRID_WIDTH 64
-#define GRID_HEIGHT 64
-#define MAXGRID_I 64
-#define MAXGRID_J 64
+#define GRID_WIDTH 60
+#define GRID_HEIGHT 60
+#define MAXGRID_I 30
+#define MAXGRID_J 30
 
 #endif // !GLOBAL_HEADER
