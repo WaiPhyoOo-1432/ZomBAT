@@ -1,6 +1,6 @@
 #include "cprocessing.h"
 
-
-void world_init(char const* level_name);
+extern struct Player g_pl1;
+void world_init();
 void world_update();
 void world_exit();

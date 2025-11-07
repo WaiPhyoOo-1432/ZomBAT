@@ -2,6 +2,9 @@
 #include "cprocessing.h"
 #include "camera.h"
 #include <math.h>
+#include "world.h"
+#include "tilemap.h"
+#include "player.h"
 
 //Collision (Zejin)
 int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radius2)
@@ -160,6 +163,18 @@ void enemy_render(struct Enemy* enemy) {
 		{
 			CP_Settings_Fill(CP_Color_CreateHex(blue));
 			CP_Graphics_DrawCircle(enemyX, enemyY, enemy->body.diameter);
+
+			CP_Random_Seed(1);
+
+			float pX = CP_Random_RangeFloat(0, 1920) + g_offset.x;
+			float pY = CP_Random_RangeFloat(0, 1080) + g_offset.y;
+
+			if (enemy->alerted == 1) {
+				pX = g_pl1.player_body.pos_on_screen.x;
+				pY = g_pl1.player_body.pos_on_screen.y;
+			}
+
+			sprite_draw(g_zombie, enemyX, enemyY, 0, 0, 1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, pX, pY));
 			break;
 		}
 		case RECTANGLE:

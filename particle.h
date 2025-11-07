@@ -1,0 +1,46 @@
+#include "cprocessing.h"
+#include "timer.h"
+
+enum ParticleState { PARTICLE_DEAD, PARTICLE_IDLE, PARTICLE_FLOATING, PARTICLE_FALLING, PARTICLE_OUTWARD };
+
+typedef struct Particle {
+	//the shape of the particles
+	CP_Vector position;
+	CP_Vector scale;
+	CP_Image* sprite;
+	int size;
+
+	//movement
+	CP_Vector velocity;
+	float lerp;
+
+	//state
+	Timer alive_timer;
+	enum ParticleState state;
+	int alpha;
+
+}Particle;
+
+typedef struct ParticleSystem {
+	//bounding box
+	CP_Vector position;
+	CP_Vector scale;
+
+
+	//spawn interval
+	Timer timer;
+
+	//particles manager
+	int particle_counts;
+	Particle* particles_array;
+	enum ParticleState state;
+
+
+
+}ParticleSystem;
+
+ParticleSystem particleSystem_initialized(float position_x, float position_y, float width, float height, enum ParticleState STATE, int particle_counts, float p_width, float p_height, float scale, float alive_time, float interval);
+void particleSystem_spawn(ParticleSystem* ps, int amount);
+void particleSystem_update(ParticleSystem* ps);
+void particleSystem_render(ParticleSystem* ps, int offset_x, int offset_y);
+void particleSystem_free(ParticleSystem* ps);

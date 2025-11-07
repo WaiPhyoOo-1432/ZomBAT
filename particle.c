@@ -1,0 +1,238 @@
+#include "cprocessing.h"
+#include "entity.h"
+#include "anim.h"
+#include "particle.h"
+#include "camera.h"
+#include "stdlib.h"
+#include "math.h"
+#include "tilemap.h"
+
+
+
+//cubic bezier function with 4 choking points to control velocity curve.
+CP_Vector cubic_bezier(float t, CP_Vector p0, CP_Vector p1, CP_Vector p2, CP_Vector p3) {
+	CP_Vector vector;
+
+	vector.x = powf(1 - t, 3) * p0.x + (3 * powf(1 - t, 2) * t * p1.x) + (3 * (1 - t) * powf(t, 2) * p2.x) + (powf(t, 3) * p3.x);
+	vector.y = powf(1 - t, 3) * p0.y + (3 * powf(1 - t, 2) * t * p1.y) + (3 * (1 - t) * powf(t, 2) * p2.y) + (powf(t, 3) * p3.y);
+
+	return vector;
+}
+
+//initialize each individual particles
+Particle static particle_init(float position_x, float position_y, float width, float height, float alive_time, enum ParticleState STATE, int size){
+	Particle pp;
+	pp.position.x = position_x;
+	pp.position.y = position_y;
+	pp.scale.x = width;
+	pp.scale.y = height;
+	pp.size = size;
+
+	pp.velocity.x = 0;
+	pp.velocity.y = 0;
+
+	pp.alive_timer = timer_init(CP_Random_RangeFloat(0, alive_time), alive_time);
+	pp.alpha = 255;
+	pp.state = STATE;
+
+	pp.sprite = &g_fx_circle;
+
+	return pp;
+}
+
+void static particle_update(Particle* pp) {
+	
+	timer_update(&pp->alive_timer);
+	//update lerp
+	pp->lerp = pp->alive_timer.current_time / (pp->alive_timer.max_time / 2) > 1 
+		? pp->alive_timer.current_time / pp->alive_timer.max_time 
+		: (pp->alive_timer.max_time - pp->alive_timer.current_time) / pp->alive_timer.max_time;
+
+	CP_Vector p1;
+	CP_Vector p2;
+	CP_Vector p3;
+	float dt = CP_System_GetDt();
+
+	
+	switch (pp->state) {
+	case PARTICLE_DEAD:
+		break;
+	case PARTICLE_IDLE:
+		break;
+			
+	case PARTICLE_FALLING:
+		pp->position.y += dt * 10;
+		pp->position.x += dt * 5;
+
+		break;
+	case PARTICLE_FLOATING:
+
+		//test cubic bezier pls tuan 
+		p1 = CP_Vector_Set(pp->position.x - 5, pp->position.y + 5);
+		p2 = CP_Vector_Set(pp->position.x + 5, pp->position.y - 5);
+		p3 = CP_Vector_Set(pp->position.x, pp->position.y - 10);
+
+		pp->position = cubic_bezier(pp->lerp, pp->position, p1, p2, p3);
+
+		break;
+	case PARTICLE_OUTWARD:
+		pp->position.y += pp->velocity.x;
+		pp->position.x += pp->velocity.y;
+
+		pp->velocity.x = pp->velocity.x > 0 ? pp->velocity.x - dt * 2 : pp->velocity.x < 0 ? pp->velocity.x + dt * 2 : 0;
+		pp->velocity.y = pp->velocity.y > 0 ? pp->velocity.y - dt * 2 : pp->velocity.y < 0 ? pp->velocity.y + dt * 2 : 0;
+		break;
+	}
+}
+
+//render individual particles
+void static particle_render_circle(Particle* pp, CP_Color color, int offset_x, int offset_y) {
+	float lerp_size = CP_Math_LerpFloat(pp->size / 2, pp->size * 2, pp->lerp);
+	CP_Settings_Stroke(color);
+	CP_Settings_StrokeWeight(lerp_size);
+	CP_Settings_RectMode(CP_POSITION_CENTER);
+	CP_Settings_Fill(CP_Color_Create(0,0,0,0));
+	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x * lerp_size, pp->scale.y * lerp_size, 0, 100);
+}
+
+void static particle_render_static(Particle* pp, CP_Color color, int offset_x, int offset_y) {
+	float lerp_size = CP_Math_LerpFloat(pp->size / 2, pp->size * 2, pp->lerp);
+	CP_Settings_NoStroke();
+	CP_Settings_RectMode(CP_POSITION_CENTER);
+	CP_Settings_Fill(color);
+	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x * lerp_size, pp->scale.y * lerp_size, 0, 100);
+}
+
+
+void static particle_sprite_render(Particle* pp, int offset_x, int offset_y) {
+	float lerp_size = CP_Math_LerpFloat(pp->size /2, pp->size * 4, pp->lerp);
+	CP_Image_DrawAdvanced(*pp->sprite, pp->position.x, pp->position.y, pp->scale.x * lerp_size, pp->scale.y * lerp_size, pp->alpha, 0);
+}
+
+
+//intialize the system that will keep track all of the particles spawn
+ParticleSystem particleSystem_initialized(float position_x, float position_y, float width, float height, enum ParticleState STATE, int particle_counts, float p_width, float p_height, float scale, float alive_time, float interval) {
+	ParticleSystem ps;
+	ps.position.x = position_x;
+	ps.position.y = position_y;
+	ps.scale.x = width;
+	ps.scale.y = height;
+	ps.state = STATE;
+	ps.timer = timer_init(interval, interval);
+
+	ps.particles_array = malloc(particle_counts * sizeof(Particle));
+
+	if (ps.particles_array == NULL) {
+		ps.particle_counts = 0;
+		return ps;
+	}
+
+	ps.particle_counts = particle_counts;
+	//generate all particles in DEAD state
+	for (int i = 0; i < ps.particle_counts; i++) {
+		float pX = CP_Random_RangeFloat(position_x, width);
+		float pY = CP_Random_RangeFloat(position_y, height);
+
+		float s = CP_Random_RangeFloat(1, scale);
+		float random_time = CP_Random_RangeFloat(alive_time * 0.5, alive_time);
+
+		ps.particles_array[i] = particle_init(pX, pY, p_width, p_height, random_time, PARTICLE_DEAD, s);
+	}
+
+
+	return ps;
+}
+
+//spawn particles by switch them to different state and reset the alive timer
+void particleSystem_spawn(ParticleSystem* ps, int amount) {
+
+	float x;
+	float y;
+	x = CP_Input_GetMouseX();
+	y = CP_Input_GetMouseY();
+
+	for (int i = 0; i < amount && i < ps->particle_counts; i++) {
+		if (ps->particles_array[i].state == PARTICLE_DEAD) {
+			//spawn them back alive
+			if (CP_Random_GetBool() == TRUE) {
+				ps->particles_array[i].state = ps->state;
+				ps->particles_array[i].position.x = CP_Random_RangeFloat(ps->position.x, ps->scale.x);
+				ps->particles_array[i].position.y = CP_Random_RangeFloat(ps->position.y, ps->scale.y);
+				timer_reset(&ps->particles_array[i].alive_timer);
+			}
+		}
+
+		switch (ps->particles_array[i].state) {
+			case PARTICLE_IDLE:
+				break;
+			case PARTICLE_FALLING:
+				break;
+			case PARTICLE_FLOATING:
+				break;
+			case PARTICLE_OUTWARD:
+			{
+
+				if (ps->particles_array[i].position.x >= (x - 100) && ps->particles_array[i].position.x <= (x + 100) &&
+					ps->particles_array[i].position.y >= (y - 100) && ps->particles_array[i].position.y <= (y + 100)) 
+				{
+					ps->particles_array[i].velocity.x = CP_Math_ClampFloat(x - ps->particles_array[i].position.x, -1 , 1);
+					ps->particles_array[i].velocity.y = CP_Math_ClampFloat(y - ps->particles_array[i].position.y, -1 , 1);
+				}
+				break;
+			}
+		}
+	}
+		timer_reset(&ps->timer);
+}
+
+//update particle physics
+void particleSystem_update(ParticleSystem* ps) {
+	for (int i = 0; i < ps->particle_counts; i++) {
+
+		if (ps->particles_array[i].alive_timer.current_time >= ps->particles_array[i].alive_timer.max_time) {
+			ps->particles_array[i].state = PARTICLE_DEAD;
+			}
+
+		if(ps->particles_array[i].state != PARTICLE_DEAD) {
+			particle_update(&ps->particles_array[i]);
+
+			float lerp = (ps->particles_array[i].alive_timer.current_time / (ps->particles_array[i].alive_timer.max_time / 2)) >= 1 
+				? (ps->particles_array[i].alive_timer.max_time - ps->particles_array[i].alive_timer.current_time) / (ps->particles_array[i].alive_timer.max_time)
+			: ps->particles_array[i].alive_timer.current_time / (ps->particles_array[i].alive_timer.max_time);
+
+			ps->particles_array[i].alpha = CP_Math_LerpInt(0, 255, lerp);
+		}
+	}
+}
+
+
+//render out the particles system
+void particleSystem_render(ParticleSystem* ps, int offset_x, int offset_y) {
+	for (int i = 0; i < ps->particle_counts; i++) {
+	//CP_Settings_RectMode(CP_POSITION_CORNER);
+	//CP_Graphics_DrawRect(ps->position.x, ps->position.y, ps->scale.x, ps->scale.y);
+		switch (ps->particles_array[i].state) {
+			case PARTICLE_DEAD:
+				//particle_render(&ps->particles_array[i], CP_Color_Create(255, 182, 192, ps->particles_array[i].alpha), offset_x, offset_y);
+				break;
+			case PARTICLE_IDLE:
+				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 255, 255, ps->particles_array[i].alpha), 0, 0);
+				break;
+			case PARTICLE_FALLING:
+				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 255, 255, ps->particles_array[i].alpha), offset_x, offset_y);
+				break;
+			case PARTICLE_FLOATING:
+
+				particle_render_circle(&ps->particles_array[i], CP_Color_Create(255, 255, 255, ps->particles_array[i].alpha), 0, 200);
+				break;
+			case PARTICLE_OUTWARD:
+				particle_sprite_render(&ps->particles_array[i], offset_x, offset_y);
+				break;
+
+		}
+	}
+}
+
+void particleSystem_free(ParticleSystem* ps) {
+	free(ps->particles_array);
+}

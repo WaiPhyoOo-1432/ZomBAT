@@ -2,6 +2,7 @@
 #include "cprocessing.h"
 #include "camera.h"
 #include "audio.h"
+#include "tilemap.h"
 
 void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd, float speedincrease,float drag,float maxHP) {
 	float diameter = 50.0f;
@@ -110,15 +111,27 @@ void player_render(struct Player* player){
 			CP_Graphics_DrawCircle(playerX, playerY, player->player_body.diameter);
 
 			//draw a line the indicate the direction to mouse from player
-			if (player->player_body.state != ATTACKING) {
-				float x = CP_Input_GetMouseX() - playerX;
-				float y = CP_Input_GetMouseY() - playerY;
-				CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(x, y));
-				float lineEndPointX = playerX + direction.x * player->player_body.diameter * 0.5f;
-				float lineEndPointY = playerY + direction.y * player->player_body.diameter * 0.5f;
-				CP_Settings_Fill(CP_Color_CreateHex(black));
-				CP_Graphics_DrawLine(playerX, playerY, lineEndPointX, lineEndPointY);
-			}
+			CP_Settings_Fill(CP_Color_CreateHex(white));
+			CP_Graphics_DrawCircle(playerX, playerY, player->player_body.diameter);
+
+			//draw a line the indicate the direction to mouse from player
+			//if (player->player_body.state != ATTACKING) {
+			float x = CP_Input_GetMouseX() - playerX;
+			float y = CP_Input_GetMouseY() - playerY;
+			CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(x, y));
+			float lineEndPointX = playerX + direction.x * player->player_body.diameter * 0.5f;
+			float lineEndPointY = playerY + direction.y * player->player_body.diameter * 0.5f;
+
+			float EndPointX = playerX + direction.x * player->player_body.diameter;
+			float EndPointY = playerY + direction.y * player->player_body.diameter;
+
+			float rotation = angle_cal_return(playerX, playerY, playerX + 1, playerY, CP_Input_GetMouseX(), CP_Input_GetMouseY());
+			CP_Settings_Fill(CP_Color_CreateHex(black));
+			CP_Graphics_DrawLine(playerX, playerY, lineEndPointX, lineEndPointY);
+
+
+			sprite_draw(g_tilemap_player, playerX, playerY, 0, 0, 1, 1, 2, FALSE, rotation);
+			
 
 			break;
 		}
