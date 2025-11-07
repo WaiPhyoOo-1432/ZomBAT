@@ -17,6 +17,8 @@ struct HitBox hitbox_create() {
 	newHitbox.current_time = 0.0f;
 	newHitbox.attacker_body_previous_pos = CP_Vector_Zero();
 	newHitbox.color = white;
+	
+	newHitbox.damage = 1.0f; // base damage value - Zejin
 
 	return newHitbox;
 }
@@ -125,6 +127,8 @@ void hitbox_destroy(struct HitBox* targetHiB,struct Entity* attackBod) {
 	targetHiB->current_time = 0.0f;
 	targetHiB->color = white;
 	attackBod->state = IDLE;
+
+	targetHiB->damage = 0.0f;   //To prevent bugs (Delete damage of hitbox) - Zejin
 }
 
 //=====================================================
@@ -201,7 +205,12 @@ void is_Hit_HUB(struct HurtBox* targetHuB,struct Entity* victimBody,struct HitBo
 			targetHuB->state = INVULNERABLE;
 			targetHuB->can_be_hit = 0;
 			targetHuB->time_since_hit = 0.0f;
-			--targetHuB->curHP;
+
+			//Zej's Changes
+			//REMOVED: --targetHuB->curHP;
+			targetHuB->curHP -= attack->damage;                 //Used Damage
+			if (targetHuB->curHP < 0.0f) targetHuB->curHP = 0.0f; // Clamp to prevent Neg Damage
+			//end of changes
 
 			float forceX = (victimBody->pos.x - attack->body.pos.x);
 			float forceY = (victimBody->pos.y - attack->body.pos.y);

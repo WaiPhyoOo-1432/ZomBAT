@@ -13,6 +13,7 @@ typedef struct HitBox {
 	struct Entity body;
 	int is_active, is_static;
 	float force;
+	float damage; //Added dmg to struct- Zejin
 	int color;
 	enum HitboxState state;
 	float total_time, startup_time, active_time, recovery_time, current_time;

@@ -7,6 +7,7 @@
 #include "world.h"
 #include "camera.h"
 #include "audio.h"
+#include "powerups.h"
 
 struct Player g_pl1;
 struct Enemy enemyArr[15];
@@ -42,6 +43,24 @@ void world_init() {
 	//when creating player look at this
 	player_init(&g_pl1, CIRCLE, CP_Vector_Set(100.0f, 100.0f), p_maxSpeed, p_speedIncrease, p_drag, p_HP);
 
+	// Clean slate
+	powerup_slots_init(&g_pl1.inv);
+
+	/*TEMP STORE OF THESE 2 POWERUPS IN POWERUPSLOTS*/
+	/// Slot 0: OHW (inactive)
+	g_pl1.inv.slots[0].occupied = 1;
+	g_pl1.inv.slots[0].item = powerup_make_one_hit_wonder(5.0f);
+	g_pl1.inv.slots[0].item.active = 0;
+	g_pl1.inv.slots[0].item.time_left = g_pl1.inv.slots[0].item.duration;
+
+	// Slot 1: Arms (inactive)
+	g_pl1.inv.slots[1].occupied = 1;
+	g_pl1.inv.slots[1].item = powerup_make_arms_never_tired(8.0f);
+	g_pl1.inv.slots[1].item.active = 0;
+	g_pl1.inv.slots[1].item.time_left = g_pl1.inv.slots[1].item.duration;
+
+	// Slot 2 intentionally empty
+
 	//initialize Enemy
 	for (int i = 0; i < enArrsize; ++i) {
 		float padding = 100.0f;
@@ -72,6 +91,22 @@ void world_update() {
 	}
 	if (CP_Input_KeyDown(KEY_M)) {
 		timer_reset(&g_shake_timer);
+	}
+
+	//Power-up hotkeys
+	if (CP_Input_KeyTriggered(KEY_2)) {
+		player_activate_powerup(&g_pl1, PU_ONE_HIT_WONDER, 5.0f);
+	}
+	if (CP_Input_KeyTriggered(KEY_3)) {
+		player_activate_powerup(&g_pl1, PU_ARMS_NEVER_TIRED, 5.0f);
+	}
+	if (CP_Input_KeyTriggered(KEY_4)) {
+		player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f); // exclusive
+	}
+	//Active all Powerups with E
+	if (CP_Input_KeyTriggered(KEY_E)) {
+		powerup_activate_all_non_frenzy(&g_pl1.inv);
+		player_recompute_mods(&g_pl1);
 	}
 
 	//update player
@@ -144,6 +179,13 @@ void world_exit() {
 void render() {
 
 	camera_update(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y);
+
+	//Settign strokes of entities (had to because when i added my powerup slots it made everything
+	//THIN LOL -ZEJ
+	CP_Settings_Stroke(CP_Color_CreateHex(black));
+	CP_Settings_StrokeWeight(3.0f);   //thickness for player/enemies
+	CP_Settings_Fill(CP_Color_CreateHex(white));
+
 	//render alive enemies
 	for (int i = 0; i < enArrsize; ++i) {
 		if (enemyArr[i].is_alive) {
@@ -192,6 +234,111 @@ void render() {
 	if (g_pl1.is_alive) {
 		player_render(&g_pl1);
 	}
+
+	const float w = CP_System_GetWindowWidth();
+	const float h = CP_System_GetWindowHeight();
+	const int   slots_to_show = 3;
+	const float slot_size = 70.0f;
+	const float gap = 10.0f;
+
+	const float total_w = slots_to_show * slot_size + (slots_to_show - 1) * gap;
+	const float start_x = (w - total_w) * 0.5f + slot_size * 0.5f;
+	const float y = h - 60.0f;
+
+	CP_Font_Set(font);
+	CP_Settings_Stroke(CP_Color_CreateHex(0x222222));
+	CP_Settings_StrokeWeight(3.0f);
+
+	for (int i = 0; i < slots_to_show; ++i) {
+		float x = start_x + i * (slot_size + gap);
+
+		const PowerUpSlot* s = &g_pl1.inv.slots[i];
+		int   occ = s->occupied;
+		int   act = occ ? s->item.active : 0;
+		float tleft = occ ? s->item.time_left : 0.0f;
+		const char* name = occ ? powerup_type_name(s->item.type) : "Empty";
+
+		// Fill color
+		CP_Color col = CP_Color_CreateHex(0xDDDDDD);
+		if (occ && !act) col = CP_Color_CreateHex(0xBBBBBB);
+		if (occ && act) col = CP_Color_CreateHex(0x88EE88);
+
+		// Filled square
+		CP_Settings_Fill(col);
+		CP_Graphics_DrawRect(x, y, slot_size, slot_size);
+
+		// Border (NoFill -> DrawRect)
+		CP_Settings_NoFill();
+		CP_Graphics_DrawRect(x, y, slot_size, slot_size);
+
+		// Name inside
+		CP_Settings_Fill(CP_Color_CreateHex(0x000000));
+		CP_Settings_TextSize(16);
+		CP_Font_DrawTextBox(name, x - slot_size * 0.45f, y - 8.0f, (int)(slot_size * 0.9f));
+
+		// Time left if active
+		if (occ && act) {
+			char buf[32];
+			sprintf_s(buf, sizeof(buf), "%.1fs", tleft);
+			CP_Settings_TextSize(14);
+			CP_Font_DrawTextBox(buf, x - slot_size * 0.45f, y + slot_size * 0.15f, (int)(slot_size * 0.9f));
+		}
+	}
+
+	// Restore for entities after UI
+	CP_Settings_Stroke(CP_Color_CreateHex(black));
+	CP_Settings_StrokeWeight(3.0f);
+	CP_Settings_Fill(CP_Color_CreateHex(white));
+
+	// Set font
+	CP_Font_Set(font);
+
+	for (int i = 0; i < slots_to_show; ++i) {
+		float x = start_x + i * (slot_size + gap);
+
+		const PowerUpSlot* s = &g_pl1.inv.slots[i];
+		int   occupied = s->occupied;
+		int   active = occupied ? s->item.active : 0;
+		float tleft = occupied ? s->item.time_left : 0.0f;
+		const char* name = occupied ? powerup_type_name(s->item.type) : "Empty";
+
+		// Slot color
+		CP_Color col = CP_Color_CreateHex(0xDDDDDD);
+		if (occupied && !active) col = CP_Color_CreateHex(0xBBBBBB);
+		if (occupied && active) col = CP_Color_CreateHex(0x88EE88);
+
+		// Draw filled box
+		CP_Settings_Fill(col);
+		CP_Graphics_DrawRect(x, y, slot_size, slot_size);
+
+		// Draw border (this replaces DrawRectOutline)
+		CP_Settings_NoFill();
+		CP_Graphics_DrawRect(x, y, slot_size, slot_size);
+
+		// Restore FILL for name
+		CP_Settings_Fill(CP_Color_CreateHex(0x000000));
+		CP_Settings_TextSize(16);
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+
+		// Draw powerup name
+		CP_Font_DrawText(name, x + slot_size * 0.0f, y + slot_size * 0.1f);
+
+		// Draw time left if active
+		if (occupied && active) {
+			char buf[32];
+			sprintf_s(buf, sizeof(buf), "%.1fs", tleft);
+			CP_Settings_TextSize(14);
+			CP_Font_DrawText(buf, x, y + slot_size * 0.4f);
+		}
+
+		// Reset alignment back to normal
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
+	}
+
+	// Restore entity stroke/fill so your player/enemy outlines stay thick
+	CP_Settings_Stroke(CP_Color_CreateHex(black));
+	CP_Settings_StrokeWeight(3.0f);
+	CP_Settings_Fill(CP_Color_CreateHex(white));
 
 	if (isDebug) {
 		char buffer[50] = { 0 };
@@ -243,12 +390,21 @@ void render() {
 		CP_Font_Set(font);
 		CP_Font_DrawTextBox(playervelo, 30, 150, 300);
 
-		char playerCanAttack[50] = { 0 };
-		sprintf_s(playerCanAttack, 50, "Player CanAttack: %.d, Player AttackCD: %.2f", g_pl1.can_attack,g_pl1.curattack_CD);
+		//Modified by Zejin
+		char playerCanAttack[128] = { 0 };
+		sprintf_s(
+			playerCanAttack, sizeof(playerCanAttack),
+			"CanAttack: %d  curCD: %.2f  CD: %.2f  DMG: %.2f",
+			g_pl1.can_attack,
+			g_pl1.curattack_CD,
+			g_pl1.attack_CD,
+			g_pl1.hitbox.damage
+		);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(font);
 		CP_Font_DrawTextBox(playerCanAttack, 30, 170, 300);
+
 
 		char AI_STATUS[50] = { 0 };
 		sprintf_s(AI_STATUS, 50, "AI STATUS: %s", (ai_status) ? "ON" : "OFF");
@@ -256,6 +412,32 @@ void render() {
 		CP_Settings_TextSize(20);
 		CP_Font_Set(font);
 		CP_Font_DrawTextBox(AI_STATUS, 30, 190, 300);
+
+		char pwr[200];
+		float ohw_left = 0.0f, arms_left = 0.0f, frenzy_left = 0.0f;
+
+		for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
+			if (!g_pl1.inv.slots[i].occupied) continue;
+			PowerUp* it = &g_pl1.inv.slots[i].item;
+			if (!it->active) continue;
+			if (it->type == PU_ONE_HIT_WONDER)   ohw_left = it->time_left;
+			if (it->type == PU_ARMS_NEVER_TIRED) arms_left = it->time_left;
+			if (it->type == PU_FRENZY_MODE)      frenzy_left = it->time_left;
+		}
+
+		int s0occ = g_pl1.inv.slots[0].occupied;
+		int s1occ = g_pl1.inv.slots[1].occupied;
+		int s2occ = g_pl1.inv.slots[2].occupied;
+		int s0act = s0occ ? g_pl1.inv.slots[0].item.active : 0;
+		int s1act = s1occ ? g_pl1.inv.slots[1].item.active : 0;
+
+		sprintf_s(pwr, sizeof(pwr),
+			"PU: OHW %.1fs | ARMS %.1fs | FRENZY %.1fs | Exclusive=%d | \n"
+			"S0 occ=%d act=%d |\n S1 occ=%d act=%d |\n S2 occ=%d",
+			ohw_left, arms_left, frenzy_left, g_pl1.frenzy_active,
+			s0occ, s0act, s1occ, s1act, s2occ);
+
+		CP_Font_DrawTextBox(pwr, 30, 210, 520);
 
 		for (int i = 0; i < enArrsize; ++i) {
 

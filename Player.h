@@ -5,6 +5,7 @@
 #include "entity.h"
 #include "hb.h"
 #include "cprocessing.h"
+#include "powerups.h"
 
 typedef struct Player {
 	int is_alive;
@@ -15,6 +16,20 @@ typedef struct Player {
 	struct HitBox hitbox;
 	struct HurtBox hurtbox;
 
+    //Zejin's Additions
+    //Base stats
+    float base_light_damage;   //1.0f
+    float base_heavy_damage;   //2.0f
+    float base_attack_cd;      //attack_CD will be derived from this.
+
+    //Power Up Modifiers
+    float mod_dmg_add;         //sum damage add
+    float mod_dmg_mult;        //product of damage mul
+    float mod_atkcd_mult;      //product of cooldown mul (<1 = faster)
+
+    //Power-up slots (powerups.h)
+    PowerUpSlots inv;
+    int frenzy_active;
 };
 
 void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd,float speedincrease,float drag,float maxHP);
@@ -26,5 +41,11 @@ void attack(struct Player* player);
 //player moves
 void heavy_attack(struct HitBox* AtkHitbox,struct Entity* attackerBod);
 void light_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod);
+
+//Power-up helpers (Zejin; Used in player.c)
+void player_init_powerups(struct Player* p);
+void player_activate_powerup(struct Player* p, PowerUpType t, float duration_sec);
+void player_powerups_tick(struct Player* p, float dt);
+void player_recompute_mods(struct Player* p);
 
 #endif // !PLAYER_HEADER

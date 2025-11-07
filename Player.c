@@ -3,11 +3,140 @@
 #include "camera.h"
 #include "audio.h"
 #include "tilemap.h"
+#include "powerups.h" 
+
+//Power-up helpers (Zej; sorry for sudden large blocks of code)
+
+void player_init_powerups(struct Player* p) {
+	if (!p) return;
+
+	//Base stats
+	p->base_light_damage = 1.0f;
+	p->base_heavy_damage = 2.0f;
+	p->base_attack_cd = 1.0f;
+
+	//Neutral mods
+	p->mod_dmg_add = 0.0f;
+	p->mod_dmg_mult = 1.0f;
+	p->mod_atkcd_mult = 1.0f;
+
+	//Derived
+	p->attack_CD = p->base_attack_cd;
+
+	//Inventory/Timers
+	powerup_slots_init(&p->inv);
+	p->frenzy_active = 0;
+}
+
+void player_activate_powerup(struct Player* p, PowerUpType t, float duration_sec) {
+	if (!p) return;
+
+	//Build preset from powerups.c
+	PowerUp pu = powerup_default();
+	switch (t) {
+	case PU_ONE_HIT_WONDER:   pu = powerup_make_one_hit_wonder(duration_sec);   break;
+	case PU_ARMS_NEVER_TIRED: pu = powerup_make_arms_never_tired(duration_sec); break;
+	case PU_FRENZY:           pu = powerup_make_frenzy_mode(duration_sec);      break;
+	default: return;
+	}
+
+	if (t == PU_FRENZY) {
+		//Clear others and only Frenzy
+		powerup_slots_init(&p->inv);
+		p->frenzy_active = 1;
+		(void)powerup_slots_add(&p->inv, &pu);
+		return;
+	}
+
+	//When Frenzy is active, ignore other powerups
+	if (p->frenzy_active) return;
+
+	//Add/refresh this powerup in inventory
+	(void)powerup_slots_add(&p->inv, &pu);
+}
+
+void player_powerups_tick(struct Player* p, float dt) {
+	if (!p) return;
+
+	//Tick each occupied slot
+	for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
+		if (!p->inv.slots[i].occupied) continue;
+		powerup_tick(&p->inv.slots[i].item, dt);
+		if (!p->inv.slots[i].item.active) {
+			//auto-clear expired slot(s)
+			powerup_slots_remove(&p->inv, i);
+		}
+	}
+
+	//If frenzy was on and its slot expired, drop exclusive flag
+	if (p->frenzy_active) {
+		int frenzy_still_on = 0;
+		for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
+			if (!p->inv.slots[i].occupied) continue;
+			if (p->inv.slots[i].item.type == PU_FRENZY && p->inv.slots[i].item.active) {
+				frenzy_still_on = 1; break;
+			}
+		}
+		if (!frenzy_still_on) p->frenzy_active = 0;
+	}
+}
+
+void player_recompute_mods(struct Player* p) {
+	if (!p) return;
+
+	//Reset to neutral
+	p->mod_dmg_add = 0.0f;
+	p->mod_dmg_mult = 1.0f;
+	p->mod_atkcd_mult = 1.0f;
+
+	//If Frenzy is active, apply ONLY Frenzy’s mods
+	if (p->frenzy_active) {
+		for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
+			if (!p->inv.slots[i].occupied) continue;
+			PowerUp* it = &p->inv.slots[i].item;
+			if (it->active && it->type == PU_FRENZY) {
+				p->mod_dmg_add += it->mods.dmg_add;
+				p->mod_dmg_mult *= it->mods.dmg_mult;
+				p->mod_atkcd_mult *= it->mods.atk_cd_mult;
+			}
+		}
+	}
+	else {
+		//otherwise, combine all active non-exclusive powerups
+		for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
+			if (!p->inv.slots[i].occupied) continue;
+			PowerUp* it = &p->inv.slots[i].item;
+			if (!it->active) continue;
+			if (it->type == PU_FRENZY) continue; //ignore check on frenzy
+			p->mod_dmg_add += it->mods.dmg_add;
+			p->mod_dmg_mult *= it->mods.dmg_mult;
+			p->mod_atkcd_mult *= it->mods.atk_cd_mult;
+		}
+	}
+
+	//Derive current attack cooldown
+	float cd = p->base_attack_cd * p->mod_atkcd_mult;
+	//optional floor: if (cd < 0.10f) cd = 0.10f;
+	p->attack_CD = cd;
+}
 
 void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd, float speedincrease,float drag,float maxHP) {
 	float diameter = 50.0f;
 	float padding = 0.0f;	//hurtbox padding for actual body
 	float playerVelocityClamp = 3.0f;
+
+	// Preserve any pre-seeded inventory (e.g., from world_init)
+	PowerUpSlots saved_inv = player->inv;
+	int had_any = 0;
+	for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
+		if (saved_inv.slots[i].occupied) { had_any = 1; break; }
+	}
+
+	// (Re)initialize power-up bookkeeping
+	player_init_powerups(player);
+	if (had_any) {
+		player->inv = saved_inv;
+	}
 
 	player->attack_CD = 1.0f;
 	player->curattack_CD = 0.0f;
@@ -67,6 +196,10 @@ int player_update(struct Player* player) {
 			}
 		}
 
+		//power-ups tick timers & recompute modifiers for each frame
+		player_powerups_tick(player, CP_System_GetDt());
+		player_recompute_mods(player);
+
 		float dx = 0.0f;
 		float dy = 0.0f;
 		if ((CP_Input_KeyDown(KEY_W))) { dy--; }
@@ -75,13 +208,27 @@ int player_update(struct Player* player) {
 		if ((CP_Input_KeyDown(KEY_D))) { dx++; }
 
 		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
-		if (dx != 0 || dy != 0) {
-			if(player->player_body.state != ATTACKING) {
-			player->player_body.state = MOVING; //entity
+		int movingInput = (dx != 0 || dy != 0);
+
+		//Moving and Attacking States Modified by Zejin (alllows moving while in frenzy)
+		if (movingInput) {
+			// During Frenzy, allow movement even while "attacking"
+			if (player->frenzy_active) {
+				player->player_body.state = MOVING;   // override the attack-lock
+			}
+			else {
+				if (player->player_body.state != ATTACKING) {
+					player->player_body.state = MOVING;
+				}
 			}
 			move(&player->player_body, direction);
 		}
-		if (player->player_body.state != ATTACKING && (dx == 0 && dy == 0)) player->player_body.state = IDLE;
+		else {
+			// Idle only if we're not currently attacking (and not in Frenzy override)
+			if (!player->frenzy_active && player->player_body.state != ATTACKING) {
+				player->player_body.state = IDLE;
+			}
+		}
 
 		//update body
 		entity_update(&player->player_body);
@@ -152,21 +299,29 @@ void player_render(struct Player* player){
 	}
 }
 
+//this was modified by Zejin, I removed your hardcoded light and heavy atks.
 void attack(struct Player* player) {
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_1)) {
 		player->can_attack = 0;
 		light_attack(&player->hitbox, &player->player_body);
+		// apply power-up–modified damage
+		player->hitbox.damage = (player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 	}
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
 		player->can_attack = 0;
 		heavy_attack(&player->hitbox, &player->player_body);
+		// apply power-up–modified damage
+		player->hitbox.damage = (player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 	}
 }
-void heavy_attack(struct HitBox* AtkHitbox,struct Entity* attackerBod) {
+void heavy_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod) {
 	attackerBod->state = ATTACKING;
-	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.5f, 0.3f, 0.2f,1000.0f);
+	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.5f, 0.3f, 0.2f, 1000.0f);
+	//REMOVED: AtkHitbox->damage = 2.0f; -Zejin
 }
+
 void light_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod) {
 	attackerBod->state = ATTACKING;
-	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.3, 0.3f, 0.1f,500.0f);
+	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.3f, 0.3f, 0.1f, 500.0f);
+	//REMOVED: AtkHitbox->damage = 1.0f; -Zejin
 }
