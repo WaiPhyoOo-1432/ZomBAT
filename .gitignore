@@ -5,7 +5,7 @@
 *.exe
 *.ilk
 .vs
-.tmp/
+.tmp
 *.tlog
 *.obj
 *.idb
