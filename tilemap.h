@@ -15,8 +15,6 @@ typedef struct Sprite {
 
 extern CP_Image g_tilemap_map;
 extern CP_Image g_tilemap_player;
-extern CP_Image g_bat;
-extern CP_Image g_zombie;
 
 void tilesheet_init();
 
@@ -26,10 +24,6 @@ void sprite_init(struct Sprite* p, const char* filepath, int index_x, int index_
 
 void sprite_draw(CP_Image tilemap, float position_x, float position_y, int index_row, int index_collumn, int row, int collumn, int scale, CP_BOOL flip, float rotation);
 
-void tile_grid_init(CP_Vector* arr, int size_collumn, int size_row, int seed, int min_i, int min_j, int max_i, int max_j);
-
-void player_sprite_init(struct Sprite* p, CP_Image sprite, int index_x, int index_y, int width, int height);
-
-void tile_grid_render(CP_Vector* arr, CP_Image tilemap, int size_tile, int size_collumn, int size_row, CP_Vector* offset, CP_BOOL reset);
+void sprite_generate(CP_Image tilemap, int row, int collumn, int scale);
 
 #endif // !TILE_HEADER

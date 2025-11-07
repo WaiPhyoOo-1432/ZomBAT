@@ -102,7 +102,6 @@ void entity_update(struct Entity* targetEntity) {
 			targetEntity->launched_time = 0.0f;
 		}
 	}
-
 	//if the target is initilaized and is not static then apply physics
 	if (targetEntity->is_active && !targetEntity->is_static) {
 
@@ -152,11 +151,9 @@ void entity_update(struct Entity* targetEntity) {
 			targetEntity->pos.x += targetEntity->velocity.x * CP_System_GetDt();
 			targetEntity->pos.y += targetEntity->velocity.y * CP_System_GetDt();
 		}
-
-		targetEntity->pos_on_screen.x = targetEntity->pos.x + g_offset.x;
-		targetEntity->pos_on_screen.y = targetEntity->pos.y + g_offset.y;
-		
 	}
+	targetEntity->pos_on_screen.x = targetEntity->pos.x + g_offset.x;
+	targetEntity->pos_on_screen.y = targetEntity->pos.y + g_offset.y;
 }
 
 void move(struct Entity* target, CP_Vector direction) {
