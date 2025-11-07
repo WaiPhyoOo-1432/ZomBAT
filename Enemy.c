@@ -143,6 +143,7 @@ int enemy_update(struct Enemy* enemy){
 		enemy->is_alive = 0; 
 		enemy_destroy(enemy);
 	}
+
 	entity_update(&enemy->body);
 	//update hurtbox
 	hurtbox_update(&enemy->hurt_box, enemy->body.pos);

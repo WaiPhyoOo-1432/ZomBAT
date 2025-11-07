@@ -5,8 +5,7 @@
 #include "util.h"
 #include "cprocessing.h"
 #include <stdio.h>
-#include <direct.h>	//_mkdir
-#include <stdlib.h>
+#include <string.h>
 
 enum LE_MODES level_editor_mode;
 struct Grid grid;
@@ -28,42 +27,10 @@ int grid_height = GRID_HEIGHT;
 
 float padding = 1.0f;
 
-int save_level(char const *filename,int collision_layer[][MAXGRID_J],struct Entity* collision_array) {
-	char const folder[10] = "Levels";
-	//if folder exists _mkdir returns -1
-	_mkdir(folder);
+void save_level(char const filename) {
 	char filepath[50] = { 0 };
-	sprintf_s(filepath, 50 , "Levels/%s.txt", filename);
-	FILE* save_file;
-	fopen_s(&save_file,filepath, "w");
-	if (save_file == NULL) {
-		return -1;
-	}
-	else {
-		fprintf_s(save_file, "Collision_Layer\n");
-		for (int i = 0; i < grid_max_i; ++i) {
-			for (int j = 0; j < grid_max_j; ++j) {
-				char buffer[3];
-				sprintf_s(buffer, 3, "%d,", collision_layer[i][j]);
-				fputs(buffer,save_file);
-			}
-			fprintf_s(save_file, "\n");
-		}
-		fprintf_s(save_file, "Collidables\n");
-		for (int o = 0; o < (grid_max_i * grid_max_j * 2); ++o) {
-			int active = collision_array[o].is_active;
-			float x = collision_array[o].pos.x;
-			float y = collision_array[o].pos.y;
-			float w = collision_array[o].area.x;
-			float h = collision_array[o].area.y;
-
-			char buf[50];
-			sprintf_s(buf, 50, "%d-%.2f-%.2f-%.2f-%.2f\n",active,x,y,w,h);
-			fputs(buf,save_file);
-		}
-		fclose(save_file);
-		return 1;
-	}
+	sprintf_s(filepath, 50, "Levels/%s.txt", filename);
+	FILE* save_file = fopen(filepath, "w");
 }
 
 void update_grid() {
@@ -71,10 +38,7 @@ void update_grid() {
 	int current_grid_j = grid_find_j(grid_start_position.x, grid_max_j, grid_width, CP_Input_GetMouseX());
 
 	if (CP_Input_KeyTriggered(KEY_0)) {
-		int s_error = save_level("Hello",grid_collision_layer, &collidables);
-		if (s_error < 0) {
-			fprintf(stderr,"Error opening file!!");
-		}
+		save_level("Hello");
 	}
 
 	if (CP_Input_KeyDown(KEY_1)) {
@@ -141,31 +105,13 @@ void render_grid() {
 	}
 	if (in_debug) {
 		if (is_on_grid) {
-			int cur_grid_i = grid_find_i(grid_start_position.y, grid_max_i, grid_height, CP_Input_GetMouseY());
-			int cur_grid_j = grid_find_j(grid_start_position.x, grid_max_j, grid_width, CP_Input_GetMouseX());
-
 			char grid[50] = { 0 };
-			sprintf_s(grid, 50, "Current Grid: I:%d,J:%d", cur_grid_i , cur_grid_j);
+			sprintf_s(grid, 50, "Current Grid: I:%d,J:%d", grid_find_i(grid_start_position.y, grid_max_i, grid_height, CP_Input_GetMouseY())
+				, grid_find_j(grid_start_position.x, grid_max_j, grid_width, CP_Input_GetMouseX()));
 			CP_Settings_Fill(CP_Color_CreateHex(black));
 			CP_Settings_TextSize(20);
 			CP_Font_Set(font);
 			CP_Font_DrawTextBox(grid, 1300, 30, 300);
-
-			char type_grid[50] = { 0 };
-			char grid_type[10];
-			switch (grid_collision_layer[cur_grid_i][cur_grid_j])
-			{
-			case 0: sprintf_s(grid_type, 10, "EMPTY"); break;
-			case 1: sprintf_s(grid_type, 10, "CORNER"); break;
-			case 2: sprintf_s(grid_type, 10, "FLAT");  break;
-			case 3: sprintf_s(grid_type, 10, "DOOR"); break;
-			default: break;
-			}
-			sprintf_s(type_grid, 50, "Grid Type: %s",grid_type);
-			CP_Settings_Fill(CP_Color_CreateHex(black));
-			CP_Settings_TextSize(20);
-			CP_Font_Set(font);
-			CP_Font_DrawTextBox(type_grid, 1300, 50, 300);
 		}
 	}
 
@@ -181,7 +127,7 @@ void render_collisions() {
 }
 
 void level_editor_init() {
-	grid_start_position = CP_Vector_Set(0.0f, 0.0f);
+	grid_start_position = CP_Vector_Set(100.0f, 100.0f);
 	//claculate git struct variables
 	grid.total_width = grid_max_j * grid_width;
 	grid.total_height = grid_max_i * grid_height;

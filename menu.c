@@ -6,7 +6,6 @@
 #include "audio.h"
 #include "options.h"
 #include "tilemap.h"
-#include "level_editor.h"
 
 CP_Vector menu_background[64][64];
 
@@ -25,7 +24,7 @@ CP_Vector g_mouse_position;
 int g_alpha;
 
 float g_exit_timer;
-float menu_offset;
+CP_Vector menu_offset;
 
 
 void background_menu_init() {
@@ -87,14 +86,15 @@ void options_menu(void) {
 void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, float* alpha) {
 	if (rect->exit_activation == TRUE) {
 		g_exit_timer += CP_System_GetDt();
-		*alpha -= (*alpha) * (1 - exp(-CP_System_GetDt() * 5));
-		if (g_exit_timer >= 0.6) {
+		rect->position.y += CP_System_GetDt();
+		*alpha -= (*alpha) * (1 - exp(-CP_System_GetDt() * 10));
+		if (g_exit_timer >= 0.3) {
 			func();
 		}
 	}
 
 	if (is_area_clicked(rect->position.x, rect->position.y, rect->scale.x, rect->scale.y, mouse_position.x, mouse_position.y)) {
-		rect->lerp += (1 - rect->lerp) * (1 - exp(-CP_System_GetDt() * 5));
+		rect->lerp += (1 - rect->lerp) * (1 - exp(-CP_System_GetDt() * 10));
 		if (rect->lerp >= 1) {
 			rect->lerp = 1;
 		}
@@ -114,17 +114,29 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 
 	rect->color = CP_Color_Create(10, 50, 100, *alpha);
 	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 0));
-	CP_Settings_Fill(CP_Color_Create(0,0, 0, *alpha));
-	CP_Graphics_DrawRectAdvanced(rect->position.x + 5, rect->position.y + 10, draw_scale.x, draw_scale.y, 0, 25);
-	CP_Settings_Fill(rect->color);
-	CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y, draw_scale.x, draw_scale.y, 0, 25);
+	CP_Settings_NoStroke();
 
 
-	CP_Settings_Fill(CP_Color_Create(255, 255, 255, *alpha));
 	CP_Font_Set(g_font_menu);
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
 	CP_Settings_TextSize(CP_Math_LerpInt(50, 60, rect->lerp));
-	CP_Font_DrawText(text, rect->position.x, rect->position.y);
+
+	if (rect->exit_activation == TRUE) {
+		CP_Settings_Fill(rect->color);
+		CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y + 10, draw_scale.x, draw_scale.y + 10, 0, 25);
+		CP_Settings_Fill(CP_Color_Create(255, 255, 255, *alpha));
+		CP_Font_DrawText(text, rect->position.x, rect->position.y + 15);
+	}
+	else {
+
+		CP_Settings_Fill(CP_Color_Create(0, 0, 0, *alpha - 50));
+		CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y + 10, draw_scale.x, draw_scale.y, 0, 25);
+		CP_Settings_Fill(rect->color);
+		CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y, draw_scale.x, draw_scale.y, 0, 25);
+		CP_Settings_Fill(CP_Color_Create(255, 255, 255, *alpha));
+		CP_Font_DrawText(text, rect->position.x, rect->position.y + 5);
+	}
+
 
 
 	if (CP_Input_MouseClicked()) {
@@ -133,13 +145,15 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 		}
 	}
 
+
 }
 
 
 void menu_init(void)
 {
 	//get window size
-	menu_offset = 0;
+	menu_offset.x = 0;
+	menu_offset.y = 0;
 	window_size = CP_Vector_Set(CP_System_GetWindowWidth(), CP_System_GetWindowHeight());
 	g_exit_timer = 0;
 
@@ -178,15 +192,12 @@ void menu_update(void)
 {
 	g_mouse_position = CP_Vector_Set(CP_Input_GetMouseWorldX(), CP_Input_GetMouseWorldY());
 
-	if (CP_Input_KeyTriggered(KEY_P)) {
-		CP_Engine_SetNextGameState(level_editor_init,level_editor_update,level_editor_exit);
-	}
-
-	//menu_offset -= CP_System_GetDt() * 10;
+	menu_offset.x -= CP_System_GetDt() * 20;
+	menu_offset.y -= CP_System_GetDt() * 20;
 
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(0x91ffff));
 
-	//background_render(&menu_offset);
+	tile_grid_render(&menu_background, g_tilemap_map, 64, 64, 64, &menu_offset, TRUE);
 
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 
