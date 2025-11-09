@@ -1,15 +1,31 @@
 #include "collision.h"
+#include "util.h"
+#include "camera.h"
 
 int entity_collision_check(struct Entity* entity1,struct Entity* entity2) {
 	int intersect = 0;
-	intersect = circle2circle_intersect(entity1->pos.x, entity1->pos.y, entity1->diameter, entity2->pos.x, entity2->pos.y, entity2->diameter);
-	if (intersect) {
-		CTC_collision_resolve(entity1,entity2);
+
+	if (entity1->shapeType == CIRCLE && entity2->shapeType == CIRCLE) {
+		intersect = circle2circle_intersect(entity1->pos.x, entity1->pos.y, entity1->diameter, entity2->pos.x, entity2->pos.y, entity2->diameter);
+		if (intersect) {
+			CTC_collision_resolve(entity1, entity2);
+		}
+	}
+	else if ((entity1->shapeType == CIRCLE && entity2->shapeType == RECTANGLE) 
+		  || (entity1->shapeType == RECTANGLE && entity2->shapeType == CIRCLE)) 
+	{
+		intersect = (entity1->shapeType == CIRCLE) ?
+			rect2circle_intersect(entity2->pos.x,entity2->pos.y,entity2->area.x,entity2->area.y,entity1->pos.x,entity1->pos.y,entity1->diameter) : 
+			rect2circle_intersect(entity1->pos.x, entity1->pos.y, entity1->area.x, entity1->area.y, entity2->pos.x, entity2->pos.y, entity2->diameter);
+		if (intersect) {
+			int i = 0;
+		}
 	}
 	return intersect;
 }
 
-void HB_collision_check(struct HitBox* hib, struct Entity* victimBody, struct HurtBox* hub) {
+//scenario 0 : player hit zombie, scenario 1: zombie hit player
+int HB_collision_check(struct HitBox* hib, struct Entity* victimBody, struct HurtBox* hub, int scenario) {
 	int intersect = 0;
 	switch (hib->body.shapeType)
 	{
@@ -30,16 +46,46 @@ void HB_collision_check(struct HitBox* hib, struct Entity* victimBody, struct Hu
 	default:
 		break;
 	}
+	int ret = 0;
 	if ((hib->state == ACTIVE) && (hub->can_be_hit) && intersect) {
-		is_Hit_HUB(hub, victimBody, hib);
+		switch (scenario)
+		{
+		case 0: {
+			//zombie is hit
+			sound_play(1);
+			timer_reset(&g_shake_timer);
+			victimBody->is_moving = 0;
+			ret = 1;
+			break;
+		}
+		case 1: {
+			//player is hit
+			is_Hit_HUB(hub, victimBody, hib);
+			break;
+		}
+		default:
+			break;
+		}
 	}
+	return ret;
 }
 
 int CTC_collision_resolve(struct Entity* entity1, struct Entity* entity2) {
 	if (entity1->is_active && entity2->is_active) {
-		CP_Vector currentAccel = entity2->acceleration;
-		CP_Vector currentVelocity = entity2->velocity;
+		//check entity with velocity
 
+		CP_Vector currentAccel_en1 = entity1->acceleration;
+		CP_Vector currentVelocity_en1 = entity1->velocity;
+
+		CP_Vector currentAccel_en2 = entity2->acceleration;
+		CP_Vector currentVelocity_en2 = entity2->velocity;
+
+		float en1_total_vel = currentVelocity_en1.x * currentVelocity_en1.x + currentVelocity_en1.y * currentVelocity_en1.y;
+		float en2_total_vel = currentVelocity_en2.x * currentVelocity_en2.x + currentVelocity_en2.y * currentVelocity_en2.y;
+
+		//stop accelerations and velocity
+		entity1->acceleration = CP_Vector_Zero();
+		entity1->velocity = CP_Vector_Zero();
 		entity2->acceleration = CP_Vector_Zero();
 		entity2->velocity = CP_Vector_Zero();
 
@@ -47,14 +93,18 @@ int CTC_collision_resolve(struct Entity* entity1, struct Entity* entity2) {
 		float r2 = entity2->diameter * 0.5f;
 		float radii = r1 + r2;
 
-		float dx = entity2->pos.x - entity1->pos.x;
-		float dy = entity2->pos.y - entity1->pos.y;
+		//Determine the direction basedd on which entity has more velocity
+		float dx; 
+		float dy; 
+		int is_en1_vel_larger = (en1_total_vel > en2_total_vel) ? 1 : 0;
+		dx = (is_en1_vel_larger)? entity1->pos.x - entity2->pos.x : entity2->pos.x - entity1->pos.x;
+		dy = (is_en1_vel_larger)? entity1->pos.y - entity2->pos.y : entity2->pos.y - entity1->pos.y;
 
 		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
 		float distance = CP_Vector_Distance(entity1->pos,entity2->pos);
 
 		float depth = radii - distance;
-		float overlap = depth * 0.5 + 0.9f;
+		float overlap = depth * 0.5 + 1.0f;
 
 		entity1->pos.x -= overlap * direction.x;	//displace position opposite to the target object 
 		entity1->pos.y -= overlap * direction.y;
@@ -62,14 +112,19 @@ int CTC_collision_resolve(struct Entity* entity1, struct Entity* entity2) {
 		entity2->pos.x += overlap * direction.x;	//displace position opposite to the target object 
 		entity2->pos.y += overlap * direction.y;
 
-		entity2->acceleration.x = -currentAccel.x * 0.2f;
-		entity2->acceleration.y = -currentAccel.y * 0.2f;
-		entity2->velocity.x = -currentVelocity.x * 0.2f;
-		entity2->velocity.y = -currentVelocity.y * 0.2f;
+		if (is_en1_vel_larger) {
+			entity1->velocity.x = -currentVelocity_en1.x * 0.2f;
+			entity1->velocity.y = -currentVelocity_en1.y * 0.2f;
 
-		entity1->acceleration.x = currentAccel.x * 0.8f;
-		entity1->acceleration.y = currentAccel.y * 0.8f;
-		entity1->velocity.x = currentVelocity.x * 0.8f;
-		entity1->velocity.y = currentVelocity.y * 0.8f;
+			entity2->velocity.x = currentVelocity_en1.x * 0.8f;
+			entity2->velocity.y = currentVelocity_en1.y * 0.8f;
+		}
+		else {
+			entity2->velocity.x = -currentVelocity_en2.x * 0.2f;
+			entity2->velocity.y = -currentVelocity_en2.y * 0.2f;
+
+			entity1->velocity.x = currentVelocity_en2.x * 0.8f;
+			entity1->velocity.y = currentVelocity_en2.y * 0.8f;
+		} 
 	}
 }

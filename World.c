@@ -7,16 +7,15 @@
 #include "world.h"
 #include "camera.h"
 #include "audio.h"
-#include "powerups.h"
 
 struct Player g_pl1;
 struct Enemy enemyArr[15];
 int enArrsize = sizeof(enemyArr) / sizeof(enemyArr[0]);
 
 CP_Font font;
-int isDebug = 0;
-float p_maxSpeed = 200.0f, p_speedIncrease = 500.0f, p_drag = 5.0f, p_HP = 3.0f;
-float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 0.8f, e_HP = 2.0f;
+int g_isDebug;
+float p_maxSpeed = 300.0f, p_speedIncrease = 500.0f, p_drag = 20.0f, p_HP = 999.0f;
+float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 10.0f, e_HP = 4.0f;
 
 int grid_collision_layer[MAXGRID_I][MAXGRID_J];
 //int collidable_index[];
@@ -33,6 +32,8 @@ void spawnEnemy();
 BOOL ai_status;
 
 void world_init() {
+	g_ai_status = 1;
+	g_isDebug = 0;
 	ai_status = 1; //AI on at launch
 	font = CP_Font_Load("Assets/PixelAE_Regular.ttf");
 
@@ -60,7 +61,7 @@ void world_init() {
 	g_pl1.inv.slots[1].item.time_left = g_pl1.inv.slots[1].item.duration;
 
 	// Slot 2 intentionally empty
-
+	
 	//initialize Enemy
 	for (int i = 0; i < enArrsize; ++i) {
 		float padding = 100.0f;
@@ -77,7 +78,7 @@ void world_update() {
 		ai_status = !ai_status;
 	}
 	if (CP_Input_KeyTriggered(KEY_F1)) {
-		isDebug = !isDebug;
+		g_isDebug = !g_isDebug;
 	}
 	if (CP_Input_KeyDown(KEY_Q)) {
 		CP_Engine_Terminate();
@@ -91,6 +92,9 @@ void world_update() {
 	}
 	if (CP_Input_KeyDown(KEY_M)) {
 		timer_reset(&g_shake_timer);
+	}
+	if (CP_Input_KeyTriggered(KEY_BACKSPACE)) {
+		g_ai_status = !g_ai_status;
 	}
 
 	//Power-up hotkeys
@@ -113,57 +117,25 @@ void world_update() {
 	player_update(&g_pl1);
 
 	float dt = CP_System_GetDt();
-	CP_Vector playerPos = g_pl1.player_body.pos;
 
 	//check collision for hitboxes and hurtboxes
 	for (int i = 0; i < enArrsize; ++i) {
-		HB_collision_check(&g_pl1.hitbox, &enemyArr[i].body, &enemyArr[i].hurt_box);	//check if player hits enemies
-		HB_collision_check(&enemyArr[i].hit_box, &g_pl1.player_body, &g_pl1.hurtbox);	//check if enemy hits player
+		int enemy_hit = 0;
+		enemy_hit = HB_collision_check(&g_pl1.hitbox, &enemyArr[i].body, &enemyArr[i].hurt_box,0);	//check if player hits enemies
+		if (enemy_hit) { 
+			enemyArr[i].body.acceleration = CP_Vector_Zero();
+			enemyArr[i].body.velocity = CP_Vector_Zero();
+			enemyArr[i].ai_status = 0;
+			enemyArr[i].body.is_moving = 0;
+			is_Hit_HUB(&enemyArr[i].hurt_box, &enemyArr[i].body, &g_pl1.hitbox);
+		}
+
+		HB_collision_check(&enemyArr[i].hit_box, &g_pl1.player_body, &g_pl1.hurtbox, 1);	//check if enemy hits player
 		for (int j = i + 1/*to compare 2 enemies*/; j < enArrsize; ++j) {
 			if (enemyArr[i].is_alive && enemyArr[j].is_alive && &enemyArr[i] != &enemyArr[j]) {
-				//enemy_stun_on_collision(&enemyArr[i], &enemyArr[j]); //Stun (Zejin)
 				entity_collision_check(&enemyArr[i].body, &enemyArr[j].body);
 			}
 		}
-		entity_collision_check(&enemyArr[i].hit_box, &g_pl1.player_body);
-
-		CP_Vector enemyPos = enemyArr[i].body.pos;
-
-		// squared distance (faster, no sqrt unless you want it)
-		float dx = playerPos.x - enemyPos.x;
-		float dy = playerPos.y - enemyPos.y;
-		float d2 = dx * dx + dy * dy;
-
-		// squared thresholds
-		float detect2 = enemyArr[i].detect_radius * enemyArr[i].detect_radius;
-		float lose2 = enemyArr[i].lose_radius * enemyArr[i].lose_radius;
-
-		//blind vs alerted
-		if (!enemyArr[i].alerted) {
-			//become alerted if player is close enough
-			if (d2 <= detect2) enemyArr[i].alerted = 1;
-		}
-		else {
-			//stay alerted; chase until player is far enough away
-			if (d2 > lose2) enemyArr[i].alerted = 0;
-		}
-
-		//AI CD
-		float curHP = enemyArr[i].hurt_box.curHP;
-		int   wasHit = (curHP + 1e-4f) < enemyArr[i].last_HP;
-		enemyArr[i].last_HP = curHP;
-		if (wasHit) {
-			enemyArr[i].ai_cd.max_time = 3.0f;
-			timer_reset(&enemyArr[i].ai_cd);
-		}
-		int cooldownActive = timer_update(&enemyArr[i].ai_cd);
-
-		//Only chase if: AI on, alerted, not cooling down, not launched
-		if (ai_status && enemyArr[i].alerted && !cooldownActive && enemyArr[i].body.state != LAUNCHED) {
-			const float move_speed = 100.0f;
-			enemy_chase_vel(&enemyArr[i], playerPos, move_speed, 25.0f, dt);
-		}
-
 		// integrate AFTER steering
 		enemy_update(&enemyArr[i]);
 	}
@@ -191,7 +163,7 @@ void render() {
 		if (enemyArr[i].is_alive) {
 			enemy_render(&enemyArr[i]);
 		}
-		if (isDebug) {
+		if (g_isDebug) {
 			//environment
 			for (int i = 0; i < total_size; ++i) {
 				int _index = grid_with_collision[i];
@@ -221,7 +193,7 @@ void render() {
 			CP_Settings_Fill(CP_Color_CreateHex(g_pl1.hurtbox.color));
 			CP_Graphics_DrawCircle(g_pl1.hurtbox.body.pos_on_screen.x, g_pl1.hurtbox.body.pos_on_screen.y, g_pl1.hurtbox.body.diameter);
 
-			//enemy hirtox
+			//enemy hurtox
 			CP_Settings_Fill(CP_Color_CreateHex(enemyArr[i].hurt_box.color));
 			CP_Graphics_DrawCircle(enemyArr[i].hurt_box.body.pos_on_screen.x, enemyArr[i].hurt_box.body.pos_on_screen.y, enemyArr[i].hurt_box.body.diameter);
 
@@ -340,7 +312,8 @@ void render() {
 	CP_Settings_StrokeWeight(3.0f);
 	CP_Settings_Fill(CP_Color_CreateHex(white));
 
-	if (isDebug) {
+
+	if (g_isDebug) {
 		char buffer[50] = { 0 };
 		sprintf_s(buffer, 50, "Current HitboxTime: %.2f", g_pl1.hitbox.current_time);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
@@ -405,13 +378,12 @@ void render() {
 		CP_Font_Set(font);
 		CP_Font_DrawTextBox(playerCanAttack, 30, 170, 300);
 
-
-		char AI_STATUS[50] = { 0 };
-		sprintf_s(AI_STATUS, 50, "AI STATUS: %s", (ai_status) ? "ON" : "OFF");
+		char global_ai[50] = { 0 };
+		sprintf_s(global_ai, 50, "Global_AI: %d",g_ai_status);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(font);
-		CP_Font_DrawTextBox(AI_STATUS, 30, 190, 300);
+		CP_Font_DrawTextBox(global_ai, 30, 190, 300);
 
 		char pwr[200];
 		float ohw_left = 0.0f, arms_left = 0.0f, frenzy_left = 0.0f;
@@ -450,27 +422,12 @@ void render() {
 			char stateText[48] = { 0 };
 
 			// --- State logic ---
-			if (enemyArr[i].body.state == LAUNCHED) {
-				float stunRemain = enemyArr[i].body.launched_time;
-				if (stunRemain < 0.0f) stunRemain = 0.0f;
-				sprintf_s(stateText, sizeof(stateText), "Stunned %.1fs", stunRemain);
-			}
-			else if (enemyArr[i].ai_cd.start && enemyArr[i].ai_cd.current_time < enemyArr[i].ai_cd.max_time) {
-				float cdRemain = enemyArr[i].ai_cd.max_time - enemyArr[i].ai_cd.current_time;
-				if (cdRemain < 0.0f) cdRemain = 0.0f;
-				sprintf_s(stateText, sizeof(stateText), "Recover %.1fs", cdRemain);
-			}
-			else {
-				const char* chaseState = enemyArr[i].alerted ? "Chasing" : "Idle";
-				sprintf_s(stateText, sizeof(stateText), "%s", chaseState);
-			}
-
 			sprintf_s(enemyStats, sizeof(enemyStats),
-				"Enemy %d: Vel(%.1f, %.1f) Acc(%.1f, %.1f) State: %s | HP: %d | Active: %d",
-				i,
+				"Enemy %d:AI: %d Vel(%.1f, %.1f) Acc(%.1f, %.1f) State: %d | HP: %d | Active: %d",
+				i, enemyArr[i].ai_status,
 				enemyArr[i].body.velocity.x, enemyArr[i].body.velocity.y,
 				enemyArr[i].body.acceleration.x, enemyArr[i].body.acceleration.y,
-				stateText,
+				enemyArr[i].body.state,
 				(int)enemyArr[i].hurt_box.curHP,
 				enemyArr[i].body.is_active);
 
@@ -499,8 +456,4 @@ void spawnEnemy() {
 			break;
 		}
 	}
-}
-
-void update_position() {
-
 }

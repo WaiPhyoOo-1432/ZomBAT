@@ -6,10 +6,11 @@
 #include "cprocessing.h"
 
 enum EntityShape { UNISHAPE,CIRCLE,RECTANGLE};
-enum EntityState { UNIN, IDLE, MOVING, ATTACKING, LAUNCHED ,DEAD };
+enum EntityState { UNIN, IDLE, MOVING, ATTACKING, LAUNCHED ,DEAD, COLLIDED };
 
 typedef struct Entity {
 	int is_active, is_static;
+	int is_moving;
 	CP_Vector pos;
 	CP_Vector pos_on_screen;
 	CP_Vector area;	//if rectangle used

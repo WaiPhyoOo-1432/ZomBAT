@@ -17,7 +17,7 @@ struct HitBox hitbox_create() {
 	newHitbox.current_time = 0.0f;
 	newHitbox.attacker_body_previous_pos = CP_Vector_Zero();
 	newHitbox.color = white;
-	
+
 	newHitbox.damage = 1.0f; // base damage value - Zejin
 
 	return newHitbox;
@@ -56,6 +56,7 @@ void static_hitbox_initialize(struct HitBox* targetHiB, struct Entity* attackerB
 	targetHiB->body.pos = attackerBod->pos;
 	targetHiB->body.diameter = attackerBod->diameter - 10.0f;
 	targetHiB->body.shapeType = CIRCLE;
+	
 	targetHiB->is_active = 1;
 }
 
@@ -205,17 +206,12 @@ void is_Hit_HUB(struct HurtBox* targetHuB,struct Entity* victimBody,struct HitBo
 			targetHuB->state = INVULNERABLE;
 			targetHuB->can_be_hit = 0;
 			targetHuB->time_since_hit = 0.0f;
-
-			//Zej's Changes
-			//REMOVED: --targetHuB->curHP;
-			targetHuB->curHP -= attack->damage;                 //Used Damage
-			if (targetHuB->curHP < 0.0f) targetHuB->curHP = 0.0f; // Clamp to prevent Neg Damage
-			//end of changes
+			--targetHuB->curHP;
 
 			float forceX = (victimBody->pos.x - attack->body.pos.x);
 			float forceY = (victimBody->pos.y - attack->body.pos.y);
 			CP_Vector forceDirection = CP_Vector_Normalize(CP_Vector_Set(forceX, forceY));
-			CP_Vector acceleratedForce = CP_Vector_Set(forceDirection.x * attack->force,forceDirection.y * attack->force);
+			CP_Vector acceleratedForce = CP_Vector_Set(forceDirection.x * attack->force, forceDirection.y * attack->force);
 
 			//apply force and add launched time;
 			if (!victimBody->is_static) {
@@ -223,10 +219,7 @@ void is_Hit_HUB(struct HurtBox* targetHuB,struct Entity* victimBody,struct HitBo
 				victimBody->state = LAUNCHED;
 				victimBody->launched_time = 0.001f;
 			}
-			
 		}
-		sound_play(1);
-		timer_reset(&g_shake_timer);
 		if (targetHuB->curHP <= 0) hurtbox_destroy(targetHuB);
 	}
 }

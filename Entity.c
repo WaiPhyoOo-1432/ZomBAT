@@ -23,6 +23,7 @@ void static_CircleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, 
 void RectangleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, CP_Vector area, float MaxSpeed, float speedIncrease,float drag,float velocityClamp) {
 	targetEntity->is_active = 1;
 	targetEntity->is_static = 0;
+	targetEntity->is_moving = 0;
 	targetEntity->launched_time = 0.0f;
 	targetEntity->pos = pos;
 	targetEntity->pos_on_screen = pos;
@@ -47,6 +48,7 @@ void RectangleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, CP_V
 void circle_initialize(struct Entity* targetEntity, CP_Vector pos, float diameter, float MaxSpeed, float speedIncrease,float drag, float velocityClamp) {
 	targetEntity->is_active = 1;
 	targetEntity->is_static = 0;
+	targetEntity->is_moving = 0;
 	targetEntity->launched_time = 0.0f;
 	targetEntity->pos = pos;
 	targetEntity->pos_on_screen = pos;
@@ -75,6 +77,7 @@ void entity_destroy(struct Entity* targetEntity) {
 	//floats
 	targetEntity->is_active = 0;
 	targetEntity->is_static = 0;
+	targetEntity->is_moving = 0;
 	targetEntity->launched_time = 0.0f;
 	targetEntity->diameter = 0.0f;
 	targetEntity->initial_speed = 0.0f;
@@ -94,40 +97,10 @@ void entity_destroy(struct Entity* targetEntity) {
 }
 
 void entity_update(struct Entity* targetEntity) {
-
-	if (targetEntity->state == LAUNCHED) {
-		targetEntity->launched_time += CP_System_GetDt();
-		if (targetEntity->launched_time >= 0.5f) {
-			targetEntity->state = IDLE;
-			targetEntity->launched_time = 0.0f;
-		}
-	}
 	//if the target is initilaized and is not static then apply physics
 	if (targetEntity->is_active && !targetEntity->is_static) {
-
-		//friction shit
-		/*if (targetEntity->state == IDLE && (targetEntity->applied_force.x != 0.0f || targetEntity->applied_force.y != 0.0f)) {
-			if (targetEntity->applied_force.x < 0.0f) {
-				targetEntity->applied_force.x += targetEntity->accel * CP_System_GetDt();
-				targetEntity->applied_force.x = (targetEntity->applied_force.x > 0.0f) ? 0.0f : targetEntity->applied_force.x;
-			}
-			else if (targetEntity->applied_force.x > 0.0f) {
-				targetEntity->applied_force.x -= targetEntity->accel * CP_System_GetDt();
-				targetEntity->applied_force.x = (targetEntity->applied_force.x < 0.0f) ? 0.0f : targetEntity->applied_force.x;
-			}
-
-			if (targetEntity->applied_force.y < 0.0f) {
-				targetEntity->applied_force.y += targetEntity->accel * CP_System_GetDt();
-				targetEntity->applied_force.y = (targetEntity->applied_force.y > 0.0f) ? 0.0f : targetEntity->applied_force.y;
-			}
-			else if (targetEntity->applied_force.y > 0.0f) {
-				targetEntity->applied_force.y -= targetEntity->accel * CP_System_GetDt();
-				targetEntity->applied_force.y = (targetEntity->applied_force.y < 0.0f) ? 0.0f : targetEntity->applied_force.y;
-			}
-		}*/
-
-		//if idle start decelerating
-		if (targetEntity->state == IDLE || targetEntity->state == ATTACKING) {
+		//if not moving or attacking start decelerating
+		if ((!targetEntity->is_moving || targetEntity->state == ATTACKING) && targetEntity->state != LAUNCHED) {
 			targetEntity->acceleration.x = -targetEntity->velocity.x * targetEntity->co_drag;
 			targetEntity->acceleration.y = -targetEntity->velocity.y * targetEntity->co_drag;
 		}
@@ -137,7 +110,7 @@ void entity_update(struct Entity* targetEntity) {
 		targetEntity->velocity.y += targetEntity->acceleration.y * CP_System_GetDt();
 
 		//only clamp velocity when moving
-		if (targetEntity->state == MOVING) {
+		if (targetEntity->is_moving) {
 			targetEntity->velocity.x = CP_Math_ClampFloat(targetEntity->velocity.x, -targetEntity->cur_maxSpeed, targetEntity->cur_maxSpeed);
 			targetEntity->velocity.y = CP_Math_ClampFloat(targetEntity->velocity.y, -targetEntity->cur_maxSpeed, targetEntity->cur_maxSpeed);
 		}
@@ -152,6 +125,7 @@ void entity_update(struct Entity* targetEntity) {
 			targetEntity->pos.y += targetEntity->velocity.y * CP_System_GetDt();
 		}
 	}
+
 	targetEntity->pos_on_screen.x = targetEntity->pos.x + g_offset.x;
 	targetEntity->pos_on_screen.y = targetEntity->pos.y + g_offset.y;
 }

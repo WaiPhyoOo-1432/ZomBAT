@@ -8,7 +8,7 @@
 #include <math.h>
 
 int entity_collision_check(struct Entity* entity1, struct Entity* entity2);
-void HB_collision_check(struct HitBox* hib, struct Entity* victimBody, struct HurtBox* hub);
+int HB_collision_check(struct HitBox* hib, struct Entity* victimBody, struct HurtBox* hub, int scenario);
 int CTC_collision_resolve(struct Entity* entity1,struct Entity* entity2);
 
 #endif // !COLLISION_HEADER

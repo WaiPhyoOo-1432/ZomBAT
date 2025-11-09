@@ -6,6 +6,8 @@
 #include "tilemap.h"
 #include "player.h"
 
+int g_ai_status;
+
 //Collision (Zejin)
 int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radius2)
 {
@@ -13,84 +15,6 @@ int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radiu
 	float dx = player1.x - player2.x;
 	float dy = player1.y - player2.y;
 	return (dx * dx + dy * dy) <= rr * rr;
-}
-
-static inline int finite2(float x, float y) { return isfinite(x) && isfinite(y); }
-
-// Simple AI sets velocity toward target, NaN-proof, preserves knockback if caller skips it on hit
-void enemy_chase_vel(struct Enemy* e, CP_Vector target,
-	float move_speed, float arrive_radius, float dt)
-{
-	// Guard bad inputs
-	if (!finite2(e->body.pos.x, e->body.pos.y) || !finite2(target.x, target.y)) {
-		// don't propagate NaNs; stop steering this frame
-		e->body.acceleration.x = 0.0f;
-		e->body.acceleration.y = 0.0f;
-		return;
-	}
-
-	float dx = target.x - e->body.pos.x;
-	float dy = target.y - e->body.pos.y;
-	if (!finite2(dx, dy)) {
-		e->body.acceleration.x = 0.0f;
-		e->body.acceleration.y = 0.0f;
-		return;
-	}
-
-	float d2 = dx * dx + dy * dy;
-	if (!(d2 > 1e-6f) || !isfinite(d2)) {
-		// close or invalid distance → no steering change
-		e->body.acceleration.x = 0.0f;
-		e->body.acceleration.y = 0.0f;
-		return;
-	}
-
-	float d = sqrtf(d2);
-	float ux = dx / d;
-	float uy = dy / d;
-
-	// Arrive slowdown
-	float speed = (d < arrive_radius) ? (move_speed * (d / fmaxf(arrive_radius, 1e-3f))) : move_speed;
-
-	// Set desired velocity
-	e->body.velocity.x = ux * speed;
-	e->body.velocity.y = uy * speed;
-
-	// Ensure integrator doesn't fight us this frame
-	e->body.acceleration.x = 0.0f;
-	e->body.acceleration.y = 0.0f;
-}
-
-// Apply stun when two enemies collide and one was launched (Zejin)
-void enemy_stun_on_collision(struct Enemy* a, struct Enemy* b)
-{
-	if (!a || !b || !a->is_alive || !b->is_alive) return;
-
-	// circle overlap check
-	float ra = a->body.diameter * 0.5f;
-	float rb = b->body.diameter * 0.5f;
-	float dx = a->body.pos.x - b->body.pos.x;
-	float dy = a->body.pos.y - b->body.pos.y;
-	float rr = ra + rb;
-
-	if ((dx * dx + dy * dy) > rr * rr)
-		return; // not colliding
-
-	// If one is launched and the other isn't, apply 1.5s stun
-	if (a->body.state == LAUNCHED && b->body.state != LAUNCHED)
-	{
-		b->body.state = LAUNCHED;
-		b->body.launched_time = 1.5f;
-		b->body.velocity.x = b->body.velocity.y = 0.0f;
-		b->body.acceleration.x = b->body.acceleration.y = 0.0f;
-	}
-	else if (b->body.state == LAUNCHED && a->body.state != LAUNCHED)
-	{
-		a->body.state = LAUNCHED;
-		a->body.launched_time = 1.5f;
-		a->body.velocity.x = a->body.velocity.y = 0.0f;
-		a->body.acceleration.x = a->body.acceleration.y = 0.0f;
-	}
 }
 
 void enemy_init(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease,float drag,float maxHP) {
@@ -138,6 +62,7 @@ void enemy_init(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos, floa
 	enemy->ai_cd.start = FALSE;   // important: don't run until hit
 
 	//AI Logic (Zejin)
+	enemy->ai_status = 1;
 	enemy->alerted = 0;
 	enemy->detect_radius = 250.0f;   // tweak to taste
 	enemy->lose_radius = 800.0f;   // must be > detect_radius
@@ -149,6 +74,53 @@ int enemy_update(struct Enemy* enemy){
 		enemy->is_alive = 0; 
 		enemy_destroy(enemy);
 	}
+
+	CP_Vector playerPos = g_pl1.player_body.pos;
+	CP_Vector enemyPos = enemy->body.pos;
+
+	// squared distance (faster, no sqrt unless you want it)
+	float dx = playerPos.x - enemyPos.x;
+	float dy = playerPos.y - enemyPos.y;
+	float d2 = dx * dx + dy * dy;
+	// squared thresholds
+	float detect2 = enemy->detect_radius * enemy->detect_radius;
+	float lose2 = enemy->lose_radius * enemy->lose_radius;
+
+	//blind vs alerted
+	if (!enemy->alerted) {
+		//become alerted if player is close enough
+		if (d2 <= detect2) enemy->alerted = 1;
+	}
+	else {
+		//stay alerted; chase until player is far enough away
+		if (d2 > lose2) enemy->alerted = 0;
+	}
+	//Only chase if: AI on, alerted, not launched
+	if (g_ai_status && enemy->ai_status && enemy->alerted) {
+		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
+		if (direction.x != 0 || direction.y != 0) {
+			enemy->body.is_moving = 1;
+			move(&enemy->body, direction);
+		}
+		if (g_ai_status && enemy->ai_status && !enemy->alerted) {
+			enemy->body.is_moving = 0;
+			enemy->body.acceleration = CP_Vector_Zero();
+			enemy->body.velocity = CP_Vector_Zero();
+		}
+	}
+
+	if (enemy->body.state == LAUNCHED) {
+		enemy->body.launched_time += CP_System_GetDt();
+		if (enemy->body.launched_time >= 1.0f) {
+			enemy->body.state = IDLE;
+			enemy->body.launched_time = 0.0f;
+			enemy->ai_status = 1;
+		}
+	}
+	if (!g_ai_status) {
+		enemy->body.is_moving = 0;
+	}
+
 	entity_update(&enemy->body);
 	//update hurtbox
 	hurtbox_update(&enemy->hurt_box, enemy->body.pos);
@@ -176,8 +148,10 @@ void enemy_render(struct Enemy* enemy) {
 				pX = g_pl1.player_body.pos_on_screen.x;
 				pY = g_pl1.player_body.pos_on_screen.y;
 			}
-
-			sprite_draw(enemy->sprite.spritesheet, enemyX, enemyY, enemy->sprite.size.x , enemy->sprite.size.y , enemy->sprite.index.x, enemy->sprite.index.y, 1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, pX, pY));
+			//g_zombie, enemyX, enemyY, 0, 0, 1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, pX, pY)
+			if (!g_isDebug) { 
+				sprite_draw(enemy->sprite.spritesheet, enemyX, enemyY, enemy->sprite.size.x, enemy->sprite.size.y, enemy->sprite.index.x, enemy->sprite.index.y, 1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, pX, pY));
+			}
 			break;
 		}
 		case RECTANGLE:

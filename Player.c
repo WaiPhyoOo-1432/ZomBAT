@@ -219,10 +219,12 @@ int player_update(struct Player* player) {
 			// During Frenzy, allow movement even while "attacking"
 			if (player->frenzy_active) {
 				player->player_body.state = MOVING;   // override the attack-lock
+				player->player_body.is_moving = 1;
 			}
 			else {
 				if (player->player_body.state != ATTACKING) {
 					player->player_body.state = MOVING;
+					player->player_body.is_moving = 1;
 				}
 			}
 			move(&player->player_body, direction);
@@ -230,6 +232,7 @@ int player_update(struct Player* player) {
 		else {
 			// Idle only if we're not currently attacking (and not in Frenzy override)
 			if (!player->frenzy_active && player->player_body.state != ATTACKING) {
+				player->player_body.is_moving = 0;
 				player->player_body.state = IDLE;
 			}
 		}
@@ -258,29 +261,28 @@ void player_render(struct Player* player){
 		{
 		case CIRCLE:
 		{
-			CP_Settings_Fill(CP_Color_CreateHex(white));
-			CP_Graphics_DrawCircle(playerX, playerY, player->player_body.diameter);
+			//CP_Settings_Fill(CP_Color_CreateHex(white));
+			//CP_Graphics_DrawCircle(playerX, playerY, player->player_body.diameter);
 
-			//draw a line the indicate the direction to mouse from player
-			CP_Settings_Fill(CP_Color_CreateHex(white));
-			CP_Graphics_DrawCircle(playerX, playerY, player->player_body.diameter);
+			////draw a line the indicate the direction to mouse from player
+			//CP_Settings_Fill(CP_Color_CreateHex(white));
+			//CP_Graphics_DrawCircle(playerX, playerY, player->player_body.diameter);
 
-			//draw a line the indicate the direction to mouse from player
-			//if (player->player_body.state != ATTACKING) {
-			float x = CP_Input_GetMouseX() - playerX;
-			float y = CP_Input_GetMouseY() - playerY;
-			CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(x, y));
-			float lineEndPointX = playerX + direction.x * player->player_body.diameter * 0.5f;
-			float lineEndPointY = playerY + direction.y * player->player_body.diameter * 0.5f;
+			////draw a line the indicate the direction to mouse from player
+			////if (player->player_body.state != ATTACKING) {
+			//float x = CP_Input_GetMouseX() - playerX;
+			//float y = CP_Input_GetMouseY() - playerY;
+			//CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(x, y));
+			//float lineEndPointX = playerX + direction.x * player->player_body.diameter * 0.5f;
+			//float lineEndPointY = playerY + direction.y * player->player_body.diameter * 0.5f;
 
-			float EndPointX = playerX + direction.x * player->player_body.diameter;
-			float EndPointY = playerY + direction.y * player->player_body.diameter;
+			//float EndPointX = playerX + direction.x * player->player_body.diameter;
+			//float EndPointY = playerY + direction.y * player->player_body.diameter;
+
+			//CP_Settings_Fill(CP_Color_CreateHex(black));
+			//CP_Graphics_DrawLine(playerX, playerY, lineEndPointX, lineEndPointY);
 
 			float rotation = angle_cal_return(playerX, playerY, playerX + 1, playerY, CP_Input_GetMouseX(), CP_Input_GetMouseY());
-			CP_Settings_Fill(CP_Color_CreateHex(black));
-			CP_Graphics_DrawLine(playerX, playerY, lineEndPointX, lineEndPointY);
-
-
 			sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
 			
 
