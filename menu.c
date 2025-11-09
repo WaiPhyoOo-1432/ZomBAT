@@ -18,6 +18,7 @@ ParticleSystem particles2;
 Button start_button = { 0 };
 Button option_button = { 0 };
 Button exit_button = { 0 };
+Button editor_button = { 0 };
 
 
 //declare window size
@@ -42,24 +43,13 @@ void background_menu_init() {
 	}
 }
 
-void background_render(float* offset) {
-
-	for (int i = 0; i < 64; i++) {
-		for (int j = 0; j < 64; j++) {
-			sprite_draw(g_tilemap_map, i * 64 * 2 + *offset, j * 64 * 2 + *offset, menu_background[i][j].x, menu_background[i][j].y, 20, 27, 2, FALSE, 0);
-		}
-	}
-}
-
-
 void menu_exit(void)
 {
-
+	
 }
 
 void draw_text(float position_x, float position_y, float size, const char* text, float* alpha) {
 	CP_Font_Set(g_font_menu);
-	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
 	CP_Settings_TextSize(size);
 
 
@@ -74,23 +64,27 @@ void draw_text(float position_x, float position_y, float size, const char* text,
 
 
 void menu_quit(void) {
-	//CP_Font_Free(font);
 	particleSystem_free(&particles);
 	audio_free();
+	tile_free();
 	CP_Font_Free(g_font_menu);
 	CP_Engine_Terminate();
 }
 
-void menu_next_state(void) {
+void menu_state_world(void) {
 	CP_Engine_SetNextGameState(world_init, world_update, world_exit);
 }
 
-void options_menu(void) {
+void menu_state_option(void) {
 	CP_Engine_SetNextGameState(options_init, options_update, options_exit);
 }
 
+void menu_state_editor(void) {
+	CP_Engine_SetNextGameState(level_editor_init, level_editor_update, level_editor_exit);
+}
+
 //draw a rectangle and check if its being clicked
-void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, float* alpha) {
+void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, float* alpha, CP_BOOL shadow) {
 	if (rect->exit_activation == TRUE) {
 		g_exit_timer += CP_System_GetDt();
 		rect->position.y += CP_System_GetDt();
@@ -129,17 +123,25 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 	CP_Settings_TextSize(CP_Math_LerpInt(50, 60, rect->lerp));
 
 	if (rect->exit_activation == TRUE) {
+		if (shadow == TRUE) {
+			CP_Settings_Fill(CP_Color_Create(0, 0, 0, *alpha - 50));
+			CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y, draw_scale.x, draw_scale.y, 0, 15);
+
+		}
 		CP_Settings_Fill(rect->color);
-		CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y + 10, draw_scale.x, draw_scale.y + 10, 0, 25);
+		CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y + 10, draw_scale.x, draw_scale.y + 10, 0, 15);
 		CP_Settings_Fill(CP_Color_Create(255, 255, 255, *alpha));
 		CP_Font_DrawText(text, rect->position.x, rect->position.y + 15);
 	}
 	else {
 
-		CP_Settings_Fill(CP_Color_Create(0, 0, 0, *alpha - 50));
-		CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y + 10, draw_scale.x, draw_scale.y, 0, 25);
+		if (shadow == TRUE) {
+			CP_Settings_Fill(CP_Color_Create(0, 0, 0, *alpha - 50));
+			CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y + 10, draw_scale.x, draw_scale.y, 0, 15);
+
+		}
 		CP_Settings_Fill(rect->color);
-		CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y, draw_scale.x, draw_scale.y, 0, 25);
+		CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y, draw_scale.x, draw_scale.y, 0, 15);
 		CP_Settings_Fill(CP_Color_Create(255, 255, 255, *alpha));
 		CP_Font_DrawText(text, rect->position.x, rect->position.y + 5);
 	}
@@ -155,6 +157,12 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 
 }
 
+void button_init(Button *button,CP_Vector position, CP_Vector scale) {
+	button->position = position;
+	button->scale = scale;
+	button->lerp = 0;
+	button->exit_activation = FALSE;
+}
 
 void menu_init(void)
 {
@@ -166,29 +174,22 @@ void menu_init(void)
 
 	g_alpha = 255;
 
+	background_menu_init();
 
 
-	//set position, width and height for start button
-	start_button.position = CP_Vector_Set(window_size.x / 6, window_size.y / 2);
-	start_button.scale = CP_Vector_Set(window_size.x / 6, window_size.y / 8);
-	start_button.lerp = 0;
-	start_button.exit_activation = FALSE;
+	button_init(&start_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 - 20), CP_Vector_Set(window_size.x / 5, window_size.y / 7));
 
-	//set position, width and height for option button
-	option_button.position = CP_Vector_Set(window_size.x / 6, window_size.y / 2 + 150);
-	option_button.scale = CP_Vector_Set(window_size.x / 6, window_size.y / 8);
-	option_button.lerp = 0;
-	option_button.exit_activation = FALSE;
+	button_init(&editor_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 130 - 20), CP_Vector_Set(window_size.x / 5, window_size.y / 12));
 
-	//set position, width and height for exit button
-	exit_button.position = CP_Vector_Set(window_size.x / 6, window_size.y / 2 + 300);
-	exit_button.scale = CP_Vector_Set(window_size.x / 6, window_size.y / 8);
-	exit_button.lerp = 0;
-	exit_button.exit_activation = FALSE;
+	button_init(&option_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 250 - 20), CP_Vector_Set(window_size.x / 5, window_size.y / 10));
+
+	button_init(&exit_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 370 - 20), CP_Vector_Set(window_size.x / 5, window_size.y / 10));
 
 	CP_Settings_Tint(CP_Color_Create(0, 0, 0, 50));
 }
 
+
+//to be used when game launch
 void menu_start() {
 	tilesheet_init();
 	g_font_menu = CP_Font_Load("Assets/PixelAE_Regular.ttf");
@@ -205,33 +206,44 @@ void menu_update(void)
 	CP_Settings_ResetMatrix();
 	g_mouse_position = CP_Vector_Set(CP_Input_GetMouseWorldX(), CP_Input_GetMouseWorldY());
 
-	if (CP_Input_KeyTriggered(KEY_P)) {
-		CP_Engine_SetNextGameState(level_editor_init, level_editor_update, level_editor_exit);
-	}
-
+	//level editor
+	
+	//specify how many particles to spawn
 	particleSystem_spawn(&particles, 200);
 	particleSystem_spawn(&particles2, 200);
 
+	//moving menu background
 	menu_offset.x -= CP_System_GetDt() * 20;
 	menu_offset.y -= CP_System_GetDt() * 20;
 
+	//particle physics
 	particleSystem_update(&particles);
 	particleSystem_update(&particles2);
 
+	//background colorr
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(0x91ffff));
 
-	tile_grid_render(&menu_background, g_tilemap_map, 64, 64, 64, &menu_offset, TRUE);
+
+	//render on screen
+	tile_grid_render(&menu_background, g_tilemap_map, 128, 128, 64, 64, 64, &menu_offset, TRUE);
 
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 
 	particleSystem_render(&particles, menu_offset.x, menu_offset.y);
-	particleSystem_render(&particles2, menu_offset.x, menu_offset.y);
+	particleSystem_render(&particles2, menu_offset.x, menu_offset.y);\
 
-	draw_text(window_size.x / 4, window_size.y / 4, 200, "ZomBAT", &g_alpha);
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+	draw_text(window_size.x / 4 - 20, window_size.y / 4, 200, "ZomBAT", &g_alpha);
 
-	rect_button_draw(&start_button, g_mouse_position, menu_next_state, "START", &g_alpha);
-	rect_button_draw(&option_button, g_mouse_position, options_menu, "OPTION", &g_alpha);
-	rect_button_draw(&exit_button, g_mouse_position, menu_quit, "EXIT", &g_alpha);
+	rect_button_draw(&start_button, g_mouse_position, menu_state_world, "START", &g_alpha, TRUE);
+	rect_button_draw(&option_button, g_mouse_position, menu_state_option, "OPTION", &g_alpha, TRUE);
+	rect_button_draw(&exit_button, g_mouse_position, menu_quit, "EXIT", &g_alpha, TRUE);
+
+	rect_button_draw(&editor_button, g_mouse_position, menu_state_editor, "EDITOR", &g_alpha, TRUE);
+
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
+	draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 120, 40, "Made by", &g_alpha);
+	draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 70, 50, "ILCHICKEN", &g_alpha);
 
 	audio_update();
 

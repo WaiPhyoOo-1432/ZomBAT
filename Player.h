@@ -6,6 +6,7 @@
 #include "hb.h"
 #include "cprocessing.h"
 #include "powerups.h"
+#include "tilemap.h"
 
 typedef struct Player {
 	int is_alive;
@@ -15,6 +16,7 @@ typedef struct Player {
 	struct Entity player_body;
 	struct HitBox hitbox;
 	struct HurtBox hurtbox;
+    struct Sprite sprite;
 
     //Zejin's Additions
     //Base stats

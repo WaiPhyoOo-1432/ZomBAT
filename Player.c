@@ -125,6 +125,10 @@ void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos,fl
 	float padding = 0.0f;	//hurtbox padding for actual body
 	float playerVelocityClamp = 3.0f;
 
+
+	// initialize the sprite to be used
+	sprite_init(&player->sprite, g_tilemap_player, 0, 0, 35, 43);
+
 	// Preserve any pre-seeded inventory (e.g., from world_init)
 	PowerUpSlots saved_inv = player->inv;
 	int had_any = 0;
@@ -277,7 +281,7 @@ void player_render(struct Player* player){
 			CP_Graphics_DrawLine(playerX, playerY, lineEndPointX, lineEndPointY);
 
 
-			sprite_draw(g_tilemap_player, playerX, playerY, 0, 0, 1, 1, 2, FALSE, rotation);
+			sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
 			
 
 			break;

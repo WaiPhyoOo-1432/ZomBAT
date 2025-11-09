@@ -6,6 +6,7 @@
 #include "hb.h"
 #include "cprocessing.h"
 #include "timer.h"
+#include "tilemap.h"
 
 //AI Logic prototypes (Zejin)
 void enemy_chase_vel(struct Enemy* e, CP_Vector target, float accel_per_sec, float arrive_radius, float dt);
@@ -18,6 +19,7 @@ typedef struct Enemy {
 	struct Entity body;
 	struct HitBox hit_box;
 	struct HurtBox hurt_box;
+	struct Sprite sprite;
 
 	//AI Logic (Zejin)
 	int   alerted;           // 0 = blind, 1 = has target (chasing)

@@ -14,7 +14,7 @@ const float square(float x) {
 	return x * x;
 }
 
-float angle_cal_return(float origin_x, float origin_y, float end1_x, float end1_y, float end2_x, float end2_y) {
+float angle_cal_return(float origin_x, float origin_y, float end1_x , float end1_y, float end2_x, float end2_y) {
 	const double PI = 3.1415926;
 	CP_Vector v1 = CP_Vector_Set(end1_x - origin_x, (end1_y - origin_y));
 	CP_Vector v2 = CP_Vector_Set(end2_x - origin_x, (end2_y - origin_y));
@@ -27,35 +27,28 @@ float angle_cal_return(float origin_x, float origin_y, float end1_x, float end1_
 	else {
 		return 360 - (acos(x) * 180 / PI);
 	}
-
+	
 
 }
 
 
-
+//initialize all of the assets to be used
 void tilesheet_init() {
 	g_tilemap_map = CP_Image_Load("Assets/sprite/tilesheet_complete_2X.png");
 	g_tilemap_player = CP_Image_Load("Assets/sprite/hitman/hitman1_hold.png");
 	g_bat = CP_Image_Load("Assets/sprite/bat.png");
 	g_zombie = CP_Image_Load("Assets/sprite/zombie/zoimbie1_hold.png");
-	g_fx_circle = sprite_update(CP_Image_Load("Assets/sprite/circle_01.png"), CP_Color_Create(200, 50, 200, 255));
+	g_fx_circle = sprite_update(CP_Image_Load("Assets/sprite/circle_01.png"), CP_Color_Create(200,50,200,255));
 }
 
-void sprite_init(struct Sprite* p, const char* filepath, int index_x, int index_y, int width, int height) {
-	p->spritesheet = CP_Image_Load(filepath);
+//initialize the sprite details
+void sprite_init(struct Sprite* p, CP_Image spritesheet, int index_x, int index_y, int width, int height) {
+	p->spritesheet = spritesheet;
 	p->index.x = index_x;
 	p->index.y = index_y;
 	p->size.x = width;
 	p->size.y = height;
-}
-
-
-void player_sprite_init(struct Sprite* p, CP_Image sprite, int index_x, int index_y, int width, int height) {
-	p->spritesheet = sprite;
-	p->index.x = index_x;
-	p->index.y = index_y;
-	p->size.x = width;
-	p->size.y = height;
+	p->flip = FALSE;
 }
 
 CP_Image sprite_update(CP_Image sprite, CP_Color color) {
@@ -82,12 +75,9 @@ CP_Image sprite_update(CP_Image sprite, CP_Color color) {
 }
 
 
-void sprite_draw(CP_Image tilemap, float position_x, float position_y, int index_row, int index_collumn, int row, int collumn, int scale, CP_BOOL flip, float rotation) {
+void sprite_draw(CP_Image tilemap, float position_x, float position_y, float width, float height, int index_row, int index_collumn, int row, int collumn, int scale, CP_BOOL flip, float rotation) {
 	int tm_width = CP_Image_GetWidth(tilemap);
 	int tm_height = CP_Image_GetHeight(tilemap);
-
-	float tw = (scale * tm_width / collumn);
-	float th = (scale * tm_height / row);
 
 	float s0 = index_collumn * tm_width / collumn;
 	float t0 = index_row * tm_height / row;
@@ -97,10 +87,10 @@ void sprite_draw(CP_Image tilemap, float position_x, float position_y, int index
 
 	CP_Settings_ImageFilterMode(CP_IMAGE_FILTER_NEAREST);
 	if (flip == FALSE) {
-		CP_Image_DrawSubImageAdvanced(tilemap, position_x, position_y, tw, th, s0, t0, s1, t1, 255, rotation);
+		CP_Image_DrawSubImageAdvanced(tilemap, position_x, position_y, width * scale, height * scale, s0, t0, s1, t1, 255, rotation);
 	}
 	else {
-		CP_Image_DrawSubImageAdvanced(tilemap, position_x, position_y, -tw, th, s0, t0, s1, t1, 255, rotation);
+		CP_Image_DrawSubImageAdvanced(tilemap, position_x, position_y, -width * scale, height * scale, s0, t0, s1, t1, 255, rotation);
 	}
 }
 
@@ -115,14 +105,14 @@ void tile_grid_init(CP_Vector* arr, int size_collumn, int size_row, int seed, in
 }
 
 
-void tile_grid_render(CP_Vector const* arr, CP_Image tilemap, int size_tile, int size_collumn, int size_row, CP_Vector* offset, CP_BOOL reset) {
+void tile_grid_render(CP_Vector const* arr, CP_Image tilemap, float width, float height, int size_tile, int size_collumn, int size_row, CP_Vector* offset, CP_BOOL reset) {
 
 	for (int i = 0; i < size_row; i++) {
 		for (int j = 0; j < size_collumn; j++) {
 			int current_x = i * size_tile * 2 + offset->x;
 			int current_y = j * size_tile * 2 + offset->y;
 			if (current_x >= 0 && current_x - 128 <= CP_System_GetWindowWidth() && current_y >= 0 && current_y - 128 <= CP_System_GetWindowHeight()) {
-				sprite_draw(tilemap, current_x, current_y, arr[i * 64 + j].x, arr[i * 64 + j].y, 20, 27, 2, FALSE, 0);
+				sprite_draw(tilemap, current_x, current_y, width, height, arr[i * 64 + j].x, arr[i * 64 + j].y, 20, 27, 2, FALSE, 0);
 			}
 			if (reset == TRUE && i == size_row - 1 && j == size_collumn - 1 && (current_x <= CP_System_GetWindowWidth() || current_y <= CP_System_GetWindowHeight())) {
 				offset->x = 0;

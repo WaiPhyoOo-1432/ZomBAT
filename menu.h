@@ -26,6 +26,6 @@ void menu_update(void);
 void menu_start();
 void menu_exit(void);
 void menu_quit(void);
-void menu_next_state(void);
+void menu_state_world(void);
 
 #endif // MENU

@@ -99,6 +99,9 @@ void enemy_init(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos, floa
 	float padding = 0.0f;	//hurtbox padding for actual body
 	float enemyVelocityClamp = 3.0f;
 
+	// initialize the sprite to be used
+	sprite_init(&enemy->sprite, g_zombie, 0, 0, 35, 43);
+
 	enemy->invul_time = 1.0f;
 
 	enemy->is_alive = 1;
@@ -174,7 +177,7 @@ void enemy_render(struct Enemy* enemy) {
 				pY = g_pl1.player_body.pos_on_screen.y;
 			}
 
-			sprite_draw(g_zombie, enemyX, enemyY, 0, 0, 1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, pX, pY));
+			sprite_draw(enemy->sprite.spritesheet, enemyX, enemyY, enemy->sprite.size.x , enemy->sprite.size.y , enemy->sprite.index.x, enemy->sprite.index.y, 1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, pX, pY));
 			break;
 		}
 		case RECTANGLE:
