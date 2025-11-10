@@ -9,6 +9,7 @@
 #include "audio.h"
 #include "menu.h"
 #include "Global.h"
+#include "combo.h"
 
 
 struct Enemy enemyArr[15];
@@ -39,6 +40,9 @@ BOOL ai_status;
 
 //FRENZY BLINK TIMER
 static float g_frenzy_blink_t = 0.0f;
+//Frenzy Combo
+static ComboTracker g_combo;
+static uint8_t g_enemy_prev_alive[15];
 
 void world_init() {
 	//float grid_pos_X = grid_start_position.x + grid.total_width * 0.5f;
@@ -54,7 +58,7 @@ void world_init() {
 	g_isDebug = 0;
 	ai_status = 1; //AI on at launch
 
-	total_size = load_level("Hello", collidables, grid_collision_layer,grid_with_collision);
+	total_size = load_level("Hello", collidables, grid_collision_layer, grid_with_collision);
 
 	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
 	camera_init();
@@ -63,7 +67,10 @@ void world_init() {
 
 	// Clean slate
 	powerup_slots_init(&g_pl1.inv);
-	
+
+	combo_init(&g_combo, 2.0f);  // 2-second window per combo
+
+
 	//initialize Enemy
 	for (int i = 0; i < enArrsize; ++i) {
 		float padding = 100.0f;
@@ -83,7 +90,7 @@ void world_update() {
 		g_isDebug = !g_isDebug;
 	}
 	if (CP_Input_KeyDown(KEY_Q)) {
-		CP_Engine_SetNextGameState(menu_init,menu_update,menu_exit);
+		CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
 	}
 	if (CP_Input_KeyDown(KEY_EQUAL)) {
 		respawn();
@@ -138,14 +145,16 @@ void world_update() {
 
 	float dt = CP_System_GetDt();
 
+	combo_update(&g_combo, dt, &g_pl1); //update combo
+
 	//check collision for hitboxes and hurtboxes 
 	for (int i = 0; i < enArrsize; ++i) {
 		int enemy_hit = 0;
 		//scenario 0 : player hit zombie, scenario 1: zombie hit player
-		enemy_hit = HB_collision_check(&g_pl1.hitbox, &enemyArr[i].body, &enemyArr[i].hurt_box,0);	//check if player hits enemies
+		enemy_hit = HB_collision_check(&g_pl1.hitbox, &enemyArr[i].body, &enemyArr[i].hurt_box, 0);	//check if player hits enemies
 
 		//if enemy is hit then launch the enemy.
-		if (enemy_hit) { 
+		if (enemy_hit) {
 			enemyArr[i].body.acceleration = CP_Vector_Zero();
 			enemyArr[i].body.velocity = CP_Vector_Zero();
 			enemyArr[i].ai_status = 0;	//disable AI
@@ -195,6 +204,12 @@ void world_update() {
 		}
 		// integrate AFTER steering
 		enemy_update(&enemyArr[i]);
+		//combo kill detection
+		if (g_enemy_prev_alive[i] && !enemyArr[i].is_alive) {
+			combo_on_kill(&g_combo);
+		}
+		//update the previous alive state
+		g_enemy_prev_alive[i] = (uint8_t)enemyArr[i].is_alive;
 	}
 	//render
 	render();
@@ -217,12 +232,22 @@ void render() {
 	CP_Settings_StrokeWeight(3.0f);   //thickness for player/enemies
 	CP_Settings_Fill(CP_Color_CreateHex(white));
 
+	//combo print
+	if (g_combo.count > 0) {
+		char buf[64];
+		sprintf_s(buf, sizeof(buf), "COMBO x%d (%.1fs)", g_combo.count, g_combo.time_left);
+		CP_Settings_Fill(CP_Color_CreateHex(black));
+		CP_Settings_TextSize(20);
+		CP_Font_Set(g_font);
+		CP_Font_DrawTextBox(buf, 30, 300, 300);
+	}
+
 	//Tuan do your sprite stuff here, alr gave you a condition and stuff - Zejin
 	if (g_pl1.frenzy_active) {
 		//blink
 		g_frenzy_blink_t += CP_System_GetDt();
 
-		const float period = 0.6f;                
+		const float period = 0.6f;
 		const float half = period * 0.5f;
 		int show = fmodf(g_frenzy_blink_t, period) < half;
 
@@ -438,7 +463,7 @@ void render() {
 		CP_Font_DrawTextBox(playerCanAttack, 30, 170, 300);
 
 		char global_ai[50] = { 0 };
-		sprintf_s(global_ai, 50, "Global_AI: %d",g_ai_status);
+		sprintf_s(global_ai, 50, "Global_AI: %d", g_ai_status);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(g_font);
@@ -472,8 +497,8 @@ void render() {
 
 		//Frenzy State
 		char frenz[64];
-		sprintf_s(frenz, 50, "FRENZY: %s (%.1fs)", 
-			(g_pl1.frenzy_active ? "ACTIVATED" : "OFF"), 
+		sprintf_s(frenz, 50, "FRENZY: %s (%.1fs)",
+			(g_pl1.frenzy_active ? "ACTIVATED" : "OFF"),
 			g_pl1.frenzy_time_left);
 		CP_Settings_Fill(CP_Color_CreateHex(black)); // dark red for off
 		CP_Settings_TextSize(20);
@@ -549,9 +574,9 @@ void render_grid() {
 	float camera_maxY = camera_y + (float)CP_System_GetWindowHeight() * 0.5f;
 	//on_grid(grid_pos_X, grid_pos_Y, grid_total_width, grid_total_height, g_pl1.player_body.pos.x, g_pl1.player_body.pos.y);
 	int start_j = (int)(CP_Math_ClampFloat(camera_minX, 0.0f, grid_total_width) / GRID_WIDTH) - 1;
-	int end_j	= (int)(CP_Math_ClampFloat(camera_maxX, 0.0f, grid_total_width) / GRID_WIDTH) + 1;  
-	int start_i	= (int)(CP_Math_ClampFloat(camera_minY, 0.0f, grid_total_height)/ GRID_HEIGHT) - 1;
-	int end_i	= (int)(CP_Math_ClampFloat(camera_maxY, 0.0f, grid_total_height)/ GRID_HEIGHT) + 1;
+	int end_j = (int)(CP_Math_ClampFloat(camera_maxX, 0.0f, grid_total_width) / GRID_WIDTH) + 1;
+	int start_i = (int)(CP_Math_ClampFloat(camera_minY, 0.0f, grid_total_height) / GRID_HEIGHT) - 1;
+	int end_i = (int)(CP_Math_ClampFloat(camera_maxY, 0.0f, grid_total_height) / GRID_HEIGHT) + 1;
 
 	start_i = (start_i < 0) ? 0 : start_i;
 	end_i = (end_i > MAXGRID_I) ? MAXGRID_I : end_i;

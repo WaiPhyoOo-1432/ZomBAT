@@ -15,6 +15,7 @@
     <ClInclude Include="audio.h" />
     <ClInclude Include="camera.h" />
     <ClInclude Include="collision.h" />
+    <ClInclude Include="combo.h" />
     <ClInclude Include="enemy.h" />
     <ClInclude Include="entity.h" />
     <ClInclude Include="global.h" />
@@ -35,6 +36,7 @@
     <ClCompile Include="audio.c" />
     <ClCompile Include="camera.c" />
     <ClCompile Include="collision.c" />
+    <ClCompile Include="combo.c" />
     <ClCompile Include="enemy.c" />
     <ClCompile Include="entity.c" />
     <ClCompile Include="global.c" />

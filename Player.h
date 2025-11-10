@@ -9,13 +9,13 @@
 #include "tilemap.h"
 
 typedef struct Player {
-	int is_alive;
-	float invul_time;
-	int can_attack;
-	float attack_CD, curattack_CD;
-	struct Entity player_body;
-	struct HitBox hitbox;
-	struct HurtBox hurtbox;
+    int is_alive;
+    float invul_time;
+    int can_attack;
+    float attack_CD, curattack_CD;
+    struct Entity player_body;
+    struct HitBox hitbox;
+    struct HurtBox hurtbox;
     struct Sprite sprite;
 
     //Zejin's Additions
@@ -33,21 +33,21 @@ typedef struct Player {
     PowerUpSlots inv;
 
     //FRENZY MODE SAIIKYOOOO!!!!
-    int   frenzy_active;        
-    float frenzy_time_left;     
-    float frenzy_duration;      
+    int   frenzy_active;
+    float frenzy_time_left;
+    float frenzy_duration;
     PowerUpMods frenzy_mods;    //mods applied while frenzy_active
 
 };
 
-void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd,float speedincrease,float drag,float maxHP);
+void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease, float drag, float maxHP);
 int player_update(struct Player* player);
 void player_render(struct Player* player);
 void player_destroy(struct Player* player);
 void attack(struct Player* player);
 
 //player moves
-void heavy_attack(struct HitBox* AtkHitbox,struct Entity* attackerBod);
+void heavy_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod);
 void light_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod);
 
 //Power-up helpers (Zejin; Used in player.c)

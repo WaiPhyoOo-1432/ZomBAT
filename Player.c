@@ -52,7 +52,7 @@ void player_activate_powerup(struct Player* p, PowerUpType t, float duration_sec
 	if (!p) return;
 
 	// Frenzy is a state — not an inventory item
-	if (t == PU_FRENZY_MODE || t == PU_FRENZY) {
+	if (t == PU_FRENZY_MODE) {
 		player_start_frenzy(p, duration_sec);
 		return;
 	}
@@ -74,32 +74,31 @@ void player_activate_powerup(struct Player* p, PowerUpType t, float duration_sec
 void player_powerups_tick(struct Player* p, float dt) {
 	if (!p) return;
 
-	// Tick slot items
+	// 1) Tick inventory (you already freeze non-Frenzy when in Frenzy)
 	for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
 		if (!p->inv.slots[i].occupied) continue;
 		PowerUp* it = &p->inv.slots[i].item;
 
-		// Pause all non-Frenzy slot timers during Frenzy (Frenzy never in slots now)
-		if (p->frenzy_active) {
+		// Pause non-Frenzy while Frenzy is active
+		if (p->frenzy_active && it->type != PU_FRENZY_MODE) {
 			continue;
 		}
 
 		int was_active = it->active;
 		powerup_tick(it, dt);
-
-		// Remove only when an ACTIVE powerup expired this tick
 		if (was_active && !it->active) {
 			powerup_slots_remove(&p->inv, i);
 		}
 	}
 
-	// Frenzy countdown (independent of slots)
+	// 2) Tick Frenzy standalone (not in slots)
 	if (p->frenzy_active) {
 		p->frenzy_time_left -= dt;
 		if (p->frenzy_time_left <= 0.0f) {
 			p->frenzy_time_left = 0.0f;
 			p->frenzy_active = 0;
-			player_recompute_mods(p);
+			// Reset mods container
+			p->frenzy_mods = powerup_mods_default();
 		}
 	}
 }
@@ -107,30 +106,30 @@ void player_powerups_tick(struct Player* p, float dt) {
 void player_recompute_mods(struct Player* p) {
 	if (!p) return;
 
-	// Reset
 	p->mod_dmg_add = 0.0f;
 	p->mod_dmg_mult = 1.0f;
 	p->mod_atkcd_mult = 1.0f;
 
-	// Apply active slot mods (by construction, slots never contain Frenzy now)
-	for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
-		if (!p->inv.slots[i].occupied) continue;
-		PowerUp* it = &p->inv.slots[i].item;
-		if (!it->active) continue;
-
-		p->mod_dmg_add += it->mods.dmg_add;
-		p->mod_dmg_mult *= it->mods.dmg_mult;
-		p->mod_atkcd_mult *= it->mods.atk_cd_mult;
-	}
-
-	// Apply Frenzy state on top
 	if (p->frenzy_active) {
+		// Apply Frenzy first (or last—your stacking policy)
 		p->mod_dmg_add += p->frenzy_mods.dmg_add;
 		p->mod_dmg_mult *= p->frenzy_mods.dmg_mult;
 		p->mod_atkcd_mult *= p->frenzy_mods.atk_cd_mult;
+		// Non-frenzy inventory is paused; no need to add them now.
+	}
+	else {
+		// Combine all active non-frenzy inventory powerups
+		for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
+			if (!p->inv.slots[i].occupied) continue;
+			PowerUp* it = &p->inv.slots[i].item;
+			if (!it->active) continue;
+			if (it->type == PU_FRENZY_MODE) continue; // should not be in slots anyway
+			p->mod_dmg_add += it->mods.dmg_add;
+			p->mod_dmg_mult *= it->mods.dmg_mult;
+			p->mod_atkcd_mult *= it->mods.atk_cd_mult;
+		}
 	}
 
-	// Derive CD
 	p->attack_CD = p->base_attack_cd * p->mod_atkcd_mult;
 }
 
@@ -185,7 +184,7 @@ void player_activate_slot(struct Player* p, int slot) {
 	player_recompute_mods(p);
 }
 
-void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd, float speedincrease,float drag,float maxHP) {
+void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease, float drag, float maxHP) {
 	float diameter = 50.0f;
 	float padding = 0.0f;	//hurtbox padding for actual body
 
@@ -212,7 +211,7 @@ void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos,fl
 	player->can_attack = 1;
 
 	player->is_alive = 1;
-	circle_initialize(&player->player_body,pos,diameter,maxSpd,speedincrease,drag);
+	circle_initialize(&player->player_body, pos, diameter, maxSpd, speedincrease, drag);
 
 	player->hitbox = hitbox_create();	//create hitbox not initialized yet
 
@@ -220,20 +219,20 @@ void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos,fl
 
 	switch (shape)	//initialize hurtbox based on shape
 	{
-		case CIRCLE:
-		{
-			circle_hurtbox_initialize(&player->hurtbox, player->player_body.pos, player->player_body.diameter - padding ,maxHP,player->invul_time);
-			break;
-		}
-		case RECTANGLE:
-		{
-			float x = player->player_body.area.x - padding;
-			float y = player->player_body.area.y - padding;
-			rectangle_hurtbox_initialize(&player->hurtbox, player->player_body.pos, CP_Vector_Set(x, y),maxHP, player->invul_time);
-			break;
-		}
-		default:
-			break;
+	case CIRCLE:
+	{
+		circle_hurtbox_initialize(&player->hurtbox, player->player_body.pos, player->player_body.diameter - padding, maxHP, player->invul_time);
+		break;
+	}
+	case RECTANGLE:
+	{
+		float x = player->player_body.area.x - padding;
+		float y = player->player_body.area.y - padding;
+		rectangle_hurtbox_initialize(&player->hurtbox, player->player_body.pos, CP_Vector_Set(x, y), maxHP, player->invul_time);
+		break;
+	}
+	default:
+		break;
 	}
 }
 
@@ -317,7 +316,7 @@ int player_update(struct Player* player) {
 	}
 }
 
-void player_render(struct Player* player){
+void player_render(struct Player* player) {
 	if (player->is_alive) {
 		float playerX = player->player_body.pos_on_screen.x;
 		float playerY = player->player_body.pos_on_screen.y;
@@ -348,7 +347,7 @@ void player_render(struct Player* player){
 
 			float rotation = angle_cal_return(playerX, playerY, playerX + 1, playerY, CP_Input_GetMouseX(), CP_Input_GetMouseY());
 			sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
-			
+
 
 			break;
 		}
