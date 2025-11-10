@@ -128,8 +128,6 @@ void hitbox_destroy(struct HitBox* targetHiB, struct Entity* attackBod) {
 	targetHiB->current_time = 0.0f;
 	targetHiB->color = white;
 	attackBod->state = IDLE;
-
-	targetHiB->damage = 0.0f;   //To prevent bugs (Delete damage of hitbox) - Zejin
 }
 
 //=====================================================

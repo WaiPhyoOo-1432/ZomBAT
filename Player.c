@@ -4,6 +4,7 @@
 #include "audio.h"
 #include "tilemap.h"
 #include "powerups.h" 
+#include "score.h"
 
 //Power-up helpers (Zej; sorry for sudden large blocks of code)
 
@@ -38,7 +39,7 @@ void player_init_powerups(struct Player* p) {
 
 static void player_start_frenzy(struct Player* p, float duration_sec) {
 	if (!p) return;
-	if (p->frenzy_active) return; // ignore re-trigger spam
+	if (p->frenzy_active) return; //ignore re-trigger spam
 
 	p->frenzy_active = 1;
 	p->frenzy_duration = duration_sec;
@@ -74,12 +75,12 @@ void player_activate_powerup(struct Player* p, PowerUpType t, float duration_sec
 void player_powerups_tick(struct Player* p, float dt) {
 	if (!p) return;
 
-	// 1) Tick inventory (you already freeze non-Frenzy when in Frenzy)
+	//Tick inventory
 	for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
 		if (!p->inv.slots[i].occupied) continue;
 		PowerUp* it = &p->inv.slots[i].item;
 
-		// Pause non-Frenzy while Frenzy is active
+		// Pause non-excusive powerups while Frenzy is active
 		if (p->frenzy_active && it->type != PU_FRENZY_MODE) {
 			continue;
 		}
@@ -91,7 +92,7 @@ void player_powerups_tick(struct Player* p, float dt) {
 		}
 	}
 
-	// 2) Tick Frenzy standalone (not in slots)
+	//Tick Frenzy (alone not part of any slots)
 	if (p->frenzy_active) {
 		p->frenzy_time_left -= dt;
 		if (p->frenzy_time_left <= 0.0f) {
@@ -106,30 +107,32 @@ void player_powerups_tick(struct Player* p, float dt) {
 void player_recompute_mods(struct Player* p) {
 	if (!p) return;
 
+	//reset to neutral
 	p->mod_dmg_add = 0.0f;
 	p->mod_dmg_mult = 1.0f;
 	p->mod_atkcd_mult = 1.0f;
 
+	//for frezy (exclusive state)
 	if (p->frenzy_active) {
-		// Apply Frenzy first (or last—your stacking policy)
-		p->mod_dmg_add += p->frenzy_mods.dmg_add;
-		p->mod_dmg_mult *= p->frenzy_mods.dmg_mult;
-		p->mod_atkcd_mult *= p->frenzy_mods.atk_cd_mult;
-		// Non-frenzy inventory is paused; no need to add them now.
+		// match powerup_make_frenzy_mode()
+		p->mod_dmg_add += 10.0f;
+		p->mod_dmg_mult *= 1.0f;
+		p->mod_atkcd_mult *= 0.2f;   // 1.0s -> 0.2s
 	}
 	else {
-		// Combine all active non-frenzy inventory powerups
+		// ombine all active NON-EXCLUSIVE slots
 		for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
 			if (!p->inv.slots[i].occupied) continue;
 			PowerUp* it = &p->inv.slots[i].item;
 			if (!it->active) continue;
-			if (it->type == PU_FRENZY_MODE) continue; // should not be in slots anyway
+			if (it->type == PU_FRENZY_MODE) continue; // skip frenzy
 			p->mod_dmg_add += it->mods.dmg_add;
 			p->mod_dmg_mult *= it->mods.dmg_mult;
 			p->mod_atkcd_mult *= it->mods.atk_cd_mult;
 		}
 	}
 
+	// derive current attack cooldown
 	p->attack_CD = p->base_attack_cd * p->mod_atkcd_mult;
 }
 
@@ -176,9 +179,12 @@ void player_activate_slot(struct Player* p, int slot) {
 	// If Frenzy is active, block non-frenzy activations
 	if (p->frenzy_active && s->item.type != PU_FRENZY_MODE) return;
 
-	// Activate only if inactive (we already checked active above)
+	// Activate only if inactive
 	s->item.active = 1;
 	s->item.time_left = s->item.duration;
+
+	//scoreboard +20
+	score_on_powerup_activation(&g_score);
 
 	// Update derived stats immediately
 	player_recompute_mods(p);

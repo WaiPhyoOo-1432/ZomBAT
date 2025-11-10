@@ -112,6 +112,25 @@ const char* powerup_type_name(PowerUpType t) {
     }
 }
 
+//get powerup description
+const char* powerup_type_desc(PowerUpType t) {
+    switch (t) {
+    case PU_ONE_HIT_WONDER:
+        return "It only takes one hit.\n\n"
+            "Knockback is no longer applied—take down zombies with only...\n"
+            "ONE HIT.";
+    case PU_ARMS_NEVER_TIRED:
+        return "Is the bat lighter?\n\n"
+            "Cooldown is reduced by 0.5× — swing faster!";
+    case PU_FRENZY_MODE:
+        return "Blood rush!\n\n"
+            "+10 damage and 0.2× attack cooldown for a short time.";
+    case PU_NONE:
+    default:
+        return "";
+    }
+}
+
 //Grant into a slot but keep it INACTIVE until the player presses E
 void powerup_grant_unactivated(PowerUpSlots* inv, PowerUpType t, float duration_sec) {
     if (!inv) return;
@@ -137,18 +156,19 @@ void powerup_activate_slot(PowerUpSlots* inv, int slot_index) {
     it->time_left = it->duration; // reset timer on activation
 }
 
-void powerup_activate_all_non_frenzy(PowerUpSlots* inv) {
-    if (!inv) return;
+int powerup_activate_all_non_frenzy(PowerUpSlots* inv) {
+    if (!inv) return 0;
+    int activated = 0;
 
     for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
         PowerUpSlot* s = &inv->slots[i];
         if (!s->occupied) continue;
-        if (s->item.type == PU_FRENZY_MODE) continue; // exclude Frenzy
-
-        //Only activate if it's currently inactive
+        if (s->item.type == PU_FRENZY_MODE) continue;   // exclude Frenzy
         if (!s->item.active) {
             s->item.active = 1;
             s->item.time_left = s->item.duration;
+            activated += 1;
         }
     }
+    return activated;
 }

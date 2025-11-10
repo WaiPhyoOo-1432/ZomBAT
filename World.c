@@ -10,7 +10,10 @@
 #include "menu.h"
 #include "Global.h"
 #include "combo.h"
+#include "score.h"
 
+//PAUSE CHECK
+static int g_paused = 0;
 
 struct Enemy enemyArr[15];
 int enArrsize = sizeof(enemyArr) / sizeof(enemyArr[0]);
@@ -40,9 +43,13 @@ BOOL ai_status;
 
 //FRENZY BLINK TIMER
 static float g_frenzy_blink_t = 0.0f;
+
 //Frenzy Combo
 static ComboTracker g_combo;
 static uint8_t g_enemy_prev_alive[15];
+
+//Scoreboard
+Score g_score;
 
 void world_init() {
 	//float grid_pos_X = grid_start_position.x + grid.total_width * 0.5f;
@@ -65,10 +72,10 @@ void world_init() {
 	//when creating player look at this
 	player_init(&g_pl1, CIRCLE, CP_Vector_Set(100.0f, 100.0f), p_maxSpeed, p_speedIncrease, p_drag, p_HP);
 
-	// Clean slate
+	// Clean slates
 	powerup_slots_init(&g_pl1.inv);
-
-	combo_init(&g_combo, 2.0f);  // 2-second window per combo
+	score_init(&g_score);
+	combo_init(&g_combo, 2.0f);  // 2 sec window per combo
 
 
 	//initialize Enemy
@@ -80,17 +87,47 @@ void world_init() {
 	}
 }
 
+// Simple clickable button helper
+static int ui_button(float x, float y, float w, float h, const char* label)
+{
+	float mx = CP_Input_GetMouseX();
+	float my = CP_Input_GetMouseY();
+	int hovered = (mx >= x && mx <= x + w && my >= y && my <= y + h);
+
+	// Draw button background
+	CP_Settings_Fill(hovered ? CP_Color_Create(100, 100, 100, 255)
+		: CP_Color_Create(60, 60, 60, 255));
+	CP_Graphics_DrawRect(x + w * 0.5f, y + h * 0.5f, w, h);
+
+	// Border
+	CP_Settings_Stroke(CP_Color_Create(255, 255, 255, 255));
+	CP_Settings_StrokeWeight(2.0f);
+	CP_Graphics_DrawRect(x + w * 0.5f, y + h * 0.5f, w, h);
+
+	// Label text
+	CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+	CP_Settings_TextSize(24);
+	CP_Font_DrawText(label, x + w * 0.5f, y + h * 0.5f);
+
+	// Return click
+	return hovered && CP_Input_MouseTriggered(MOUSE_BUTTON_1);
+}
+
 void world_update() {
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(white));
-	//user inputs
+
+	//INPUTS
+
+	//Config Keys
+	if (CP_Input_KeyTriggered(KEY_ESCAPE)) {
+		g_paused = !g_paused;
+	}
 	if (CP_Input_KeyTriggered(KEY_F2)) {
 		ai_status = !ai_status;
 	}
 	if (CP_Input_KeyTriggered(KEY_F1)) {
 		g_isDebug = !g_isDebug;
-	}
-	if (CP_Input_KeyDown(KEY_Q)) {
-		CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
 	}
 	if (CP_Input_KeyDown(KEY_EQUAL)) {
 		respawn();
@@ -105,8 +142,7 @@ void world_update() {
 	if (CP_Input_KeyTriggered(KEY_BACKSPACE)) {
 		g_ai_status = !g_ai_status;
 	}
-
-	//Power-up hotkeys
+	//Power-up Config
 	if (CP_Input_KeyTriggered(KEY_2)) {
 		player_activate_powerup(&g_pl1, PU_ONE_HIT_WONDER, 5.0f);
 	}
@@ -116,18 +152,8 @@ void world_update() {
 	if (CP_Input_KeyTriggered(KEY_4)) {
 		player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f); // exclusive
 	}
-	//Slot Hotkeys
-	if (CP_Input_KeyTriggered(KEY_X)) player_activate_slot(&g_pl1, 0);
-	if (CP_Input_KeyTriggered(KEY_C)) player_activate_slot(&g_pl1, 1);
-	if (CP_Input_KeyTriggered(KEY_V)) player_activate_slot(&g_pl1, 2);
 
-	//Active all Powerups with E
-	if (CP_Input_KeyTriggered(KEY_E)) {
-		powerup_activate_all_non_frenzy(&g_pl1.inv);
-		player_recompute_mods(&g_pl1);
-	}
-
-	//debug keys
+	//Config to Add Powerups into slot
 	if (CP_Input_KeyDown(KEY_H)) {
 		player_assign_slot(&g_pl1, 0, powerup_make_arms_never_tired(3.0f));
 	}
@@ -138,6 +164,57 @@ void world_update() {
 
 	if (CP_Input_KeyDown(KEY_K)) {
 		player_assign_slot(&g_pl1, 2, powerup_make_arms_never_tired(6.0f));
+	}
+
+	//Slot Hotkeys
+	if (CP_Input_KeyTriggered(KEY_X)) player_activate_slot(&g_pl1, 0);
+	if (CP_Input_KeyTriggered(KEY_C)) player_activate_slot(&g_pl1, 1);
+	if (CP_Input_KeyTriggered(KEY_V)) player_activate_slot(&g_pl1, 2);
+
+	// Activate all Powerups with E
+	if (CP_Input_KeyTriggered(KEY_E)) {
+		int n = powerup_activate_all_non_frenzy(&g_pl1.inv);
+		if (n > 0) {
+			score_add(&g_score, n * 20);
+		}
+		player_recompute_mods(&g_pl1);
+	}
+
+	//PAUSE
+	if (g_paused) {
+		// draw the current frame behind the overlay (no simulation)
+		render();
+
+		// overlay dim
+		float w = CP_System_GetWindowWidth();
+		float h = CP_System_GetWindowHeight();
+		CP_Settings_NoStroke();
+		CP_Settings_Fill(CP_Color_Create(0, 0, 0, 160));
+		CP_Graphics_DrawRect(w * 0.5f, h * 0.5f, w, h);
+
+		// title
+		CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
+		CP_Settings_TextSize(34);
+		CP_Font_Set(g_font);
+		CP_Font_DrawText("Paused", w * 0.5f, h * 0.5f - 150);
+
+		//buttons (Tuan you do ur magic) - Zejin
+		float bw = 260.0f, bh = 64.0f;
+		float cx = w * 0.5f;
+		float by1 = h * 0.5f - 40.0f;   // center Y Resume
+		float by2 = h * 0.5f + 50.0f;   // center Y Main Menu
+
+		if (ui_button(cx - bw * 0.5f, by1 - bh * 0.5f, bw, bh, "Resume")) {
+			g_paused = 0;
+		}
+		if (ui_button(cx - bw * 0.5f, by2 - bh * 0.5f, bw, bh, "Main Menu")) {
+			g_paused = 0;
+			CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
+		}
+
+		// stop here so no timers/AI/physics update while paused
+		return;
 	}
 
 	//update player
@@ -207,6 +284,7 @@ void world_update() {
 		//combo kill detection
 		if (g_enemy_prev_alive[i] && !enemyArr[i].is_alive) {
 			combo_on_kill(&g_combo);
+			score_on_kill(&g_score, g_combo.count);
 		}
 		//update the previous alive state
 		g_enemy_prev_alive[i] = (uint8_t)enemyArr[i].is_alive;
@@ -241,6 +319,29 @@ void render() {
 		CP_Font_Set(g_font);
 		CP_Font_DrawTextBox(buf, 30, 300, 300);
 	}
+
+	//scoreboard
+	char scbuf[32];
+	sprintf_s(scbuf, sizeof(scbuf), "%09d", g_score.points);
+
+	float hud_x = CP_System_GetWindowWidth() - 20.0f;  // 20 px from right edge
+	float hud_y = 16.0f;                               // 16 px from top
+
+	CP_Font_Set(g_font);
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_TOP);
+	CP_Settings_TextSize(28);
+	CP_Settings_Fill(CP_Color_CreateHex(black));
+
+	// draw text
+	CP_Font_DrawText(scbuf, hud_x, hud_y);
+
+	// shadow
+	CP_Settings_Fill(CP_Color_CreateHex(0x000000));
+	CP_Font_DrawText(scbuf, hud_x + 2, hud_y + 2);
+
+	// main
+	CP_Settings_Fill(CP_Color_CreateHex(0xFFFFFF));
+	CP_Font_DrawText(scbuf, hud_x, hud_y);
 
 	//Tuan do your sprite stuff here, alr gave you a condition and stuff - Zejin
 	if (g_pl1.frenzy_active) {
@@ -319,31 +420,36 @@ void render() {
 		player_render(&g_pl1);
 	}
 
-	//draw powerup slots
+	//Draw powerup slots
 	const float w = CP_System_GetWindowWidth();
 	const float h = CP_System_GetWindowHeight();
+
 	const int   slots_to_show = 3;
 	const float slot_size = 70.0f;
 	const float gap = 10.0f;
 
-	const float total_w = slots_to_show * slot_size + (slots_to_show - 1) * gap;
-	const float start_x = (w - total_w) * 0.5f + slot_size * 0.5f;
-	const float y = h - 60.0f;
+	const float total_h = slots_to_show * slot_size + (slots_to_show - 1) * gap;
+	const float start_y = (h - total_h) * 0.5f + slot_size * 0.5f;
+
+	// left margin offset
+	const float x = 80.0f;
 
 	CP_Font_Set(g_font);
 	CP_Settings_Stroke(CP_Color_CreateHex(0x222222));
 	CP_Settings_StrokeWeight(3.0f);
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 
+	int hovered_slot = -1; //check if slot was hovered
 
 	for (int i = 0; i < slots_to_show; ++i) {
-		float x = start_x + i * (slot_size + gap);
+		float y = start_y + i * (slot_size + gap);
 
 		const PowerUpSlot* s = &g_pl1.inv.slots[i];
 		int   occ = s->occupied;
 		int   act = occ ? s->item.active : 0;
 		float tleft = occ ? s->item.time_left : 0.0f;
 
+		// slot color depending on state
 		CP_Color col = CP_Color_CreateHex(0xDDDDDD);
 		if (occ && !act) col = CP_Color_CreateHex(0xBBBBBB);
 		if (occ && act)  col = CP_Color_CreateHex(0x88EE88);
@@ -352,36 +458,79 @@ void render() {
 		CP_Settings_NoFill();
 		CP_Graphics_DrawRect(x, y, slot_size, slot_size);
 
-		//prep text
+		// name text
 		const char* name_str = (occ ? powerup_type_name(s->item.type) : "Empty");
 		if (!name_str || !name_str[0]) name_str = "Empty";
 
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(14);
 		CP_Font_Set(g_font);
-
-		// align centered text 
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
 
-		// compute box region and center offset 
 		float box_x = x - slot_size / 2;
-		float box_y = (!occ) ? y - slot_size / 2 + (slot_size / 2) - 5 :
-			y - slot_size / 2 + (slot_size / 2) - 12; //position of text box
+		float box_y = (occ) ? y - slot_size / 2 + (slot_size / 2) - 12 :
+			y - slot_size / 2 + (slot_size / 2) - 5;
 		int box_w = (int)slot_size;
 
-		// draw name 
 		CP_Font_DrawTextBox(name_str, box_x, box_y, box_w);
 
-		// (optional) timer a bit below center
+		// timer text just below
 		if (occ && act) {
 			char buf[32];
 			sprintf_s(buf, sizeof(buf), "%.1fs", tleft);
 			CP_Settings_TextSize(12);
 			CP_Font_DrawTextBox(buf, box_x, box_y + 32, box_w);
 		}
+		float left = x - slot_size * 0.5f;
+		float right = x + slot_size * 0.5f;
+		float top = y - slot_size * 0.5f;
+		float bottom = y + slot_size * 0.5f;
+
+		float mx = CP_Input_GetMouseX();
+		float my = CP_Input_GetMouseY();
+		if (occ && mx >= left && mx <= right && my >= top && my <= bottom) {
+			hovered_slot = i;  // mark this slot for tooltip
+		}
 	}
 
-	//restore format
+	if (hovered_slot >= 0) {
+		const PowerUpSlot* hs = &g_pl1.inv.slots[hovered_slot];
+		const char* title = powerup_type_name(hs->item.type);
+		const char* desc = powerup_type_desc(hs->item.type);
+
+		char tip[512];
+		sprintf_s(tip, sizeof(tip), "%s\n\n%s",
+			(title&& title[0]) ? title : "Power-Up",
+			(desc&& desc[0]) ? desc : "");
+
+		float mx = CP_Input_GetMouseX();
+		float my = CP_Input_GetMouseY();
+
+		const int tip_w = 220;           // narrower width
+		const float pad = 12.0f;         // consistent padding
+		float box_x = mx + 16.0f;
+		float box_y = my + 16.0f;
+
+		float scr_w = CP_System_GetWindowWidth();
+		float scr_h = CP_System_GetWindowHeight();
+		if (box_x + tip_w + pad > scr_w) box_x = scr_w - tip_w - pad;
+		if (box_x < pad)                 box_x = pad;
+		if (box_y < pad)                 box_y = pad;
+		if (box_y > scr_h - 100)         box_y = scr_h - 100;
+
+		//bg
+		CP_Settings_NoStroke();
+		CP_Settings_Fill(CP_Color_Create(20, 20, 20, 220));			//black bg
+		CP_Graphics_DrawRect(box_x + tip_w * 0.5f, box_y + 40.0f, tip_w + pad, 80.0f);
+
+		//text
+		CP_Settings_Fill(CP_Color_Create(255, 215, 100, 255));		//yellow text
+		CP_Settings_TextSize(14);
+		CP_Font_Set(g_font);
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
+		CP_Font_DrawTextBox(tip, box_x + pad * 0.5f, box_y + pad * 0.5f, tip_w - pad);
+	}
+
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
 
 	if (g_isDebug) {

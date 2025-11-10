@@ -72,6 +72,12 @@
     <ClInclude Include="combo.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="score.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="powerups.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="enemy.c">
@@ -135,6 +141,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="combo.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="score.c">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

@@ -1,5 +1,6 @@
 #include "combo.h"
 #include "powerups.h"
+#include "score.h"
 
 void combo_init(ComboTracker* c, float window) {
     c->count = 0;
@@ -47,6 +48,7 @@ void combo_update(ComboTracker* c, float dt, struct Player* p) {
     if (c->count >= 6) {
         if (!c->frenzy_awarded && !p->frenzy_active) {
             player_activate_powerup(p, PU_FRENZY, 10.0f);
+            score_on_frenzy(&g_score); //+400 on score
             c->frenzy_awarded = 1;
         }
     }

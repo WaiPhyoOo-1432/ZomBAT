@@ -25,6 +25,8 @@
     <ClInclude Include="options.h" />
     <ClInclude Include="particle.h" />
     <ClInclude Include="player.h" />
+    <ClInclude Include="powerups.h" />
+    <ClInclude Include="score.h" />
     <ClInclude Include="tilemap.h" />
     <ClInclude Include="tilepiece.h" />
     <ClInclude Include="timer.h" />
@@ -48,6 +50,7 @@
     <ClCompile Include="particle.c" />
     <ClCompile Include="player.c" />
     <ClCompile Include="powerups.c" />
+    <ClCompile Include="score.c" />
     <ClCompile Include="tilepiece.c" />
     <ClCompile Include="tilemap.c" />
     <ClCompile Include="timer.c" />

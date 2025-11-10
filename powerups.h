@@ -53,11 +53,12 @@ void     powerup_tick(PowerUp* p, float dt);
 // Inventory helpers for UI/inactive-grant & mass-activate
 void powerup_grant_unactivated(PowerUpSlots* inv, PowerUpType t, float duration_sec);
 void powerup_activate_slot(PowerUpSlots* inv, int slot_index);
-void powerup_activate_all_non_frenzy(PowerUpSlots* inv);
+int powerup_activate_all_non_frenzy(PowerUpSlots* inv);
 
 
-//Name of PowerUp for display (expect t change)
+//Name & Desc of PowerUp for display 
 const char* powerup_type_name(PowerUpType t);
+const char* powerup_type_desc(PowerUpType t);
 
 //Defaults and factory functions
 PowerUpMods powerup_mods_default(void);
