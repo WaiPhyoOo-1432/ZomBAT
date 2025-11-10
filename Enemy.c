@@ -7,7 +7,7 @@
 #include "player.h"
 
 int g_ai_status;
-
+void update_state(struct Enemy* enemy);
 //Collision (Zejin)
 int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radius2)
 {
@@ -21,7 +21,6 @@ void enemy_init(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos, floa
 
 	float diameter = 50.0f;
 	float padding = 0.0f;	//hurtbox padding for actual body
-	float enemyVelocityClamp = 3.0f;
 
 	// initialize the sprite to be used
 	sprite_init(&enemy->sprite, g_zombie, 0, 0, 35, 43);
@@ -29,7 +28,7 @@ void enemy_init(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos, floa
 	enemy->invul_time = 1.0f;
 
 	enemy->is_alive = 1;
-	circle_initialize(&enemy->body, pos,diameter, maxSpd, speedincrease,drag,enemyVelocityClamp);
+	circle_initialize(&enemy->body, pos,diameter, maxSpd, speedincrease,drag);
 
 	enemy->hit_box = hitbox_create();	//create hitbox not initialized yet
 
@@ -37,7 +36,7 @@ void enemy_init(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos, floa
 
 	enemy->hurt_box = hurtbox_create();	//create hurtbox not initialized yet
 
-
+	enemy->collided_timer = 0.0f;
 	switch (shape)	//initialize hurtbox based on shape
 	{
 	case CIRCLE:
@@ -57,16 +56,14 @@ void enemy_init(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos, floa
 	}
 	enemy->last_HP = enemy->hurt_box.curHP;    //baseline for damage detection
 
-	// start with an "idle" timer (not running)
-	enemy->ai_cd = timer_init(0.0f, 0.0f);
-	enemy->ai_cd.start = FALSE;   // important: don't run until hit
-
 	//AI Logic (Zejin)
 	enemy->ai_status = 1;
 	enemy->alerted = 0;
 	enemy->detect_radius = 250.0f;   // tweak to taste
 	enemy->lose_radius = 800.0f;   // must be > detect_radius
 
+	enemy->enemy_state = E_NORMAL;
+	enemy->is_collided = 0;
 }
 int enemy_update(struct Enemy* enemy){
 
@@ -74,53 +71,7 @@ int enemy_update(struct Enemy* enemy){
 		enemy->is_alive = 0; 
 		enemy_destroy(enemy);
 	}
-
-	CP_Vector playerPos = g_pl1.player_body.pos;
-	CP_Vector enemyPos = enemy->body.pos;
-
-	// squared distance (faster, no sqrt unless you want it)
-	float dx = playerPos.x - enemyPos.x;
-	float dy = playerPos.y - enemyPos.y;
-	float d2 = dx * dx + dy * dy;
-	// squared thresholds
-	float detect2 = enemy->detect_radius * enemy->detect_radius;
-	float lose2 = enemy->lose_radius * enemy->lose_radius;
-
-	//blind vs alerted
-	if (!enemy->alerted) {
-		//become alerted if player is close enough
-		if (d2 <= detect2) enemy->alerted = 1;
-	}
-	else {
-		//stay alerted; chase until player is far enough away
-		if (d2 > lose2) enemy->alerted = 0;
-	}
-	//Only chase if: AI on, alerted, not launched
-	if (g_ai_status && enemy->ai_status && enemy->alerted) {
-		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
-		if (direction.x != 0 || direction.y != 0) {
-			enemy->body.is_moving = 1;
-			move(&enemy->body, direction);
-		}
-		if (g_ai_status && enemy->ai_status && !enemy->alerted) {
-			enemy->body.is_moving = 0;
-			enemy->body.acceleration = CP_Vector_Zero();
-			enemy->body.velocity = CP_Vector_Zero();
-		}
-	}
-
-	if (enemy->body.state == LAUNCHED) {
-		enemy->body.launched_time += CP_System_GetDt();
-		if (enemy->body.launched_time >= 1.0f) {
-			enemy->body.state = IDLE;
-			enemy->body.launched_time = 0.0f;
-			enemy->ai_status = 1;
-		}
-	}
-	if (!g_ai_status) {
-		enemy->body.is_moving = 0;
-	}
-
+	update_state(enemy);
 	entity_update(&enemy->body);
 	//update hurtbox
 	hurtbox_update(&enemy->hurt_box, enemy->body.pos);
@@ -170,4 +121,71 @@ void enemy_destroy(struct Enemy* enemy) {
 	hitbox_destroy(&enemy->hit_box,&enemy->body);
 	hurtbox_destroy(&enemy->hurt_box);
 	entity_destroy(&enemy->body);
+}
+
+void update_state(struct Enemy* enemy) {
+	switch (enemy->enemy_state)
+	{
+	case E_NORMAL: {
+
+		if (enemy->is_collided) {
+			enemy->collided_timer += CP_System_GetDt();
+			if (enemy->collided_timer > 1.0f) {
+				//if above timer then reset it to normal
+				enemy->body.cur_co_drag = enemy->body.ini_co_drag;
+				enemy->is_collided = 0;
+				enemy->collided_timer = 0.0f;
+			}
+		}
+
+		CP_Vector playerPos = g_pl1.player_body.pos;
+		CP_Vector enemyPos = enemy->body.pos;
+
+		// squared distance (faster, no sqrt unless you want it)
+		float dx = playerPos.x - enemyPos.x;
+		float dy = playerPos.y - enemyPos.y;
+		float d2 = dx * dx + dy * dy;
+		// squared thresholds
+		float detect2 = enemy->detect_radius * enemy->detect_radius;
+		float lose2 = enemy->lose_radius * enemy->lose_radius;
+
+		//blind vs alerted
+		if (!enemy->alerted) {
+			//become alerted if player is close enough
+			if (d2 <= detect2) enemy->alerted = 1;
+		}
+		else {
+			//stay alerted; chase until player is far enough away
+			if (d2 > lose2) enemy->alerted = 0;
+		}
+		//Only chase if: AI on, alerted, not launched
+		if (g_ai_status && enemy->ai_status && enemy->alerted) {
+			CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
+			if (direction.x != 0 || direction.y != 0) {
+				enemy->body.is_moving = 1;
+				accel_move(&enemy->body, direction);
+			}
+			if (g_ai_status && enemy->ai_status && !enemy->alerted) {
+				enemy->body.is_moving = 0;
+				enemy->body.acceleration = CP_Vector_Zero();
+				enemy->body.velocity = CP_Vector_Zero();
+			}
+		}
+
+		if (enemy->body.state == LAUNCHED) {
+			enemy->body.launched_time += CP_System_GetDt();
+			if (enemy->body.launched_time >= 1.0f) {
+				enemy->body.state = IDLE;
+				enemy->body.launched_time = 0.0f;
+				enemy->ai_status = 1;
+			}
+		}
+		if (!g_ai_status) {
+			enemy->body.is_moving = 0;
+		}
+		break;
+	}
+	default:
+		break;
+	}
 }

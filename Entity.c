@@ -20,7 +20,7 @@ void static_CircleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, 
 	targetEntity->shapeType = CIRCLE;
 }
 
-void RectangleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, CP_Vector area, float MaxSpeed, float speedIncrease,float drag,float velocityClamp) {
+void RectangleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, CP_Vector area, float MaxSpeed, float speedIncrease,float drag) {
 	targetEntity->is_active = 1;
 	targetEntity->is_static = 0;
 	targetEntity->is_moving = 0;
@@ -35,8 +35,8 @@ void RectangleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, CP_V
 	targetEntity->cur_speed = 0.0f;
 	targetEntity->initial_accel = speedIncrease;
 	targetEntity->accel = speedIncrease;
-	targetEntity->co_drag = drag;
-	targetEntity->velocity_clamp = velocityClamp;
+	targetEntity->cur_co_drag = drag;
+	targetEntity->ini_co_drag = drag;
 
 	targetEntity->velocity = CP_Vector_Zero();
 	targetEntity->acceleration = CP_Vector_Zero();
@@ -45,7 +45,7 @@ void RectangleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, CP_V
 	targetEntity->state = IDLE;
 }
 
-void circle_initialize(struct Entity* targetEntity, CP_Vector pos, float diameter, float MaxSpeed, float speedIncrease,float drag, float velocityClamp) {
+void circle_initialize(struct Entity* targetEntity, CP_Vector pos, float diameter, float MaxSpeed, float speedIncrease,float drag) {
 	targetEntity->is_active = 1;
 	targetEntity->is_static = 0;
 	targetEntity->is_moving = 0;
@@ -60,8 +60,8 @@ void circle_initialize(struct Entity* targetEntity, CP_Vector pos, float diamete
 	targetEntity->cur_speed = 0.0f;
 	targetEntity->initial_accel = speedIncrease;
 	targetEntity->accel = speedIncrease;
-	targetEntity->co_drag = drag;
-	targetEntity->velocity_clamp = velocityClamp;
+	targetEntity->cur_co_drag = drag;
+	targetEntity->ini_co_drag = drag;
 
 	targetEntity->velocity = CP_Vector_Zero();
 	targetEntity->acceleration = CP_Vector_Zero();
@@ -85,8 +85,8 @@ void entity_destroy(struct Entity* targetEntity) {
 	targetEntity->cur_speed = 0.0f;
 	targetEntity->initial_accel = 0.0f;
 	targetEntity->accel = 0.0f;
-	targetEntity->co_drag = 0.0f;
-	targetEntity->velocity_clamp = 0.0f;
+	targetEntity->cur_co_drag = 0.0f;
+	targetEntity->ini_co_drag = 0.0f;
 	//CP_Vector
 	targetEntity->pos = CP_Vector_Zero();
 	targetEntity->area = CP_Vector_Zero();
@@ -99,10 +99,11 @@ void entity_destroy(struct Entity* targetEntity) {
 void entity_update(struct Entity* targetEntity) {
 	//if the target is initilaized and is not static then apply physics
 	if (targetEntity->is_active && !targetEntity->is_static) {
+
 		//if not moving or attacking start decelerating
 		if ((!targetEntity->is_moving || targetEntity->state == ATTACKING) && targetEntity->state != LAUNCHED) {
-			targetEntity->acceleration.x = -targetEntity->velocity.x * targetEntity->co_drag;
-			targetEntity->acceleration.y = -targetEntity->velocity.y * targetEntity->co_drag;
+			targetEntity->acceleration.x = -targetEntity->velocity.x * targetEntity->cur_co_drag;
+			targetEntity->acceleration.y = -targetEntity->velocity.y * targetEntity->cur_co_drag;
 		}
 
 		//acceleration
@@ -111,8 +112,14 @@ void entity_update(struct Entity* targetEntity) {
 
 		//only clamp velocity when moving
 		if (targetEntity->is_moving) {
-			targetEntity->velocity.x = CP_Math_ClampFloat(targetEntity->velocity.x, -targetEntity->cur_maxSpeed, targetEntity->cur_maxSpeed);
-			targetEntity->velocity.y = CP_Math_ClampFloat(targetEntity->velocity.y, -targetEntity->cur_maxSpeed, targetEntity->cur_maxSpeed);
+			//find the scale factor to reduce the velocity by so that diagonal doesn't make the entity moves the fastest
+			float speed = CP_Vector_Length(targetEntity->velocity);
+			float maxspeed = targetEntity->cur_maxSpeed;
+			float scaleFactor = maxspeed / speed;
+			if (speed > maxspeed) {
+				targetEntity->velocity.x *= scaleFactor;
+				targetEntity->velocity.y *= scaleFactor;
+			}
 		}
 
 		//reset the velocity to 0 when very low
@@ -130,8 +137,13 @@ void entity_update(struct Entity* targetEntity) {
 	targetEntity->pos_on_screen.y = targetEntity->pos.y + g_offset.y;
 }
 
-void move(struct Entity* target, CP_Vector direction) {
+void accel_move(struct Entity* target, CP_Vector direction) {
 	//apply the acceleration in the direction;
 	target->acceleration.x = target->accel * direction.x;
 	target->acceleration.y = target->accel * direction.y;
+}
+void vel_move(struct Entity* target, CP_Vector direction) {
+	//apply the acceleration in the direction;
+	target->velocity.x = target->accel * direction.x;
+	target->velocity.y = target->accel * direction.y;
 }

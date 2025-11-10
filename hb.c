@@ -200,25 +200,13 @@ void hurtbox_update(struct HurtBox* targetHuB, CP_Vector newPos) {
 		targetHuB->color = green;
 	}
 }
-void is_Hit_HUB(struct HurtBox* targetHuB,struct Entity* victimBody,struct HitBox* attack) {
+void is_Hit_HUB(struct HurtBox* targetHuB,struct HitBox* attack) {
 	if (targetHuB->is_active) {
 		if (targetHuB->state == HUB_IDLE) {
 			targetHuB->state = INVULNERABLE;
 			targetHuB->can_be_hit = 0;
 			targetHuB->time_since_hit = 0.0f;
 			--targetHuB->curHP;
-
-			float forceX = (victimBody->pos.x - attack->body.pos.x);
-			float forceY = (victimBody->pos.y - attack->body.pos.y);
-			CP_Vector forceDirection = CP_Vector_Normalize(CP_Vector_Set(forceX, forceY));
-			CP_Vector acceleratedForce = CP_Vector_Set(forceDirection.x * attack->force, forceDirection.y * attack->force);
-
-			//apply force and add launched time;
-			if (!victimBody->is_static) {
-				victimBody->acceleration = acceleratedForce;
-				victimBody->state = LAUNCHED;
-				victimBody->launched_time = 0.001f;
-			}
 		}
 		if (targetHuB->curHP <= 0) hurtbox_destroy(targetHuB);
 	}

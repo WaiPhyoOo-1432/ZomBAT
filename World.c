@@ -7,6 +7,7 @@
 #include "world.h"
 #include "camera.h"
 #include "audio.h"
+#include "menu.h"
 
 struct Player g_pl1;
 struct Enemy enemyArr[15];
@@ -15,23 +16,38 @@ int enArrsize = sizeof(enemyArr) / sizeof(enemyArr[0]);
 CP_Font font;
 int g_isDebug;
 float p_maxSpeed = 300.0f, p_speedIncrease = 500.0f, p_drag = 20.0f, p_HP = 999.0f;
-float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 10.0f, e_HP = 4.0f;
+float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 20.0f, e_HP = 4.0f;
 
 int grid_collision_layer[MAXGRID_I][MAXGRID_J];
 //int collidable_index[];
 struct Entity collidables[MAXGRID_I * MAXGRID_J * 2];
 int grid_with_collision[MAXGRID_I * MAXGRID_J];
 int total_size;
+float grid_total_width;
+float grid_total_height;
+float grid_pos_X;
+float grid_pos_Y;
+
 
 void render();
 void respawn();
 //void spawnEnemy(struct Enemy* enemyarray, int arraySize);
 void spawnEnemy();
+void render_grid();
 
 //AI Status
 BOOL ai_status;
 
 void world_init() {
+	//float grid_pos_X = grid_start_position.x + grid.total_width * 0.5f;
+	grid_total_width = MAXGRID_J * GRID_WIDTH;
+	grid_total_height = MAXGRID_I * GRID_HEIGHT;
+	//float grid_pos_X = grid_start_position.x + grid.total_width * 0.5f;
+	grid_pos_X = 0 + grid_total_width * 0.5f;
+	//float grid_pos_Y = grid_start_position.y + grid.total_height * 0.5f;
+	grid_pos_Y = 0 + grid_total_height * 0.5f;
+
+
 	g_ai_status = 1;
 	g_isDebug = 0;
 	ai_status = 1; //AI on at launch
@@ -81,7 +97,7 @@ void world_update() {
 		g_isDebug = !g_isDebug;
 	}
 	if (CP_Input_KeyDown(KEY_Q)) {
-		CP_Engine_Terminate();
+		CP_Engine_SetNextGameState(menu_start,menu_update,menu_exit);
 	}
 	if (CP_Input_KeyDown(KEY_EQUAL)) {
 		respawn();
@@ -118,22 +134,59 @@ void world_update() {
 
 	float dt = CP_System_GetDt();
 
-	//check collision for hitboxes and hurtboxes
+	//check collision for hitboxes and hurtboxes 
 	for (int i = 0; i < enArrsize; ++i) {
 		int enemy_hit = 0;
+		//scenario 0 : player hit zombie, scenario 1: zombie hit player
 		enemy_hit = HB_collision_check(&g_pl1.hitbox, &enemyArr[i].body, &enemyArr[i].hurt_box,0);	//check if player hits enemies
+
+		//if enemy is hit then launch the enemy.
 		if (enemy_hit) { 
 			enemyArr[i].body.acceleration = CP_Vector_Zero();
 			enemyArr[i].body.velocity = CP_Vector_Zero();
-			enemyArr[i].ai_status = 0;
+			enemyArr[i].ai_status = 0;	//disable AI
 			enemyArr[i].body.is_moving = 0;
-			is_Hit_HUB(&enemyArr[i].hurt_box, &enemyArr[i].body, &g_pl1.hitbox);
+
+			float forceX = (enemyArr[i].body.pos.x - g_pl1.hitbox.body.pos.x);
+			float forceY = (enemyArr[i].body.pos.y - g_pl1.hitbox.body.pos.y);
+			CP_Vector forceDirection = CP_Vector_Normalize(CP_Vector_Set(forceX, forceY));
+			CP_Vector acceleratedForce = CP_Vector_Set(forceDirection.x * g_pl1.hitbox.force, forceDirection.y * g_pl1.hitbox.force);
+
+			//apply force and add launched time;
+			if (!enemyArr[i].body.is_static) {
+				enemyArr[i].body.velocity = acceleratedForce;
+				enemyArr[i].body.state = LAUNCHED;
+				enemyArr[i].body.launched_time = 0.001f;
+			}
+
+			is_Hit_HUB(&enemyArr[i].hurt_box, &g_pl1.hitbox);
 		}
 
 		HB_collision_check(&enemyArr[i].hit_box, &g_pl1.player_body, &g_pl1.hurtbox, 1);	//check if enemy hits player
+
+		//check if the zombies collide
 		for (int j = i + 1/*to compare 2 enemies*/; j < enArrsize; ++j) {
 			if (enemyArr[i].is_alive && enemyArr[j].is_alive && &enemyArr[i] != &enemyArr[j]) {
-				entity_collision_check(&enemyArr[i].body, &enemyArr[j].body);
+				if (enemyArr[i].body.state == LAUNCHED || enemyArr[j].body.state == LAUNCHED) {
+					int ent_overlap = entity_collision_check(&enemyArr[i].body, &enemyArr[j].body, 1);
+					if (ent_overlap) {
+						if (enemyArr[i].body.state == LAUNCHED && enemyArr[j].body.state != LAUNCHED) {
+							enemyArr[j].body.cur_co_drag = enemyArr[j].body.ini_co_drag * 0.02f;
+							enemyArr[j].is_collided = 1;
+							enemyArr[j].body.state = LAUNCHED;
+							enemyArr[j].body.launched_time = 0.001f;
+						}
+						else if (enemyArr[j].body.state == LAUNCHED && enemyArr[i].body.state != LAUNCHED) {
+							enemyArr[i].body.cur_co_drag = enemyArr[i].body.ini_co_drag * 0.02f;
+							enemyArr[i].is_collided = 1;
+							enemyArr[i].body.state = LAUNCHED;
+							enemyArr[i].body.launched_time = 0.001f;
+						}
+					}
+				}
+				else {
+					entity_collision_check(&enemyArr[i].body, &enemyArr[j].body, 0);
+				}
 			}
 		}
 		// integrate AFTER steering
@@ -151,7 +204,9 @@ void world_exit() {
 void render() {
 
 	camera_update(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y);
-
+	if (g_isDebug) {
+		render_grid();
+	}
 	//Settign strokes of entities (had to because when i added my powerup slots it made everything
 	//THIN LOL -ZEJ
 	CP_Settings_Stroke(CP_Color_CreateHex(black));
@@ -314,6 +369,19 @@ void render() {
 
 
 	if (g_isDebug) {
+		char player_grid[50] = { 0 };
+		if (on_grid(grid_pos_X, grid_pos_Y, grid_total_width, grid_total_height, g_pl1.player_body.pos.x, g_pl1.player_body.pos.y)) {
+			sprintf_s(player_grid, 50, "Grid Pos: %d:%d", grid_find_i(0.0f, MAXGRID_I, GRID_HEIGHT, g_pl1.player_body.pos.y)
+				, grid_find_j(0.0f, MAXGRID_J, GRID_WIDTH, g_pl1.player_body.pos.x));
+		}
+		else {
+			sprintf_s(player_grid, 50, "Player not on grid");
+		}
+		CP_Settings_Fill(CP_Color_CreateHex(black));
+		CP_Settings_TextSize(20);
+		CP_Font_Set(font);
+		CP_Font_DrawTextBox(player_grid, 30, 10, 300);
+
 		char buffer[50] = { 0 };
 		sprintf_s(buffer, 50, "Current HitboxTime: %.2f", g_pl1.hitbox.current_time);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
@@ -414,27 +482,37 @@ void render() {
 		for (int i = 0; i < enArrsize; ++i) {
 
 			//Color logic black if alive, red if dead
-			CP_Color isEnemy_alive= enemyArr[i].is_alive
-				? CP_Color_CreateHex(black)     // red when alive
-				: CP_Color_CreateHex(red);  // black or dark gray when dead
+			CP_Color enemy_stat_color;
+			if (!enemyArr[i].is_alive) {
+				enemy_stat_color = CP_Color_CreateHex(red);// red when dead
+			}
+			else if (enemyArr[i].body.state == LAUNCHED && enemyArr[i].is_collided) {
+				enemy_stat_color = CP_Color_CreateHex(blue);// blue when launched and collided
+			}
+			else if (enemyArr[i].body.state == LAUNCHED) {
+				enemy_stat_color = CP_Color_CreateHex(green);// green when launched
+			}
+			else {
+				enemy_stat_color = CP_Color_CreateHex(black);// black otherwise
+			}
 
 			char enemyStats[256] = { 0 };
 			char stateText[48] = { 0 };
 
 			// --- State logic ---
 			sprintf_s(enemyStats, sizeof(enemyStats),
-				"Enemy %d:AI: %d Vel(%.1f, %.1f) Acc(%.1f, %.1f) State: %d | HP: %d | Active: %d",
-				i, enemyArr[i].ai_status,
-				enemyArr[i].body.velocity.x, enemyArr[i].body.velocity.y,
+				"Enemy %d:AI: %d | IsMoving: %d | IsCollided : %d | CurDrag: %.2f | Vel(%.1f, %.1f) Acc(%.1f, %.1f) State: %d | HP: %d | Active: %d",
+				i, enemyArr[i].ai_status, enemyArr[i].body.is_moving, enemyArr[i].is_collided,
+				enemyArr[i].body.cur_co_drag, enemyArr[i].body.velocity.x, enemyArr[i].body.velocity.y,
 				enemyArr[i].body.acceleration.x, enemyArr[i].body.acceleration.y,
 				enemyArr[i].body.state,
 				(int)enemyArr[i].hurt_box.curHP,
 				enemyArr[i].body.is_active);
 
-			CP_Settings_Fill(isEnemy_alive);
+			CP_Settings_Fill(enemy_stat_color);
 			CP_Settings_TextSize(20);
 			CP_Font_Set(font);
-			CP_Font_DrawTextBox(enemyStats, 1000, (i * 20) + 100, 600);
+			CP_Font_DrawTextBox(enemyStats, 600, (i * 20) + 50, 1000);
 		}
 	}
 }
@@ -454,6 +532,39 @@ void spawnEnemy() {
 			//initializeEnemy(&enemyArr[i], circle, CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY()), 200.0f, 200.0f, 2.0f);
 			enemy_init(&enemyArr[i], CIRCLE, CP_Vector_Set(x, y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
 			break;
+		}
+	}
+}
+
+void render_grid() {
+	//camera position is player for now. Thus uses the following code
+	float camera_x = g_pl1.player_body.pos.x;
+	float camera_y = g_pl1.player_body.pos.y;
+
+	float camera_minX = camera_x - (float)CP_System_GetWindowWidth() * 0.5f;
+	float camera_maxX = camera_x + (float)CP_System_GetWindowWidth() * 0.5f;
+
+	float camera_minY = camera_y - (float)CP_System_GetWindowHeight() * 0.5f;
+	float camera_maxY = camera_y + (float)CP_System_GetWindowHeight() * 0.5f;
+	//on_grid(grid_pos_X, grid_pos_Y, grid_total_width, grid_total_height, g_pl1.player_body.pos.x, g_pl1.player_body.pos.y);
+	int start_j = (int)(CP_Math_ClampFloat(camera_minX, 0.0f, grid_total_width) / GRID_WIDTH) - 1;
+	int end_j	= (int)(CP_Math_ClampFloat(camera_maxX, 0.0f, grid_total_width) / GRID_WIDTH) + 1;  
+	int start_i	= (int)(CP_Math_ClampFloat(camera_minY, 0.0f, grid_total_height)/ GRID_HEIGHT) - 1;
+	int end_i	= (int)(CP_Math_ClampFloat(camera_maxY, 0.0f, grid_total_height)/ GRID_HEIGHT) + 1;
+
+	start_i = (start_i < 0) ? 0 : start_i;
+	end_i = (end_i > MAXGRID_I) ? MAXGRID_I : end_i;
+	start_j = (start_j < 0) ? 0 : start_j;
+	end_j = (end_j > MAXGRID_J) ? MAXGRID_J : end_j;
+
+	for (int i = start_i; i < end_i; ++i) {
+		for (int j = start_j; j < end_j; ++j) {
+			CP_Settings_Fill(CP_Color_CreateHex(transparent));
+			CP_Settings_RectMode(CP_POSITION_CORNER);
+			CP_Settings_Stroke(CP_Color_CreateHex(black));
+			//CP_Graphics_DrawRect( grid_start_position.x + j * ( grid_width + padding ) , grid_start_position.y + i * (grid_height + padding),grid_width,grid_height);
+			CP_Graphics_DrawRect(j * GRID_WIDTH + g_offset.x, i * GRID_HEIGHT + g_offset.y, GRID_WIDTH, GRID_HEIGHT);
+
 		}
 	}
 }

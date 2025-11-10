@@ -47,6 +47,6 @@ void circle_hurtbox_initialize(struct HurtBox* targetHuB, CP_Vector pos, float d
 void rectangle_hurtbox_initialize(struct HurtBox* targetHuB, CP_Vector pos, CP_Vector area, float maxHP, float invulTime);
 
 void hurtbox_update(struct HurtBox* targetHuB,CP_Vector newPos);
-void is_Hit_HUB(struct HurtBox* targetHuB,struct Entity* victimBody, struct HitBox* attack);
+void is_Hit_HUB(struct HurtBox* targetHuB, struct HitBox* attack);
 void hurtbox_destroy(struct HurtBox* targetHuB);
 #endif // !HB_HEADER

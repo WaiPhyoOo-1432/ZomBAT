@@ -123,7 +123,6 @@ void player_recompute_mods(struct Player* p) {
 void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd, float speedincrease,float drag,float maxHP) {
 	float diameter = 50.0f;
 	float padding = 0.0f;	//hurtbox padding for actual body
-	float playerVelocityClamp = 3.0f;
 
 
 	// initialize the sprite to be used
@@ -148,7 +147,7 @@ void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos,fl
 	player->can_attack = 1;
 
 	player->is_alive = 1;
-	circle_initialize(&player->player_body,pos,diameter,maxSpd,speedincrease,drag,playerVelocityClamp);
+	circle_initialize(&player->player_body,pos,diameter,maxSpd,speedincrease,drag);
 
 	player->hitbox = hitbox_create();	//create hitbox not initialized yet
 
@@ -227,7 +226,7 @@ int player_update(struct Player* player) {
 					player->player_body.is_moving = 1;
 				}
 			}
-			move(&player->player_body, direction);
+			accel_move(&player->player_body, direction);
 		}
 		else {
 			// Idle only if we're not currently attacking (and not in Frenzy override)
@@ -322,12 +321,12 @@ void attack(struct Player* player) {
 }
 void heavy_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod) {
 	attackerBod->state = ATTACKING;
-	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.5f, 0.3f, 0.2f, 1000.0f);
+	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(50, 50), 0.5f, 0.3f, 0.2f, 500.0f);
 	//REMOVED: AtkHitbox->damage = 2.0f; -Zejin
 }
 
 void light_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod) {
 	attackerBod->state = ATTACKING;
-	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.3f, 0.3f, 0.1f, 500.0f);
+	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(50, 50), 0.3f, 0.3f, 0.1f, 300.0f);
 	//REMOVED: AtkHitbox->damage = 1.0f; -Zejin
 }

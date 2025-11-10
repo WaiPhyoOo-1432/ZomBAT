@@ -31,7 +31,7 @@ void camera_shake(float magnitude) {
 
 //change offset base on the player position to keep player center
 void camera_update(float px, float py) {
-	CP_Vector screen_center = CP_Vector_Set(CP_System_GetWindowWidth()/2, CP_System_GetWindowHeight()/2);
+	CP_Vector screen_center = CP_Vector_Set((float)CP_System_GetWindowWidth() * 0.5f, (float)CP_System_GetWindowHeight() * 0.5f);
 		g_offset.x = screen_center.x - px;
 		g_offset.y = screen_center.y - py;
 		camera_shake(5.0);

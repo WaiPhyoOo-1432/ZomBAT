@@ -17,7 +17,7 @@ typedef struct Entity {
 	float diameter; //if circle used
 	float accel, initial_accel;
 	float cur_maxSpeed, cur_speed, initial_speed;
-	float co_drag, velocity_clamp;
+	float ini_co_drag,cur_co_drag, velocity_clamp;
 	float launched_time;
 	enum EntityShape shapeType;
 	enum EntityState state;
@@ -28,10 +28,11 @@ typedef struct Entity {
 
 void static_RectangleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, CP_Vector area);
 void static_CircleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, float diameter);
-void RectangleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, CP_Vector area, float MaxSpeed, float speedIncrease,float drag, float velocityClamp);
-void circle_initialize(struct Entity* targetEntity, CP_Vector pos, float diameter, float MaxSpeed, float speedIncrease,float drag, float velocityClamp);
+void RectangleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, CP_Vector area, float MaxSpeed, float speedIncrease,float drag);
+void circle_initialize(struct Entity* targetEntity, CP_Vector pos, float diameter, float MaxSpeed, float speedIncrease,float drag);
 void entity_destroy(struct Entity* targetEntity);
 
 void entity_update(struct Entity* targetEntity);
-void move(struct Entity* target, CP_Vector direction);
+void accel_move(struct Entity* target, CP_Vector direction);
+void vel_move(struct Entity* target, CP_Vector direction);
 #endif // !ENTITY_HEADER

@@ -19,7 +19,7 @@ float sliderDrag_return(float left_x, float left_y, float right_x, float right_y
 
 int grid_find_i(float start_pos_y, int max_i, float grid_height, float point_y);
 int grid_find_j(float start_pos_x, int max_j ,float grid_width, float point_x);
-int on_grid(float grid_center_x, float grid_center_y, float grid_start_x, float grid_start_y, float grid_width, float grid_height, float point_x, float point_y);
+int on_grid(float grid_center_x, float grid_center_y, float grid_width, float grid_height, float point_x, float point_y);
 
 int load_level(char const* level_name, struct Entity* collidables, int collisionLayer[][MAXGRID_J], int* grid_with_collision[]);
 

@@ -2,17 +2,15 @@
 #include "util.h"
 #include "camera.h"
 
-int entity_collision_check(struct Entity* entity1,struct Entity* entity2) {
+int entity_collision_check(struct Entity* entity1,struct Entity* entity2,int dynamic_col) {
 	int intersect = 0;
-
 	if (entity1->shapeType == CIRCLE && entity2->shapeType == CIRCLE) {
 		intersect = circle2circle_intersect(entity1->pos.x, entity1->pos.y, entity1->diameter, entity2->pos.x, entity2->pos.y, entity2->diameter);
 		if (intersect) {
-			CTC_collision_resolve(entity1, entity2);
+			CTC_collision_resolve(entity1, entity2, dynamic_col);
 		}
 	}
-	else if ((entity1->shapeType == CIRCLE && entity2->shapeType == RECTANGLE) 
-		  || (entity1->shapeType == RECTANGLE && entity2->shapeType == CIRCLE)) 
+	else if ((entity1->shapeType == CIRCLE && entity2->shapeType == RECTANGLE)  || (entity1->shapeType == RECTANGLE && entity2->shapeType == CIRCLE)) 
 	{
 		intersect = (entity1->shapeType == CIRCLE) ?
 			rect2circle_intersect(entity2->pos.x,entity2->pos.y,entity2->area.x,entity2->area.y,entity1->pos.x,entity1->pos.y,entity1->diameter) : 
@@ -70,23 +68,18 @@ int HB_collision_check(struct HitBox* hib, struct Entity* victimBody, struct Hur
 	return ret;
 }
 
-int CTC_collision_resolve(struct Entity* entity1, struct Entity* entity2) {
+int CTC_collision_resolve(struct Entity* entity1, struct Entity* entity2, int dynamic_col) {
 	if (entity1->is_active && entity2->is_active) {
 		//check entity with velocity
 
-		CP_Vector currentAccel_en1 = entity1->acceleration;
 		CP_Vector currentVelocity_en1 = entity1->velocity;
-
-		CP_Vector currentAccel_en2 = entity2->acceleration;
 		CP_Vector currentVelocity_en2 = entity2->velocity;
-
-		float en1_total_vel = currentVelocity_en1.x * currentVelocity_en1.x + currentVelocity_en1.y * currentVelocity_en1.y;
-		float en2_total_vel = currentVelocity_en2.x * currentVelocity_en2.x + currentVelocity_en2.y * currentVelocity_en2.y;
 
 		//stop accelerations and velocity
 		entity1->acceleration = CP_Vector_Zero();
-		entity1->velocity = CP_Vector_Zero();
 		entity2->acceleration = CP_Vector_Zero();
+
+		entity1->velocity = CP_Vector_Zero();
 		entity2->velocity = CP_Vector_Zero();
 
 		float r1 = entity1->diameter * 0.5f;
@@ -94,14 +87,11 @@ int CTC_collision_resolve(struct Entity* entity1, struct Entity* entity2) {
 		float radii = r1 + r2;
 
 		//Determine the direction basedd on which entity has more velocity
-		float dx; 
-		float dy; 
-		int is_en1_vel_larger = (en1_total_vel > en2_total_vel) ? 1 : 0;
-		dx = (is_en1_vel_larger)? entity1->pos.x - entity2->pos.x : entity2->pos.x - entity1->pos.x;
-		dy = (is_en1_vel_larger)? entity1->pos.y - entity2->pos.y : entity2->pos.y - entity1->pos.y;
+		float dx = entity2->pos.x - entity1->pos.x;
+		float dy = entity2->pos.y - entity1->pos.y;
 
-		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
 		float distance = CP_Vector_Distance(entity1->pos,entity2->pos);
+		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
 
 		float depth = radii - distance;
 		float overlap = depth * 0.5 + 1.0f;
@@ -110,21 +100,37 @@ int CTC_collision_resolve(struct Entity* entity1, struct Entity* entity2) {
 		entity1->pos.y -= overlap * direction.y;
 
 		entity2->pos.x += overlap * direction.x;	//displace position opposite to the target object 
-		entity2->pos.y += overlap * direction.y;
+		entity2->pos.y += overlap * direction.y; 
 
-		if (is_en1_vel_larger) {
-			entity1->velocity.x = -currentVelocity_en1.x * 0.2f;
-			entity1->velocity.y = -currentVelocity_en1.y * 0.2f;
+		//if dynamic col
+		if (dynamic_col) {
+			//find magnitude of velocities (speed)
+			float en1_total_vel = currentVelocity_en1.x * currentVelocity_en1.x + currentVelocity_en1.y * currentVelocity_en1.y;
+			float en2_total_vel = currentVelocity_en2.x * currentVelocity_en2.x + currentVelocity_en2.y * currentVelocity_en2.y;
 
-			entity2->velocity.x = currentVelocity_en1.x * 0.8f;
-			entity2->velocity.y = currentVelocity_en1.y * 0.8f;
+			int is_en1_vel_larger = (en1_total_vel > en2_total_vel) ? 1 : 0;
+
+			float total_vel_x = absolute_return(currentVelocity_en1.x) + absolute_return(currentVelocity_en2.x);
+			float total_vel_y = absolute_return(currentVelocity_en1.y) + absolute_return(currentVelocity_en2.y);
+
+			float nx = (is_en1_vel_larger) ? (entity2->pos.x - entity1->pos.x) / distance : (entity1->pos.x - entity2->pos.x) / distance;
+			float ny = (is_en1_vel_larger) ? (entity2->pos.y - entity1->pos.y) / distance : (entity1->pos.y - entity2->pos.y) / distance;
+
+			float tx = -ny;
+			float ty = nx;
+
+			if (is_en1_vel_larger) {
+				entity1->velocity.x = tx * total_vel_x * 0.4f;
+				entity1->velocity.y = ty * total_vel_y * 0.4f;
+				entity2->velocity.x = nx * total_vel_x * 0.6f;
+				entity2->velocity.y = ny * total_vel_y * 0.6f;
+			}
+			else {
+				entity2->velocity.x = tx * total_vel_x * 0.4f;
+				entity2->velocity.y = ty * total_vel_y * 0.4f;
+				entity1->velocity.x = nx * total_vel_x * 0.6f;
+				entity1->velocity.y = ny * total_vel_y * 0.6f;
+			}
 		}
-		else {
-			entity2->velocity.x = -currentVelocity_en2.x * 0.2f;
-			entity2->velocity.y = -currentVelocity_en2.y * 0.2f;
-
-			entity1->velocity.x = currentVelocity_en2.x * 0.8f;
-			entity1->velocity.y = currentVelocity_en2.y * 0.8f;
-		} 
 	}
 }
