@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <stdint.h> //for unsigned innt, dont want neg values
 
 //enum
@@ -7,6 +7,7 @@ typedef enum PowerUpType {
     PU_ONE_HIT_WONDER,
     PU_ARMS_NEVER_TIRED,
     PU_FRENZY_MODE,
+    PU_FURTHER_KNOCKBACK,   // ← NEW
     PU__COUNT
 } PowerUpType;
 
@@ -20,6 +21,7 @@ typedef struct {
     float dmg_mult;     // multiply damage
     float atk_cd_mult;  // multiply attack cooldown
     float atk_cd_add;   // incase (debuff)
+    float knockback_mult;   // ← NEW (1.0 = normal)
 } PowerUpMods;
 
 //powerup structure
@@ -66,3 +68,4 @@ PowerUp     powerup_default(void);
 PowerUp     powerup_make_one_hit_wonder(float dur);
 PowerUp     powerup_make_arms_never_tired(float dur);
 PowerUp     powerup_make_frenzy_mode(float dur);
+PowerUp     powerup_make_further_knockback(float dur);

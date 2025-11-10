@@ -28,6 +28,7 @@ typedef struct Player {
     float mod_dmg_add;         //sum damage add
     float mod_dmg_mult;        //product of damage mul
     float mod_atkcd_mult;      //product of cooldown mul (<1 = faster)
+    float mod_knockback_mult;  //knockback multiplier
 
     //Power-up slots (powerups.h)
     PowerUpSlots inv;
@@ -47,8 +48,8 @@ void player_destroy(struct Player* player);
 void attack(struct Player* player);
 
 //player moves
-void heavy_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod);
-void light_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod);
+void heavy_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod, float knockback_mult);
+void light_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod, float knockback_mult);
 
 //Power-up helpers (Zejin; Used in player.c)
 void player_init_powerups(struct Player* p);

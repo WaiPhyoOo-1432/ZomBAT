@@ -9,7 +9,7 @@
 
 
 void update_state(struct Enemy* enemy);
-//Collision (Zejin)
+//Collision
 int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radius2)
 {
 	float rr = (radius1 + radius2) + 100;
