@@ -17,10 +17,10 @@ typedef struct Button {
 extern CP_Vector g_mouse_position;
 extern float g_alpha;
 extern float g_exit_timer;
-extern CP_Font g_font_menu;
+extern CP_Font g_font;
 
-
-void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, float* alpha);
+void alpha_update(int* alpha, CP_BOOL alpha_up);
+void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, int alpha, CP_BOOL shadow);
 void menu_init(void);
 void menu_update(void);
 void menu_start();

@@ -3,6 +3,7 @@
 #define GLOBAL_HEADER
 
 #include "cprocessing.h"
+#include "timer.h"
 
 #define red	0xFF0000FF
 #define yellow 0xFDFF00FF
@@ -17,5 +18,31 @@
 #define GRID_HEIGHT 64
 #define MAXGRID_I 64
 #define MAXGRID_J 64
+
+//global variable
+
+extern CP_Font g_font;
+extern CP_Vector g_mouse_position;
+extern CP_BOOL g_alpha_flag;
+
+
+//transition effect between state
+extern int g_alpha;
+extern float g_exit_timer;
+
+
+//camera
+extern CP_Vector g_offset;
+extern Timer g_shake_timer;
+
+//tilesheet
+
+extern CP_Image g_tilemap_map;
+extern CP_Image g_tilemap_player;
+extern CP_Image g_bat;
+extern CP_Image g_zombie;
+extern CP_Image g_fx_circle;
+
+extern int g_ai_status;
 
 #endif // !GLOBAL_HEADER

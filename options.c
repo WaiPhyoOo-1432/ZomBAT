@@ -4,6 +4,7 @@
 #include "options.h"
 #include "audio.h"
 #include "util.h"
+#include "Global.h"
 
 Button returning;
 
@@ -52,7 +53,7 @@ void slider_render(Slider* slider, SoundSetting* setting, const char* text, int 
 	slider->max_bar.color = CP_Color_Create(0, 0, 0, alpha);
 
 	
-	CP_Font_Set(g_font_menu);
+	CP_Font_Set(g_font);
 	CP_Settings_TextSize(75);
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_BOTTOM);
 	//shadow drop
@@ -84,11 +85,13 @@ void options_return(void) {
 
 void options_init(void) {
 	CP_Vector window_size = CP_Vector_Set(CP_System_GetWindowWidth(), CP_System_GetWindowHeight());
+	g_alpha_flag = TRUE;
 
 	float slider_width = 5 * window_size.x / 8;
 	float slider_height = window_size.y / 20;
 	float slider_origin_x = window_size.x / 6 - window_size.x / 12;
 	float slider_origin_y = window_size.y / 6;
+
 	
 	music_slider = slider_init(g_au.music.volume, 1, slider_origin_x, slider_origin_y, slider_width, slider_height);
 	sfx_slider = slider_init(g_au.sfx.volume, 1, slider_origin_x, slider_origin_y + 150, slider_width, slider_height);
@@ -99,15 +102,18 @@ void options_init(void) {
 	returning.scale = CP_Vector_Set(window_size.x / 6, window_size.y / 8);
 	returning.lerp = 0;
 	returning.exit_activation = FALSE;
-	g_alpha = 255;
+
 	g_exit_timer = 0;
 
 }
 
 void options_update(void) {
+	alpha_update(&g_alpha, g_alpha_flag);
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(0x91ffff));
 	g_mouse_position = CP_Vector_Set(CP_Input_GetMouseWorldX(), CP_Input_GetMouseWorldY());
-	rect_button_draw(&returning, g_mouse_position, options_return, "RETURN", &g_alpha);
+	rect_button_draw(&returning, g_mouse_position, options_return, "RETURN", g_alpha, TRUE);
+
+
 	slider_render(&music_slider, &g_au.music , "Music", g_alpha);
 	slider_render(&sfx_slider, &g_au.sfx , "SFX", g_alpha);
 	slider_render(&ambience_slider, &g_au.ambience  ,"Ambience", g_alpha);

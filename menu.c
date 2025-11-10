@@ -9,6 +9,7 @@
 #include "particle.h"
 #include "camera.h"
 #include "level_editor.h"
+#include "Global.h"
 
 CP_Vector menu_background[64][64];
 ParticleSystem particles;
@@ -23,16 +24,18 @@ Button editor_button = { 0 };
 
 //declare window size
 CP_Vector window_size;
-CP_Font g_font_menu;
 
-CP_Vector g_mouse_position;
-
-
-int g_alpha;
-
-float g_exit_timer;
 CP_Vector menu_offset;
 
+void alpha_update(int* alpha, CP_BOOL alpha_up) {
+	if (alpha_up == TRUE) {
+		*alpha = CP_Math_ClampFloat( *alpha + (255) * (1 - exp(-CP_System_GetDt() * 10)), 0, 255);
+	}
+	else {
+		*alpha = CP_Math_ClampFloat(*alpha - (*alpha) * (1 - exp(-CP_System_GetDt() * 10)), 0, 255);
+
+	}
+}
 
 void background_menu_init() {
 	CP_Random_Seed(2);
@@ -45,29 +48,28 @@ void background_menu_init() {
 
 void menu_exit(void)
 {
-	
 }
 
-void draw_text(float position_x, float position_y, float size, const char* text, float* alpha) {
-	CP_Font_Set(g_font_menu);
+void draw_text(float position_x, float position_y, float size, const char* text, float alpha) {
+	CP_Font_Set(g_font);
 	CP_Settings_TextSize(size);
 
 
 
-	CP_Settings_Fill(CP_Color_Create(0, 0, 0, *alpha));
+	CP_Settings_Fill(CP_Color_Create(0, 0, 0, alpha));
 	CP_Font_DrawText(text, position_x + 5, position_y + 5);
 
-	CP_Settings_Fill(CP_Color_Create(255, 255, 255, *alpha));
+	CP_Settings_Fill(CP_Color_Create(255, 255, 255, alpha));
 	CP_Font_DrawText(text, position_x, position_y);
 }
 
 
 
 void menu_quit(void) {
-	particleSystem_free(&particles);
 	audio_free();
 	tile_free();
-	CP_Font_Free(g_font_menu);
+	CP_Font_Free(g_font);
+	particleSystem_free(&particles);
 	CP_Engine_Terminate();
 }
 
@@ -84,12 +86,13 @@ void menu_state_editor(void) {
 }
 
 //draw a rectangle and check if its being clicked
-void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, float* alpha, CP_BOOL shadow) {
+void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, int alpha, CP_BOOL shadow) {
 	if (rect->exit_activation == TRUE) {
 		g_exit_timer += CP_System_GetDt();
+		g_alpha_flag = FALSE;
 		rect->position.y += CP_System_GetDt();
-		*alpha -= (*alpha) * (1 - exp(-CP_System_GetDt() * 10));
 		if (g_exit_timer >= 0.3) {
+			rect->exit_activation == FALSE;
 			func();
 		}
 	}
@@ -113,36 +116,36 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 
 
-	rect->color = CP_Color_Create(10, 50, 100, *alpha);
+	rect->color = CP_Color_Create(10, 50, 100, alpha);
 	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 0));
 	CP_Settings_NoStroke();
 
 
-	CP_Font_Set(g_font_menu);
+	CP_Font_Set(g_font);
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
 	CP_Settings_TextSize(CP_Math_LerpInt(50, 60, rect->lerp));
 
 	if (rect->exit_activation == TRUE) {
 		if (shadow == TRUE) {
-			CP_Settings_Fill(CP_Color_Create(0, 0, 0, *alpha - 50));
+			CP_Settings_Fill(CP_Color_Create(0, 0, 0, alpha - 50));
 			CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y, draw_scale.x, draw_scale.y, 0, 15);
 
 		}
 		CP_Settings_Fill(rect->color);
 		CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y + 10, draw_scale.x, draw_scale.y + 10, 0, 15);
-		CP_Settings_Fill(CP_Color_Create(255, 255, 255, *alpha));
+		CP_Settings_Fill(CP_Color_Create(255, 255, 255, alpha));
 		CP_Font_DrawText(text, rect->position.x, rect->position.y + 15);
 	}
 	else {
 
 		if (shadow == TRUE) {
-			CP_Settings_Fill(CP_Color_Create(0, 0, 0, *alpha - 50));
+			CP_Settings_Fill(CP_Color_Create(0, 0, 0, alpha - 50));
 			CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y + 10, draw_scale.x, draw_scale.y, 0, 15);
 
 		}
 		CP_Settings_Fill(rect->color);
 		CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y, draw_scale.x, draw_scale.y, 0, 15);
-		CP_Settings_Fill(CP_Color_Create(255, 255, 255, *alpha));
+		CP_Settings_Fill(CP_Color_Create(255, 255, 255, alpha));
 		CP_Font_DrawText(text, rect->position.x, rect->position.y + 5);
 	}
 
@@ -156,6 +159,7 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 
 
 }
+
 
 void button_init(Button *button,CP_Vector position, CP_Vector scale) {
 	button->position = position;
@@ -172,7 +176,8 @@ void menu_init(void)
 	window_size = CP_Vector_Set(CP_System_GetWindowWidth(), CP_System_GetWindowHeight());
 	g_exit_timer = 0;
 
-	g_alpha = 255;
+	g_alpha = 0;
+	g_alpha_flag = TRUE;
 
 	background_menu_init();
 
@@ -192,7 +197,7 @@ void menu_init(void)
 //to be used when game launch
 void menu_start() {
 	tilesheet_init();
-	g_font_menu = CP_Font_Load("Assets/PixelAE_Regular.ttf");
+	g_font = CP_Font_Load("Assets/PixelAE_Regular.ttf");
 	particles = particleSystem_initialized(0, 0, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_FLOATING, 200, 10, 10, 3, 4, 0.5);
 	particles2 = particleSystem_initialized(0, 0, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_IDLE, 200, 10, 10, 2, 2, 0.5);
 	menu_init();
@@ -205,6 +210,8 @@ void menu_update(void)
 {
 	CP_Settings_ResetMatrix();
 	g_mouse_position = CP_Vector_Set(CP_Input_GetMouseWorldX(), CP_Input_GetMouseWorldY());
+	
+	alpha_update(&g_alpha, g_alpha_flag);
 
 	//level editor
 	
@@ -230,20 +237,20 @@ void menu_update(void)
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 
 	particleSystem_render(&particles, menu_offset.x, menu_offset.y);
-	particleSystem_render(&particles2, menu_offset.x, menu_offset.y);\
+	particleSystem_render(&particles2, menu_offset.x, menu_offset.y);
 
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-	draw_text(window_size.x / 4 - 20, window_size.y / 4, 200, "ZomBAT", &g_alpha);
+	draw_text(window_size.x / 4 - 20, window_size.y / 4, 200, "ZomBAT", g_alpha);
 
-	rect_button_draw(&start_button, g_mouse_position, menu_state_world, "START", &g_alpha, TRUE);
-	rect_button_draw(&option_button, g_mouse_position, menu_state_option, "OPTION", &g_alpha, TRUE);
-	rect_button_draw(&exit_button, g_mouse_position, menu_quit, "EXIT", &g_alpha, TRUE);
+	rect_button_draw(&start_button, g_mouse_position, menu_state_world, "START", g_alpha, TRUE);
+	rect_button_draw(&option_button, g_mouse_position, menu_state_option, "OPTION", g_alpha, TRUE);
+	rect_button_draw(&exit_button, g_mouse_position, menu_quit, "EXIT", g_alpha, TRUE);
 
-	rect_button_draw(&editor_button, g_mouse_position, menu_state_editor, "EDITOR", &g_alpha, TRUE);
+	rect_button_draw(&editor_button, g_mouse_position, menu_state_editor, "EDITOR", g_alpha, TRUE);
 
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
-	draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 120, 40, "Made by", &g_alpha);
-	draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 70, 50, "ILCHICKEN", &g_alpha);
+	draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 120, 40, "Made by", g_alpha);
+	draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 70, 50, "ILCHICKEN", g_alpha);
 
 	audio_update();
 

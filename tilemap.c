@@ -2,12 +2,7 @@
 #include "tilemap.h"
 #include "math.h"
 #include <stdlib.h>
-
-CP_Image g_tilemap_map;
-CP_Image g_tilemap_player;
-CP_Image g_bat;
-CP_Image g_zombie;
-CP_Image g_fx_circle;
+#include "Global.h"
 
 
 const float square(float x) {

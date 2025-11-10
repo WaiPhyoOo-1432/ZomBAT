@@ -5,8 +5,9 @@
 #include "world.h"
 #include "tilemap.h"
 #include "player.h"
+#include "Global.h"
 
-int g_ai_status;
+
 void update_state(struct Enemy* enemy);
 //Collision (Zejin)
 int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radius2)

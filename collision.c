@@ -58,7 +58,7 @@ int HB_collision_check(struct HitBox* hib, struct Entity* victimBody, struct Hur
 		}
 		case 1: {
 			//player is hit
-			is_Hit_HUB(hub, victimBody, hib);
+			is_Hit_HUB(hub, hib);
 			break;
 		}
 		default:

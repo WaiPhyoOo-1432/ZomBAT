@@ -9,10 +9,10 @@
 #include <stdlib.h>
 #include "tilemap.h"
 #include <math.h>
+#include "global.h"
 
 enum LE_MODES level_editor_mode;
 struct Grid grid;
-extern font;
 CP_Vector grid_start_position;
 
 CP_Vector editor_offset;
@@ -201,7 +201,7 @@ void grid_render() {
 			sprintf_s(grid, 50, "Current Grid: I:%d,J:%d", cur_grid_i , cur_grid_j);
 			CP_Settings_Fill(CP_Color_CreateHex(black));
 			CP_Settings_TextSize(20);
-			CP_Font_Set(font);
+			CP_Font_Set(g_font);
 			CP_Font_DrawTextBox(grid, 1300, 30, 300);
 
 			char type_grid[50] = { 0 };
@@ -217,7 +217,7 @@ void grid_render() {
 			sprintf_s(type_grid, 50, "Grid Type: %s",grid_type);
 			CP_Settings_Fill(CP_Color_CreateHex(black));
 			CP_Settings_TextSize(20);
-			CP_Font_Set(font);
+			CP_Font_Set(g_font);
 			CP_Font_DrawTextBox(type_grid, 1300, 50, 300);
 		}
 	}
@@ -263,8 +263,8 @@ void level_editor_init() {
 void level_editor_update() {
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(yellow));
 	//check if the mouse is on grid
-	if (on_grid(grid.pos.x, grid.pos.y, grid_start_position.x, grid_start_position.y
-		, grid.total_width, grid.total_height, 
+	if (on_grid(grid_start_position.x, grid_start_position.y
+		,grid.total_width, grid.total_height, 
 		CP_Input_GetMouseX(), CP_Input_GetMouseY())) {
 		is_on_grid = 1;
 	}

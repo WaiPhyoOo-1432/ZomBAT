@@ -128,5 +128,8 @@
     <ClCompile Include="powerups.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="global.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

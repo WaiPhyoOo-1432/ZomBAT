@@ -37,6 +37,7 @@
     <ClCompile Include="collision.c" />
     <ClCompile Include="enemy.c" />
     <ClCompile Include="entity.c" />
+    <ClCompile Include="global.c" />
     <ClCompile Include="hb.c" />
     <ClCompile Include="level_editor.c" />
     <ClCompile Include="main.c" />

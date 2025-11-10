@@ -8,13 +8,12 @@
 #include "camera.h"
 #include "audio.h"
 #include "menu.h"
+#include "Global.h"
 
-struct Player g_pl1;
+
 struct Enemy enemyArr[15];
 int enArrsize = sizeof(enemyArr) / sizeof(enemyArr[0]);
 
-CP_Font font;
-int g_isDebug;
 float p_maxSpeed = 300.0f, p_speedIncrease = 500.0f, p_drag = 20.0f, p_HP = 999.0f;
 float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 20.0f, e_HP = 4.0f;
 
@@ -51,7 +50,6 @@ void world_init() {
 	g_ai_status = 1;
 	g_isDebug = 0;
 	ai_status = 1; //AI on at launch
-	font = CP_Font_Load("Assets/PixelAE_Regular.ttf");
 
 	total_size = load_level("Hello", collidables, grid_collision_layer,grid_with_collision);
 
@@ -97,7 +95,7 @@ void world_update() {
 		g_isDebug = !g_isDebug;
 	}
 	if (CP_Input_KeyDown(KEY_Q)) {
-		CP_Engine_SetNextGameState(menu_start,menu_update,menu_exit);
+		CP_Engine_SetNextGameState(menu_init,menu_update,menu_exit);
 	}
 	if (CP_Input_KeyDown(KEY_EQUAL)) {
 		respawn();
@@ -196,7 +194,6 @@ void world_update() {
 	render();
 }
 void world_exit() {
-	CP_Font_Free(font);
 }
 
 //=====================================================
@@ -272,7 +269,7 @@ void render() {
 	const float start_x = (w - total_w) * 0.5f + slot_size * 0.5f;
 	const float y = h - 60.0f;
 
-	CP_Font_Set(font);
+	CP_Font_Set(g_font);
 	CP_Settings_Stroke(CP_Color_CreateHex(0x222222));
 	CP_Settings_StrokeWeight(3.0f);
 
@@ -318,7 +315,7 @@ void render() {
 	CP_Settings_Fill(CP_Color_CreateHex(white));
 
 	// Set font
-	CP_Font_Set(font);
+	CP_Font_Set(g_font);
 
 	for (int i = 0; i < slots_to_show; ++i) {
 		float x = start_x + i * (slot_size + gap);
@@ -379,56 +376,56 @@ void render() {
 		}
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
-		CP_Font_Set(font);
+		CP_Font_Set(g_font);
 		CP_Font_DrawTextBox(player_grid, 30, 10, 300);
 
 		char buffer[50] = { 0 };
 		sprintf_s(buffer, 50, "Current HitboxTime: %.2f", g_pl1.hitbox.current_time);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
-		CP_Font_Set(font);
+		CP_Font_Set(g_font);
 		CP_Font_DrawTextBox(buffer, 30, 30, 300);
 
 		char dt[50] = { 0 };
 		sprintf_s(dt, 50, "Current DT: %.4f", CP_System_GetDt());
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
-		CP_Font_Set(font);
+		CP_Font_Set(g_font);
 		CP_Font_DrawTextBox(dt, 30, 50, 300);
 
 		char playerState[50] = { 0 };
 		sprintf_s(playerState, 50, "Player State: %d", g_pl1.player_body.state);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
-		CP_Font_Set(font);
+		CP_Font_Set(g_font);
 		CP_Font_DrawTextBox(playerState, 30, 70, 300);
 
 		char playerHP[50] = { 0 };
 		sprintf_s(playerHP, 50, "Player HP: %d", (int)g_pl1.hurtbox.curHP);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
-		CP_Font_Set(font);
+		CP_Font_Set(g_font);
 		CP_Font_DrawTextBox(playerHP, 30, 90, 300);
 
 		char playerforce[50] = { 0 };
 		sprintf_s(playerforce, 50, "Player Force: %.1f,%.1f", g_pl1.player_body.applied_force.x, g_pl1.player_body.applied_force.y);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
-		CP_Font_Set(font);
+		CP_Font_Set(g_font);
 		CP_Font_DrawTextBox(playerforce, 30, 110, 300);
 
 		char playerAcceleration[50] = { 0 };
 		sprintf_s(playerAcceleration, 50, "Player Acceleration: %.1f,%.1f", g_pl1.player_body.acceleration.x, g_pl1.player_body.acceleration.y);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
-		CP_Font_Set(font);
+		CP_Font_Set(g_font);
 		CP_Font_DrawTextBox(playerAcceleration, 30, 130, 300);
 
 		char playervelo[50] = { 0 };
 		sprintf_s(playervelo, 50, "Player Velocity: %.1f,%.1f", g_pl1.player_body.velocity.x, g_pl1.player_body.velocity.y);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
-		CP_Font_Set(font);
+		CP_Font_Set(g_font);
 		CP_Font_DrawTextBox(playervelo, 30, 150, 300);
 
 		//Modified by Zejin
@@ -443,14 +440,14 @@ void render() {
 		);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
-		CP_Font_Set(font);
+		CP_Font_Set(g_font);
 		CP_Font_DrawTextBox(playerCanAttack, 30, 170, 300);
 
 		char global_ai[50] = { 0 };
 		sprintf_s(global_ai, 50, "Global_AI: %d",g_ai_status);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
-		CP_Font_Set(font);
+		CP_Font_Set(g_font);
 		CP_Font_DrawTextBox(global_ai, 30, 190, 300);
 
 		char pwr[200];
@@ -511,7 +508,7 @@ void render() {
 
 			CP_Settings_Fill(enemy_stat_color);
 			CP_Settings_TextSize(20);
-			CP_Font_Set(font);
+			CP_Font_Set(g_font);
 			CP_Font_DrawTextBox(enemyStats, 600, (i * 20) + 50, 1000);
 		}
 	}

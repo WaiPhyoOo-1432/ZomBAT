@@ -2,11 +2,7 @@
 #include "World.h"
 #include "math.h"
 #include "timer.h"
-
-CP_Vector g_offset;
-
-
-Timer g_shake_timer;
+#include "global.h"
 
 typedef struct Effect {
 	CP_BOOL play;

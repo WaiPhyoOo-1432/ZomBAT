@@ -1,0 +1,32 @@
+#include "cprocessing.h"
+#include "timer.h"
+#include "player.h"
+
+CP_Vector g_mouse_position;
+int g_alpha;
+CP_BOOL g_alpha_flag;
+
+float g_exit_timer;
+
+//camera
+CP_Vector g_offset;
+
+
+Timer g_shake_timer;
+
+
+//assets
+CP_Font g_font;
+CP_Image g_tilemap_map;
+CP_Image g_tilemap_player;
+CP_Image g_bat;
+CP_Image g_zombie;
+CP_Image g_fx_circle;
+
+int g_ai_status;
+
+//player
+struct Player g_pl1;
+
+//debug mode
+int g_isDebug;
