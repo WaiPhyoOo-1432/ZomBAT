@@ -1,42 +1,39 @@
 #pragma once
-#include <stdint.h>   // for uint8_t
+#include <stdint.h> //for unsigned innt, dont want neg values
 
-//------------------------------
-// 1) ENUMS / TYPES
-//------------------------------
+//enum
 typedef enum PowerUpType {
     PU_NONE = 0,
     PU_ONE_HIT_WONDER,
     PU_ARMS_NEVER_TIRED,
-    PU_FRENZY_MODE,       // matches powerups.c
+    PU_FRENZY_MODE,
     PU__COUNT
 } PowerUpType;
 
-// Optional alias so existing code using PU_FRENZY still compiles
 #ifndef PU_FRENZY
-#define PU_FRENZY PU_FRENZY_MODE
+#define PU_FRENZY PU_FRENZY_MODE //make it easier to code
 #endif
 
+//base stats for player
 typedef struct {
-    float dmg_add;      // flat damage bonus
+    float dmg_add;      // damage bonus
     float dmg_mult;     // multiply damage
-    float atk_cd_mult;  // multiply attack cooldown ( <1 = faster )
-    float atk_cd_add;   // (optional)
+    float atk_cd_mult;  // multiply attack cooldown
+    float atk_cd_add;   // incase (debuff)
 } PowerUpMods;
 
+//powerup structure
 typedef struct {
     PowerUpType type;
     uint8_t     active;     // 1 = on, 0 = expired
-    uint8_t     stackable;  // 1 = can stack
+    uint8_t     stackable;  // 1 = can stack ; 0 = exclusive (i.e. frenzy)
     float       duration;   // total duration (seconds), 0 = permanent
     float       time_left;  // remaining time (seconds)
     PowerUpMods mods;       // modifiers this power-up grants
 } PowerUp;
 
-//------------------------------
-// 2) INVENTORY (SLOTS)
-//------------------------------
-#define MAX_POWERUP_SLOTS 8
+//Invensotry slots
+#define MAX_POWERUP_SLOTS 8 //8 for now
 
 typedef struct {
     int      occupied;
@@ -47,9 +44,7 @@ typedef struct {
     PowerUpSlot slots[MAX_POWERUP_SLOTS];
 } PowerUpSlots;
 
-//------------------------------
-// 3) API (DECLS)
-//------------------------------
+//API (init, add, remove, tick, clear)
 void     powerup_slots_init(PowerUpSlots* ps);
 int      powerup_slots_add(PowerUpSlots* ps, const PowerUp* p);
 void     powerup_slots_remove(PowerUpSlots* ps, int index);
@@ -60,10 +55,11 @@ void powerup_grant_unactivated(PowerUpSlots* inv, PowerUpType t, float duration_
 void powerup_activate_slot(PowerUpSlots* inv, int slot_index);
 void powerup_activate_all_non_frenzy(PowerUpSlots* inv);
 
-// Friendly name for UI
+
+//Name of PowerUp for display (expect t change)
 const char* powerup_type_name(PowerUpType t);
 
-// Defaults and factory functions
+//Defaults and factory functions
 PowerUpMods powerup_mods_default(void);
 PowerUp     powerup_default(void);
 PowerUp     powerup_make_one_hit_wonder(float dur);

@@ -37,6 +37,9 @@ void render_grid();
 //AI Status
 BOOL ai_status;
 
+//FRENZY BLINK TIMER
+static float g_frenzy_blink_t = 0.0f;
+
 void world_init() {
 	//float grid_pos_X = grid_start_position.x + grid.total_width * 0.5f;
 	grid_total_width = MAXGRID_J * GRID_WIDTH;
@@ -60,21 +63,6 @@ void world_init() {
 
 	// Clean slate
 	powerup_slots_init(&g_pl1.inv);
-
-	/*TEMP STORE OF THESE 2 POWERUPS IN POWERUPSLOTS*/
-	/// Slot 0: OHW (inactive)
-	g_pl1.inv.slots[0].occupied = 1;
-	g_pl1.inv.slots[0].item = powerup_make_one_hit_wonder(5.0f);
-	g_pl1.inv.slots[0].item.active = 0;
-	g_pl1.inv.slots[0].item.time_left = g_pl1.inv.slots[0].item.duration;
-
-	// Slot 1: Arms (inactive)
-	g_pl1.inv.slots[1].occupied = 1;
-	g_pl1.inv.slots[1].item = powerup_make_arms_never_tired(8.0f);
-	g_pl1.inv.slots[1].item.active = 0;
-	g_pl1.inv.slots[1].item.time_left = g_pl1.inv.slots[1].item.duration;
-
-	// Slot 2 intentionally empty
 	
 	//initialize Enemy
 	for (int i = 0; i < enArrsize; ++i) {
@@ -121,10 +109,28 @@ void world_update() {
 	if (CP_Input_KeyTriggered(KEY_4)) {
 		player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f); // exclusive
 	}
+	//Slot Hotkeys
+	if (CP_Input_KeyTriggered(KEY_X)) player_activate_slot(&g_pl1, 0);
+	if (CP_Input_KeyTriggered(KEY_C)) player_activate_slot(&g_pl1, 1);
+	if (CP_Input_KeyTriggered(KEY_V)) player_activate_slot(&g_pl1, 2);
+
 	//Active all Powerups with E
 	if (CP_Input_KeyTriggered(KEY_E)) {
 		powerup_activate_all_non_frenzy(&g_pl1.inv);
 		player_recompute_mods(&g_pl1);
+	}
+
+	//debug keys
+	if (CP_Input_KeyDown(KEY_H)) {
+		player_assign_slot(&g_pl1, 0, powerup_make_arms_never_tired(3.0f));
+	}
+
+	if (CP_Input_KeyDown(KEY_J)) {
+		player_assign_slot(&g_pl1, 1, powerup_make_one_hit_wonder(5.0f));
+	}
+
+	if (CP_Input_KeyDown(KEY_K)) {
+		player_assign_slot(&g_pl1, 2, powerup_make_arms_never_tired(6.0f));
 	}
 
 	//update player
@@ -206,9 +212,38 @@ void render() {
 	}
 	//Settign strokes of entities (had to because when i added my powerup slots it made everything
 	//THIN LOL -ZEJ
+
 	CP_Settings_Stroke(CP_Color_CreateHex(black));
 	CP_Settings_StrokeWeight(3.0f);   //thickness for player/enemies
 	CP_Settings_Fill(CP_Color_CreateHex(white));
+
+	//Tuan do your sprite stuff here, alr gave you a condition and stuff - Zejin
+	if (g_pl1.frenzy_active) {
+		//blink
+		g_frenzy_blink_t += CP_System_GetDt();
+
+		const float period = 0.6f;                
+		const float half = period * 0.5f;
+		int show = fmodf(g_frenzy_blink_t, period) < half;
+
+		if (show) {
+			float w = CP_System_GetWindowWidth();
+
+			//shadow
+			CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
+			CP_Settings_TextSize(28);
+			CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
+			CP_Font_Set(g_font);
+			CP_Font_DrawText("FRENZY MODE ACTIVATED", w * 0.5f + 2.0f, 18.0f + 2.0f);
+
+			CP_Settings_Fill(CP_Color_Create(255, 48, 48, 255)); // bright red
+			CP_Font_DrawText("FRENZY MODE ACTIVATED", w * 0.5f, 18.0f);
+		}
+	}
+	else {
+		//reset when frenzy turns off
+		g_frenzy_blink_t = 0.0f;
+	}
 
 	//render alive enemies
 	for (int i = 0; i < enArrsize; ++i) {
@@ -259,6 +294,7 @@ void render() {
 		player_render(&g_pl1);
 	}
 
+	//draw powerup slots
 	const float w = CP_System_GetWindowWidth();
 	const float h = CP_System_GetWindowHeight();
 	const int   slots_to_show = 3;
@@ -272,6 +308,8 @@ void render() {
 	CP_Font_Set(g_font);
 	CP_Settings_Stroke(CP_Color_CreateHex(0x222222));
 	CP_Settings_StrokeWeight(3.0f);
+	CP_Settings_RectMode(CP_POSITION_CENTER);
+
 
 	for (int i = 0; i < slots_to_show; ++i) {
 		float x = start_x + i * (slot_size + gap);
@@ -280,90 +318,46 @@ void render() {
 		int   occ = s->occupied;
 		int   act = occ ? s->item.active : 0;
 		float tleft = occ ? s->item.time_left : 0.0f;
-		const char* name = occ ? powerup_type_name(s->item.type) : "Empty";
 
-		// Fill color
 		CP_Color col = CP_Color_CreateHex(0xDDDDDD);
 		if (occ && !act) col = CP_Color_CreateHex(0xBBBBBB);
-		if (occ && act) col = CP_Color_CreateHex(0x88EE88);
-
-		// Filled square
+		if (occ && act)  col = CP_Color_CreateHex(0x88EE88);
 		CP_Settings_Fill(col);
 		CP_Graphics_DrawRect(x, y, slot_size, slot_size);
-
-		// Border (NoFill -> DrawRect)
 		CP_Settings_NoFill();
 		CP_Graphics_DrawRect(x, y, slot_size, slot_size);
 
-		// Name inside
-		CP_Settings_Fill(CP_Color_CreateHex(0x000000));
-		CP_Settings_TextSize(16);
-		CP_Font_DrawTextBox(name, x - slot_size * 0.45f, y - 8.0f, (int)(slot_size * 0.9f));
+		//prep text
+		const char* name_str = (occ ? powerup_type_name(s->item.type) : "Empty");
+		if (!name_str || !name_str[0]) name_str = "Empty";
 
-		// Time left if active
+		CP_Settings_Fill(CP_Color_CreateHex(black));
+		CP_Settings_TextSize(14);
+		CP_Font_Set(g_font);
+
+		// align centered text 
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
+
+		// compute box region and center offset 
+		float box_x = x - slot_size / 2;
+		float box_y = (!occ) ? y - slot_size / 2 + (slot_size / 2) - 5 :
+			y - slot_size / 2 + (slot_size / 2) - 12; //position of text box
+		int box_w = (int)slot_size;
+
+		// draw name 
+		CP_Font_DrawTextBox(name_str, box_x, box_y, box_w);
+
+		// (optional) timer a bit below center
 		if (occ && act) {
 			char buf[32];
 			sprintf_s(buf, sizeof(buf), "%.1fs", tleft);
-			CP_Settings_TextSize(14);
-			CP_Font_DrawTextBox(buf, x - slot_size * 0.45f, y + slot_size * 0.15f, (int)(slot_size * 0.9f));
+			CP_Settings_TextSize(12);
+			CP_Font_DrawTextBox(buf, box_x, box_y + 32, box_w);
 		}
 	}
 
-	// Restore for entities after UI
-	CP_Settings_Stroke(CP_Color_CreateHex(black));
-	CP_Settings_StrokeWeight(3.0f);
-	CP_Settings_Fill(CP_Color_CreateHex(white));
-
-	// Set font
-	CP_Font_Set(g_font);
-
-	for (int i = 0; i < slots_to_show; ++i) {
-		float x = start_x + i * (slot_size + gap);
-
-		const PowerUpSlot* s = &g_pl1.inv.slots[i];
-		int   occupied = s->occupied;
-		int   active = occupied ? s->item.active : 0;
-		float tleft = occupied ? s->item.time_left : 0.0f;
-		const char* name = occupied ? powerup_type_name(s->item.type) : "Empty";
-
-		// Slot color
-		CP_Color col = CP_Color_CreateHex(0xDDDDDD);
-		if (occupied && !active) col = CP_Color_CreateHex(0xBBBBBB);
-		if (occupied && active) col = CP_Color_CreateHex(0x88EE88);
-
-		// Draw filled box
-		CP_Settings_Fill(col);
-		CP_Graphics_DrawRect(x, y, slot_size, slot_size);
-
-		// Draw border (this replaces DrawRectOutline)
-		CP_Settings_NoFill();
-		CP_Graphics_DrawRect(x, y, slot_size, slot_size);
-
-		// Restore FILL for name
-		CP_Settings_Fill(CP_Color_CreateHex(0x000000));
-		CP_Settings_TextSize(16);
-		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-
-		// Draw powerup name
-		CP_Font_DrawText(name, x + slot_size * 0.0f, y + slot_size * 0.1f);
-
-		// Draw time left if active
-		if (occupied && active) {
-			char buf[32];
-			sprintf_s(buf, sizeof(buf), "%.1fs", tleft);
-			CP_Settings_TextSize(14);
-			CP_Font_DrawText(buf, x, y + slot_size * 0.4f);
-		}
-
-		// Reset alignment back to normal
-		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
-	}
-
-	// Restore entity stroke/fill so your player/enemy outlines stay thick
-	CP_Settings_Stroke(CP_Color_CreateHex(black));
-	CP_Settings_StrokeWeight(3.0f);
-	CP_Settings_Fill(CP_Color_CreateHex(white));
-
+	//restore format
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
 
 	if (g_isDebug) {
 		char player_grid[50] = { 0 };
@@ -469,12 +463,22 @@ void render() {
 		int s1act = s1occ ? g_pl1.inv.slots[1].item.active : 0;
 
 		sprintf_s(pwr, sizeof(pwr),
-			"PU: OHW %.1fs | ARMS %.1fs | FRENZY %.1fs | Exclusive=%d | \n"
+			"PU: OHW %.1fs | ARMS %.1fs \n"
 			"S0 occ=%d act=%d |\n S1 occ=%d act=%d |\n S2 occ=%d",
 			ohw_left, arms_left, frenzy_left, g_pl1.frenzy_active,
 			s0occ, s0act, s1occ, s1act, s2occ);
 
 		CP_Font_DrawTextBox(pwr, 30, 210, 520);
+
+		//Frenzy State
+		char frenz[64];
+		sprintf_s(frenz, 50, "FRENZY: %s (%.1fs)", 
+			(g_pl1.frenzy_active ? "ACTIVATED" : "OFF"), 
+			g_pl1.frenzy_time_left);
+		CP_Settings_Fill(CP_Color_CreateHex(black)); // dark red for off
+		CP_Settings_TextSize(20);
+		CP_Font_Set(g_font);
+		CP_Font_DrawTextBox(frenz, 30, 300, 300);
 
 		for (int i = 0; i < enArrsize; ++i) {
 

@@ -31,7 +31,13 @@ typedef struct Player {
 
     //Power-up slots (powerups.h)
     PowerUpSlots inv;
-    int frenzy_active;
+
+    //FRENZY MODE SAIIKYOOOO!!!!
+    int   frenzy_active;        
+    float frenzy_time_left;     
+    float frenzy_duration;      
+    PowerUpMods frenzy_mods;    //mods applied while frenzy_active
+
 };
 
 void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd,float speedincrease,float drag,float maxHP);

@@ -1,4 +1,4 @@
-#include "powerups.h"
+﻿#include "powerups.h"
 #include <string.h> // for memset if needed
 
 //Internal helpers
@@ -36,9 +36,7 @@ PowerUp powerup_default(void) {
 
 //power-ups
 
-// "One hit wonder": One shot
-// Choice: set huge flat add OR huge multiplier.
-// Using multiplier keeps numbers readable across systems.
+// "One hit wonder" DMG -> 999
 PowerUp powerup_make_one_hit_wonder(float duration_sec) {
     PowerUpMods m = powerup_mods_default();
     m.dmg_mult = 999.0f;        // if base damage is 1, this becomes 999
@@ -46,23 +44,23 @@ PowerUp powerup_make_one_hit_wonder(float duration_sec) {
 }
 
 // "Arms Never Tired": increases swing speed (2s -> 1s).
-// If attack_cd is multiplied, we want 0.5x CD.
+// multiplier, 0.5x CD.
 PowerUp powerup_make_arms_never_tired(float duration_sec) {
     PowerUpMods m = powerup_mods_default();
     m.atk_cd_mult = 0.5f;       // halve the cooldown
     return make_base(PU_ARMS_NEVER_TIRED, duration_sec, m, /*stackable=*/0);
 }
 
-// "Frenzy Mode": Damage > 10, Attack Speed > 0.5s.
-// Interpret as: strong damage boost + cap cooldown at 0.5s using mult (approx).
+// "Frenzy Mode": Damage > 10, Attack Speed > 0.5s. 
+//EXCLUSIVE STATE: strong damage boost + cap cooldown at 0.5s using mult.
 PowerUp powerup_make_frenzy_mode(float duration_sec) {
     PowerUpMods m = powerup_mods_default();
     m.dmg_add = 10.0f;      // add 10 damage per hit
-    m.atk_cd_mult = 0.2f;       // at least twice as fast (cap to 0.5s in your player code if needed)
+    m.atk_cd_mult = 0.2f;       //cd 1.0s -> 0.2s
     return make_base(PU_FRENZY_MODE, duration_sec, m, /*stackable=*/1);
 }
 
-// --------- Slot helpers ---------
+//Slot helpers
 void powerup_slots_init(PowerUpSlots* inv) {
     if (!inv) return;
     for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
@@ -73,7 +71,7 @@ void powerup_slots_init(PowerUpSlots* inv) {
 
 int powerup_slots_add(PowerUpSlots* inv, const PowerUp* p) {
     if (!inv || !p) return -1;
-    // simple rule: put it in the first empty slot
+    if (p->type == PU_FRENZY_MODE) return -1; //Frenzy is a state, not a slot item
     for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
         if (!inv->slots[i].occupied) {
             inv->slots[i].occupied = 1;
@@ -81,7 +79,7 @@ int powerup_slots_add(PowerUpSlots* inv, const PowerUp* p) {
             return i;
         }
     }
-    return -1; // no space
+    return -1;
 }
 
 void powerup_slots_remove(PowerUpSlots* inv, int slot_index) {
@@ -91,7 +89,7 @@ void powerup_slots_remove(PowerUpSlots* inv, int slot_index) {
     inv->slots[slot_index].item = powerup_default();
 }
 
-// --------- Lifetime tick ---------
+//Lifetime tick
 void powerup_tick(PowerUp* p, float dt) {
     if (!p || !p->active) return;
     if (p->duration <= 0.0f) return; // permanent
@@ -103,6 +101,7 @@ void powerup_tick(PowerUp* p, float dt) {
 }
 
 //*****POWER SLOTS SECTION*****
+//get powerup name
 const char* powerup_type_name(PowerUpType t) {
     switch (t) {
     case PU_ONE_HIT_WONDER:   return "One Hit Wonder";
@@ -113,17 +112,15 @@ const char* powerup_type_name(PowerUpType t) {
     }
 }
 
-// Grant into a slot but keep it INACTIVE until the player presses E
+//Grant into a slot but keep it INACTIVE until the player presses E
 void powerup_grant_unactivated(PowerUpSlots* inv, PowerUpType t, float duration_sec) {
     if (!inv) return;
     PowerUp p = powerup_default();
     switch (t) {
-    case PU_ONE_HIT_WONDER:   p = powerup_make_one_hit_wonder(duration_sec); break;
+    case PU_ONE_HIT_WONDER:   p = powerup_make_one_hit_wonder(duration_sec);   break;
     case PU_ARMS_NEVER_TIRED: p = powerup_make_arms_never_tired(duration_sec); break;
-    case PU_FRENZY_MODE:      p = powerup_make_frenzy_mode(duration_sec); break;
     default: return;
     }
-    // keep it inactive in inventory until user activates
     p.active = 0;
     p.time_left = p.duration;
     (void)powerup_slots_add(inv, &p);
@@ -142,10 +139,16 @@ void powerup_activate_slot(PowerUpSlots* inv, int slot_index) {
 
 void powerup_activate_all_non_frenzy(PowerUpSlots* inv) {
     if (!inv) return;
+
     for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
-        if (!inv->slots[i].occupied) continue;
-        if (inv->slots[i].item.type == PU_FRENZY_MODE) continue; // exclude
-        inv->slots[i].item.active = 1;
-        inv->slots[i].item.time_left = inv->slots[i].item.duration;
+        PowerUpSlot* s = &inv->slots[i];
+        if (!s->occupied) continue;
+        if (s->item.type == PU_FRENZY_MODE) continue; // exclude Frenzy
+
+        //Only activate if it's currently inactive
+        if (!s->item.active) {
+            s->item.active = 1;
+            s->item.time_left = s->item.duration;
+        }
     }
 }

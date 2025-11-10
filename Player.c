@@ -1,4 +1,4 @@
-#include "player.h"
+ï»¿#include "player.h"
 #include "cprocessing.h"
 #include "camera.h"
 #include "audio.h"
@@ -10,114 +10,179 @@
 void player_init_powerups(struct Player* p) {
 	if (!p) return;
 
-	//Base stats
+	// Base stats
 	p->base_light_damage = 1.0f;
 	p->base_heavy_damage = 2.0f;
 	p->base_attack_cd = 1.0f;
 
-	//Neutral mods
+	// Neutral mods
 	p->mod_dmg_add = 0.0f;
 	p->mod_dmg_mult = 1.0f;
 	p->mod_atkcd_mult = 1.0f;
 
-	//Derived
+	// Derived
 	p->attack_CD = p->base_attack_cd;
 
-	//Inventory/Timers
+	// Inventory
 	powerup_slots_init(&p->inv);
+
+	// Frenzy as a state
 	p->frenzy_active = 0;
+	p->frenzy_time_left = 0.0f;
+	p->frenzy_duration = 0.0f;
+
+	// Cache Frenzy modifiers from the factory (duration doesnâ€™t matter here)
+	PowerUp f = powerup_make_frenzy_mode(0.0f);
+	p->frenzy_mods = f.mods;
+}
+
+static void player_start_frenzy(struct Player* p, float duration_sec) {
+	if (!p) return;
+	if (p->frenzy_active) return; // ignore re-trigger spam
+
+	p->frenzy_active = 1;
+	p->frenzy_duration = duration_sec;
+	p->frenzy_time_left = duration_sec;
+
+	// recompute immediately so HUD/attacks reflect it
+	player_recompute_mods(p);
 }
 
 void player_activate_powerup(struct Player* p, PowerUpType t, float duration_sec) {
 	if (!p) return;
 
-	//Build preset from powerups.c
+	// Frenzy is a state â€” not an inventory item
+	if (t == PU_FRENZY_MODE || t == PU_FRENZY) {
+		player_start_frenzy(p, duration_sec);
+		return;
+	}
+
+	// Regular slot-based powerups
 	PowerUp pu = powerup_default();
 	switch (t) {
 	case PU_ONE_HIT_WONDER:   pu = powerup_make_one_hit_wonder(duration_sec);   break;
 	case PU_ARMS_NEVER_TIRED: pu = powerup_make_arms_never_tired(duration_sec); break;
-	case PU_FRENZY:           pu = powerup_make_frenzy_mode(duration_sec);      break;
 	default: return;
 	}
 
-	if (t == PU_FRENZY) {
-		//Clear others and only Frenzy
-		powerup_slots_init(&p->inv);
-		p->frenzy_active = 1;
-		(void)powerup_slots_add(&p->inv, &pu);
-		return;
-	}
-
-	//When Frenzy is active, ignore other powerups
+	// If Frenzy is active, ignore new slot additions (policy)
 	if (p->frenzy_active) return;
 
-	//Add/refresh this powerup in inventory
 	(void)powerup_slots_add(&p->inv, &pu);
 }
 
 void player_powerups_tick(struct Player* p, float dt) {
 	if (!p) return;
 
-	//Tick each occupied slot
+	// Tick slot items
 	for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
 		if (!p->inv.slots[i].occupied) continue;
-		powerup_tick(&p->inv.slots[i].item, dt);
-		if (!p->inv.slots[i].item.active) {
-			//auto-clear expired slot(s)
+		PowerUp* it = &p->inv.slots[i].item;
+
+		// Pause all non-Frenzy slot timers during Frenzy (Frenzy never in slots now)
+		if (p->frenzy_active) {
+			continue;
+		}
+
+		int was_active = it->active;
+		powerup_tick(it, dt);
+
+		// Remove only when an ACTIVE powerup expired this tick
+		if (was_active && !it->active) {
 			powerup_slots_remove(&p->inv, i);
 		}
 	}
 
-	//If frenzy was on and its slot expired, drop exclusive flag
+	// Frenzy countdown (independent of slots)
 	if (p->frenzy_active) {
-		int frenzy_still_on = 0;
-		for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
-			if (!p->inv.slots[i].occupied) continue;
-			if (p->inv.slots[i].item.type == PU_FRENZY && p->inv.slots[i].item.active) {
-				frenzy_still_on = 1; break;
-			}
+		p->frenzy_time_left -= dt;
+		if (p->frenzy_time_left <= 0.0f) {
+			p->frenzy_time_left = 0.0f;
+			p->frenzy_active = 0;
+			player_recompute_mods(p);
 		}
-		if (!frenzy_still_on) p->frenzy_active = 0;
 	}
 }
 
 void player_recompute_mods(struct Player* p) {
 	if (!p) return;
 
-	//Reset to neutral
+	// Reset
 	p->mod_dmg_add = 0.0f;
 	p->mod_dmg_mult = 1.0f;
 	p->mod_atkcd_mult = 1.0f;
 
-	//If Frenzy is active, apply ONLY Frenzy’s mods
-	if (p->frenzy_active) {
-		for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
-			if (!p->inv.slots[i].occupied) continue;
-			PowerUp* it = &p->inv.slots[i].item;
-			if (it->active && it->type == PU_FRENZY) {
-				p->mod_dmg_add += it->mods.dmg_add;
-				p->mod_dmg_mult *= it->mods.dmg_mult;
-				p->mod_atkcd_mult *= it->mods.atk_cd_mult;
-			}
-		}
-	}
-	else {
-		//otherwise, combine all active non-exclusive powerups
-		for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
-			if (!p->inv.slots[i].occupied) continue;
-			PowerUp* it = &p->inv.slots[i].item;
-			if (!it->active) continue;
-			if (it->type == PU_FRENZY) continue; //ignore check on frenzy
-			p->mod_dmg_add += it->mods.dmg_add;
-			p->mod_dmg_mult *= it->mods.dmg_mult;
-			p->mod_atkcd_mult *= it->mods.atk_cd_mult;
-		}
+	// Apply active slot mods (by construction, slots never contain Frenzy now)
+	for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
+		if (!p->inv.slots[i].occupied) continue;
+		PowerUp* it = &p->inv.slots[i].item;
+		if (!it->active) continue;
+
+		p->mod_dmg_add += it->mods.dmg_add;
+		p->mod_dmg_mult *= it->mods.dmg_mult;
+		p->mod_atkcd_mult *= it->mods.atk_cd_mult;
 	}
 
-	//Derive current attack cooldown
-	float cd = p->base_attack_cd * p->mod_atkcd_mult;
-	//optional floor: if (cd < 0.10f) cd = 0.10f;
-	p->attack_CD = cd;
+	// Apply Frenzy state on top
+	if (p->frenzy_active) {
+		p->mod_dmg_add += p->frenzy_mods.dmg_add;
+		p->mod_dmg_mult *= p->frenzy_mods.dmg_mult;
+		p->mod_atkcd_mult *= p->frenzy_mods.atk_cd_mult;
+	}
+
+	// Derive CD
+	p->attack_CD = p->base_attack_cd * p->mod_atkcd_mult;
+}
+
+//Powr up Slots
+void player_assign_slot(struct Player* p, int slot, PowerUp pu) {
+	if (!p) return;
+	if (slot < 0 || slot >= MAX_POWERUP_SLOTS) return;
+	p->inv.slots[slot].occupied = 1;
+	p->inv.slots[slot].item = pu;
+	p->inv.slots[slot].item.active = 0;
+	p->inv.slots[slot].item.time_left = p->inv.slots[slot].item.duration;
+}
+
+void player_activate_slot(struct Player* p, int slot) {
+	if (!p) return;
+	if (slot < 0 || slot >= MAX_POWERUP_SLOTS) return;
+
+	PowerUpSlot* s = &p->inv.slots[slot];
+	if (!s->occupied) return;
+
+	// If it's already active, ignore so we can't "spam refresh"
+	if (s->item.active) return;
+
+	// Handle Frenzy exclusivity
+	if (s->item.type == PU_FRENZY_MODE) {
+		// If Frenzy is already active, ignore (no refresh)
+		if (p->frenzy_active) return;
+
+		// Clear others, start Frenzy fresh in this slot
+		powerup_slots_init(&p->inv);
+		p->frenzy_active = 1;
+
+		// rebind s because inventory was re-init
+		s = &p->inv.slots[slot];
+		s->occupied = 1;
+		s->item = powerup_make_frenzy_mode(s->item.duration);
+		s->item.active = 1;
+		s->item.time_left = s->item.duration;
+
+		player_recompute_mods(p);
+		return;
+	}
+
+	// If Frenzy is active, block non-frenzy activations
+	if (p->frenzy_active && s->item.type != PU_FRENZY_MODE) return;
+
+	// Activate only if inactive (we already checked active above)
+	s->item.active = 1;
+	s->item.time_left = s->item.duration;
+
+	// Update derived stats immediately
+	player_recompute_mods(p);
 }
 
 void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos,float maxSpd, float speedincrease,float drag,float maxHP) {
@@ -309,13 +374,13 @@ void attack(struct Player* player) {
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_1)) {
 		player->can_attack = 0;
 		light_attack(&player->hitbox, &player->player_body);
-		// apply power-up–modified damage
+		// apply power-upâ€“modified damage
 		player->hitbox.damage = (player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 	}
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
 		player->can_attack = 0;
 		heavy_attack(&player->hitbox, &player->player_body);
-		// apply power-up–modified damage
+		// apply power-upâ€“modified damage
 		player->hitbox.damage = (player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 	}
 }
