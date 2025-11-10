@@ -20,6 +20,7 @@ void player_init_powerups(struct Player* p) {
 	p->mod_dmg_add = 0.0f;
 	p->mod_dmg_mult = 1.0f;
 	p->mod_atkcd_mult = 1.0f;
+	p->mod_knockback_mult = 1.0f; // -> NEW
 
 	// Derived
 	p->attack_CD = p->base_attack_cd;
@@ -63,10 +64,11 @@ void player_activate_powerup(struct Player* p, PowerUpType t, float duration_sec
 	switch (t) {
 	case PU_ONE_HIT_WONDER:   pu = powerup_make_one_hit_wonder(duration_sec);   break;
 	case PU_ARMS_NEVER_TIRED: pu = powerup_make_arms_never_tired(duration_sec); break;
+	case PU_FURTHER_KNOCKBACK: pu = powerup_make_further_knockback(duration_sec); break;
 	default: return;
 	}
 
-	// If Frenzy is active, ignore new slot additions (policy)
+	// If Frenzy is active, ignore new slot additions 
 	if (p->frenzy_active) return;
 
 	(void)powerup_slots_add(&p->inv, &pu);
@@ -111,6 +113,7 @@ void player_recompute_mods(struct Player* p) {
 	p->mod_dmg_add = 0.0f;
 	p->mod_dmg_mult = 1.0f;
 	p->mod_atkcd_mult = 1.0f;
+	p->mod_knockback_mult = 1.0f;
 
 	//for frezy (exclusive state)
 	if (p->frenzy_active) {
@@ -120,7 +123,7 @@ void player_recompute_mods(struct Player* p) {
 		p->mod_atkcd_mult *= 0.2f;   // 1.0s -> 0.2s
 	}
 	else {
-		// ombine all active NON-EXCLUSIVE slots
+		//combine all active NON-EXCLUSIVE slots
 		for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
 			if (!p->inv.slots[i].occupied) continue;
 			PowerUp* it = &p->inv.slots[i].item;
@@ -129,6 +132,7 @@ void player_recompute_mods(struct Player* p) {
 			p->mod_dmg_add += it->mods.dmg_add;
 			p->mod_dmg_mult *= it->mods.dmg_mult;
 			p->mod_atkcd_mult *= it->mods.atk_cd_mult;
+			p->mod_knockback_mult *= it->mods.knockback_mult;
 		}
 	}
 
@@ -378,25 +382,27 @@ void player_render(struct Player* player) {
 void attack(struct Player* player) {
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_1)) {
 		player->can_attack = 0;
-		light_attack(&player->hitbox, &player->player_body);
+		light_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
 		// apply power-up–modified damage
 		player->hitbox.damage = (player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 	}
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
 		player->can_attack = 0;
-		heavy_attack(&player->hitbox, &player->player_body);
+		heavy_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
 		// apply power-up–modified damage
 		player->hitbox.damage = (player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 	}
 }
-void heavy_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod) {
+void heavy_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod, float knockback_mult) {
 	attackerBod->state = ATTACKING;
-	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(50, 50), 0.5f, 0.3f, 0.2f, 500.0f);
-	//REMOVED: AtkHitbox->damage = 2.0f; -Zejin
+	float baseForce = 500.0f;
+	float F = baseForce * knockback_mult;
+	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(50, 50), 0.5f, 0.3f, 0.2f, F);
 }
 
-void light_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod) {
+void light_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod, float knockback_mult) {
 	attackerBod->state = ATTACKING;
-	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(50, 50), 0.3f, 0.3f, 0.1f, 300.0f);
-	//REMOVED: AtkHitbox->damage = 1.0f; -Zejin
+	float baseForce = 300.0f;
+	float F = baseForce * knockback_mult;
+	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(50, 50), 0.5f, 0.3f, 0.2f, F);
 }

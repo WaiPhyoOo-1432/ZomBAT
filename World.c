@@ -150,20 +150,23 @@ void world_update() {
 		player_activate_powerup(&g_pl1, PU_ARMS_NEVER_TIRED, 5.0f);
 	}
 	if (CP_Input_KeyTriggered(KEY_4)) {
+		player_activate_powerup(&g_pl1, PU_FURTHER_KNOCKBACK, 5.0f);
+	}
+	if (CP_Input_KeyTriggered(KEY_5)) {
 		player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f); // exclusive
 	}
 
 	//Config to Add Powerups into slot
 	if (CP_Input_KeyDown(KEY_H)) {
-		player_assign_slot(&g_pl1, 0, powerup_make_arms_never_tired(3.0f));
+		player_assign_slot(&g_pl1, 0, powerup_make_arms_never_tired(5.0f));
 	}
 
 	if (CP_Input_KeyDown(KEY_J)) {
-		player_assign_slot(&g_pl1, 1, powerup_make_one_hit_wonder(5.0f));
+		player_assign_slot(&g_pl1, 1, powerup_make_one_hit_wonder(6.0f));
 	}
 
 	if (CP_Input_KeyDown(KEY_K)) {
-		player_assign_slot(&g_pl1, 2, powerup_make_arms_never_tired(6.0f));
+		player_assign_slot(&g_pl1, 2, powerup_make_further_knockback(7.0f));
 	}
 
 	//Slot Hotkeys
@@ -237,14 +240,21 @@ void world_update() {
 			enemyArr[i].ai_status = 0;	//disable AI
 			enemyArr[i].body.is_moving = 0;
 
+			//Modified by zejin to add multiplier on velocity
 			float forceX = (enemyArr[i].body.pos.x - g_pl1.hitbox.body.pos.x);
 			float forceY = (enemyArr[i].body.pos.y - g_pl1.hitbox.body.pos.y);
-			CP_Vector forceDirection = CP_Vector_Normalize(CP_Vector_Set(forceX, forceY));
-			CP_Vector acceleratedForce = CP_Vector_Set(forceDirection.x * g_pl1.hitbox.force, forceDirection.y * g_pl1.hitbox.force);
+			CP_Vector dir = CP_Vector_Normalize(CP_Vector_Set(forceX, forceY)); //direction 
 
-			//apply force and add launched time;
+			//knockback multiplier from player.c (1.0f in no power-up)
+			float kb = g_pl1.mod_knockback_mult;
+
+			//impulse (how far youre sending em' flying)
+			CP_Vector impulse = CP_Vector_Set(dir.x * g_pl1.hitbox.force * kb,
+				dir.y * g_pl1.hitbox.force * kb);
+
 			if (!enemyArr[i].body.is_static) {
-				enemyArr[i].body.velocity = acceleratedForce;
+
+				enemyArr[i].body.velocity = impulse;
 				enemyArr[i].body.state = LAUNCHED;
 				enemyArr[i].body.launched_time = 0.001f;
 			}
@@ -618,8 +628,8 @@ void render() {
 		CP_Font_Set(g_font);
 		CP_Font_DrawTextBox(global_ai, 30, 190, 300);
 
-		char pwr[200];
-		float ohw_left = 0.0f, arms_left = 0.0f, frenzy_left = 0.0f;
+		char pwr[250];
+		float ohw_left = 0.0f, arms_left = 0.0f, frenzy_left = 0.0f, fknock_left = 0.0f;
 
 		for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
 			if (!g_pl1.inv.slots[i].occupied) continue;
@@ -627,6 +637,7 @@ void render() {
 			if (!it->active) continue;
 			if (it->type == PU_ONE_HIT_WONDER)   ohw_left = it->time_left;
 			if (it->type == PU_ARMS_NEVER_TIRED) arms_left = it->time_left;
+			if (it->type == PU_FURTHER_KNOCKBACK) fknock_left = it->time_left;
 			if (it->type == PU_FRENZY_MODE)      frenzy_left = it->time_left;
 		}
 
@@ -637,9 +648,9 @@ void render() {
 		int s1act = s1occ ? g_pl1.inv.slots[1].item.active : 0;
 
 		sprintf_s(pwr, sizeof(pwr),
-			"PU: OHW %.1fs | ARMS %.1fs \n"
+			"PU: OHW %.1fs | ARMS %.1fs | F_K %.1fs\n"
 			"S0 occ=%d act=%d |\n S1 occ=%d act=%d |\n S2 occ=%d",
-			ohw_left, arms_left, frenzy_left, g_pl1.frenzy_active,
+			ohw_left, arms_left, fknock_left,
 			s0occ, s0act, s1occ, s1act, s2occ);
 
 		CP_Font_DrawTextBox(pwr, 30, 210, 520);
