@@ -48,6 +48,8 @@ void background_menu_init() {
 
 void menu_exit(void)
 {
+	g_alpha = 255;
+	g_alpha_flag = FALSE;
 }
 
 void draw_text(float position_x, float position_y, float size, const char* text, float alpha) {
@@ -92,7 +94,7 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 		g_alpha_flag = FALSE;
 		rect->position.y += CP_System_GetDt();
 		if (g_exit_timer >= 0.3) {
-			rect->exit_activation == FALSE;
+			rect->exit_activation = FALSE;
 			func();
 		}
 	}

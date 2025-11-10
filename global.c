@@ -3,7 +3,7 @@
 #include "player.h"
 
 CP_Vector g_mouse_position;
-int g_alpha;
+int g_alpha = 255;
 CP_BOOL g_alpha_flag;
 
 float g_exit_timer;
