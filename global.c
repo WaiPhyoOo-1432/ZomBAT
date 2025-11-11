@@ -10,6 +10,8 @@ float g_exit_timer;
 
 //camera
 
+CP_Vector g_camera_offset;
+Timer g_shake_timer;
 
 //assets
 CP_Font g_font;

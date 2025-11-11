@@ -79,7 +79,7 @@ void hitbox_update(struct HitBox* targetHiB, struct Entity* attackerBod) {
 		float X = attackerBod->pos.x + direction.x * (attackerBod->diameter * 0.5f + targetHiB->attack_range);
 		float Y = attackerBod->pos.y + direction.y * (attackerBod->diameter * 0.5f + targetHiB->attack_range);
 		targetHiB->body.pos = CP_Vector_Set(X, Y);
-		targetHiB->body.pos_on_screen = CP_Vector_Set(X + g_offset.x, Y + g_offset.y);
+		targetHiB->body.pos_on_screen = CP_Vector_Set(X + g_camera_offset.x, Y + g_camera_offset.y);
 
 		if (targetHiB->state == STARTUP && targetHiB->current_time == 0) {
 			sound_play(0);
@@ -178,8 +178,8 @@ void rectangle_hurtbox_initialize(struct HurtBox* targetHuB, CP_Vector pos, CP_V
 }
 void hurtbox_update(struct HurtBox* targetHuB, CP_Vector newPos) {
 	targetHuB->body.pos = newPos;
-	targetHuB->body.pos_on_screen.x = newPos.x + g_offset.x;
-	targetHuB->body.pos_on_screen.y = newPos.y + g_offset.y;
+	targetHuB->body.pos_on_screen.x = newPos.x + g_camera_offset.x;
+	targetHuB->body.pos_on_screen.y = newPos.y + g_camera_offset.y;
 
 
 	if (targetHuB->is_active && targetHuB->state == INVULNERABLE) {

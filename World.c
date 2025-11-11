@@ -309,13 +309,12 @@ void world_exit() {
 //=====================================================
 
 void render() {
-	camera_update(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y);
+	camera_update(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, MAXGRID_J * GRID_WIDTH, MAXGRID_I * GRID_HEIGHT);
+	tile_grid_render(&grid_sprite_layer, g_tilemap_map, 32, 32 , 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_camera_offset, FALSE);
+
 	if (g_isDebug) {
 		render_grid();
 	}
-
-	tile_grid_render(&grid_sprite_layer, g_tilemap_map, 0, 0 , 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_offset, FALSE);
-
 
 
 	//Settign strokes of entities (had to because when i added my powerup slots it made everything
@@ -754,7 +753,7 @@ void render_grid() {
 			CP_Settings_RectMode(CP_POSITION_CORNER);
 			CP_Settings_Stroke(CP_Color_CreateHex(black));
 			//CP_Graphics_DrawRect( grid_start_position.x + j * ( grid_width + padding ) , grid_start_position.y + i * (grid_height + padding),grid_width,grid_height);
-			CP_Graphics_DrawRect(j * GRID_WIDTH + g_offset.x, i * GRID_HEIGHT + g_offset.y, GRID_WIDTH, GRID_HEIGHT);
+			CP_Graphics_DrawRect(j * GRID_WIDTH + g_camera_offset.x, i * GRID_HEIGHT + g_camera_offset.y, GRID_WIDTH, GRID_HEIGHT);
 
 		}
 	}

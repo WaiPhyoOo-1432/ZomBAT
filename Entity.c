@@ -133,8 +133,8 @@ void entity_update(struct Entity* targetEntity) {
 		}
 	}
 
-	targetEntity->pos_on_screen.x = targetEntity->pos.x + g_offset.x;
-	targetEntity->pos_on_screen.y = targetEntity->pos.y + g_offset.y;
+	targetEntity->pos_on_screen.x = targetEntity->pos.x + g_camera_offset.x;
+	targetEntity->pos_on_screen.y = targetEntity->pos.y + g_camera_offset.y;
 }
 
 void accel_move(struct Entity* target, CP_Vector direction) {

@@ -31,9 +31,9 @@ extern int g_alpha;
 extern float g_exit_timer;
 
 
-//camera
-extern CP_Vector g_offset;
-extern Timer g_shake_timer;
+////camera
+CP_Vector g_camera_offset;
+Timer g_shake_timer;
 
 //tilesheet
 

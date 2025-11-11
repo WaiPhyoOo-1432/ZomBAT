@@ -92,7 +92,7 @@ void sprite_draw(CP_Image tilemap, float position_x, float position_y, float wid
 
 
 void tile_grid_init(CP_Vector* arr, int size_collumn, int size_row, int seed, int min_i, int min_j, int max_i, int max_j) {
-	CP_Random_Seed(seed);
+	//CP_Random_Seed(seed);
 	for (int i = 0; i < size_row; i++) {
 		for (int j = 0; j < size_collumn; j++) {
 			arr[i * size_row + j] = CP_Vector_Set(CP_Random_RangeInt(min_i, max_i), CP_Random_RangeInt(min_j, max_j));

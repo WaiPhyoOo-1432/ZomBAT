@@ -93,8 +93,8 @@ void enemy_render(struct Enemy* enemy) {
 
 			CP_Random_Seed(1);
 
-			float pX = CP_Random_RangeFloat(0, 1920) + g_offset.x;
-			float pY = CP_Random_RangeFloat(0, 1080) + g_offset.y;
+			float pX = CP_Random_RangeFloat(0, 1920) + g_camera_offset.x;
+			float pY = CP_Random_RangeFloat(0, 1080) + g_camera_offset.y;
 
 			if (enemy->alerted == 1) {
 				pX = g_pl1.player_body.pos_on_screen.x;
