@@ -16,9 +16,7 @@ int entity_collision_check(struct Entity* entity1,struct Entity* entity2,int dyn
 			rect2circle_intersect(entity2->pos.x,entity2->pos.y,entity2->area.x,entity2->area.y,entity1->pos.x,entity1->pos.y,entity1->diameter) : 
 			rect2circle_intersect(entity1->pos.x, entity1->pos.y, entity1->area.x, entity1->area.y, entity2->pos.x, entity2->pos.y, entity2->diameter);
 		if (intersect) {
-			//resolve collision based on shape
-			int success = (entity1->shapeType == CIRCLE) ? CTR_collision_resolve(entity2, entity1, dynamic_col)
-														 : CTR_collision_resolve(entity1, entity2, dynamic_col);
+			int i = 0;
 		}
 	}
 	return intersect;
@@ -70,76 +68,25 @@ int HB_collision_check(struct HitBox* hib, struct Entity* victimBody, struct Hur
 	return ret;
 }
 
-int CTR_collision_resolve(Entity* rect,Entity* cir, int dynamic_col) {
-	if (rect->is_active && cir->is_active) {
-		CP_Vector currentVelocity_rect  = CP_Vector_Zero();
-		CP_Vector currentVelocity_cir	= CP_Vector_Zero();
-
-		if (!rect->is_static) { currentVelocity_rect = rect->velocity; }
-		if (!cir->is_static) { currentVelocity_cir = cir->velocity; }
-
-		float r_min_x = rect->pos.x - rect->area.x * 0.5f;
-		float r_max_x = rect->pos.x + rect->area.x * 0.5f;
-		float r_min_y = rect->pos.y - rect->area.y * 0.5f;
-		float r_max_y = rect->pos.y + rect->area.y * 0.5f;
-
-		float closest_x = CP_Math_ClampFloat(cir->pos.x,r_min_x,r_max_x);
-		float closest_y = CP_Math_ClampFloat(cir->pos.y,r_min_y,r_max_y);
-
-		CP_Vector closest_point = CP_Vector_Set(closest_x, closest_y);
-
-		if (!rect->is_static) { rect->acceleration = CP_Vector_Zero(); }
-		if (!cir->is_static) { cir->acceleration = CP_Vector_Zero(); }
-
-		if (!rect->is_static) { rect->velocity = CP_Vector_Zero(); }
-		if (!cir->is_static) { cir->velocity = CP_Vector_Zero(); }
-
-		float distance = CP_Vector_Distance(closest_point,cir->pos);
-		float total_depth = cir->diameter * 0.5f - distance;
-		float dx = cir->pos.x - rect->pos.x;
-		float dy = cir->pos.y - rect->pos.y;
-
-		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
-
-		if (rect->is_static && !cir->is_static) {
-			cir->pos.x += (total_depth + 0.5f) * direction.x;
-			cir->pos.y += (total_depth + 0.5f) * direction.y;
-		}
-
-		if (dynamic_col) {
-			float tx = -direction.y;
-			float ty = direction.x;
-
-			float speed = CP_Vector_Length(currentVelocity_cir);
-
-			cir->velocity.x = speed * tx;
-			cir->velocity.y = speed * ty;
-		}
-	}
-}
-
-int CTC_collision_resolve(Entity* entity1, Entity* entity2, int dynamic_col) {
+int CTC_collision_resolve(struct Entity* entity1, struct Entity* entity2, int dynamic_col) {
 	if (entity1->is_active && entity2->is_active) {
 		//check entity with velocity
 
-		CP_Vector currentVelocity_en1 = CP_Vector_Zero();
-		CP_Vector currentVelocity_en2 = CP_Vector_Zero();
-
-		if (!entity1->is_static) { currentVelocity_en1 = entity1->velocity; }
-		if (!entity2->is_static) { currentVelocity_en2 = entity2->velocity; }
+		CP_Vector currentVelocity_en1 = entity1->velocity;
+		CP_Vector currentVelocity_en2 = entity2->velocity;
 
 		//stop accelerations and velocity
-		if (!entity1->is_static) { entity1->acceleration = CP_Vector_Zero(); } 
-		if (!entity2->is_static) { entity2->acceleration = CP_Vector_Zero(); } 
+		entity1->acceleration = CP_Vector_Zero();
+		entity2->acceleration = CP_Vector_Zero();
 
-		if (!entity1->is_static) { entity1->velocity = CP_Vector_Zero(); }
-		if (!entity2->is_static) { entity2->velocity = CP_Vector_Zero(); }
+		entity1->velocity = CP_Vector_Zero();
+		entity2->velocity = CP_Vector_Zero();
 
 		float r1 = entity1->diameter * 0.5f;
 		float r2 = entity2->diameter * 0.5f;
 		float radii = r1 + r2;
 
-		//Determine the direction of the static overlap resolution
+		//Determine the direction basedd on which entity has more velocity
 		float dx = entity2->pos.x - entity1->pos.x;
 		float dy = entity2->pos.y - entity1->pos.y;
 

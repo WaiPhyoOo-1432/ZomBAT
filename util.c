@@ -15,7 +15,7 @@ int point2circle_intersect(float pointX, float pointY, float circleX, float circ
 	float dy = pointY - circleY;
 	float distanceSquared = (dx*dx+dy*dy);
 
-	if (distanceSquared <= radius * radius) return 1;
+	if (distanceSquared < radius * radius) return 1;
 	else return 0;
 }
 
@@ -154,51 +154,4 @@ void lerp_update(float* lerp, int amount, CP_BOOL increment) {
 			*lerp = 0;
 		}
 	}
-}
-
-int find_surrounding_tiles(float ex, float ey, int layer[][MAXGRID_J], int *final_array) {
-	int entity_grid_i = grid_find_i(0.0f, MAXGRID_I, GRID_HEIGHT,ey);
-	int entity_grid_j = grid_find_j(0.0f, MAXGRID_J, GRID_WIDTH, ex);
-	//contains the value of collision layer
-	int entity_grid_1i = (entity_grid_i - 1 < 0)? 0 : entity_grid_i - 1;
-	int entity_grid_i1 = (entity_grid_i + 1 > MAXGRID_I)? MAXGRID_I : entity_grid_i + 1;
-
-	int entity_grid_1j = (entity_grid_j - 1 < 0)? 0 : entity_grid_j - 1;
-	int entity_grid_j1 = (entity_grid_j + 1 > MAXGRID_J)? MAXGRID_J : entity_grid_j + 1;
-
-	int col_layer_index[9] = {
-		//if player's i and j are 1,1 respectively then
-		
-		layer[entity_grid_1i][entity_grid_1j],
-		layer[entity_grid_1i][entity_grid_j],
-		layer[entity_grid_1i][entity_grid_j1],
-		layer[entity_grid_i][entity_grid_1j],
-		layer[entity_grid_i][entity_grid_j],
-		layer[entity_grid_i][entity_grid_j1],
-		layer[entity_grid_i1][entity_grid_1j],
-		layer[entity_grid_i1][entity_grid_j],
-		layer[entity_grid_i1][entity_grid_j1]
-	};
-	//contain the index of collisions within 8 tiles of colliding object
-	int col_index[9] = {
-		(entity_grid_1i) * MAXGRID_I + entity_grid_1j ,
-		(entity_grid_1i) * MAXGRID_I + entity_grid_j,
-		(entity_grid_1i) * MAXGRID_I + entity_grid_j1,
-		(entity_grid_i)	 * MAXGRID_I + entity_grid_1j,
-		(entity_grid_i)	 * MAXGRID_I + entity_grid_j,
-		(entity_grid_i)	 * MAXGRID_I + entity_grid_j1,
-		(entity_grid_i1) * MAXGRID_I + entity_grid_1j,
-		(entity_grid_i1) * MAXGRID_I + entity_grid_j,
-		(entity_grid_i1) * MAXGRID_I + entity_grid_j1
-	};
-	int total_check = 0;
-	for (int a = 0; a < 9; ++a) {
-		if (col_layer_index[a] != 0) {
-			final_array[total_check] = col_index[a] * 2;
-			//if collision is not flat piece then insert the second rect. if not ignore it
-			if (col_layer_index[a] != 2) final_array[++total_check] = col_index[a] * 2 + 1;
-			++total_check;
-		}
-	}
-	return total_check;
 }

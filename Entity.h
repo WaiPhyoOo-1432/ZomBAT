@@ -5,8 +5,8 @@
 #include "util.h"
 #include "cprocessing.h"
 
-typedef enum EntityShape { UNISHAPE,CIRCLE,RECTANGLE}EntityShape;
-typedef enum EntityState { UNIN, IDLE, MOVING, ATTACKING, LAUNCHED ,DEAD, COLLIDED }EntityState;
+enum EntityShape { UNISHAPE,CIRCLE,RECTANGLE};
+enum EntityState { UNIN, IDLE, MOVING, ATTACKING, LAUNCHED ,DEAD, COLLIDED };
 
 typedef struct Entity {
 	int is_active, is_static;
@@ -19,20 +19,20 @@ typedef struct Entity {
 	float cur_maxSpeed, cur_speed, initial_speed;
 	float ini_co_drag,cur_co_drag, velocity_clamp;
 	float launched_time;
-	EntityShape shapeType;
-	EntityState state;
+	enum EntityShape shapeType;
+	enum EntityState state;
 	CP_Vector velocity; 
 	CP_Vector acceleration;
 	CP_Vector applied_force;
-}Entity;
+};
 
-void static_RectangleEntity_initialize(Entity* targetEntity, CP_Vector pos, CP_Vector area);
-void static_CircleEntity_initialize(Entity* targetEntity, CP_Vector pos, float diameter);
-void RectangleEntity_initialize(Entity* targetEntity, CP_Vector pos, CP_Vector area, float MaxSpeed, float speedIncrease,float drag);
-void circle_initialize(Entity* targetEntity, CP_Vector pos, float diameter, float MaxSpeed, float speedIncrease,float drag);
-void entity_destroy(Entity* targetEntity);
+void static_RectangleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, CP_Vector area);
+void static_CircleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, float diameter);
+void RectangleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, CP_Vector area, float MaxSpeed, float speedIncrease,float drag);
+void circle_initialize(struct Entity* targetEntity, CP_Vector pos, float diameter, float MaxSpeed, float speedIncrease,float drag);
+void entity_destroy(struct Entity* targetEntity);
 
-void entity_update(Entity* targetEntity);
-void accel_move(Entity* target, CP_Vector direction);
-void vel_move(Entity* target, CP_Vector direction);
+void entity_update(struct Entity* targetEntity);
+void accel_move(struct Entity* target, CP_Vector direction);
+void vel_move(struct Entity* target, CP_Vector direction);
 #endif // !ENTITY_HEADER
