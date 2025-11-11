@@ -2,7 +2,7 @@
 #include "cprocessing.h"
 #include "camera.h"
 
-void static_RectangleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, CP_Vector area) {
+void static_RectangleEntity_initialize(Entity* targetEntity, CP_Vector pos, CP_Vector area) {
 	targetEntity->is_active = 1;
 	targetEntity->is_static = 1;
 	targetEntity->pos = pos;
@@ -11,7 +11,7 @@ void static_RectangleEntity_initialize(struct Entity* targetEntity, CP_Vector po
 	targetEntity->shapeType = RECTANGLE;
 }
 
-void static_CircleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, float diameter) {
+void static_CircleEntity_initialize(Entity* targetEntity, CP_Vector pos, float diameter) {
 	targetEntity->is_active = 1;
 	targetEntity->is_static = 1;
 	targetEntity->pos = pos;
@@ -20,7 +20,7 @@ void static_CircleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, 
 	targetEntity->shapeType = CIRCLE;
 }
 
-void RectangleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, CP_Vector area, float MaxSpeed, float speedIncrease,float drag) {
+void RectangleEntity_initialize(Entity* targetEntity, CP_Vector pos, CP_Vector area, float MaxSpeed, float speedIncrease,float drag) {
 	targetEntity->is_active = 1;
 	targetEntity->is_static = 0;
 	targetEntity->is_moving = 0;
@@ -45,7 +45,7 @@ void RectangleEntity_initialize(struct Entity* targetEntity, CP_Vector pos, CP_V
 	targetEntity->state = IDLE;
 }
 
-void circle_initialize(struct Entity* targetEntity, CP_Vector pos, float diameter, float MaxSpeed, float speedIncrease,float drag) {
+void circle_initialize(Entity* targetEntity, CP_Vector pos, float diameter, float MaxSpeed, float speedIncrease,float drag) {
 	targetEntity->is_active = 1;
 	targetEntity->is_static = 0;
 	targetEntity->is_moving = 0;
@@ -70,7 +70,7 @@ void circle_initialize(struct Entity* targetEntity, CP_Vector pos, float diamete
 	targetEntity->state = IDLE;
 }
 
-void entity_destroy(struct Entity* targetEntity) {
+void entity_destroy(Entity* targetEntity) {
 	//enum
 	targetEntity->state = UNIN;
 	targetEntity->shapeType = UNISHAPE;
@@ -96,7 +96,7 @@ void entity_destroy(struct Entity* targetEntity) {
 	targetEntity->applied_force = CP_Vector_Zero();
 }
 
-void entity_update(struct Entity* targetEntity) {
+void entity_update(Entity* targetEntity) {
 	//if the target is initilaized and is not static then apply physics
 	if (targetEntity->is_active && !targetEntity->is_static) {
 
@@ -137,12 +137,12 @@ void entity_update(struct Entity* targetEntity) {
 	targetEntity->pos_on_screen.y = targetEntity->pos.y + g_camera_offset.y;
 }
 
-void accel_move(struct Entity* target, CP_Vector direction) {
+void accel_move(Entity* target, CP_Vector direction) {
 	//apply the acceleration in the direction;
 	target->acceleration.x = target->accel * direction.x;
 	target->acceleration.y = target->accel * direction.y;
 }
-void vel_move(struct Entity* target, CP_Vector direction) {
+void vel_move(Entity* target, CP_Vector direction) {
 	//apply the acceleration in the direction;
 	target->velocity.x = target->accel * direction.x;
 	target->velocity.y = target->accel * direction.y;
