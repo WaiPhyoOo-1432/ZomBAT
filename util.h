@@ -3,6 +3,7 @@
 #define UTIL_HEADER
 
 #include "Global.h"
+#include "Entity.h"
 
 float absolute_return(float num);
 
@@ -21,7 +22,7 @@ int grid_find_i(float start_pos_y, int max_i, float grid_height, float point_y);
 int grid_find_j(float start_pos_x, int max_j ,float grid_width, float point_x);
 int on_grid(float grid_center_x, float grid_center_y, float grid_width, float grid_height, float point_x, float point_y);
 
-int load_level(char const* level_name, struct Entity* collidables, int collisionLayer[][MAXGRID_J], int grid_with_collision[], CP_Vector* grid_sprite);
+int load_level(char const* level_name, Entity* collidables, int collisionLayer[][MAXGRID_J], int grid_with_collision[], CP_Vector* grid_sprite);
 void lerp_update(float* lerp, int amount, CP_BOOL increment);
 int find_surrounding_tiles(float ex, float ey, int layer[][MAXGRID_J], int* final_array);
 #endif // !UTIL_HEADER

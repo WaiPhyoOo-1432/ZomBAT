@@ -13,9 +13,9 @@ typedef struct Player {
     float invul_time;
     int can_attack;
     float attack_CD, curattack_CD;
-    struct Entity player_body;
-    struct HitBox hitbox;
-    struct HurtBox hurtbox;
+    Entity player_body;
+    HitBox hitbox;
+    HurtBox hurtbox;
     struct Sprite sprite;
 
     //Zejin's Additions
@@ -48,8 +48,8 @@ void player_destroy(struct Player* player);
 void attack(struct Player* player);
 
 //player moves
-void heavy_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod, float knockback_mult);
-void light_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod, float knockback_mult);
+void heavy_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult);
+void light_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult);
 
 //Power-up helpers (Zejin; Used in player.c)
 void player_init_powerups(struct Player* p);

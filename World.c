@@ -11,19 +11,20 @@
 #include "Global.h"
 #include "combo.h"
 #include "score.h"
+#include "Entity.h"
 
 //PAUSE CHECK
 static int g_paused = 0;
 
-struct Enemy enemyArr[15];
-int enArrsize = sizeof(enemyArr) / sizeof(enemyArr[0]);
+Enemy enemyArr[MAX_ENEMIES];
+int enArrsize = MAX_ENEMIES;
 
 float p_maxSpeed = 300.0f, p_speedIncrease = 500.0f, p_drag = 20.0f, p_HP = 999.0f;
 float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 20.0f, e_HP = 4.0f;
 
 int grid_collision_layer[MAXGRID_I][MAXGRID_J];
 //int collidable_index[];
-struct Entity collidables[MAXGRID_I * MAXGRID_J * 2];
+Entity collidables[MAXGRID_I * MAXGRID_J * 2];
 int r_grid_with_collision[MAXGRID_I * MAXGRID_J];
 CP_Vector grid_sprite_layer[MAXGRID_I * MAXGRID_J];
 int total_size_to_render;
@@ -67,7 +68,7 @@ void world_init() {
 	g_isDebug = 0;
 	ai_status = 1; //AI on at launch
 
-	total_size_to_render = load_level("map", collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
+	total_size_to_render = load_level("map", &collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
 
 	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
 	camera_init();
@@ -535,6 +536,13 @@ void render() {
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
 
 	if (g_isDebug) {
+		char fps[50] = { 0 };
+		sprintf_s(fps, 50, "FPS: %d", (int)CP_System_GetFrameRate());
+		CP_Settings_Fill(CP_Color_CreateHex(black));
+		CP_Settings_TextSize(20);
+		CP_Font_Set(g_font);
+		CP_Font_DrawTextBox(fps, 1000, 10, 300);
+
 		char player_grid[50] = { 0 };
 		if (on_grid(grid_pos_X, grid_pos_Y, grid_total_width, grid_total_height, g_pl1.player_body.pos.x, g_pl1.player_body.pos.y)) {
 			sprintf_s(player_grid, 50, "Grid Pos: %d:%d", grid_find_i(0.0f, MAXGRID_I, GRID_HEIGHT, g_pl1.player_body.pos.y)
@@ -689,7 +697,7 @@ void render() {
 			CP_Settings_Fill(enemy_stat_color);
 			CP_Settings_TextSize(20);
 			CP_Font_Set(g_font);
-			CP_Font_DrawTextBox(enemyStats, 600, (i * 20) + 50, 1000);
+			CP_Font_DrawTextBox(enemyStats, 900, (i * 20) + 50, 1000);
 		}
 	}
 }
@@ -751,8 +759,8 @@ void render_grid() {
 		int render_grid_i = _index / MAXGRID_I;
 		int render_grid_j = _index % MAXGRID_I;
 		int on_screen = 0;
-		on_screen = (render_grid_i > start_i && render_grid_i < end_i &&
-			render_grid_j > start_j && render_grid_j < end_j);
+		on_screen = (render_grid_i >= start_i && render_grid_i <= end_i &&
+					 render_grid_j >= start_j && render_grid_j <= end_j)? 1 : 0;
 		//only render and update entity if on screen
 		if (on_screen) {
 			int _index_r1 = _index * 2;		//first index

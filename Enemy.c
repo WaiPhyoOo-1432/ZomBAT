@@ -9,6 +9,7 @@
 
 
 void update_state(struct Enemy* enemy);
+void run_AI(Enemy* enemy);
 //Collision
 int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radius2)
 {
@@ -18,7 +19,7 @@ int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radiu
 	return (dx * dx + dy * dy) <= rr * rr;
 }
 
-void enemy_init(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease,float drag,float maxHP) {
+void enemy_init(Enemy* enemy, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease,float drag,float maxHP) {
 
 	float diameter = 50.0f;
 	float padding = 0.0f;	//hurtbox padding for actual body
@@ -66,7 +67,7 @@ void enemy_init(struct Enemy* enemy, enum EntityShape shape, CP_Vector pos, floa
 	enemy->enemy_state = E_NORMAL;
 	enemy->is_collided = 0;
 }
-int enemy_update(struct Enemy* enemy){
+int enemy_update(Enemy* enemy){
 
 	if (!enemy->hurt_box.is_active) { 
 		enemy->is_alive = 0; 
@@ -80,7 +81,7 @@ int enemy_update(struct Enemy* enemy){
 
 	return enemy->is_alive;
 }
-void enemy_render(struct Enemy* enemy) {
+void enemy_render(Enemy* enemy) {
 	if (enemy->is_alive) {
 		float enemyX = enemy->body.pos_on_screen.x;
 		float enemyY = enemy->body.pos_on_screen.y;
@@ -118,13 +119,13 @@ void enemy_render(struct Enemy* enemy) {
 	}
 }
 
-void enemy_destroy(struct Enemy* enemy) {
+void enemy_destroy(Enemy* enemy) {
 	hitbox_destroy(&enemy->hit_box,&enemy->body);
 	hurtbox_destroy(&enemy->hurt_box);
 	entity_destroy(&enemy->body);
 }
 
-void update_state(struct Enemy* enemy) {
+void update_state(Enemy* enemy) {
 	switch (enemy->enemy_state)
 	{
 	case E_NORMAL: {
@@ -138,40 +139,7 @@ void update_state(struct Enemy* enemy) {
 				enemy->collided_timer = 0.0f;
 			}
 		}
-
-		CP_Vector playerPos = g_pl1.player_body.pos;
-		CP_Vector enemyPos = enemy->body.pos;
-
-		// squared distance (faster, no sqrt unless you want it)
-		float dx = playerPos.x - enemyPos.x;
-		float dy = playerPos.y - enemyPos.y;
-		float d2 = dx * dx + dy * dy;
-		// squared thresholds
-		float detect2 = enemy->detect_radius * enemy->detect_radius;
-		float lose2 = enemy->lose_radius * enemy->lose_radius;
-
-		//blind vs alerted
-		if (!enemy->alerted) {
-			//become alerted if player is close enough
-			if (d2 <= detect2) enemy->alerted = 1;
-		}
-		else {
-			//stay alerted; chase until player is far enough away
-			if (d2 > lose2) enemy->alerted = 0;
-		}
-		//Only chase if: AI on, alerted, not launched
-		if (g_ai_status && enemy->ai_status && enemy->alerted) {
-			CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
-			if (direction.x != 0 || direction.y != 0) {
-				enemy->body.is_moving = 1;
-				accel_move(&enemy->body, direction);
-			}
-			if (g_ai_status && enemy->ai_status && !enemy->alerted) {
-				enemy->body.is_moving = 0;
-				enemy->body.acceleration = CP_Vector_Zero();
-				enemy->body.velocity = CP_Vector_Zero();
-			}
-		}
+		run_AI(enemy);
 
 		if (enemy->body.state == LAUNCHED) {
 			enemy->body.launched_time += CP_System_GetDt();
@@ -188,5 +156,44 @@ void update_state(struct Enemy* enemy) {
 	}
 	default:
 		break;
+	}
+}
+
+void run_AI(Enemy* enemy) {
+	CP_Vector playerPos = g_pl1.player_body.pos;
+	CP_Vector enemyPos = enemy->body.pos;
+
+	// squared distance (faster, no sqrt unless you want it)
+	float dx = playerPos.x - enemyPos.x;
+	float dy = playerPos.y - enemyPos.y;
+	float d2 = dx * dx + dy * dy;
+	// squared thresholds
+	float detect2 = enemy->detect_radius * enemy->detect_radius;
+	float lose2 = enemy->lose_radius * enemy->lose_radius;
+
+	//blind vs alerted
+	if (!enemy->alerted) {
+		//become alerted if player is close enough
+		if (d2 <= detect2) enemy->alerted = 1;
+	}
+	else {
+		//stay alerted; chase until player is far enough away
+		if (d2 > lose2) enemy->alerted = 0;
+	}
+
+
+
+	//Only chase if: AI on, alerted, not launched
+	if (g_ai_status && enemy->ai_status && enemy->alerted) {
+		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
+		if (direction.x != 0 || direction.y != 0) {
+			enemy->body.is_moving = 1;
+			accel_move(&enemy->body, direction);
+		}
+		if (g_ai_status && enemy->ai_status && !enemy->alerted) {
+			enemy->body.is_moving = 0;
+			enemy->body.acceleration = CP_Vector_Zero();
+			enemy->body.velocity = CP_Vector_Zero();
+		}
 	}
 }

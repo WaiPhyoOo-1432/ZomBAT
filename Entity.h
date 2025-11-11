@@ -2,7 +2,6 @@
 #ifndef ENTITY_HEADER
 #define ENTITY_HEADER
 
-#include "util.h"
 #include "cprocessing.h"
 
 typedef enum EntityShape { UNISHAPE,CIRCLE,RECTANGLE}EntityShape;

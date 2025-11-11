@@ -19,6 +19,8 @@
 #define MAXGRID_I 64
 #define MAXGRID_J 64
 
+#define MAX_ENEMIES 15
+
 //global variable
 
 extern CP_Font g_font;

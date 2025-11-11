@@ -96,7 +96,7 @@ int on_grid(float grid_center_x, float grid_center_y, float grid_width, float gr
 	return is_area_hovered(grid_center_x, grid_center_y, grid_width, grid_height, point_x, point_y);
 }
 
-int load_level(char const* level_name, struct Entity* collidables, int collisionLayer[][MAXGRID_J],int grid_with_collision[], CP_Vector* grid_sprite) {
+int load_level(char const* level_name, Entity* collidables, int collisionLayer[][MAXGRID_J],int grid_with_collision[], CP_Vector* grid_sprite) {
 	char level_path[50];
 	sprintf_s(level_path, 50, "Levels/%s.txt", level_name);
 	FILE* level_data_file;
@@ -138,6 +138,7 @@ int load_level(char const* level_name, struct Entity* collidables, int collision
 			}
 		}
 	}
+	fclose(level_data_file);
 	return counter;
 }
 
@@ -161,10 +162,10 @@ int find_surrounding_tiles(float ex, float ey, int layer[][MAXGRID_J], int* fina
 	int entity_grid_j = grid_find_j(0.0f, MAXGRID_J, GRID_WIDTH, ex);
 	//contains the value of collision layer
 	int entity_grid_1i = (entity_grid_i - 1 < 0) ? 0 : entity_grid_i - 1;
-	int entity_grid_i1 = (entity_grid_i + 1 > MAXGRID_I) ? MAXGRID_I : entity_grid_i + 1;
+	int entity_grid_i1 = (entity_grid_i + 1 > MAXGRID_I) ? MAXGRID_I - 1 : entity_grid_i + 1;
 
 	int entity_grid_1j = (entity_grid_j - 1 < 0) ? 0 : entity_grid_j - 1;
-	int entity_grid_j1 = (entity_grid_j + 1 > MAXGRID_J) ? MAXGRID_J : entity_grid_j + 1;
+	int entity_grid_j1 = (entity_grid_j + 1 > MAXGRID_J) ? MAXGRID_J - 1 : entity_grid_j + 1;
 
 	int col_layer_index[9] = {
 		//if player's i and j are 1,1 respectively then

@@ -1,5 +1,4 @@
 #include "cprocessing.h"
-#include "util.h"
 #include "world.h"
 #include <math.h>
 #include "menu.h"
@@ -10,6 +9,7 @@
 #include "camera.h"
 #include "level_editor.h"
 #include "Global.h"
+#include "util.h"
 
 CP_Vector menu_background[64][64];
 ParticleSystem particles;
@@ -218,8 +218,6 @@ void menu_start() {
 void menu_update(void)
 
 {
-
-
 	if (!timer_update(&lightning_timer) || !timer_update(&lightning_timer2)) {
 		timer_reset(&lightning_duration_timer);
 	}

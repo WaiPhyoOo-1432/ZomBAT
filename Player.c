@@ -393,14 +393,14 @@ void attack(struct Player* player) {
 		player->hitbox.damage = (player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 	}
 }
-void heavy_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod, float knockback_mult) {
+void heavy_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult) {
 	attackerBod->state = ATTACKING;
 	float baseForce = 500.0f;
 	float F = baseForce * knockback_mult;
 	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(50, 50), 0.5f, 0.3f, 0.2f, F);
 }
 
-void light_attack(struct HitBox* AtkHitbox, struct Entity* attackerBod, float knockback_mult) {
+void light_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult) {
 	attackerBod->state = ATTACKING;
 	float baseForce = 300.0f;
 	float F = baseForce * knockback_mult;

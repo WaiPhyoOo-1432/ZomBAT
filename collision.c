@@ -2,7 +2,7 @@
 #include "util.h"
 #include "camera.h"
 
-int entity_collision_check(struct Entity* entity1,struct Entity* entity2,int dynamic_col) {
+int entity_collision_check(Entity* entity1,Entity* entity2,int dynamic_col) {
 	int intersect = 0;
 	if (entity1->shapeType == CIRCLE && entity2->shapeType == CIRCLE) {
 		intersect = circle2circle_intersect(entity1->pos.x, entity1->pos.y, entity1->diameter, entity2->pos.x, entity2->pos.y, entity2->diameter);
@@ -25,7 +25,7 @@ int entity_collision_check(struct Entity* entity1,struct Entity* entity2,int dyn
 }
 
 //scenario 0 : player hit zombie, scenario 1: zombie hit player
-int HB_collision_check(struct HitBox* hib, struct Entity* victimBody, struct HurtBox* hub, int scenario) {
+int HB_collision_check(HitBox* hib, Entity* victimBody, HurtBox* hub, int scenario) {
 	int intersect = 0;
 	switch (hib->body.shapeType)
 	{

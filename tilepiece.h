@@ -14,41 +14,41 @@ typedef struct TilePiece {
 void tilepiece_initialize_corner(struct TilePiece* tpiece, float current_grid_i,
 	float current_grid_j, int grid_max_i,int grid_max_j, float grid_width, 
 	float grid_height, float grid_start_x,float grid_start_y,
-	struct Entity *collidable);
+	Entity *collidable);
 
 void tilepiece_initialize_flat(struct TilePiece* tpiece, float current_grid_i,
 	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
-	struct Entity* collidable);
+	Entity* collidable);
 
 void tilepiece_initialize_door(struct TilePiece* tpiece, float current_grid_i,
 	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
-	struct Entity* collidable);
+	Entity* collidable);
 
 void tilepiece_destroy(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i, int grid_max_j ,struct Entity* collidable);
+	float current_grid_j, int grid_max_i, int grid_max_j ,Entity* collidable);
 
 void tilepiece_turnleft(struct TilePiece* tpiece);
 void tilepiece_turnright(struct TilePiece* tpiece);
 
 void turn_left(struct TilePiece* tpiece, float current_grid_i,
 	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
-	float grid_height, float grid_start_x, float grid_start_y,struct Entity* collidable);
+	float grid_height, float grid_start_x, float grid_start_y,Entity* collidable);
 
 void turn_right(struct TilePiece* tpiece, float current_grid_i,
 	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
-	struct Entity* collidable);
+	Entity* collidable);
 
 void turn_bottom(struct TilePiece* tpiece, float current_grid_i,
 	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
-	struct Entity* collidable);
+	Entity* collidable);
 
 void turn_top(struct TilePiece* tpiece, float current_grid_i,
 	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
-	struct Entity* collidable);
+	Entity* collidable);
 
 #endif // !TILE_PIECE_HEADER

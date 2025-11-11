@@ -1,4 +1,5 @@
 #include "entity.h"
+#include "util.h"
 #include "cprocessing.h"
 #include "camera.h"
 

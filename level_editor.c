@@ -27,7 +27,7 @@ int is_on_grid = 0;
 int grid_collision_layer[MAXGRID_I][MAXGRID_J];
 CP_Vector grid_sprite_layer[MAXGRID_I * MAXGRID_J];
 int grid_layer_colors[MAXGRID_I * MAXGRID_J];
-struct Entity collidables[MAXGRID_I * MAXGRID_J * 2];
+Entity collidables[MAXGRID_I * MAXGRID_J * 2];
 struct TilePiece tile_piece[MAXGRID_I][MAXGRID_J];
 
 
@@ -40,51 +40,50 @@ int grid_height = GRID_HEIGHT;
 float padding = 1.0f;
 
 
-int level_save(char const *filename,int collision_layer[][MAXGRID_J],struct Entity* collision_array, CP_Vector* grid_sprite_layer) {
+int level_save(char const *filename,int collision_layer[][MAXGRID_J],Entity* collision_array, CP_Vector* grid_sprite_layer) {
 	char const folder[10] = "Levels";
 	//if folder exists _mkdir returns -1
-	_mkdir(folder);
-	char filepath[50] = { 0 };
+	int success_ = _mkdir(folder,077);
+	const char filepath[50];
 	sprintf_s(filepath, 50 , "Levels/%s.txt", filename);
-	FILE* save_file;
-	fopen_s(&save_file,filepath, "w");
+	FILE *save_file;
+	int err = fopen_s(&save_file,filepath, "w");
+	
 	if (save_file == NULL) {
 		return -1;
 	}
-	else {
-		fprintf_s(save_file, "Collision_Layer\n");
-		for (int i = 0; i < grid_max_i; ++i) {
-			for (int j = 0; j < grid_max_j; ++j) {
-				char buffer[3];
-				sprintf_s(buffer, 3, "%d,", collision_layer[i][j]);
-				fputs(buffer,save_file);
-			}
+	fprintf_s(save_file, "Collision_Layer\n");
+	for (int i = 0; i < grid_max_i; ++i) {
+		for (int j = 0; j < grid_max_j; ++j) {
+			char buffer[3];
+			sprintf_s(buffer, 3, "%d,", collision_layer[i][j]);
+			fputs(buffer, save_file);
+		}
+		fprintf_s(save_file, "\n");
+	}
+	fprintf_s(save_file, "Collidables\n");
+	for (int o = 0; o < (grid_max_i * grid_max_j * 2); ++o) {
+		int active = collision_array[o].is_active;
+		float x = collision_array[o].pos.x;
+		float y = collision_array[o].pos.y;
+		float w = collision_array[o].area.x;
+		float h = collision_array[o].area.y;
+
+		char buf[50];
+		sprintf_s(buf, 50, "%d-%.2f-%.2f-%.2f-%.2f\n", active, x, y, w, h);
+		fputs(buf, save_file);
+	}
+	fprintf_s(save_file, "Sprite_Layer\n");
+	for (int a = 0; a < (grid_max_i * grid_max_j); ++a) {
+		char buffer[50];
+		sprintf_s(buffer, 50, "%d-%d,", (int)grid_sprite_layer[a].x, (int)grid_sprite_layer[a].y);
+		fputs(buffer, save_file);
+		if ((a % grid_max_i) == 0) {
 			fprintf_s(save_file, "\n");
 		}
-		fprintf_s(save_file, "Collidables\n");
-		for (int o = 0; o < (grid_max_i * grid_max_j * 2); ++o) {
-			int active = collision_array[o].is_active;
-			float x = collision_array[o].pos.x;
-			float y = collision_array[o].pos.y;
-			float w = collision_array[o].area.x;
-			float h = collision_array[o].area.y;
-
-			char buf[50];
-			sprintf_s(buf, 50, "%d-%.2f-%.2f-%.2f-%.2f\n",active,x,y,w,h);
-			fputs(buf,save_file);
-		}
-		fprintf_s(save_file, "Sprite_Layer\n");
-		for (int a = 0; a < (grid_max_i * grid_max_j); ++a) {
-			char buffer[50];
-			sprintf_s(buffer, 50, "%d-%d,", (int)grid_sprite_layer[a].x, (int)grid_sprite_layer[a].y);
-			fputs(buffer, save_file);
-			if ((a % grid_max_i) == 0) {
-				fprintf_s(save_file, "\n");
-			}
-		}
-		fclose(save_file);
-		return 1;
 	}
+	fclose(save_file);
+	return 1;
 }
 
 void page_change(CP_Vector* offset, int collumn, int row, CP_BOOL next, CP_Vector pos, CP_Vector scale, CP_Vector mouse_position) {
