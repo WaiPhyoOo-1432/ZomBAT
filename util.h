@@ -23,5 +23,5 @@ int on_grid(float grid_center_x, float grid_center_y, float grid_width, float gr
 
 int load_level(char const* level_name, struct Entity* collidables, int collisionLayer[][MAXGRID_J], int grid_with_collision[], CP_Vector* grid_sprite);
 void lerp_update(float* lerp, int amount, CP_BOOL increment);
-
+int find_surrounding_tiles(float ex, float ey, int layer[][MAXGRID_J], int* final_array);
 #endif // !UTIL_HEADER

@@ -24,9 +24,9 @@ float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 20.0f, e_HP = 4.0f
 int grid_collision_layer[MAXGRID_I][MAXGRID_J];
 //int collidable_index[];
 struct Entity collidables[MAXGRID_I * MAXGRID_J * 2];
-int grid_with_collision[MAXGRID_I * MAXGRID_J];
+int r_grid_with_collision[MAXGRID_I * MAXGRID_J];
 CP_Vector grid_sprite_layer[MAXGRID_I * MAXGRID_J];
-int total_size;
+int total_size_to_render;
 float grid_total_width;
 float grid_total_height;
 float grid_pos_X;
@@ -38,6 +38,7 @@ void respawn();
 //void spawnEnemy(struct Enemy* enemyarray, int arraySize);
 void spawnEnemy();
 void render_grid();
+void env_collision();
 
 //AI Status
 BOOL ai_status;
@@ -66,7 +67,7 @@ void world_init() {
 	g_isDebug = 0;
 	ai_status = 1; //AI on at launch
 
-	total_size = load_level("map", collidables, grid_collision_layer, grid_with_collision, grid_sprite_layer);
+	total_size_to_render = load_level("map", collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
 
 	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
 	camera_init();
@@ -223,6 +224,7 @@ void world_update() {
 
 	//update player
 	player_update(&g_pl1);
+	env_collision();
 
 	float dt = CP_System_GetDt();
 
@@ -290,6 +292,19 @@ void world_update() {
 				}
 			}
 		}
+
+		//make zombies bounce of the wall
+		int e_collisions_to_be_tested[18];
+		int e_arraysize = find_surrounding_tiles(enemyArr[i].body.pos.x, enemyArr[i].body.pos.y, grid_collision_layer, &e_collisions_to_be_tested);
+		for (int h = 0; h < e_arraysize; ++h) {
+			if (enemyArr[i].body.state == LAUNCHED) {
+				entity_collision_check(&enemyArr[i].body, &collidables[e_collisions_to_be_tested[h]], 1);
+			}
+			else {
+				entity_collision_check(&enemyArr[i].body, &collidables[e_collisions_to_be_tested[h]], 0);
+			}
+		}
+
 		// integrate AFTER steering
 		enemy_update(&enemyArr[i]);
 		//combo kill detection
@@ -310,14 +325,10 @@ void world_exit() {
 
 void render() {
 	camera_update(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, MAXGRID_J * GRID_WIDTH, MAXGRID_I * GRID_HEIGHT);
+	tile_grid_render(&grid_sprite_layer, g_tilemap_map, 32, 32, 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_offset, FALSE);
 	if (g_isDebug) {
 		render_grid();
 	}
-
-	tile_grid_render(&grid_sprite_layer, g_tilemap_map, 32, 32 , 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_offset, FALSE);
-
-
-
 	//Settign strokes of entities (had to because when i added my powerup slots it made everything
 	//THIN LOL -ZEJ
 
@@ -392,31 +403,6 @@ void render() {
 			enemy_render(&enemyArr[i]);
 		}
 		if (g_isDebug) {
-			//environment
-			for (int i = 0; i < total_size; ++i) {
-				int _index = grid_with_collision[i];
-				int _index_r1 = _index * 2;		//first index
-				int _index_r2 = _index_r1 + 1;	//second index
-				CP_Settings_Fill(CP_Color_CreateHex(white));
-				CP_Settings_RectMode(CP_POSITION_CENTER);
-
-				//update and draw first rect
-				entity_update(&collidables[_index_r1]);
-				int x = collidables[_index_r1].pos_on_screen.x;
-				int y = collidables[_index_r1].pos_on_screen.y;
-				int w = collidables[_index_r1].area.x;
-				int h = collidables[_index_r1].area.y;
-				CP_Graphics_DrawRect(x, y, w, h);
-				//update and draw second rect
-				entity_update(&collidables[_index_r2]);
-				x = collidables[_index_r2].pos_on_screen.x;
-				y = collidables[_index_r2].pos_on_screen.y;
-				w = collidables[_index_r2].area.x;
-				h = collidables[_index_r2].area.y;
-				CP_Graphics_DrawRect(x, y, w, h);
-
-				//draw second rect
-			}
 			//player hurtbox
 			CP_Settings_Fill(CP_Color_CreateHex(g_pl1.hurtbox.color));
 			CP_Graphics_DrawCircle(g_pl1.hurtbox.body.pos_on_screen.x, g_pl1.hurtbox.body.pos_on_screen.y, g_pl1.hurtbox.body.diameter);
@@ -755,7 +741,50 @@ void render_grid() {
 			CP_Settings_Stroke(CP_Color_CreateHex(black));
 			//CP_Graphics_DrawRect( grid_start_position.x + j * ( grid_width + padding ) , grid_start_position.y + i * (grid_height + padding),grid_width,grid_height);
 			CP_Graphics_DrawRect(j * GRID_WIDTH + g_offset.x, i * GRID_HEIGHT + g_offset.y, GRID_WIDTH, GRID_HEIGHT);
-
 		}
+	}
+
+	//
+	//environment
+	for (int i = 0; i < total_size_to_render; ++i) {
+		int _index = r_grid_with_collision[i];
+		int render_grid_i = _index / MAXGRID_I;
+		int render_grid_j = _index % MAXGRID_I;
+		int on_screen = 0;
+		on_screen = (render_grid_i > start_i && render_grid_i < end_i &&
+			render_grid_j > start_j && render_grid_j < end_j);
+		//only render and update entity if on screen
+		if (on_screen) {
+			int _index_r1 = _index * 2;		//first index
+			int _index_r2 = _index_r1 + 1;	//second index
+			CP_Settings_Fill(CP_Color_CreateHex(white));
+			CP_Settings_RectMode(CP_POSITION_CENTER);
+
+			//update and draw first rect
+			entity_update(&collidables[_index_r1]);
+			int x = collidables[_index_r1].pos_on_screen.x;
+			int y = collidables[_index_r1].pos_on_screen.y;
+			int w = collidables[_index_r1].area.x;
+			int h = collidables[_index_r1].area.y;
+			CP_Graphics_DrawRect(x, y, w, h);
+			//update and draw second rect
+			entity_update(&collidables[_index_r2]);
+			x = collidables[_index_r2].pos_on_screen.x;
+			y = collidables[_index_r2].pos_on_screen.y;
+			w = collidables[_index_r2].area.x;
+			h = collidables[_index_r2].area.y;
+			CP_Graphics_DrawRect(x, y, w, h);
+		}
+
+		//draw second rect
+	}
+}
+
+void env_collision() {
+
+	int p_collisions_to_be_tested[18];
+	int p_arraysize = find_surrounding_tiles(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, grid_collision_layer, &p_collisions_to_be_tested);
+	for (int h = 0; h < p_arraysize; ++h) {
+		entity_collision_check(&g_pl1.player_body, &collidables[p_collisions_to_be_tested[h]], 0);
 	}
 }
