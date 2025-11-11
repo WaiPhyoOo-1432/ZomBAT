@@ -61,9 +61,8 @@ void static particle_update(Particle* pp) {
 		break;
 			
 	case PARTICLE_FALLING:
-		pp->position.y += dt * 10;
-		pp->position.x += dt * 5;
-
+		pp->position.y += 10;
+		pp->position.x += 5;
 		break;
 	case PARTICLE_FLOATING:
 
@@ -100,7 +99,7 @@ void static particle_render_static(Particle* pp, CP_Color color, int offset_x, i
 	CP_Settings_NoStroke();
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 	CP_Settings_Fill(color);
-	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x * lerp_size, pp->scale.y * lerp_size, 0, 100);
+	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x + pp->lerp, pp->scale.y + pp->lerp , 0, 100);
 }
 
 
@@ -216,10 +215,10 @@ void particleSystem_render(ParticleSystem* ps, int offset_x, int offset_y) {
 				//particle_render(&ps->particles_array[i], CP_Color_Create(255, 182, 192, ps->particles_array[i].alpha), offset_x, offset_y);
 				break;
 			case PARTICLE_IDLE:
-				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 255, 255, ps->particles_array[i].alpha), 0, 0);
+				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 255, 255, ps->particles_array[i].alpha), offset_x, offset_y);
 				break;
 			case PARTICLE_FALLING:
-				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 255, 255, ps->particles_array[i].alpha), offset_x, offset_y);
+				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 255, 255, 255), offset_x, offset_y);
 				break;
 			case PARTICLE_FLOATING:
 

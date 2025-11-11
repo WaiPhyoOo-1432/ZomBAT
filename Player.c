@@ -354,7 +354,7 @@ void player_render(struct Player* player) {
 
 			//CP_Settings_Fill(CP_Color_CreateHex(black));
 			//CP_Graphics_DrawLine(playerX, playerY, lineEndPointX, lineEndPointY);
-
+			CP_Settings_RectMode(CP_POSITION_CENTER);
 			float rotation = angle_cal_return(playerX, playerY, playerX + 1, playerY, CP_Input_GetMouseX(), CP_Input_GetMouseY());
 			sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
 

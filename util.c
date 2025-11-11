@@ -66,7 +66,7 @@ int rect2circle_intersect(float rX, float rY, float rW, float rH, float cX, floa
 	else return 0;
 }
 
-int is_area_clicked(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y)
+int is_area_hovered(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y)
 {
 	return ((click_x >= area_center_x - area_width / 2 && click_x <= area_center_x + area_width / 2) &&
 		(click_y >= area_center_y - area_height / 2 && click_y <= area_center_y + area_height / 2))
@@ -93,10 +93,10 @@ int grid_find_j(float start_pos_x, int max_j, float grid_width, float point_x) {
 	return CP_Math_ClampInt((int)((point_x - start_pos_x) / grid_width),0,max_j - 1);
 }
 int on_grid(float grid_center_x, float grid_center_y, float grid_width, float grid_height , float point_x, float point_y) {
-	return is_area_clicked(grid_center_x, grid_center_y, grid_width, grid_height, point_x, point_y);
+	return is_area_hovered(grid_center_x, grid_center_y, grid_width, grid_height, point_x, point_y);
 }
 
-int load_level(char const* level_name, struct Entity* collidables, int collisionLayer[][MAXGRID_J],int grid_with_collision[]) {
+int load_level(char const* level_name, struct Entity* collidables, int collisionLayer[][MAXGRID_J],int grid_with_collision[], CP_Vector* grid_sprite) {
 	char level_path[50];
 	sprintf_s(level_path, 50, "Levels/%s.txt", level_name);
 	FILE* level_data_file;
@@ -129,6 +129,29 @@ int load_level(char const* level_name, struct Entity* collidables, int collision
 				static_RectangleEntity_initialize(&collidables[i], CP_Vector_Set(x, y), CP_Vector_Set(w, h));
 			}
 		}
+		if (strstr(current_line, "Sprite_Layer")) {
+			for (int i = 0; i < (MAXGRID_I * MAXGRID_J); ++i) {
+				int j = 0, k = 0;
+				fscanf_s(level_data_file,"%d-%d,", &j, &k);
+				grid_sprite[i].x = j;
+				grid_sprite[i].y = k;
+			}
+		}
 	}
 	return counter;
+}
+
+void lerp_update(float* lerp, int amount, CP_BOOL increment) {
+	if (increment == TRUE) {
+		*lerp += (1 - *lerp) * (1 - exp(-CP_System_GetDt() * 10));
+		if (*lerp >= 1) {
+			*lerp = 1;
+		}
+	}
+	else {
+		*lerp -= (1 - *lerp) * (1 - exp(-CP_System_GetDt() * 7));
+		if (*lerp < 0) {
+			*lerp = 0;
+		}
+	}
 }

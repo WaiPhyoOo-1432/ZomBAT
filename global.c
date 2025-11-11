@@ -9,10 +9,6 @@ CP_BOOL g_alpha_flag;
 float g_exit_timer;
 
 //camera
-CP_Vector g_offset;
-
-
-Timer g_shake_timer;
 
 
 //assets
@@ -22,6 +18,7 @@ CP_Image g_tilemap_player;
 CP_Image g_bat;
 CP_Image g_zombie;
 CP_Image g_fx_circle;
+CP_Image g_tilemap_cursor;
 
 int g_ai_status;
 

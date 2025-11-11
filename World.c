@@ -25,6 +25,7 @@ int grid_collision_layer[MAXGRID_I][MAXGRID_J];
 //int collidable_index[];
 struct Entity collidables[MAXGRID_I * MAXGRID_J * 2];
 int grid_with_collision[MAXGRID_I * MAXGRID_J];
+CP_Vector grid_sprite_layer[MAXGRID_I * MAXGRID_J];
 int total_size;
 float grid_total_width;
 float grid_total_height;
@@ -65,7 +66,7 @@ void world_init() {
 	g_isDebug = 0;
 	ai_status = 1; //AI on at launch
 
-	total_size = load_level("Hello", collidables, grid_collision_layer, grid_with_collision);
+	total_size = load_level("map", collidables, grid_collision_layer, grid_with_collision, grid_sprite_layer);
 
 	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
 	camera_init();
@@ -308,11 +309,15 @@ void world_exit() {
 //=====================================================
 
 void render() {
-
 	camera_update(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y);
 	if (g_isDebug) {
 		render_grid();
 	}
+
+	tile_grid_render(&grid_sprite_layer, g_tilemap_map, 0, 0 , 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_offset, FALSE);
+
+
+
 	//Settign strokes of entities (had to because when i added my powerup slots it made everything
 	//THIN LOL -ZEJ
 

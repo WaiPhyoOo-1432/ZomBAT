@@ -42,6 +42,7 @@ extern CP_Image g_tilemap_player;
 extern CP_Image g_bat;
 extern CP_Image g_zombie;
 extern CP_Image g_fx_circle;
+extern CP_Image g_tilemap_cursor;
 
 extern int g_ai_status;
 

@@ -4,6 +4,9 @@
 #include "timer.h"
 #include "global.h"
 
+CP_Vector g_offset;
+Timer g_shake_timer;
+
 typedef struct Effect {
 	CP_BOOL play;
 	Timer duration;
@@ -19,7 +22,7 @@ void camera_init() {
 
 void camera_shake(float magnitude) {
 	if (timer_update(&g_shake_timer)) {
-		CP_Vector random = CP_Vector_Set(CP_Random_Gaussian(), CP_Random_Gaussian());
+		CP_Vector random = CP_Vector_Set(CP_Random_RangeFloat(0, 1), CP_Random_RangeFloat(0.0, 1.0));
 		g_offset.x += random.x * magnitude ;
 		g_offset.y += random.y * magnitude ;
 	}
@@ -30,7 +33,7 @@ void camera_update(float px, float py) {
 	CP_Vector screen_center = CP_Vector_Set((float)CP_System_GetWindowWidth() * 0.5f, (float)CP_System_GetWindowHeight() * 0.5f);
 		g_offset.x = screen_center.x - px;
 		g_offset.y = screen_center.y - py;
-		camera_shake(5.0);
+		camera_shake(10.0);
 }
 
 
