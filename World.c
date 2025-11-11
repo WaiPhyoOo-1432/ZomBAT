@@ -24,9 +24,9 @@ float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 20.0f, e_HP = 4.0f
 int grid_collision_layer[MAXGRID_I][MAXGRID_J];
 //int collidable_index[];
 struct Entity collidables[MAXGRID_I * MAXGRID_J * 2];
-int grid_with_collision[MAXGRID_I * MAXGRID_J];
 CP_Vector grid_sprite_layer[MAXGRID_I * MAXGRID_J];
-int total_size;
+int r_grid_with_collision[MAXGRID_I * MAXGRID_J];
+int total_size_to_render;
 float grid_total_width;
 float grid_total_height;
 float grid_pos_X;
@@ -38,6 +38,7 @@ void respawn();
 //void spawnEnemy(struct Enemy* enemyarray, int arraySize);
 void spawnEnemy();
 void render_grid();
+void env_collision();
 
 //AI Status
 BOOL ai_status;
@@ -223,6 +224,7 @@ void world_update() {
 
 	//update player
 	player_update(&g_pl1);
+	env_collision();
 
 	float dt = CP_System_GetDt();
 
@@ -290,6 +292,19 @@ void world_update() {
 				}
 			}
 		}
+
+		//make zombies bounce of the wall
+		int e_collisions_to_be_tested[18];
+		int e_arraysize = find_surrounding_tiles(enemyArr[i].body.pos.x, enemyArr[i].body.pos.y, grid_collision_layer, &e_collisions_to_be_tested);
+		for (int h = 0; h < e_arraysize; ++h) {
+			if (enemyArr[i].body.state == LAUNCHED) {
+				entity_collision_check(&enemyArr[i].body, &collidables[e_collisions_to_be_tested[h]], 1);
+			}
+			else {
+				entity_collision_check(&enemyArr[i].body, &collidables[e_collisions_to_be_tested[h]], 0);
+			}
+		}
+
 		// integrate AFTER steering
 		enemy_update(&enemyArr[i]);
 		//combo kill detection
@@ -392,31 +407,6 @@ void render() {
 			enemy_render(&enemyArr[i]);
 		}
 		if (g_isDebug) {
-			//environment
-			for (int i = 0; i < total_size; ++i) {
-				int _index = grid_with_collision[i];
-				int _index_r1 = _index * 2;		//first index
-				int _index_r2 = _index_r1 + 1;	//second index
-				CP_Settings_Fill(CP_Color_CreateHex(white));
-				CP_Settings_RectMode(CP_POSITION_CENTER);
-
-				//update and draw first rect
-				entity_update(&collidables[_index_r1]);
-				int x = collidables[_index_r1].pos_on_screen.x;
-				int y = collidables[_index_r1].pos_on_screen.y;
-				int w = collidables[_index_r1].area.x;
-				int h = collidables[_index_r1].area.y;
-				CP_Graphics_DrawRect(x, y, w, h);
-				//update and draw second rect
-				entity_update(&collidables[_index_r2]);
-				x = collidables[_index_r2].pos_on_screen.x;
-				y = collidables[_index_r2].pos_on_screen.y;
-				w = collidables[_index_r2].area.x;
-				h = collidables[_index_r2].area.y;
-				CP_Graphics_DrawRect(x, y, w, h);
-
-				//draw second rect
-			}
 			//player hurtbox
 			CP_Settings_Fill(CP_Color_CreateHex(g_pl1.hurtbox.color));
 			CP_Graphics_DrawCircle(g_pl1.hurtbox.body.pos_on_screen.x, g_pl1.hurtbox.body.pos_on_screen.y, g_pl1.hurtbox.body.diameter);
@@ -549,6 +539,7 @@ void render() {
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
 
 	if (g_isDebug) {
+
 		char player_grid[50] = { 0 };
 		if (on_grid(grid_pos_X, grid_pos_Y, grid_total_width, grid_total_height, g_pl1.player_body.pos.x, g_pl1.player_body.pos.y)) {
 			sprintf_s(player_grid, 50, "Grid Pos: %d:%d", grid_find_i(0.0f, MAXGRID_I, GRID_HEIGHT, g_pl1.player_body.pos.y)
@@ -562,54 +553,61 @@ void render() {
 		CP_Font_Set(g_font);
 		CP_Font_DrawTextBox(player_grid, 30, 10, 300);
 
+		char playerpos[50] = { 0 };
+		sprintf_s(playerpos, 50, "Player_pos: %.2f : %.2f", g_pl1.player_body.pos.x, g_pl1.player_body.pos.y);
+		CP_Settings_Fill(CP_Color_CreateHex(black));
+		CP_Settings_TextSize(20);
+		CP_Font_Set(g_font);
+		CP_Font_DrawTextBox(playerpos, 30, 30, 300);
+
 		char buffer[50] = { 0 };
 		sprintf_s(buffer, 50, "Current HitboxTime: %.2f", g_pl1.hitbox.current_time);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(buffer, 30, 30, 300);
+		CP_Font_DrawTextBox(buffer, 30, 50, 300);
 
 		char dt[50] = { 0 };
 		sprintf_s(dt, 50, "Current DT: %.4f", CP_System_GetDt());
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(dt, 30, 50, 300);
+		CP_Font_DrawTextBox(dt, 30, 70, 300);
 
 		char playerState[50] = { 0 };
 		sprintf_s(playerState, 50, "Player State: %d", g_pl1.player_body.state);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(playerState, 30, 70, 300);
+		CP_Font_DrawTextBox(playerState, 30, 90, 300);
 
 		char playerHP[50] = { 0 };
 		sprintf_s(playerHP, 50, "Player HP: %d", (int)g_pl1.hurtbox.curHP);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(playerHP, 30, 90, 300);
+		CP_Font_DrawTextBox(playerHP, 30, 110, 300);
 
 		char playerforce[50] = { 0 };
 		sprintf_s(playerforce, 50, "Player Force: %.1f,%.1f", g_pl1.player_body.applied_force.x, g_pl1.player_body.applied_force.y);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(playerforce, 30, 110, 300);
+		CP_Font_DrawTextBox(playerforce, 30, 130, 300);
 
 		char playerAcceleration[50] = { 0 };
 		sprintf_s(playerAcceleration, 50, "Player Acceleration: %.1f,%.1f", g_pl1.player_body.acceleration.x, g_pl1.player_body.acceleration.y);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(playerAcceleration, 30, 130, 300);
+		CP_Font_DrawTextBox(playerAcceleration, 30, 150, 300);
 
 		char playervelo[50] = { 0 };
 		sprintf_s(playervelo, 50, "Player Velocity: %.1f,%.1f", g_pl1.player_body.velocity.x, g_pl1.player_body.velocity.y);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(playervelo, 30, 150, 300);
+		CP_Font_DrawTextBox(playervelo, 30, 170, 300);
 
 		//Modified by Zejin
 		char playerCanAttack[128] = { 0 };
@@ -624,14 +622,14 @@ void render() {
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(playerCanAttack, 30, 170, 300);
+		CP_Font_DrawTextBox(playerCanAttack, 30, 190, 300);
 
 		char global_ai[50] = { 0 };
 		sprintf_s(global_ai, 50, "Global_AI: %d", g_ai_status);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(global_ai, 30, 190, 300);
+		CP_Font_DrawTextBox(global_ai, 30, 210, 300);
 
 		char pwr[250];
 		float ohw_left = 0.0f, arms_left = 0.0f, frenzy_left = 0.0f, fknock_left = 0.0f;
@@ -658,7 +656,7 @@ void render() {
 			ohw_left, arms_left, fknock_left,
 			s0occ, s0act, s1occ, s1act, s2occ);
 
-		CP_Font_DrawTextBox(pwr, 30, 210, 520);
+		CP_Font_DrawTextBox(pwr, 30, 230, 520);
 
 		//Frenzy State
 		char frenz[64];
@@ -755,7 +753,50 @@ void render_grid() {
 			CP_Settings_Stroke(CP_Color_CreateHex(black));
 			//CP_Graphics_DrawRect( grid_start_position.x + j * ( grid_width + padding ) , grid_start_position.y + i * (grid_height + padding),grid_width,grid_height);
 			CP_Graphics_DrawRect(j * GRID_WIDTH + g_offset.x, i * GRID_HEIGHT + g_offset.y, GRID_WIDTH, GRID_HEIGHT);
-
 		}
+	}
+
+	//
+	//environment
+	for (int i = 0; i < total_size_to_render; ++i) {
+		int _index = r_grid_with_collision[i];
+		int render_grid_i = _index / MAXGRID_I;
+		int render_grid_j = _index % MAXGRID_I  ;
+		int on_screen = 0;
+		on_screen = (render_grid_i > start_i && render_grid_i < end_i &&
+					 render_grid_j > start_j && render_grid_j < end_j);
+		//only render and update entity if on screen
+		if (on_screen) {
+			int _index_r1 = _index * 2;		//first index
+			int _index_r2 = _index_r1 + 1;	//second index
+			CP_Settings_Fill(CP_Color_CreateHex(white));
+			CP_Settings_RectMode(CP_POSITION_CENTER);
+
+			//update and draw first rect
+			entity_update(&collidables[_index_r1]);
+			int x = collidables[_index_r1].pos_on_screen.x;
+			int y = collidables[_index_r1].pos_on_screen.y;
+			int w = collidables[_index_r1].area.x;
+			int h = collidables[_index_r1].area.y;
+			CP_Graphics_DrawRect(x, y, w, h);
+			//update and draw second rect
+			entity_update(&collidables[_index_r2]);
+			x = collidables[_index_r2].pos_on_screen.x;
+			y = collidables[_index_r2].pos_on_screen.y;
+			w = collidables[_index_r2].area.x;
+			h = collidables[_index_r2].area.y;
+			CP_Graphics_DrawRect(x, y, w, h);
+		}
+
+		//draw second rect
+	}
+}
+
+void env_collision() {
+
+	int p_collisions_to_be_tested[18];
+	int p_arraysize = find_surrounding_tiles(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, grid_collision_layer,&p_collisions_to_be_tested);
+	for (int h = 0; h < p_arraysize; ++h) {
+		entity_collision_check(&g_pl1.player_body, &collidables[p_collisions_to_be_tested[h]], 0);
 	}
 }
