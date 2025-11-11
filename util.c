@@ -152,6 +152,10 @@ void lerp_update(float* lerp, int amount, CP_BOOL increment) {
 		*lerp -= (1 - *lerp) * (1 - exp(-CP_System_GetDt() * 7));
 		if (*lerp < 0) {
 			*lerp = 0;
+		}
+	}
+}
+
 int find_surrounding_tiles(float ex, float ey, int layer[][MAXGRID_J], int *final_array) {
 	int entity_grid_i = grid_find_i(0.0f, MAXGRID_I, GRID_HEIGHT,ey);
 	int entity_grid_j = grid_find_j(0.0f, MAXGRID_J, GRID_WIDTH, ex);

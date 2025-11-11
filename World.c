@@ -67,7 +67,7 @@ void world_init() {
 	g_isDebug = 0;
 	ai_status = 1; //AI on at launch
 
-	total_size = load_level("map", collidables, grid_collision_layer, grid_with_collision, grid_sprite_layer);
+	total_size_to_render = load_level("map", collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
 
 	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
 	camera_init();
