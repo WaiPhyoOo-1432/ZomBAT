@@ -1,4 +1,5 @@
 #include "entity.h"
+#include "Global.h"
 #include "util.h"
 #include "cprocessing.h"
 #include "camera.h"
@@ -122,6 +123,9 @@ void entity_update(Entity* targetEntity) {
 				targetEntity->velocity.y *= scaleFactor;
 			}
 		}
+
+		targetEntity->velocity.x = CP_Math_ClampFloat(targetEntity->velocity.x, -MAX_VELOCITY, MAX_VELOCITY);
+		targetEntity->velocity.y = CP_Math_ClampFloat(targetEntity->velocity.y, -MAX_VELOCITY, MAX_VELOCITY);
 
 		//reset the velocity to 0 when very low
 		if (absolute_return(targetEntity->velocity.x) < targetEntity->velocity_clamp) targetEntity->velocity.x = 0.0f;

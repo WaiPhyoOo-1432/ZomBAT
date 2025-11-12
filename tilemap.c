@@ -70,7 +70,6 @@ CP_Image sprite_update(CP_Image sprite, CP_Color color) {
 	return re_sprite;
 }
 
-
 void sprite_draw(CP_Image tilemap, float position_x, float position_y, float width, float height, int index_row, int index_collumn, int row, int collumn, int scale, CP_BOOL flip, float rotation) {
 	int tm_width = CP_Image_GetWidth(tilemap);
 	int tm_height = CP_Image_GetHeight(tilemap);

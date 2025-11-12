@@ -10,7 +10,7 @@
 
 extern int g_ai_status;
 
-typedef enum EnemyState{ E_NORMAL, E_COLLIDED };
+typedef enum { E_NORMAL, E_COLLIDED } EnemyState;
 
 //AI Logic prototypes (Zejin)
 int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radius2);
@@ -21,11 +21,11 @@ typedef struct{
 	int invul_time;
 	int is_collided;
 	float collided_timer;
-	enum EnemyState enemy_state;
+	EnemyState enemy_state;
 	Entity body;
 	HitBox hit_box;
 	HurtBox hurt_box;
-	struct Sprite sprite;
+	Sprite sprite;
 
 	//AI Logic (Zejin)
 	int   alerted;           // 0 = blind, 1 = has target (chasing)

@@ -120,6 +120,16 @@ void enemy_render(Enemy* enemy) {
 }
 
 void enemy_destroy(Enemy* enemy) {
+	enemy->last_HP = enemy->hurt_box.curHP;    //baseline for damage detection
+
+	int is_alive = 0;
+	int ai_status = 0;
+	int invul_time = 0;
+	int is_collided = 0;
+	float collided_timer = 0.0f;
+	int   alerted = 0;
+	float detect_radius = 0;
+	float lose_radius = 0;
 	hitbox_destroy(&enemy->hit_box,&enemy->body);
 	hurtbox_destroy(&enemy->hurt_box);
 	entity_destroy(&enemy->body);

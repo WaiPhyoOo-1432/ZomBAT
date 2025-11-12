@@ -19,8 +19,46 @@ static int g_paused = 0;
 Enemy enemyArr[MAX_ENEMIES];
 int enArrsize = MAX_ENEMIES;
 
-float p_maxSpeed = 300.0f, p_speedIncrease = 500.0f, p_drag = 20.0f, p_HP = 999.0f;
-float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 20.0f, e_HP = 4.0f;
+int aliveEnemies[MAX_ENEMIES];
+int alive_enemies_count;
+// initial values
+float p_maxSpeed = 300.0f, p_speedIncrease = 500.0f, p_drag = 20.0f, p_HP = 3.0f;
+float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 20.0f, e_HP = 2.0f;
+
+int Level;
+Timer Level_Timer;
+
+void difficulty_update() {
+	if (timer_update(&Level_Timer)) {
+		int level_updated = 0;
+		//after two minutes Level becomes 2
+		if (Level == 0 && Level_Timer.current_time >= 10.0f ) {
+			level_updated = 1;
+			Level = 1;
+			e_HP = 3.0f;
+		}
+		else if (Level == 1 && Level_Timer.current_time >= 30.0f) {
+			level_updated = 1;
+			Level = 2;
+			e_HP = 4.0f;
+		}
+		else if (Level == 2 && Level_Timer.current_time >= 40.0f) {
+			level_updated = 1;
+			Level = 3;
+			e_HP = 5.0f;
+		}
+		if (level_updated) {
+			for (int e = 0; e < enArrsize; ++e) {
+				if (enemyArr[e].is_alive) {
+					float last_max_HP = enemyArr[e].hurt_box.maxHP;
+					enemyArr[e].hurt_box.initial_maxHP = e_HP;
+					enemyArr[e].hurt_box.maxHP = e_HP;
+					enemyArr[e].hurt_box.curHP = (enemyArr[e].hurt_box.curHP == last_max_HP) ? e_HP : enemyArr[e].hurt_box.curHP;
+				}
+			}
+		}
+	}
+}
 
 int grid_collision_layer[MAXGRID_I][MAXGRID_J];
 //int collidable_index[];
@@ -55,6 +93,8 @@ static uint8_t g_enemy_prev_alive[15];
 Score g_score;
 
 void world_init() {
+	Level = 0;
+	Level_Timer = timer_init(0.0f,3600.0f);	// initialize the timer to be 1 hour
 	//float grid_pos_X = grid_start_position.x + grid.total_width * 0.5f;
 	grid_total_width = MAXGRID_J * GRID_WIDTH;
 	grid_total_height = MAXGRID_I * GRID_HEIGHT;
@@ -118,6 +158,7 @@ static int ui_button(float x, float y, float w, float h, const char* label)
 }
 
 void world_update() {
+	difficulty_update();
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(white));
 
 	//INPUTS
@@ -267,13 +308,16 @@ void world_update() {
 		}
 
 		HB_collision_check(&enemyArr[i].hit_box, &g_pl1.player_body, &g_pl1.hurtbox, 1);	//check if enemy hits player
+		entity_collision_check(&g_pl1.player_body, &enemyArr[i].body, 0);
 
 		//check if the zombies collide
 		for (int j = i + 1/*to compare 2 enemies*/; j < enArrsize; ++j) {
-			if (enemyArr[i].is_alive && enemyArr[j].is_alive && &enemyArr[i] != &enemyArr[j]) {
+			if (enemyArr[i].is_alive && enemyArr[j].is_alive) {
 				if (enemyArr[i].body.state == LAUNCHED || enemyArr[j].body.state == LAUNCHED) {
+					// if one of the entity is launched then do dynamic collision else normal static
 					int ent_overlap = entity_collision_check(&enemyArr[i].body, &enemyArr[j].body, 1);
 					if (ent_overlap) {
+						// if the collided zombie body is not launched then set it as launched too so chain reaction can happen
 						if (enemyArr[i].body.state == LAUNCHED && enemyArr[j].body.state != LAUNCHED) {
 							enemyArr[j].body.cur_co_drag = enemyArr[j].body.ini_co_drag * 0.02f;
 							enemyArr[j].is_collided = 1;
@@ -298,15 +342,15 @@ void world_update() {
 		int e_collisions_to_be_tested[18];
 		int e_arraysize = find_surrounding_tiles(enemyArr[i].body.pos.x, enemyArr[i].body.pos.y, grid_collision_layer, &e_collisions_to_be_tested);
 		for (int h = 0; h < e_arraysize; ++h) {
-			if (enemyArr[i].body.state == LAUNCHED) {
-				entity_collision_check(&enemyArr[i].body, &collidables[e_collisions_to_be_tested[h]], 1);
-			}
-			else {
-				entity_collision_check(&enemyArr[i].body, &collidables[e_collisions_to_be_tested[h]], 0);
+			if (enemyArr[i].is_alive) {
+				if (enemyArr[i].body.state == LAUNCHED) {
+					entity_collision_check(&enemyArr[i].body, &collidables[e_collisions_to_be_tested[h]], 1);
+				}
+				else {
+					entity_collision_check(&enemyArr[i].body, &collidables[e_collisions_to_be_tested[h]], 0);
+				}
 			}
 		}
-
-		// integrate AFTER steering
 		enemy_update(&enemyArr[i]);
 		//combo kill detection
 		if (g_enemy_prev_alive[i] && !enemyArr[i].is_alive) {
@@ -411,10 +455,6 @@ void render() {
 			//enemy hurtox
 			CP_Settings_Fill(CP_Color_CreateHex(enemyArr[i].hurt_box.color));
 			CP_Graphics_DrawCircle(enemyArr[i].hurt_box.body.pos_on_screen.x, enemyArr[i].hurt_box.body.pos_on_screen.y, enemyArr[i].hurt_box.body.diameter);
-
-			//enemy hitbox
-			CP_Settings_Fill(CP_Color_CreateHex(enemyArr[i].hit_box.color));
-			CP_Graphics_DrawCircle(enemyArr[i].hit_box.body.pos_on_screen.x, enemyArr[i].hit_box.body.pos_on_screen.y, enemyArr[i].hit_box.body.diameter);
 		}
 	}
 	//player always on top and rendering player
@@ -535,13 +575,28 @@ void render() {
 
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
 
+	char fps[50] = { 0 };
+	sprintf_s(fps, 50, "FPS: %d", (int)CP_System_GetFrameRate());
+	CP_Settings_Fill(CP_Color_CreateHex(black));
+	CP_Settings_TextSize(20);
+	CP_Font_Set(g_font);
+	CP_Font_DrawTextBox(fps, 1000, 10, 300);
+
+	char difficulty[50] = { 0 };
+	sprintf_s(difficulty, 50, "Level: %d", Level);
+	CP_Settings_Fill(CP_Color_CreateHex(black));
+	CP_Settings_TextSize(20);
+	CP_Font_Set(g_font);
+	CP_Font_DrawTextBox(difficulty, 1000, 30, 300);
+
 	if (g_isDebug) {
-		char fps[50] = { 0 };
-		sprintf_s(fps, 50, "FPS: %d", (int)CP_System_GetFrameRate());
+
+		char timer[50] = { 0 };
+		sprintf_s(timer, 50, "Timer: %.2f", Level_Timer.current_time);
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(fps, 1000, 10, 300);
+		CP_Font_DrawTextBox(timer, 1200, 30, 300);
 
 		char player_grid[50] = { 0 };
 		if (on_grid(grid_pos_X, grid_pos_Y, grid_total_width, grid_total_height, g_pl1.player_body.pos.x, g_pl1.player_body.pos.y)) {
@@ -709,19 +764,33 @@ void respawn() {
 void spawnEnemy() {
 	for (int i = 0; i < enArrsize; ++i) {
 
+		float h_screen_width = (float)CP_System_GetWindowWidth() * 0.5f;
+		float h_screen_height = (float)CP_System_GetWindowHeight() * 0.5f;
+
+		float plPosx = g_pl1.player_body.pos.x;
+		float plPosy = g_pl1.player_body.pos.y;
+
 		float padding = 100.0f;
-		float x = CP_Random_RangeFloat(0.0f + padding, CP_System_GetWindowWidth() - padding);
-		float y = CP_Random_RangeFloat(0.0f + padding, CP_System_GetWindowHeight() - padding);
+
+		float spwan_minX = plPosx - h_screen_width + padding; float spawn_maxX = plPosx + h_screen_width - padding;
+		float spwan_minY = plPosy - h_screen_height + padding; float spawn_maxY = plPosy + h_screen_height - padding;
+
+		float spawn_x = CP_Random_RangeFloat(spwan_minX, spawn_maxX);
+		float spawn_y = CP_Random_RangeFloat(spwan_minY, spawn_maxY);
 
 		if (!enemyArr[i].is_alive) {
 			//initializeEnemy(&enemyArr[i], circle, CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY()), 200.0f, 200.0f, 2.0f);
-			enemy_init(&enemyArr[i], CIRCLE, CP_Vector_Set(x, y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
+			enemy_init(&enemyArr[i], CIRCLE, CP_Vector_Set(spawn_x, spawn_y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
 			break;
 		}
 	}
 }
 
 void render_grid() {
+	int max_i = MAXGRID_I;
+	int max_j = MAXGRID_J;
+	float g_w = GRID_WIDTH;
+	float g_h = GRID_HEIGHT;
 	//camera position is player for now. Thus uses the following code
 	float camera_x = g_pl1.player_body.pos.x;
 	float camera_y = g_pl1.player_body.pos.y;
@@ -732,15 +801,15 @@ void render_grid() {
 	float camera_minY = camera_y - (float)CP_System_GetWindowHeight() * 0.5f;
 	float camera_maxY = camera_y + (float)CP_System_GetWindowHeight() * 0.5f;
 	//on_grid(grid_pos_X, grid_pos_Y, grid_total_width, grid_total_height, g_pl1.player_body.pos.x, g_pl1.player_body.pos.y);
-	int start_j = (int)(CP_Math_ClampFloat(camera_minX, 0.0f, grid_total_width) / GRID_WIDTH) - 1;
-	int end_j = (int)(CP_Math_ClampFloat(camera_maxX, 0.0f, grid_total_width) / GRID_WIDTH) + 1;
-	int start_i = (int)(CP_Math_ClampFloat(camera_minY, 0.0f, grid_total_height) / GRID_HEIGHT) - 1;
-	int end_i = (int)(CP_Math_ClampFloat(camera_maxY, 0.0f, grid_total_height) / GRID_HEIGHT) + 1;
+	int start_j = (int)(CP_Math_ClampFloat(camera_minX, 0.0f, grid_total_width) / g_w) - 1;
+	int end_j = (int)(CP_Math_ClampFloat(camera_maxX, 0.0f, grid_total_width) / g_w) + 1;
+	int start_i = (int)(CP_Math_ClampFloat(camera_minY, 0.0f, grid_total_height) / g_h) - 1;
+	int end_i = (int)(CP_Math_ClampFloat(camera_maxY, 0.0f, grid_total_height) / g_h) + 1;
 
 	start_i = (start_i < 0) ? 0 : start_i;
-	end_i = (end_i > MAXGRID_I) ? MAXGRID_I : end_i;
+	end_i = (end_i > max_i) ? max_i : end_i;
 	start_j = (start_j < 0) ? 0 : start_j;
-	end_j = (end_j > MAXGRID_J) ? MAXGRID_J : end_j;
+	end_j = (end_j > max_j) ? max_j : end_j;
 
 	for (int i = start_i; i < end_i; ++i) {
 		for (int j = start_j; j < end_j; ++j) {
@@ -748,7 +817,7 @@ void render_grid() {
 			CP_Settings_RectMode(CP_POSITION_CORNER);
 			CP_Settings_Stroke(CP_Color_CreateHex(black));
 			//CP_Graphics_DrawRect( grid_start_position.x + j * ( grid_width + padding ) , grid_start_position.y + i * (grid_height + padding),grid_width,grid_height);
-			CP_Graphics_DrawRect(j * GRID_WIDTH + g_offset.x, i * GRID_HEIGHT + g_offset.y, GRID_WIDTH, GRID_HEIGHT);
+			CP_Graphics_DrawRect(j * g_w + g_offset.x, i * GRID_HEIGHT + g_offset.y, g_w, g_h);
 		}
 	}
 
@@ -756,8 +825,8 @@ void render_grid() {
 	//environment
 	for (int i = 0; i < total_size_to_render; ++i) {
 		int _index = r_grid_with_collision[i];
-		int render_grid_i = _index / MAXGRID_I;
-		int render_grid_j = _index % MAXGRID_I;
+		int render_grid_i = _index / max_i;
+		int render_grid_j = _index % max_i;
 		int on_screen = 0;
 		on_screen = (render_grid_i >= start_i && render_grid_i <= end_i &&
 					 render_grid_j >= start_j && render_grid_j <= end_j)? 1 : 0;
@@ -769,19 +838,17 @@ void render_grid() {
 			CP_Settings_RectMode(CP_POSITION_CENTER);
 
 			//update and draw first rect
-			entity_update(&collidables[_index_r1]);
 			int x = collidables[_index_r1].pos_on_screen.x;
 			int y = collidables[_index_r1].pos_on_screen.y;
 			int w = collidables[_index_r1].area.x;
 			int h = collidables[_index_r1].area.y;
-			CP_Graphics_DrawRect(x, y, w, h);
+			CP_Graphics_DrawRect(x + g_offset.x, y + g_offset.y, w, h);
 			//update and draw second rect
-			entity_update(&collidables[_index_r2]);
 			x = collidables[_index_r2].pos_on_screen.x;
 			y = collidables[_index_r2].pos_on_screen.y;
 			w = collidables[_index_r2].area.x;
 			h = collidables[_index_r2].area.y;
-			CP_Graphics_DrawRect(x, y, w, h);
+			CP_Graphics_DrawRect(x + g_offset.x, y + g_offset.y, w, h);
 		}
 
 		//draw second rect
