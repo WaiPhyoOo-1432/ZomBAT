@@ -7,6 +7,7 @@
 #include "cprocessing.h"
 #include "timer.h"
 #include "tilemap.h"
+#include "ui.h"
 
 extern int g_ai_status;
 
@@ -26,6 +27,7 @@ typedef struct{
 	HitBox hit_box;
 	HurtBox hurt_box;
 	Sprite sprite;
+	HP_BAR hp_bar;
 
 	//AI Logic (Zejin)
 	int   alerted;           // 0 = blind, 1 = has target (chasing)

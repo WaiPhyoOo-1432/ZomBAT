@@ -30,6 +30,7 @@
     <ClInclude Include="tilemap.h" />
     <ClInclude Include="tilepiece.h" />
     <ClInclude Include="timer.h" />
+    <ClInclude Include="ui.h" />
     <ClInclude Include="util.h" />
     <ClInclude Include="world.h" />
   </ItemGroup>
@@ -54,6 +55,7 @@
     <ClCompile Include="tilepiece.c" />
     <ClCompile Include="tilemap.c" />
     <ClCompile Include="timer.c" />
+    <ClCompile Include="ui.c" />
     <ClCompile Include="util.c" />
     <ClCompile Include="world.c" />
   </ItemGroup>

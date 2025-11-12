@@ -27,38 +27,10 @@ float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 20.0f, e_HP = 2.0f
 
 int Level;
 Timer Level_Timer;
+Timer Spawn_Timer;
 
-void difficulty_update() {
-	if (timer_update(&Level_Timer)) {
-		int level_updated = 0;
-		//after two minutes Level becomes 2
-		if (Level == 0 && Level_Timer.current_time >= 10.0f ) {
-			level_updated = 1;
-			Level = 1;
-			e_HP = 3.0f;
-		}
-		else if (Level == 1 && Level_Timer.current_time >= 30.0f) {
-			level_updated = 1;
-			Level = 2;
-			e_HP = 4.0f;
-		}
-		else if (Level == 2 && Level_Timer.current_time >= 40.0f) {
-			level_updated = 1;
-			Level = 3;
-			e_HP = 5.0f;
-		}
-		if (level_updated) {
-			for (int e = 0; e < enArrsize; ++e) {
-				if (enemyArr[e].is_alive) {
-					float last_max_HP = enemyArr[e].hurt_box.maxHP;
-					enemyArr[e].hurt_box.initial_maxHP = e_HP;
-					enemyArr[e].hurt_box.maxHP = e_HP;
-					enemyArr[e].hurt_box.curHP = (enemyArr[e].hurt_box.curHP == last_max_HP) ? e_HP : enemyArr[e].hurt_box.curHP;
-				}
-			}
-		}
-	}
-}
+void spawn_update();
+void difficulty_update();
 
 int grid_collision_layer[MAXGRID_I][MAXGRID_J];
 //int collidable_index[];
@@ -95,6 +67,7 @@ Score g_score;
 void world_init() {
 	Level = 0;
 	Level_Timer = timer_init(0.0f,3600.0f);	// initialize the timer to be 1 hour
+	Spawn_Timer = timer_init(0.0f,20.0f);
 	//float grid_pos_X = grid_start_position.x + grid.total_width * 0.5f;
 	grid_total_width = MAXGRID_J * GRID_WIDTH;
 	grid_total_height = MAXGRID_I * GRID_HEIGHT;
@@ -159,6 +132,7 @@ static int ui_button(float x, float y, float w, float h, const char* label)
 
 void world_update() {
 	difficulty_update();
+	spawn_update();
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(white));
 
 	//INPUTS
@@ -308,6 +282,7 @@ void world_update() {
 		}
 
 		HB_collision_check(&enemyArr[i].hit_box, &g_pl1.player_body, &g_pl1.hurtbox, 1);	//check if enemy hits player
+
 		entity_collision_check(&g_pl1.player_body, &enemyArr[i].body, 0);
 
 		//check if the zombies collide
@@ -319,12 +294,14 @@ void world_update() {
 					if (ent_overlap) {
 						// if the collided zombie body is not launched then set it as launched too so chain reaction can happen
 						if (enemyArr[i].body.state == LAUNCHED && enemyArr[j].body.state != LAUNCHED) {
+							--enemyArr[j].hurt_box.curHP;
 							enemyArr[j].body.cur_co_drag = enemyArr[j].body.ini_co_drag * 0.02f;
 							enemyArr[j].is_collided = 1;
 							enemyArr[j].body.state = LAUNCHED;
 							enemyArr[j].body.launched_time = 0.001f;
 						}
 						else if (enemyArr[j].body.state == LAUNCHED && enemyArr[i].body.state != LAUNCHED) {
+							--enemyArr[i].hurt_box.curHP;
 							enemyArr[i].body.cur_co_drag = enemyArr[i].body.ini_co_drag * 0.02f;
 							enemyArr[i].is_collided = 1;
 							enemyArr[i].body.state = LAUNCHED;
@@ -761,6 +738,13 @@ void respawn() {
 	if (!g_pl1.is_alive) player_init(&g_pl1, CIRCLE, CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY()), p_maxSpeed, p_speedIncrease, p_drag, p_HP);
 }
 
+void spawn_update() {
+	if (!timer_update(&Spawn_Timer)) {
+		spawnEnemy();
+		timer_reset(&Spawn_Timer);
+	}
+}
+
 void spawnEnemy() {
 	for (int i = 0; i < enArrsize; ++i) {
 
@@ -781,7 +765,6 @@ void spawnEnemy() {
 		if (!enemyArr[i].is_alive) {
 			//initializeEnemy(&enemyArr[i], circle, CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY()), 200.0f, 200.0f, 2.0f);
 			enemy_init(&enemyArr[i], CIRCLE, CP_Vector_Set(spawn_x, spawn_y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
-			break;
 		}
 	}
 }
@@ -861,5 +844,37 @@ void env_collision() {
 	int p_arraysize = find_surrounding_tiles(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, grid_collision_layer, &p_collisions_to_be_tested);
 	for (int h = 0; h < p_arraysize; ++h) {
 		entity_collision_check(&g_pl1.player_body, &collidables[p_collisions_to_be_tested[h]], 0);
+	}
+}
+
+void difficulty_update() {
+	if (timer_update(&Level_Timer)) {
+		int level_updated = 0;
+		//after two minutes Level becomes 2
+		if (Level == 0 && Level_Timer.current_time >= 10.0f) {
+			level_updated = 1;
+			Level = 1;
+			e_HP = 3.0f;
+		}
+		else if (Level == 1 && Level_Timer.current_time >= 30.0f) {
+			level_updated = 1;
+			Level = 2;
+			e_HP = 4.0f;
+		}
+		else if (Level == 2 && Level_Timer.current_time >= 40.0f) {
+			level_updated = 1;
+			Level = 3;
+			e_HP = 5.0f;
+		}
+		if (level_updated) {
+			for (int e = 0; e < enArrsize; ++e) {
+				if (enemyArr[e].is_alive) {
+					float last_max_HP = enemyArr[e].hurt_box.maxHP;
+					enemyArr[e].hurt_box.initial_maxHP = e_HP;
+					enemyArr[e].hurt_box.maxHP = e_HP;
+					enemyArr[e].hurt_box.curHP = (enemyArr[e].hurt_box.curHP == last_max_HP) ? e_HP : enemyArr[e].hurt_box.curHP;
+				}
+			}
+		}
 	}
 }

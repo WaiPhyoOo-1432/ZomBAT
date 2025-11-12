@@ -15,7 +15,7 @@ typedef struct Entity {
 	CP_Vector area;	//if rectangle used
 	float diameter; //if circle used
 	float accel, initial_accel;
-	float cur_maxSpeed, cur_speed, initial_speed;
+	float cur_maxSpeed, cur_speed, initial_max_speed;
 	float ini_co_drag,cur_co_drag, velocity_clamp;
 	float launched_time;
 	EntityShape shapeType;

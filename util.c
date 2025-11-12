@@ -47,7 +47,7 @@ int circle2circle_intersect(float c1X, float c1Y, float c1D, float c2X, float c2
 	float dy = c1Y - c2Y;
 	float distanceSquared = dx * dx + dy * dy;
 
-	if (distanceSquared < radii * radii) return 1;
+	if (distanceSquared <= radii * radii) return 1;
 	else return 0;
 }
 

@@ -41,10 +41,12 @@ void player_init_powerups(struct Player* p) {
 static void player_start_frenzy(struct Player* p, float duration_sec) {
 	if (!p) return;
 	if (p->frenzy_active) return; //ignore re-trigger spam
-
 	p->frenzy_active = 1;
 	p->frenzy_duration = duration_sec;
 	p->frenzy_time_left = duration_sec;
+
+	p->player_body.cur_maxSpeed = p->player_body.initial_max_speed * 2.0f;	//set the max speed to twice the speed
+	p->player_body.accel = p->player_body.initial_accel * 2.0f;				//set the accel to twice the initial value
 
 	// recompute immediately so HUD/attacks reflect it
 	player_recompute_mods(p);
@@ -102,6 +104,8 @@ void player_powerups_tick(struct Player* p, float dt) {
 			p->frenzy_active = 0;
 			// Reset mods container
 			p->frenzy_mods = powerup_mods_default();
+			p->player_body.cur_maxSpeed = p->player_body.initial_max_speed;	//reset to initial maxSpeed
+			p->player_body.accel = p->player_body.initial_accel;			//reset to initial accel
 		}
 	}
 }
@@ -196,8 +200,7 @@ void player_activate_slot(struct Player* p, int slot) {
 
 void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease, float drag, float maxHP) {
 	float diameter = 50.0f;
-	float padding = 0.0f;	//hurtbox padding for actual body
-
+	float padding = 10.0f;	//hurtbox padding for actual body
 
 	// initialize the sprite to be used
 	sprite_init(&player->sprite, g_tilemap_player, 0, 0, 35, 43);
@@ -231,13 +234,13 @@ void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos, f
 	{
 	case CIRCLE:
 	{
-		circle_hurtbox_initialize(&player->hurtbox, player->player_body.pos, player->player_body.diameter - padding, maxHP, player->invul_time);
+		circle_hurtbox_initialize(&player->hurtbox, player->player_body.pos, player->player_body.diameter + padding, maxHP, player->invul_time);
 		break;
 	}
 	case RECTANGLE:
 	{
-		float x = player->player_body.area.x - padding;
-		float y = player->player_body.area.y - padding;
+		float x = player->player_body.area.x + padding;
+		float y = player->player_body.area.y + padding;
 		rectangle_hurtbox_initialize(&player->hurtbox, player->player_body.pos, CP_Vector_Set(x, y), maxHP, player->invul_time);
 		break;
 	}
@@ -289,25 +292,13 @@ int player_update(struct Player* player) {
 
 		//Moving and Attacking States Modified by Zejin (alllows moving while in frenzy)
 		if (movingInput) {
-			// During Frenzy, allow movement even while "attacking"
-			if (player->frenzy_active) {
-				player->player_body.state = MOVING;   // override the attack-lock
-				player->player_body.is_moving = 1;
-			}
-			else {
-				if (player->player_body.state != ATTACKING) {
-					player->player_body.state = MOVING;
-					player->player_body.is_moving = 1;
-				}
-			}
+			if(player->player_body.state != ATTACKING) { player->player_body.state = MOVING; }
+			player->player_body.is_moving = 1;
 			accel_move(&player->player_body, direction);
 		}
 		else {
-			// Idle only if we're not currently attacking (and not in Frenzy override)
-			if (!player->frenzy_active && player->player_body.state != ATTACKING) {
-				player->player_body.is_moving = 0;
-				player->player_body.state = IDLE;
-			}
+			if (player->player_body.state != ATTACKING) { player->player_body.state = IDLE;}
+			player->player_body.is_moving = 0;
 		}
 
 		//update body

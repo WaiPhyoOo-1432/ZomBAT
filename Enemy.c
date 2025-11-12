@@ -66,6 +66,8 @@ void enemy_init(Enemy* enemy, enum EntityShape shape, CP_Vector pos, float maxSp
 
 	enemy->enemy_state = E_NORMAL;
 	enemy->is_collided = 0;
+
+	init_HP_BAR(&enemy->hp_bar, 0.0f, 0.0f, enemy->body.diameter, 13.0f);
 }
 int enemy_update(Enemy* enemy){
 
@@ -75,6 +77,11 @@ int enemy_update(Enemy* enemy){
 	}
 	update_state(enemy);
 	entity_update(&enemy->body);
+
+	float hp_bar_x = enemy->body.pos.x - enemy->body.diameter * 0.5f;
+	float hp_bar_y = enemy->body.pos.y - enemy->body.diameter * 0.5f;
+
+	update_HP_BAR(&enemy->hp_bar, hp_bar_x, hp_bar_y);
 	//update hurtbox
 	hurtbox_update(&enemy->hurt_box, enemy->body.pos);
 	hitbox_update(&enemy->hit_box, &enemy->body);
@@ -105,6 +112,7 @@ void enemy_render(Enemy* enemy) {
 			if (!g_isDebug) { 
 				sprite_draw(enemy->sprite.spritesheet, enemyX, enemyY, enemy->sprite.size.x, enemy->sprite.size.y, enemy->sprite.index.x, enemy->sprite.index.y, 1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, pX, pY));
 			}
+			render_HP_BAR(&enemy->hp_bar, enemy->hurt_box.curHP, enemy->hurt_box.maxHP);
 			break;
 		}
 		case RECTANGLE:
@@ -133,6 +141,7 @@ void enemy_destroy(Enemy* enemy) {
 	hitbox_destroy(&enemy->hit_box,&enemy->body);
 	hurtbox_destroy(&enemy->hurt_box);
 	entity_destroy(&enemy->body);
+	destroy_HP_BAR(&enemy->hp_bar);
 }
 
 void update_state(Enemy* enemy) {

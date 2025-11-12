@@ -32,7 +32,7 @@ void RectangleEntity_initialize(Entity* targetEntity, CP_Vector pos, CP_Vector a
 	targetEntity->area = area;
 	targetEntity->shapeType = RECTANGLE;
 
-	targetEntity->initial_speed = MaxSpeed;
+	targetEntity->initial_max_speed = MaxSpeed;
 	targetEntity->cur_maxSpeed = MaxSpeed;
 	targetEntity->cur_speed = 0.0f;
 	targetEntity->initial_accel = speedIncrease;
@@ -57,7 +57,7 @@ void circle_initialize(Entity* targetEntity, CP_Vector pos, float diameter, floa
 	targetEntity->diameter = diameter;
 	targetEntity->shapeType = CIRCLE;
 
-	targetEntity->initial_speed = MaxSpeed;
+	targetEntity->initial_max_speed = MaxSpeed;
 	targetEntity->cur_maxSpeed = MaxSpeed;
 	targetEntity->cur_speed = 0.0f;
 	targetEntity->initial_accel = speedIncrease;
@@ -82,7 +82,7 @@ void entity_destroy(Entity* targetEntity) {
 	targetEntity->is_moving = 0;
 	targetEntity->launched_time = 0.0f;
 	targetEntity->diameter = 0.0f;
-	targetEntity->initial_speed = 0.0f;
+	targetEntity->initial_max_speed = 0.0f;
 	targetEntity->cur_maxSpeed = 0.0f;
 	targetEntity->cur_speed = 0.0f;
 	targetEntity->initial_accel = 0.0f;
@@ -103,7 +103,7 @@ void entity_update(Entity* targetEntity) {
 	if (targetEntity->is_active && !targetEntity->is_static) {
 
 		//if not moving or attacking start decelerating
-		if ((!targetEntity->is_moving || targetEntity->state == ATTACKING) && targetEntity->state != LAUNCHED) {
+		if ((!targetEntity->is_moving) && targetEntity->state != LAUNCHED) {
 			targetEntity->acceleration.x = -targetEntity->velocity.x * targetEntity->cur_co_drag;
 			targetEntity->acceleration.y = -targetEntity->velocity.y * targetEntity->cur_co_drag;
 		}
