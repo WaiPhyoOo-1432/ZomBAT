@@ -6,7 +6,6 @@
 #include "options.h"
 #include "tilemap.h"
 #include "particle.h"
-#include "camera.h"
 #include "level_editor.h"
 #include "Global.h"
 #include "util.h"
@@ -42,7 +41,6 @@ void alpha_update(int* alpha, CP_BOOL alpha_up) {
 }
 
 void background_menu_init() {
-	CP_Random_Seed(2);
 	for (int i = 0; i < 64; i++) {
 		for (int j = 0; j < 64; j++) {
 			menu_background[i][j] = CP_Vector_Set(0, CP_Random_RangeInt(0, 4));
@@ -177,7 +175,7 @@ void button_init(Button *button,CP_Vector position, CP_Vector scale) {
 
 void menu_init(void)
 {
-
+	CP_Random_Seed(1);
 	lightning_timer = timer_init(0,2);
 	lightning_timer2 = timer_init(0,2.2);
 	lightning_duration_timer = timer_init(0.1,0.1);

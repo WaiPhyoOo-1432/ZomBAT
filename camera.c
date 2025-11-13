@@ -3,9 +3,10 @@
 #include "math.h"
 #include "timer.h"
 #include "global.h"
+#include "stdlib.h"
 
-CP_Vector g_offset;
-Timer g_shake_timer;
+//CP_Vector g_offset;
+//Timer g_shake_timer;
 
 typedef struct Effect {
 	CP_BOOL play;
@@ -20,9 +21,10 @@ void camera_init() {
 	g_offset.y = 1;
 }
 
+
 void camera_shake(float magnitude) {
+	CP_Vector random = CP_Vector_Set(CP_Random_RangeFloat(-1.0, 1.0), CP_Random_RangeFloat(-1.0, 1.0));
 	if (timer_update(&g_shake_timer)) {
-		CP_Vector random = CP_Vector_Set(CP_Random_RangeFloat(0, 1), CP_Random_RangeFloat(0.0, 1.0));
 		g_offset.x += random.x * magnitude ;
 		g_offset.y += random.y * magnitude ;
 	}

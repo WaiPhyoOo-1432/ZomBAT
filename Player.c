@@ -5,6 +5,9 @@
 #include "tilemap.h"
 #include "powerups.h" 
 #include "score.h"
+#include "timer.h"
+#include "anim.h"
+#include "hb.h"
 
 //Power-up helpers (Zej; sorry for sudden large blocks of code)
 
@@ -205,6 +208,9 @@ void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos, f
 	// initialize the sprite to be used
 	sprite_init(&player->sprite, g_tilemap_player, 0, 0, 35, 43);
 
+	player->attack_animation = animation_init(0.5, 0, FALSE);
+	player->recover_animation = animation_init(1, 0, FALSE);
+
 	// Preserve any pre-seeded inventory (e.g., from world_init)
 	PowerUpSlots saved_inv = player->inv;
 	int had_any = 0;
@@ -256,6 +262,10 @@ void player_destroy(struct Player* player) {
 	player->can_attack = 0;
 	hurtbox_destroy(&player->hurtbox);
 	entity_destroy(&player->player_body);
+}
+
+int player_anim_update(struct Player* player) {
+	animation_update(&player->attack_animation);
 }
 
 int player_update(struct Player* player) {
@@ -345,9 +355,43 @@ void player_render(struct Player* player) {
 
 			//CP_Settings_Fill(CP_Color_CreateHex(black));
 			//CP_Graphics_DrawLine(playerX, playerY, lineEndPointX, lineEndPointY);
+
+
+			player_anim_update(player);
+
 			CP_Settings_RectMode(CP_POSITION_CENTER);
+
 			float rotation = angle_cal_return(playerX, playerY, playerX + 1, playerY, CP_Input_GetMouseX(), CP_Input_GetMouseY());
+
 			sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
+			CP_Settings_RectMode(CP_POSITION_CORNER);
+
+			float bat_lerp_rotation = rotation;
+
+			switch (player->hitbox.state) {
+				case STARTUP:
+					bat_lerp_rotation = rotation - 30;
+
+					break;
+				case ACTIVE:
+					animation_play(&player->attack_animation);
+					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+					bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30, rotation + 90, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2);
+					break;
+				case RECOVERY:
+					animation_play(&player->recover_animation);
+					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+					bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation,math_ease_in_out_cubic(player->attack_animation.animation_lerp));
+					break;
+				default:
+					break;
+			}
+			CP_Vector bat_position = math_rotation_matrix(50, 0, bat_lerp_rotation);
+
+			
+
+			sprite_draw(g_bat, bat_position.x + playerX, bat_position.y + playerY, 64, 64, 0, 0, 1, 1, 2, FALSE, bat_lerp_rotation);
+
 
 
 			break;
@@ -364,7 +408,7 @@ void player_render(struct Player* player) {
 
 		if (player->hitbox.is_active) {
 			CP_Settings_Fill(CP_Color_CreateHex(player->hitbox.color));
-			CP_Graphics_DrawRect(player->hitbox.body.pos_on_screen.x, player->hitbox.body.pos_on_screen.y, player->hitbox.body.area.x, player->hitbox.body.area.y);
+			//CP_Graphics_DrawRect(player->hitbox.body.pos_on_screen.x, player->hitbox.body.pos_on_screen.y, player->hitbox.body.area.x, player->hitbox.body.area.y);
 		}
 	}
 }

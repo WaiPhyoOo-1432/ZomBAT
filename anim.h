@@ -1,16 +1,23 @@
 #include "cprocessing.h"
 #include "timer.h"
 
-typedef struct AnimPlayer {
+#ifndef ANIMATION_PLAYER_H
+#define ANIMATION_PLAYER_H
+
+typedef struct Anim{
 	Timer timer;
 	float duration;
 	int current_frame;
 	int last_frame;
+	float animation_lerp;
 	CP_BOOL looping;
-}AnimPlayer;
+	CP_BOOL start;
+}AnimationPlayer;
 
-AnimPlayer animPlayer_init(float frame_duration, int last_frame, CP_BOOL looping);
+AnimationPlayer animation_init(float frame_duration, int last_frame, CP_BOOL looping);
 
-void animPlayer_reset(AnimPlayer* anim);
+void animation_play(AnimationPlayer* anim);
 
-void animPlayer_update(AnimPlayer* anim);
+void animation_update(AnimationPlayer* anim);
+
+#endif

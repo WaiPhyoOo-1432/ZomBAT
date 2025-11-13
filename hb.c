@@ -56,7 +56,6 @@ void static_hitbox_initialize(HitBox* targetHiB, Entity* attackerBod, float forc
 	targetHiB->body.pos = attackerBod->pos;
 	targetHiB->body.diameter = attackerBod->diameter - 10.0f;
 	targetHiB->body.shapeType = CIRCLE;
-
 	targetHiB->is_active = 1;
 }
 

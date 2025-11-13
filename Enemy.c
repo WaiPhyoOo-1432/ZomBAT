@@ -99,7 +99,7 @@ void enemy_render(Enemy* enemy) {
 			CP_Settings_Fill(CP_Color_CreateHex(blue));
 			CP_Graphics_DrawCircle(enemyX, enemyY, enemy->body.diameter);
 
-			CP_Random_Seed(1);
+			//CP_Random_Seed(1);
 
 			float pX = CP_Random_RangeFloat(0, 1920) + g_offset.x;
 			float pY = CP_Random_RangeFloat(0, 1080) + g_offset.y;

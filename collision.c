@@ -163,8 +163,8 @@ int CTC_collision_resolve(Entity* entity1, Entity* entity2, int dynamic_col) {
 
 			int is_en1_vel_larger = (en1_total_vel > en2_total_vel) ? 1 : 0;
 
-			float total_vel_x = absolute_return(currentVelocity_en1.x) + absolute_return(currentVelocity_en2.x);
-			float total_vel_y = absolute_return(currentVelocity_en1.y) + absolute_return(currentVelocity_en2.y);
+			float total_vel_x = math_absolute(currentVelocity_en1.x) + math_absolute(currentVelocity_en2.x);
+			float total_vel_y = math_absolute(currentVelocity_en1.y) + math_absolute(currentVelocity_en2.y);
 
 			float nx = (is_en1_vel_larger) ? (entity2->pos.x - entity1->pos.x) / distance : (entity1->pos.x - entity2->pos.x) / distance;
 			float ny = (is_en1_vel_larger) ? (entity2->pos.y - entity1->pos.y) / distance : (entity1->pos.y - entity2->pos.y) / distance;

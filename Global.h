@@ -1,4 +1,3 @@
-#pragma once
 #ifndef GLOBAL_HEADER
 #define GLOBAL_HEADER
 
@@ -33,8 +32,10 @@ extern CP_BOOL g_alpha_flag;
 extern int g_alpha;
 extern float g_exit_timer;
 
+extern struct Player g_pl1;
 
 //camera
+
 extern CP_Vector g_offset;
 extern Timer g_shake_timer;
 

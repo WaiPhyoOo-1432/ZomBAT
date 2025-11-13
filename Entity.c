@@ -128,8 +128,8 @@ void entity_update(Entity* targetEntity) {
 		targetEntity->velocity.y = CP_Math_ClampFloat(targetEntity->velocity.y, -MAX_VELOCITY, MAX_VELOCITY);
 
 		//reset the velocity to 0 when very low
-		if (absolute_return(targetEntity->velocity.x) < targetEntity->velocity_clamp) targetEntity->velocity.x = 0.0f;
-		if (absolute_return(targetEntity->velocity.y) < targetEntity->velocity_clamp) targetEntity->velocity.y = 0.0f;
+		if (math_absolute(targetEntity->velocity.x) < targetEntity->velocity_clamp) targetEntity->velocity.x = 0.0f;
+		if (math_absolute(targetEntity->velocity.y) < targetEntity->velocity_clamp) targetEntity->velocity.y = 0.0f;
 
 		//update position based on velocity
 		if (targetEntity->velocity.x != 0.0f || targetEntity->velocity.y != 0.0f) {

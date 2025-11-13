@@ -43,7 +43,7 @@ float padding = 1.0f;
 int level_save(char const *filename,int collision_layer[][MAXGRID_J],Entity* collision_array, CP_Vector* grid_sprite_layer) {
 	char const folder[10] = "Levels";
 	//if folder exists _mkdir returns -1
-	int success_ = _mkdir(folder,077);
+	int success_ = _mkdir(folder);
 	const char filepath[50];
 	sprintf_s(filepath, 50 , "Levels/%s.txt", filename);
 	FILE *save_file;
@@ -256,16 +256,16 @@ void offset_update() {
 	float limit = 100;
 	if (CP_Input_KeyDown(KEY_LEFT_SHIFT)) {
 		if (mouse_position.x > screen.x - limit) {
-			editor_offset.x -= absolute_return(100 - (screen.x - mouse_position.x)) / 5;
+			editor_offset.x -= math_absolute(100 - (screen.x - mouse_position.x)) / 5;
 		}
 		if (mouse_position.y > screen.y - limit) {
-			editor_offset.y -= absolute_return(100 - (screen.y - mouse_position.y)) / 5;
+			editor_offset.y -= math_absolute(100 - (screen.y - mouse_position.y)) / 5;
 		}
 		if (mouse_position.x < limit) {
-			editor_offset.x += absolute_return(limit - mouse_position.x) / 5;
+			editor_offset.x += math_absolute(limit - mouse_position.x) / 5;
 		}
 		if (mouse_position.y < limit) {
-			editor_offset.y += absolute_return(limit - mouse_position.y) / 5;
+			editor_offset.y += math_absolute(limit - mouse_position.y) / 5;
 		}
 	}
 }

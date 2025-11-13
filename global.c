@@ -2,6 +2,7 @@
 #include "timer.h"
 #include "player.h"
 
+
 CP_Vector g_mouse_position;
 int g_alpha = 255;
 CP_BOOL g_alpha_flag;
@@ -10,6 +11,8 @@ float g_exit_timer;
 
 //camera
 
+CP_Vector g_offset;
+Timer g_shake_timer;
 
 //assets
 CP_Font g_font;

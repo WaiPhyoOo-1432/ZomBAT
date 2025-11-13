@@ -5,13 +5,12 @@
 #include "player.h"
 #include "enemy.h"
 #include "world.h"
-#include "camera.h"
 #include "audio.h"
 #include "menu.h"
 #include "Global.h"
 #include "combo.h"
 #include "score.h"
-#include "Entity.h"
+#include "camera.h"
 
 //PAUSE CHECK
 static int g_paused = 0;
@@ -346,6 +345,8 @@ void world_exit() {
 //=====================================================
 
 void render() {
+
+
 	camera_update(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, MAXGRID_J * GRID_WIDTH, MAXGRID_I * GRID_HEIGHT);
 	tile_grid_render(&grid_sprite_layer, g_tilemap_map, 32, 32, 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_offset, FALSE);
 	if (g_isDebug) {

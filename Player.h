@@ -7,6 +7,8 @@
 #include "cprocessing.h"
 #include "powerups.h"
 #include "tilemap.h"
+#include "anim.h"
+
 
 typedef struct Player {
     int is_alive;
@@ -16,7 +18,10 @@ typedef struct Player {
     Entity player_body;
     HitBox hitbox;
     HurtBox hurtbox;
-    struct Sprite sprite;
+
+    Sprite sprite;
+    AnimationPlayer attack_animation;
+    AnimationPlayer recover_animation;
 
     //Zejin's Additions
     //Base stats
@@ -30,8 +35,12 @@ typedef struct Player {
     float mod_atkcd_mult;      //product of cooldown mul (<1 = faster)
     float mod_knockback_mult;  //knockback multiplier
 
+
     //Power-up slots (powerups.h)
     PowerUpSlots inv;
+
+    //
+
 
     //FRENZY MODE SAIIKYOOOO!!!!
     int   frenzy_active;

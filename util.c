@@ -4,8 +4,11 @@
 #include "timer.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 
-float absolute_return(float num) {
+#define PI 3.1416
+
+float math_absolute(float num) {
 	return (num < 0) ? -num : num;
 }
 
@@ -203,4 +206,24 @@ int find_surrounding_tiles(float ex, float ey, int layer[][MAXGRID_J], int* fina
 	}
 	int f = 0;
 	return total_check;
+}
+
+float math_ease_out_elastic(float x){
+	float c4 = (2 * PI) / 3;
+
+	return x == 0 ? 0 : (x == 1 ? 1
+		: (pow(2, -10 * x) * sin((x * 10 - 0.75) * c4) + 1));
+}
+
+float math_ease_in_out_cubic(float x){
+	return x < 0.5 ? (4 * x * x * x) : (1 - pow(-2 * x + 2, 3) / 2);
+
+}
+
+CP_Vector math_rotation_matrix(int x, int y, float angle) {
+	double radian = PI / 180 * angle;
+	int new_x = x * cos(radian) - y * sin(radian);
+	int new_y = x * sin(radian) + y * cos(radian);
+	CP_Vector vector = CP_Vector_Set(new_x, new_y);
+	return vector;
 }

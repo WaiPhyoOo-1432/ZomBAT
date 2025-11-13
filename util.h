@@ -5,7 +5,6 @@
 #include "Global.h"
 #include "Entity.h"
 
-float absolute_return(float num);
 
 //intersect between shapes
 int point2circle_intersect(float pointX, float pointY, float circleX, float circleY, float diameter);
@@ -18,11 +17,19 @@ int is_area_hovered(float area_center_x, float area_center_y, float area_width, 
 int is_slider_clicked(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y);
 float sliderDrag_return(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y);
 
+//grid related
 int grid_find_i(float start_pos_y, int max_i, float grid_height, float point_y);
 int grid_find_j(float start_pos_x, int max_j ,float grid_width, float point_x);
 int on_grid(float grid_center_x, float grid_center_y, float grid_width, float grid_height, float point_x, float point_y);
 
 int load_level(char const* level_name, Entity* collidables, int collisionLayer[][MAXGRID_J], int grid_with_collision[], CP_Vector* grid_sprite);
-void lerp_update(float* lerp, int amount, CP_BOOL increment);
 int find_surrounding_tiles(float ex, float ey, int layer[][MAXGRID_J], int* final_array);
+
+
+//math
+void lerp_update(float* lerp, int amount, CP_BOOL increment);
+float math_absolute(float num);
+float math_ease_out_elastic(float x);
+float math_ease_in_out_cubic(float x);
+CP_Vector math_rotation_matrix(int x, int y, float angle);
 #endif // !UTIL_HEADER
