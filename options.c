@@ -80,7 +80,10 @@ void slider_render(Slider* slider, SoundSetting* setting, const char* text, int 
 
 }
 void options_return(void) {
-	CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
+	g_exit_timer = 0;
+	g_option_menu = FALSE;
+	g_alpha = 0;
+	g_alpha_flag = TRUE;
 }
 
 void options_init(void) {
@@ -109,7 +112,6 @@ void options_init(void) {
 
 void options_update(void) {
 	alpha_update(&g_alpha, g_alpha_flag);
-	CP_Graphics_ClearBackground(CP_Color_CreateHex(0x91ffff));
 	g_mouse_position = CP_Vector_Set(CP_Input_GetMouseWorldX(), CP_Input_GetMouseWorldY());
 	rect_button_draw(&returning, g_mouse_position, options_return, "RETURN", g_alpha, TRUE);
 
@@ -121,5 +123,3 @@ void options_update(void) {
 	audio_update();
 }
 
-void options_exit(void) {
-}

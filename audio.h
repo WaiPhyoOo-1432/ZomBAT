@@ -1,5 +1,4 @@
 #ifndef AUDIO_HEADER
-
 #define AUDIO_HEADER
 #include "cprocessing.h"
 
@@ -16,15 +15,26 @@ typedef struct AudioSetting {
 	struct SoundSetting music;
 }AudioSetting;
 
+typedef struct SoundObject {
+	CP_Sound sound;
+	CP_BOOL playing;
+}SoundObject;
+
 extern AudioSetting g_au;
 
+
+void ambience_play(int index, CP_BOOL looping);
+void ambience_reset(int index);
+
+void sound_play_spam(int index);
 void sound_play(int index);
+void sound_reset(int index);
 
 void music_exit();
 void music_play();
 
 void audio_init();
 void audio_update();
-void audio_free();
+void music_free();
 
 #endif // !AUDIO_HEADER

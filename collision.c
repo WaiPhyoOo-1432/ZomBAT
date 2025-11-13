@@ -52,7 +52,7 @@ int HB_collision_check(HitBox* hib, Entity* victimBody, HurtBox* hub, int scenar
 		{
 		case 0: {
 			//zombie is hit
-			sound_play(1);	//play bat hit sound
+			sound_play_spam(1);	//play bat hit sound
 			timer_reset(&g_shake_timer);
 			victimBody->is_moving = 0;
 			ret = 1;

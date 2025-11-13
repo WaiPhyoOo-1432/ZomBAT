@@ -11,6 +11,7 @@
 #include "util.h"
 
 CP_Vector menu_background[64][64];
+CP_Vector menu_foreground[64][64];
 ParticleSystem particles;
 ParticleSystem particles2;
 
@@ -30,6 +31,8 @@ Timer lightning_timer;
 Timer lightning_duration_timer;
 Timer lightning_timer2;
 
+CP_BOOL g_option_menu;
+
 void alpha_update(int* alpha, CP_BOOL alpha_up) {
 	if (alpha_up == TRUE) {
 		*alpha = CP_Math_ClampFloat( *alpha + (255) * (1 - exp(-CP_System_GetDt() * 10)), 0, 255);
@@ -43,7 +46,11 @@ void alpha_update(int* alpha, CP_BOOL alpha_up) {
 void background_menu_init() {
 	for (int i = 0; i < 64; i++) {
 		for (int j = 0; j < 64; j++) {
+			CP_Vector b = CP_Vector_Set(8, (CP_Random_RangeInt(19, 25)));
+			CP_Vector c = CP_Vector_Set(8, 27);
+			CP_Vector a = CP_Vector_Set(7, 23);
 			menu_background[i][j] = CP_Vector_Set(0, CP_Random_RangeInt(0, 4));
+			menu_foreground[i][j] = (CP_Random_RangeInt(0, 50) == 50) ? a : c ;
 		}
 	}
 }
@@ -70,7 +77,7 @@ void draw_text(float position_x, float position_y, float size, const char* text,
 
 
 void menu_quit(void) {
-	audio_free();
+	music_free();
 	tile_free();
 	CP_Font_Free(g_font);
 	particleSystem_free(&particles);
@@ -82,7 +89,9 @@ void menu_state_world(void) {
 }
 
 void menu_state_option(void) {
-	CP_Engine_SetNextGameState(options_init, options_update, options_exit);
+	options_init();
+	g_option_menu = TRUE;
+
 }
 
 void menu_state_editor(void) {
@@ -107,9 +116,14 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 		if (rect->lerp >= 1) {
 			rect->lerp = 1;
 		}
+		if (!is_area_hovered(rect->position.x, rect->position.y, rect->scale.x, rect->scale.y, CP_Input_GetMousePreviousX(), CP_Input_GetMousePreviousY())) {
+			sound_play_spam(3);
+		}
 	}
 	else {
-		rect->lerp -= (1 - rect->lerp) * (1 - exp(-CP_System_GetDt() * 7));
+		rect->lerp -= (1 - rect->lerp) * (1 - exp(-CP_System_GetDt() * 10));
+			
+		
 		if (rect->lerp < 0) {
 			rect->lerp = 0;
 		}
@@ -121,7 +135,11 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 
 
-	rect->color = CP_Color_Create(10, 50, 100, alpha);
+	float a = CP_Math_LerpFloat(50, 100, rect->lerp);
+	float b = CP_Math_LerpFloat(10, 50, rect->lerp);
+
+	rect->color = CP_Color_Create(b, a, 100, alpha);
+
 	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 0));
 	CP_Settings_NoStroke();
 
@@ -159,6 +177,7 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 	if (CP_Input_MouseClicked()) {
 		if (is_area_hovered(rect->position.x, rect->position.y, rect->scale.x, rect->scale.y, mouse_position.x, mouse_position.y)) {
 			rect->exit_activation = TRUE;
+			sound_play_spam(4);
 		}
 	}
 
@@ -178,15 +197,16 @@ void menu_init(void)
 	CP_Random_Seed(1);
 	lightning_timer = timer_init(0,2);
 	lightning_timer2 = timer_init(0,2.2);
-	lightning_duration_timer = timer_init(0.1,0.1);
+	lightning_duration_timer = timer_init(1,1);
 	//get window size
 	menu_offset.x = 0;
 	menu_offset.y = 0;
 	window_size = CP_Vector_Set(CP_System_GetWindowWidth(), CP_System_GetWindowHeight());
 	g_exit_timer = 0;
-
+	g_option_menu = FALSE;
 	g_alpha = 0;
 	g_alpha_flag = TRUE;
+
 
 	background_menu_init();
 
@@ -201,48 +221,55 @@ void menu_init(void)
 
 }
 
+void effects_thunder() {
+	if (CP_Random_RangeInt(0, 250) == 100) {
+		timer_reset(&lightning_duration_timer);
+	}
+
+	float a = CP_Math_LerpFloat(150, 255, (lightning_duration_timer.max_time - lightning_duration_timer.current_time) / lightning_duration_timer.max_time);
+	float b = CP_Math_LerpFloat(0, 255, (lightning_duration_timer.max_time - lightning_duration_timer.current_time) / lightning_duration_timer.max_time);
+	float c = CP_Math_LerpFloat(100, 255, (lightning_duration_timer.max_time - lightning_duration_timer.current_time) / lightning_duration_timer.max_time);
+
+	if (timer_update(&lightning_duration_timer)) {
+		CP_Settings_Tint(CP_Color_Create(b, b, c, a));
+		timer_reset(&lightning_timer);
+		ambience_play(2, FALSE);
+
+	}
+	else {
+		ambience_reset(2);
+		CP_Settings_Tint(CP_Color_Create(0, 0, 100, 150));
+	}
+}
 
 //to be used when game launch
 void menu_start() {
 	tilesheet_init();
 	g_font = CP_Font_Load("Assets/PixelAE_Regular.ttf");
-	particles = particleSystem_initialized(0, -200, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_FALLING, 200, 2, 10, 3, 2, 0.5);
-	particles2 = particleSystem_initialized(0, 0, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_IDLE, 200, 10, 10, 2, 1, 0.5);
+	particles = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth(), 20, PARTICLE_FALLING, 400, 1, 20, 3, 4, 0.5);
+	particles2 = particleSystem_initialized(0, 0, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
 	menu_init();
 	audio_init();
 	music_play();
+	ambience_play(0, TRUE);
 }
 
 void menu_update(void)
 
 {
-	if (!timer_update(&lightning_timer) || !timer_update(&lightning_timer2)) {
-		timer_reset(&lightning_duration_timer);
-	}
-	if (timer_update(&lightning_timer) && timer_update(&lightning_timer2)) {
-		timer_reset(&lightning_timer);
-		timer_reset(&lightning_timer2);
-	}
 
+	effects_thunder();
 
-	if (timer_update(&lightning_duration_timer)) {
-		CP_Settings_Tint(CP_Color_Create(255, 255, 255, 0));
-		
-	}
-	else {
-
-		CP_Settings_Tint(CP_Color_Create(0, 0, 100, 75));
-	}
 	CP_Settings_ResetMatrix();
-	g_mouse_position = CP_Vector_Set(CP_Input_GetMouseWorldX(), CP_Input_GetMouseWorldY());
+	g_mouse_position = CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY());
 	
 	alpha_update(&g_alpha, g_alpha_flag);
 
 	//level editor
 	
 	//specify how many particles to spawn
-	particleSystem_spawn(&particles, 400);
-	particleSystem_spawn(&particles2, 400);
+	particleSystem_spawn(&particles, 400, 0, 0);
+	particleSystem_spawn(&particles2,400, menu_offset.x, menu_offset.y);
 
 	//moving menu background
 	menu_offset.x -= CP_System_GetDt() * 20;
@@ -252,29 +279,35 @@ void menu_update(void)
 	particleSystem_update(&particles);
 	particleSystem_update(&particles2);
 
-	//background colorr
-	CP_Graphics_ClearBackground(CP_Color_CreateHex(0x91ffff));
-
 	//render on screen
 	CP_Settings_RectMode(CP_POSITION_CORNER);
 	tile_grid_render(&menu_background, g_tilemap_map,0 ,0, 128, 128, 64, 64, 64, &menu_offset, TRUE);
+	tile_grid_render(&menu_foreground, g_tilemap_map,0 ,0, 128, 128, 64, 64, 64, &menu_offset, TRUE);
 
 
 	particleSystem_render(&particles, 0, 0);
 	particleSystem_render(&particles2, menu_offset.x, menu_offset.y);
 
-	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-	draw_text(window_size.x / 4 - 20, window_size.y / 4, 200, "ZomBAT", g_alpha);
+	CP_Settings_Tint(CP_Color_Create(0, 0, 0, 50));
 
-	rect_button_draw(&start_button, g_mouse_position, menu_state_world, "START", g_alpha, TRUE);
-	rect_button_draw(&option_button, g_mouse_position, menu_state_option, "OPTION", g_alpha, TRUE);
-	rect_button_draw(&exit_button, g_mouse_position, menu_quit, "EXIT", g_alpha, TRUE);
+	if (g_option_menu) {
+		options_update();
+	}
+	else {
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+		draw_text(window_size.x / 4 - 20, window_size.y / 4, 200, "ZomBAT", g_alpha);
 
-	rect_button_draw(&editor_button, g_mouse_position, menu_state_editor, "EDITOR", g_alpha, TRUE);
+		rect_button_draw(&start_button, g_mouse_position, menu_state_world, "START", g_alpha, TRUE);
+		rect_button_draw(&option_button, g_mouse_position, menu_state_option, "OPTION", g_alpha, TRUE);
+		rect_button_draw(&exit_button, g_mouse_position, menu_quit, "EXIT", g_alpha, TRUE);
 
-	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
-	draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 120, 40, "Made by", g_alpha);
-	draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 70, 50, "ILCHICKEN", g_alpha);
+		rect_button_draw(&editor_button, g_mouse_position, menu_state_editor, "EDITOR", g_alpha, TRUE);
+
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
+		draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 120, 40, "Made by", g_alpha);
+		draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 70, 50, "ILCHICKEN", g_alpha);
+	}
+
 
 	audio_update();
 

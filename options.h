@@ -18,6 +18,7 @@ typedef struct Slider {
 	struct UIBar current_bar;
 }Slider;
 
+
 void options_init();
 void options_update();
 void options_exit();

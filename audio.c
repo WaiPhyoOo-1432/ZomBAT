@@ -7,27 +7,47 @@
 
 */
 
-CP_Sound g_SFX[10];
-CP_Sound g_music;
+#define SFX_COUNT 3
+#define AMBIENCE_COUNT 1
+
+SoundObject g_SFX[10];
+SoundObject g_music;
+SoundObject g_ambience[10];
 float lerping;
 
 AudioSetting g_au;
 
+SoundObject soundobject_init(const char* filepath) {
+	SoundObject so;
+	so.sound = CP_Sound_Load(filepath);
+	so.playing = FALSE;
+	return so;
+}
 
 void load_music() {
-	g_music = CP_Sound_Load("Assets/distill.wav");
+	g_music = soundobject_init("Assets/distill.wav");
 }
 
 void load_sfx() {
-	g_SFX[0] = CP_Sound_Load("Assets/sfx/bat_swing.wav");
-	g_SFX[1] = CP_Sound_Load("Assets/sfx/bat_hit.wav");
-	g_SFX[2] = CP_Sound_Load("Assets/sfx/body_hit.wav");
+	g_SFX[0] = soundobject_init("Assets/sfx/bat_swing.wav");
+	g_SFX[1] = soundobject_init("Assets/sfx/bat_hit.wav");
+	g_SFX[2] = soundobject_init("Assets/sfx/body_hit.wav");
+	g_SFX[3] = soundobject_init("Assets/sfx/select.wav");
+	g_SFX[4] = soundobject_init("Assets/sfx/click.wav");
+
+}
+
+void load_amb() {
+	g_ambience[0] = soundobject_init("Assets/sfx/rain.wav");
+	g_ambience[1] = soundobject_init("Assets/sfx/thunder.wav");
+	g_ambience[2] = soundobject_init("Assets/sfx/thunder1.wav");
 }
 
 void audio_init() {
+	load_amb();
 	load_music();
 	load_sfx();
-	g_au.music.volume = 0.1f;
+	g_au.music.volume = 0.2f;
 	g_au.music.pitch = 1.0f;
 	g_au.music.looping = TRUE;
 	g_au.music.group = CP_SOUND_GROUP_1;
@@ -37,7 +57,7 @@ void audio_init() {
 	g_au.sfx.looping = FALSE;
 	g_au.sfx.group = CP_SOUND_GROUP_2;
 
-	g_au.ambience.volume = 0.5f;
+	g_au.ambience.volume = 0.2f;
 	g_au.ambience.pitch = 1.0f;
 	g_au.ambience.looping = TRUE;
 	g_au.ambience.group = CP_SOUND_GROUP_3;
@@ -48,18 +68,55 @@ void audio_init() {
 
 
 
-
 void music_play() {
-	CP_Sound_PlayAdvanced(g_music, g_au.music.volume, g_au.music.pitch, g_au.music.looping, g_au.music.group);
+	g_music.playing = TRUE;
+	CP_Sound_PlayAdvanced(g_music.sound, g_au.music.volume, g_au.music.pitch, g_au.music.looping, g_au.music.group);
+}
+
+void sound_play_spam(int index) {
+	CP_Sound_PlayAdvanced(g_SFX[index].sound, g_au.sfx.volume, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
 }
 
 void sound_play(int index) {
-	CP_Sound_PlayAdvanced(g_SFX[index], g_au.sfx.volume, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
+	if (g_SFX[index].playing == FALSE) {
+		g_SFX[index].playing = TRUE;
+		CP_Sound_PlayAdvanced(g_SFX[index].sound, g_au.sfx.volume, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
+	}
 }
 
-void audio_free() {
-	CP_Sound_Free(g_music);
+void ambience_play(int index, CP_BOOL looping) {
+	if (g_ambience[index].playing == FALSE) {
+		g_ambience[index].playing = TRUE;
+		CP_Sound_PlayAdvanced(g_ambience[index].sound, g_au.ambience.volume, g_au.ambience.pitch + CP_Random_RangeFloat(-0.5, 0.5), looping, g_au.ambience.group);
+	}
 }
+
+void ambience_reset(int index) {
+	g_ambience[index].playing = FALSE;
+}
+
+void sound_reset(int index) {
+	g_SFX[index].playing = FALSE;
+}
+
+
+
+void music_free() {
+	CP_Sound_Free(g_music.sound);
+}
+
+void sound_free() {
+	for (int i = 0; i < SFX_COUNT; i++) {
+		CP_Sound_Free(g_SFX[i].sound);
+	}
+}
+
+void ambience_free() {
+	for (int i = 0; i < AMBIENCE_COUNT; i++) {
+		CP_Sound_Free(g_ambience[i].sound);
+	}
+}
+
 
 void music_exit() {
 	lerping -= (1 - lerping) * (1 - exp(-CP_System_GetDt() * 7));
@@ -70,7 +127,7 @@ void music_exit() {
 	CP_Sound_SetGroupVolume(g_au.music.group, current_volume);
 	
 	if (lerping == 0) {
-		audio_free();
+		music_free();
 	}
 }
 

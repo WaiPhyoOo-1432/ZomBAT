@@ -61,7 +61,7 @@ void static particle_update(Particle* pp) {
 		break;
 			
 	case PARTICLE_FALLING:
-		pp->position.y += 10;
+		pp->position.y += 20;
 		pp->position.x += 5;
 		break;
 	case PARTICLE_FLOATING:
@@ -99,7 +99,7 @@ void static particle_render_static(Particle* pp, CP_Color color, int offset_x, i
 	CP_Settings_NoStroke();
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 	CP_Settings_Fill(color);
-	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x + pp->lerp, pp->scale.y + pp->lerp , 0, 100);
+	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x + pp->lerp, pp->scale.y + pp->lerp , 330, 100);
 }
 
 
@@ -129,13 +129,13 @@ ParticleSystem particleSystem_initialized(float position_x, float position_y, fl
 	ps.particle_counts = particle_counts;
 	//generate all particles in DEAD state
 	for (int i = 0; i < ps.particle_counts; i++) {
-		float pX = CP_Random_RangeFloat(position_x, width);
-		float pY = CP_Random_RangeFloat(position_y, height);
+		float pX = CP_Random_RangeFloat(position_x, CP_System_GetWindowWidth());
+		float pY = CP_Random_RangeFloat(position_y, CP_System_GetWindowHeight());
 
 		float s = CP_Random_RangeFloat(1, scale);
 		float random_time = CP_Random_RangeFloat(alive_time * 0.5, alive_time);
 
-		ps.particles_array[i] = particle_init(pX, pY, p_width, p_height, random_time, PARTICLE_DEAD, s);
+		ps.particles_array[i] = particle_init(pX, pY, p_width, p_height, random_time, STATE, s);
 	}
 
 
@@ -143,7 +143,7 @@ ParticleSystem particleSystem_initialized(float position_x, float position_y, fl
 }
 
 //spawn particles by switch them to different state and reset the alive timer
-void particleSystem_spawn(ParticleSystem* ps, int amount) {
+void particleSystem_spawn(ParticleSystem* ps, int amount, int offset_x, int offset_y) {
 
 	float x;
 	float y;
@@ -155,8 +155,8 @@ void particleSystem_spawn(ParticleSystem* ps, int amount) {
 			//spawn them back alive
 			if (CP_Random_GetBool() == TRUE) {
 				ps->particles_array[i].state = ps->state;
-				ps->particles_array[i].position.x = CP_Random_RangeFloat(ps->position.x, ps->scale.x);
-				ps->particles_array[i].position.y = CP_Random_RangeFloat(ps->position.y, ps->scale.y);
+				ps->particles_array[i].position.x = CP_Random_RangeFloat(ps->position.x - offset_x, ps->scale.x - offset_x);
+				ps->particles_array[i].position.y = CP_Random_RangeFloat(ps->position.y - offset_y, ps->scale.y - offset_y);
 				timer_reset(&ps->particles_array[i].alive_timer);
 			}
 		}
