@@ -112,25 +112,22 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 	}
 
 	if (is_area_hovered(rect->position.x, rect->position.y, rect->scale.x, rect->scale.y, mouse_position.x, mouse_position.y)) {
-		rect->lerp += (1 - rect->lerp) * (1 - exp(-CP_System_GetDt() * 10));
-		if (rect->lerp >= 1) {
-			rect->lerp = 1;
-		}
+		rect->lerp = rect->lerp + CP_System_GetDt() * 10 >= (rect->timer.current_time / rect->timer.max_time) ? (rect->timer.current_time / rect->timer.max_time) : rect->lerp + CP_System_GetDt() * 10;
+		
 		if (!is_area_hovered(rect->position.x, rect->position.y, rect->scale.x, rect->scale.y, CP_Input_GetMousePreviousX(), CP_Input_GetMousePreviousY())) {
 			sound_play_spam(3);
+			timer_reset(&rect->timer);
 		}
 	}
 	else {
-		rect->lerp -= (1 - rect->lerp) * (1 - exp(-CP_System_GetDt() * 10));
-			
-		
-		if (rect->lerp < 0) {
-			rect->lerp = 0;
-		}
+		rect->lerp = (rect->lerp - CP_System_GetDt() * 10) <= ((rect->timer.max_time - rect->timer.current_time) / rect->timer.max_time) ? ((rect->timer.max_time - rect->timer.current_time) / rect->timer.max_time) : rect->lerp - CP_System_GetDt() * 10;
+		if (is_area_hovered(rect->position.x, rect->position.y, rect->scale.x, rect->scale.y, CP_Input_GetMousePreviousX(), CP_Input_GetMousePreviousY())) {
+			timer_reset(&rect->timer);
+			}
 	}
 
-	CP_Vector draw_scale = CP_Vector_Set((CP_Math_LerpFloat(rect->scale.x, rect->scale.x * 1.05, rect->lerp)),
-		(CP_Math_LerpFloat(rect->scale.y, rect->scale.y * 1.05, rect->lerp)));
+	CP_Vector draw_scale = CP_Vector_Set((CP_Math_LerpFloat(rect->scale.x, rect->scale.x * 1.05, math_ease_out_elastic(rect->lerp))),
+		(CP_Math_LerpFloat(rect->scale.y, rect->scale.y * 1.05, math_ease_out_elastic(rect->lerp))));
 
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 
@@ -151,7 +148,7 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 	if (rect->exit_activation == TRUE) {
 		if (shadow == TRUE) {
 			CP_Settings_Fill(CP_Color_Create(0, 0, 0, alpha - 50));
-			CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y, draw_scale.x, draw_scale.y, 0, 15);
+			CP_Graphics_DrawRectAdvanced(rect->position.x, rect->position.y + 10, draw_scale.x, draw_scale.y, 0, 15);
 
 		}
 		CP_Settings_Fill(rect->color);
@@ -190,6 +187,7 @@ void button_init(Button *button,CP_Vector position, CP_Vector scale) {
 	button->scale = scale;
 	button->lerp = 0;
 	button->exit_activation = FALSE;
+	button->timer = timer_init(0.2f,0.2f);
 }
 
 void menu_init(void)
@@ -283,6 +281,11 @@ void menu_update(void)
 	CP_Settings_RectMode(CP_POSITION_CORNER);
 	tile_grid_render(&menu_background, g_tilemap_map,0 ,0, 128, 128, 64, 64, 64, &menu_offset, TRUE);
 	tile_grid_render(&menu_foreground, g_tilemap_map,0 ,0, 128, 128, 64, 64, 64, &menu_offset, TRUE);
+
+	timer_update(&start_button.timer);
+	timer_update(&option_button.timer);
+	timer_update(&editor_button.timer);
+	timer_update(&exit_button.timer);
 
 
 	particleSystem_render(&particles, 0, 0);

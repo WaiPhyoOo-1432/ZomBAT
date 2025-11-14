@@ -85,7 +85,7 @@ void world_init() {
 	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
 	camera_init();
 	//when creating player look at this
-	player_init(&g_pl1, CIRCLE, CP_Vector_Set(100.0f, 100.0f), p_maxSpeed, p_speedIncrease, p_drag, p_HP);
+	player_init(&g_pl1, CIRCLE, CP_Vector_Set(1000, 1000), p_maxSpeed, p_speedIncrease, p_drag, p_HP);
 
 	// Clean slates
 	powerup_slots_init(&g_pl1.inv);
@@ -205,6 +205,7 @@ void world_update() {
 		// draw the current frame behind the overlay (no simulation)
 		render();
 
+		CP_Settings_Tint(CP_Color_Create(0, 0, 0, 50));
 		// overlay dim
 		float w = CP_System_GetWindowWidth();
 		float h = CP_System_GetWindowHeight();

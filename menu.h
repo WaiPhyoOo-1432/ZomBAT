@@ -3,6 +3,7 @@
 #define MENU_HEADER
 
 #include "cprocessing.h"
+#include "timer.h"
 
 
 //define a button object that can be clicked to actitvate
@@ -12,6 +13,7 @@ typedef struct Button {
 	CP_Color color;
 	float lerp;
 	CP_BOOL exit_activation;
+	Timer timer;
 }Button;
 
 extern CP_BOOL g_option_menu;
