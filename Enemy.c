@@ -61,13 +61,17 @@ void enemy_init(Enemy* enemy, enum EntityShape shape, CP_Vector pos, float maxSp
 	//AI Logic (Zejin)
 	enemy->ai_status = 1;
 	enemy->alerted = 0;
-	enemy->detect_radius = 250.0f;   // tweak to taste
+	enemy->detect_radius = 800.0f;   // tweak to taste
 	enemy->lose_radius = 800.0f;   // must be > detect_radius
 
 	enemy->enemy_state = E_NORMAL;
 	enemy->is_collided = 0;
 
 	init_HP_BAR(&enemy->hp_bar, 0.0f, 0.0f, enemy->body.diameter, 13.0f);
+
+	float px = CP_Random_RangeFloat(0.0f, (float)CP_System_GetWindowWidth()) + g_offset.x;
+	float py = CP_Random_RangeFloat(0.0f, (float)CP_System_GetWindowHeight()) + g_offset.y;
+	enemy->direction_faced = CP_Vector_Set(px, py);
 }
 int enemy_update(Enemy* enemy){
 
@@ -99,18 +103,13 @@ void enemy_render(Enemy* enemy) {
 			CP_Settings_Fill(CP_Color_CreateHex(blue));
 			CP_Graphics_DrawCircle(enemyX, enemyY, enemy->body.diameter);
 
-			//CP_Random_Seed(1);
-
-			float pX = CP_Random_RangeFloat(0, 1920) + g_offset.x;
-			float pY = CP_Random_RangeFloat(0, 1080) + g_offset.y;
-
 			if (enemy->alerted == 1) {
-				pX = g_pl1.player_body.pos_on_screen.x;
-				pY = g_pl1.player_body.pos_on_screen.y;
-			}
-			//g_zombie, enemyX, enemyY, 0, 0, 1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, pX, pY)
+				enemy->direction_faced.x = g_pl1.player_body.pos_on_screen.x;
+				enemy->direction_faced.y = g_pl1.player_body.pos_on_screen.y;
+			CP_Random_RangeFloat(0, 1920) + g_offset.x;}
+			CP_Random_RangeFloat(0, 1080) + g_offset.y;//g_zombie, enemyX, enemyY, 0, 0, 1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, pX, pY)
 			if (!g_isDebug) { 
-				sprite_draw(enemy->sprite.spritesheet, enemyX, enemyY, enemy->sprite.size.x, enemy->sprite.size.y, enemy->sprite.index.x, enemy->sprite.index.y, 1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, pX, pY));
+				sprite_draw(enemy->sprite.spritesheet, enemyX, enemyY, enemy->sprite.size.x, enemy->sprite.size.y, enemy->sprite.index.x, enemy->sprite.index.y, 1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, enemy->direction_faced.x, enemy->direction_faced.y));
 			}
 			render_HP_BAR(&enemy->hp_bar, enemy->hurt_box.curHP, enemy->hurt_box.maxHP);
 			break;
@@ -142,6 +141,7 @@ void enemy_destroy(Enemy* enemy) {
 	hurtbox_destroy(&enemy->hurt_box);
 	entity_destroy(&enemy->body);
 	destroy_HP_BAR(&enemy->hp_bar);
+	enemy->direction_faced = CP_Vector_Zero();
 }
 
 void update_state(Enemy* enemy) {
@@ -197,7 +197,12 @@ void run_AI(Enemy* enemy) {
 	}
 	else {
 		//stay alerted; chase until player is far enough away
-		if (d2 > lose2) enemy->alerted = 0;
+		if (d2 > lose2) { 
+			float px = CP_Random_RangeFloat(0.0f, (float)CP_System_GetWindowWidth()) + g_offset.x;
+			float py = CP_Random_RangeFloat(0.0f, (float)CP_System_GetWindowHeight()) + g_offset.y;
+			enemy->direction_faced = CP_Vector_Set(px, py);
+			enemy->alerted = 0;
+		};
 	}
 
 

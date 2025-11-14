@@ -23,6 +23,7 @@ typedef struct{
 	int is_collided;
 	float collided_timer;
 	EnemyState enemy_state;
+	CP_Vector direction_faced;
 	Entity body;
 	HitBox hit_box;
 	HurtBox hurt_box;
