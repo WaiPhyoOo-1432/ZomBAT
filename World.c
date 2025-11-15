@@ -11,8 +11,14 @@
 #include "combo.h"
 #include "score.h"
 #include "camera.h"
+#include "particle.h"
 
 //PAUSE CHECK
+
+ParticleSystem blood;
+ParticleSystem rain;
+ParticleSystem rain_puddle;
+
 static int g_paused = 0;
 Enemy enemyArr[MAX_ENEMIES];
 int enArrsize = MAX_ENEMIES;
@@ -74,6 +80,10 @@ void world_init() {
 	//float grid_pos_Y = grid_start_position.y + grid.total_height * 0.5f;
 	grid_pos_Y = 0 + grid_total_height * 0.5f;
 
+	blood = particleSystem_initialized(0, 0, 10, 10, PARTICLE_BLOOD, 400, 5, 5, 5, 1, 1);
+	rain = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth() + 400, 20, PARTICLE_FALLING, 400, 1, 20, 3, 4, 0.5);
+	rain_puddle = particleSystem_initialized(-200, 0, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
+
 
 	g_ai_status = 1;
 	g_isDebug = 0;
@@ -100,37 +110,12 @@ void particle_manager_spawn() {
 
 }
 
-// Simple clickable button helper
-static int ui_button(float x, float y, float w, float h, const char* label)
-{
-	float mx = CP_Input_GetMouseX();
-	float my = CP_Input_GetMouseY();
-	int hovered = (mx >= x && mx <= x + w && my >= y && my <= y + h);
-
-	// Draw button background
-	CP_Settings_Fill(hovered ? CP_Color_Create(100, 100, 100, 255)
-		: CP_Color_Create(60, 60, 60, 255));
-	CP_Graphics_DrawRect(x + w * 0.5f, y + h * 0.5f, w, h);
-
-	// Border
-	CP_Settings_Stroke(CP_Color_Create(255, 255, 255, 255));
-	CP_Settings_StrokeWeight(2.0f);
-	CP_Graphics_DrawRect(x + w * 0.5f, y + h * 0.5f, w, h);
-
-	// Label text
-	CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
-	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-	CP_Settings_TextSize(24);
-	CP_Font_DrawText(label, x + w * 0.5f, y + h * 0.5f);
-
-	// Return click
-	return hovered && CP_Input_MouseTriggered(MOUSE_BUTTON_1);
-}
-
 void world_update() {
+
 	difficulty_update();
 	spawn_update();
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(white));
+	particle_manager_spawn();
 
 	//INPUTS
 
@@ -258,6 +243,12 @@ void world_update() {
 
 		//if enemy is hit then launch the enemy.
 		if (enemy_hit) {
+			blood.position.x = enemyArr[i].body.pos.x;
+			blood.position.y = enemyArr[i].body.pos.y;
+
+			particleSystem_spawn(&blood, 400, 0, 0);
+
+
 			enemyArr[i].body.acceleration = CP_Vector_Zero();
 			enemyArr[i].body.velocity = CP_Vector_Zero();
 			enemyArr[i].ai_status = 0;	//disable AI
@@ -332,13 +323,10 @@ void world_update() {
 				}
 			}
 		}
-		enemy_update(&enemyArr[i]);
 
 
 
-=======
 		enemy_update(&enemyArr[i],&enemyArr);
->>>>>>> bb674dd3269d83bb6ee191cb1a91c412b271190d
 		//combo kill detection
 		if (g_enemy_prev_alive[i] && !enemyArr[i].is_alive) {
 			combo_on_kill(&g_combo);
@@ -347,6 +335,11 @@ void world_update() {
 		//update the previous alive state
 		g_enemy_prev_alive[i] = (uint8_t)enemyArr[i].is_alive;
 	}
+
+	particleSystem_update(&rain_puddle);
+	particleSystem_update(&blood);
+	particleSystem_update(&rain);
+
 	//render
 	render();
 }
@@ -432,6 +425,7 @@ void render() {
 		//reset when frenzy turns off
 		g_frenzy_blink_t = 0.0f;
 	}
+	particleSystem_render(&rain_puddle, g_offset.x, g_offset.y);
 
 	//render alive enemies
 	for (int i = 0; i < enArrsize; ++i) {
@@ -452,6 +446,9 @@ void render() {
 	if (g_pl1.is_alive) {
 		player_render(&g_pl1);
 	}
+
+	particleSystem_render(&blood, g_offset.x, g_offset.y);
+	particleSystem_render(&rain, g_offset.x, g_offset.y);
 
 	//Draw powerup slots
 	const float w = CP_System_GetWindowWidth();
