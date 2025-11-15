@@ -256,12 +256,15 @@ void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos, f
 }
 
 void player_destroy(struct Player* player) {
+	CP_Vector player_last_pos = player->player_body.pos;
 	player->invul_time = 0.0f;
 	player->attack_CD = 0.0f;
 	player->curattack_CD = 0.0f;
 	player->can_attack = 0;
 	hurtbox_destroy(&player->hurtbox);
+	hitbox_destroy(&player->hitbox,&player->player_body);
 	entity_destroy(&player->player_body);
+	player->player_body.pos = player_last_pos;
 }
 
 int player_anim_update(struct Player* player) {
@@ -335,28 +338,6 @@ void player_render(struct Player* player) {
 		{
 		case CIRCLE:
 		{
-			//CP_Settings_Fill(CP_Color_CreateHex(white));
-			//CP_Graphics_DrawCircle(playerX, playerY, player->player_body.diameter);
-
-			////draw a line the indicate the direction to mouse from player
-			//CP_Settings_Fill(CP_Color_CreateHex(white));
-			//CP_Graphics_DrawCircle(playerX, playerY, player->player_body.diameter);
-
-			////draw a line the indicate the direction to mouse from player
-			////if (player->player_body.state != ATTACKING) {
-			//float x = CP_Input_GetMouseX() - playerX;
-			//float y = CP_Input_GetMouseY() - playerY;
-			//CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(x, y));
-			//float lineEndPointX = playerX + direction.x * player->player_body.diameter * 0.5f;
-			//float lineEndPointY = playerY + direction.y * player->player_body.diameter * 0.5f;
-
-			//float EndPointX = playerX + direction.x * player->player_body.diameter;
-			//float EndPointY = playerY + direction.y * player->player_body.diameter;
-
-			//CP_Settings_Fill(CP_Color_CreateHex(black));
-			//CP_Graphics_DrawLine(playerX, playerY, lineEndPointX, lineEndPointY);
-
-
 			player_anim_update(player);
 
 			CP_Settings_RectMode(CP_POSITION_CENTER);
@@ -406,9 +387,10 @@ void player_render(struct Player* player) {
 			break;
 		}
 
-		if (player->hitbox.is_active) {
+		if (player->hitbox.is_active && g_isDebug) {
+			CP_Settings_RectMode(CP_POSITION_CENTER);
 			CP_Settings_Fill(CP_Color_CreateHex(player->hitbox.color));
-			//CP_Graphics_DrawRect(player->hitbox.body.pos_on_screen.x, player->hitbox.body.pos_on_screen.y, player->hitbox.body.area.x, player->hitbox.body.area.y);
+			CP_Graphics_DrawRect(player->hitbox.body.pos_on_screen.x, player->hitbox.body.pos_on_screen.y, player->hitbox.body.area.x, player->hitbox.body.area.y);
 		}
 	}
 }
@@ -432,12 +414,12 @@ void heavy_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult) 
 	attackerBod->state = ATTACKING;
 	float baseForce = 500.0f;
 	float F = baseForce * knockback_mult;
-	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(50, 50), 0.5f, 0.3f, 0.2f, F);
+	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(70, 70), 0.5f, 0.3f, 0.2f, F);
 }
 
 void light_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult) {
 	attackerBod->state = ATTACKING;
 	float baseForce = 300.0f;
 	float F = baseForce * knockback_mult;
-	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(50, 50), 0.5f, 0.3f, 0.2f, F);
+	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(70, 70), 0.5f, 0.3f, 0.2f, F);
 }
