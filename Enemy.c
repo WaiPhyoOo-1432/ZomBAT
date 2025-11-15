@@ -8,8 +8,8 @@
 #include "Global.h"
 
 
-void update_state(struct Enemy* enemy);
-void run_AI(Enemy* enemy);
+void update_state(struct Enemy* enemy, Enemy* enemyArray);
+void run_AI(Enemy* enemy, Enemy* enemyArray);
 //Collision
 int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radius2)
 {
@@ -19,8 +19,8 @@ int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radiu
 	return (dx * dx + dy * dy) <= rr * rr;
 }
 
-void enemy_init(Enemy* enemy, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease,float drag,float maxHP) {
-
+void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease,float drag,float maxHP) {
+	enemy->id = id;
 	float diameter = 50.0f;
 	float padding = 0.0f;	//hurtbox padding for actual body
 
@@ -64,6 +64,8 @@ void enemy_init(Enemy* enemy, enum EntityShape shape, CP_Vector pos, float maxSp
 	enemy->detect_radius = 800.0f;   // tweak to taste
 	enemy->lose_radius = 800.0f;   // must be > detect_radius
 
+	enemy->steer_range = 200.0f;
+
 	enemy->enemy_state = E_NORMAL;
 	enemy->is_collided = 0;
 
@@ -73,13 +75,13 @@ void enemy_init(Enemy* enemy, enum EntityShape shape, CP_Vector pos, float maxSp
 	float py = CP_Random_RangeFloat(0.0f, (float)CP_System_GetWindowHeight()) + g_offset.y;
 	enemy->direction_faced = CP_Vector_Set(px, py);
 }
-int enemy_update(Enemy* enemy){
-
+int enemy_update(Enemy* enemy, Enemy* enemyArray){
 	if (!enemy->hurt_box.is_active) { 
 		enemy->is_alive = 0; 
 		enemy_destroy(enemy);
 	}
-	update_state(enemy);
+	update_state(enemy,enemyArray);
+
 	entity_update(&enemy->body);
 
 	float hp_bar_x = enemy->body.pos.x - enemy->body.diameter * 0.5f;
@@ -109,7 +111,8 @@ void enemy_render(Enemy* enemy) {
 			CP_Random_RangeFloat(0, 1920) + g_offset.x;}
 			CP_Random_RangeFloat(0, 1080) + g_offset.y;//g_zombie, enemyX, enemyY, 0, 0, 1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, pX, pY)
 			if (!g_isDebug) { 
-				sprite_draw(enemy->sprite.spritesheet, enemyX, enemyY, enemy->sprite.size.x, enemy->sprite.size.y, enemy->sprite.index.x, enemy->sprite.index.y, 1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, enemy->direction_faced.x, enemy->direction_faced.y));
+				sprite_draw(enemy->sprite.spritesheet, enemyX, enemyY, enemy->sprite.size.x, enemy->sprite.size.y, enemy->sprite.index.x, enemy->sprite.index.y, 
+					1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, enemy->direction_faced.x, enemy->direction_faced.y));
 			}
 			render_HP_BAR(&enemy->hp_bar, enemy->hurt_box.curHP, enemy->hurt_box.maxHP);
 			break;
@@ -127,16 +130,17 @@ void enemy_render(Enemy* enemy) {
 }
 
 void enemy_destroy(Enemy* enemy) {
+	enemy->id = -1;
 	enemy->last_HP = enemy->hurt_box.curHP;    //baseline for damage detection
-
 	int is_alive = 0;
 	int ai_status = 0;
 	int invul_time = 0;
 	int is_collided = 0;
 	float collided_timer = 0.0f;
 	int   alerted = 0;
-	float detect_radius = 0;
-	float lose_radius = 0;
+	float detect_radius = 0.0f;
+	float lose_radius = 0.0f;
+	enemy->steer_range = 0.0f;
 	hitbox_destroy(&enemy->hit_box,&enemy->body);
 	hurtbox_destroy(&enemy->hurt_box);
 	entity_destroy(&enemy->body);
@@ -144,7 +148,7 @@ void enemy_destroy(Enemy* enemy) {
 	enemy->direction_faced = CP_Vector_Zero();
 }
 
-void update_state(Enemy* enemy) {
+void update_state(Enemy* enemy, Enemy* enemyArray) {
 	switch (enemy->enemy_state)
 	{
 	case E_NORMAL: {
@@ -158,7 +162,8 @@ void update_state(Enemy* enemy) {
 				enemy->collided_timer = 0.0f;
 			}
 		}
-		run_AI(enemy);
+
+		run_AI(enemy,enemyArray);
 
 		if (enemy->body.state == LAUNCHED) {
 			enemy->body.launched_time += CP_System_GetDt();
@@ -178,7 +183,7 @@ void update_state(Enemy* enemy) {
 	}
 }
 
-void run_AI(Enemy* enemy) {
+void run_AI(Enemy* enemy, Enemy* enemyArray) {
 	CP_Vector playerPos = g_pl1.player_body.pos;
 	CP_Vector enemyPos = enemy->body.pos;
 
@@ -205,12 +210,34 @@ void run_AI(Enemy* enemy) {
 		};
 	}
 
-
-
 	//Only chase if: AI on, alerted, not launched
 	if (g_ai_status && enemy->ai_status && enemy->alerted) {
 		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
 		if (direction.x != 0 || direction.y != 0) {
+
+			for (int i = 0; i < MAX_ENEMIES; ++i) {
+				if (enemy->id != enemyArray[i].id) {
+					float dist = CP_Vector_Distance(enemy->body.pos, enemyArray[i].body.pos);
+					float c1x = enemy->body.pos.x;
+					float c1y = enemy->body.pos.y;
+					float c1d = enemy->body.diameter + 2 * enemy->steer_range;
+					float c2x = enemyArray[i].body.pos.x;
+					float c2y = enemyArray[i].body.pos.y;
+					float c2d = enemyArray[i].body.diameter;
+					int within_steer_range = circle2circle_intersect(c1x, c1y, c1d, c2x, c2y, c2d);
+					if (within_steer_range) {
+						float nx = c2x - c1x;
+						float ny = c2y - c2y;
+						float tx = -ny;
+						float ty = nx;
+						CP_Vector steer_direction = CP_Vector_Normalize(CP_Vector_Set(tx, ty));
+						direction = CP_Vector_Add(steer_direction, direction);
+					}
+				}
+			}
+
+
+
 			enemy->body.is_moving = 1;
 			accel_move(&enemy->body, direction);
 		}

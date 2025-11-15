@@ -14,7 +14,6 @@
 
 //PAUSE CHECK
 static int g_paused = 0;
-
 Enemy enemyArr[MAX_ENEMIES];
 int enArrsize = MAX_ENEMIES;
 
@@ -98,7 +97,7 @@ void world_init() {
 		float padding = 100.0f;
 		float x = CP_Random_RangeFloat(0.0f + padding, CP_System_GetWindowWidth() - padding);
 		float y = CP_Random_RangeFloat(0.0f + padding, CP_System_GetWindowHeight() - padding);
-		enemy_init(&enemyArr[i], CIRCLE, CP_Vector_Set(x, y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
+		enemy_init(&enemyArr[i], i , CIRCLE, CP_Vector_Set(x, y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
 	}
 }
 
@@ -328,7 +327,7 @@ void world_update() {
 				}
 			}
 		}
-		enemy_update(&enemyArr[i]);
+		enemy_update(&enemyArr[i],&enemyArr);
 		//combo kill detection
 		if (g_enemy_prev_alive[i] && !enemyArr[i].is_alive) {
 			combo_on_kill(&g_combo);
@@ -766,7 +765,7 @@ void spawnEnemy() {
 
 		if (!enemyArr[i].is_alive) {
 			//initializeEnemy(&enemyArr[i], circle, CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY()), 200.0f, 200.0f, 2.0f);
-			enemy_init(&enemyArr[i], CIRCLE, CP_Vector_Set(spawn_x, spawn_y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
+			enemy_init(&enemyArr[i], i , CIRCLE, CP_Vector_Set(spawn_x, spawn_y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
 		}
 	}
 }
