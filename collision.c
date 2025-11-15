@@ -122,11 +122,14 @@ int CTC_collision_resolve(Entity* entity1, Entity* entity2, int dynamic_col) {
 	if (entity1->is_active && entity2->is_active) {
 		//check entity with velocity
 
+		CP_Vector currentAcceleration_en1 = CP_Vector_Zero();
+		CP_Vector currentAcceleration_en2 = CP_Vector_Zero();
 		CP_Vector currentVelocity_en1 = CP_Vector_Zero();
 		CP_Vector currentVelocity_en2 = CP_Vector_Zero();
 
-		if (!entity1->is_static) { currentVelocity_en1 = entity1->velocity; }
-		if (!entity2->is_static) { currentVelocity_en2 = entity2->velocity; }
+		//rememeber old accleration and velocity
+		if (!entity1->is_static) { currentAcceleration_en1 = entity1->acceleration; currentVelocity_en1 = entity1->velocity; }
+		if (!entity2->is_static) { currentAcceleration_en2 = entity2->acceleration; currentVelocity_en2 = entity2->velocity; }
 
 		//stop accelerations and velocity
 		if (!entity1->is_static) { entity1->acceleration = CP_Vector_Zero(); } 
