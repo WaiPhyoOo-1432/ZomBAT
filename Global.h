@@ -19,7 +19,7 @@
 #define MAXGRID_J 64
 
 #define MAX_VELOCITY 2000
-#define MAX_ENEMIES 15
+#define MAX_ENEMIES 30
 
 //global variable
 
@@ -38,7 +38,7 @@ extern struct Player g_pl1;
 
 extern CP_Vector g_offset;
 extern Timer g_shake_timer;
-
+extern int g_isDebug;
 //tilesheet
 
 extern CP_Image g_tilemap_map;

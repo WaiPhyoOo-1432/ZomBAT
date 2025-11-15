@@ -11,16 +11,9 @@
 #include "combo.h"
 #include "score.h"
 #include "camera.h"
-#include "particle.h"
-
-
-ParticleSystem blood;
-ParticleSystem rain;
-ParticleSystem rain_puddle;
 
 //PAUSE CHECK
 static int g_paused = 0;
-
 Enemy enemyArr[MAX_ENEMIES];
 int enArrsize = MAX_ENEMIES;
 
@@ -28,7 +21,7 @@ int aliveEnemies[MAX_ENEMIES];
 int alive_enemies_count;
 // initial values
 float p_maxSpeed = 300.0f, p_speedIncrease = 500.0f, p_drag = 20.0f, p_HP = 3.0f;
-float e_maxSpeed = 200.0f, e_speedIncrease = 200.0f, e_drag = 20.0f, e_HP = 2.0f;
+float e_maxSpeed = 150.0f, e_speedIncrease = 200.0f, e_drag = 20.0f, e_HP = 2.0f;
 
 int Level;
 Timer Level_Timer;
@@ -37,8 +30,8 @@ Timer Spawn_Timer;
 void spawn_update();
 void difficulty_update();
 
-//grid for world map
 int grid_collision_layer[MAXGRID_I][MAXGRID_J];
+//int collidable_index[];
 Entity collidables[MAXGRID_I * MAXGRID_J * 2];
 int r_grid_with_collision[MAXGRID_I * MAXGRID_J];
 CP_Vector grid_sprite_layer[MAXGRID_I * MAXGRID_J];
@@ -48,7 +41,7 @@ float grid_total_height;
 float grid_pos_X;
 float grid_pos_Y;
 
-//declaration
+
 void render();
 void respawn();
 //void spawnEnemy(struct Enemy* enemyarray, int arraySize);
@@ -71,8 +64,8 @@ Score g_score;
 
 void world_init() {
 	Level = 0;
-	Level_Timer = timer_init(0.0f, 3600.0f);	// initialize the timer to be 1 hour
-	Spawn_Timer = timer_init(0.0f, 20.0f);
+	Level_Timer = timer_init(0.0f,3600.0f);	// initialize the timer to be 1 hour
+	Spawn_Timer = timer_init(0.0f,20.0f);
 	//float grid_pos_X = grid_start_position.x + grid.total_width * 0.5f;
 	grid_total_width = MAXGRID_J * GRID_WIDTH;
 	grid_total_height = MAXGRID_I * GRID_HEIGHT;
@@ -80,10 +73,6 @@ void world_init() {
 	grid_pos_X = 0 + grid_total_width * 0.5f;
 	//float grid_pos_Y = grid_start_position.y + grid.total_height * 0.5f;
 	grid_pos_Y = 0 + grid_total_height * 0.5f;
-
-	blood = particleSystem_initialized(0, 0, 10, 10, PARTICLE_BLOOD, 400, 5, 5, 5, 1, 1);
-	rain = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth() + 400, 20, PARTICLE_FALLING, 400, 1, 20, 3, 4, 0.5);
-	rain_puddle = particleSystem_initialized(-200, 0, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
 
 
 	g_ai_status = 1;
@@ -101,15 +90,14 @@ void world_init() {
 	powerup_slots_init(&g_pl1.inv);
 	score_init(&g_score);
 	combo_init(&g_combo, 2.0f);  // 2 sec window per combo
+}
 
+void particle_manager_spawn() {
+	//
+	particleSystem_spawn(&rain, 400, g_offset.x, g_offset.y);
+	particleSystem_spawn(&rain_puddle, 400, g_offset.x, g_offset.y);
+	//
 
-	//initialize Enemy
-	for (int i = 0; i < enArrsize; ++i) {
-		float padding = 100.0f;
-		float x = CP_Random_RangeFloat(0.0f + padding, CP_System_GetWindowWidth() - padding);
-		float y = CP_Random_RangeFloat(0.0f + padding, CP_System_GetWindowHeight() - padding);
-		enemy_init(&enemyArr[i], CIRCLE, CP_Vector_Set(x, y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
-	}
 }
 
 // Simple clickable button helper
@@ -139,22 +127,10 @@ static int ui_button(float x, float y, float w, float h, const char* label)
 	return hovered && CP_Input_MouseTriggered(MOUSE_BUTTON_1);
 }
 
-void particle_manager_spawn() {
-	//
-	particleSystem_spawn(&rain, 400, g_offset.x, g_offset.y);
-	particleSystem_spawn(&rain_puddle, 400, g_offset.x, g_offset.y);
-	//
-
-}
-
 void world_update() {
 	difficulty_update();
 	spawn_update();
-
-	particle_manager_spawn();
-
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(white));
-
 
 	//INPUTS
 
@@ -227,7 +203,7 @@ void world_update() {
 		// draw the current frame behind the overlay (no simulation)
 		render();
 
-		CP_Settings_Tint(CP_Color_Create(0, 0, 0, 0));
+		CP_Settings_Tint(CP_Color_Create(0, 0, 0, 50));
 		// overlay dim
 		float w = CP_System_GetWindowWidth();
 		float h = CP_System_GetWindowHeight();
@@ -270,18 +246,18 @@ void world_update() {
 
 	//check collision for hitboxes and hurtboxes 
 	for (int i = 0; i < enArrsize; ++i) {
+
+		int enemy_on_grid = on_grid(grid_pos_X, grid_pos_Y, grid_total_width, grid_total_height, enemyArr[i].body.pos.x, enemyArr[i].body.pos.y);
+		if (!enemy_on_grid) {
+			enemyArr[i].hurt_box.is_active = 0;
+		}
+
 		int enemy_hit = 0;
 		//scenario 0 : player hit zombie, scenario 1: zombie hit player
 		enemy_hit = HB_collision_check(&g_pl1.hitbox, &enemyArr[i].body, &enemyArr[i].hurt_box, 0);	//check if player hits enemies
 
 		//if enemy is hit then launch the enemy.
 		if (enemy_hit) {
-			blood.position.x = enemyArr[i].body.pos.x;
-			blood.position.y = enemyArr[i].body.pos.y;
-
-			particleSystem_spawn(&blood, 400, 0, 0);
-
-
 			enemyArr[i].body.acceleration = CP_Vector_Zero();
 			enemyArr[i].body.velocity = CP_Vector_Zero();
 			enemyArr[i].ai_status = 0;	//disable AI
@@ -343,7 +319,7 @@ void world_update() {
 			}
 		}
 
-		//make zombies bounce of the wall
+		//make zombies avoid or bounce of the wall
 		int e_collisions_to_be_tested[18];
 		int e_arraysize = find_surrounding_tiles(enemyArr[i].body.pos.x, enemyArr[i].body.pos.y, grid_collision_layer, &e_collisions_to_be_tested);
 		for (int h = 0; h < e_arraysize; ++h) {
@@ -360,6 +336,9 @@ void world_update() {
 
 
 
+=======
+		enemy_update(&enemyArr[i],&enemyArr);
+>>>>>>> bb674dd3269d83bb6ee191cb1a91c412b271190d
 		//combo kill detection
 		if (g_enemy_prev_alive[i] && !enemyArr[i].is_alive) {
 			combo_on_kill(&g_combo);
@@ -368,13 +347,12 @@ void world_update() {
 		//update the previous alive state
 		g_enemy_prev_alive[i] = (uint8_t)enemyArr[i].is_alive;
 	}
-	particleSystem_update(&rain);
-	particleSystem_update(&rain_puddle);
-	particleSystem_update(&blood);
 	//render
 	render();
 }
 void world_exit() {
+	memset(enemyArr,0,sizeof(enemyArr));
+	memset(aliveEnemies, 0, sizeof(enemyArr));
 }
 
 //=====================================================
@@ -389,9 +367,6 @@ void render() {
 	}
 	//Settign strokes of entities (had to because when i added my powerup slots it made everything
 	//THIN LOL -ZEJ
-
-	particleSystem_render(&rain_puddle, g_offset.x, g_offset.y);
-
 
 	CP_Settings_Stroke(CP_Color_CreateHex(black));
 	CP_Settings_StrokeWeight(3.0f);   //thickness for player/enemies
@@ -478,9 +453,6 @@ void render() {
 		player_render(&g_pl1);
 	}
 
-	particleSystem_render(&blood, g_offset.x, g_offset.y);
-	particleSystem_render(&rain, g_offset.x, g_offset.y);
-
 	//Draw powerup slots
 	const float w = CP_System_GetWindowWidth();
 	const float h = CP_System_GetWindowHeight();
@@ -561,8 +533,8 @@ void render() {
 
 		char tip[512];
 		sprintf_s(tip, sizeof(tip), "%s\n\n%s",
-			(title && title[0]) ? title : "Power-Up",
-			(desc && desc[0]) ? desc : "");
+			(title&& title[0]) ? title : "Power-Up",
+			(desc&& desc[0]) ? desc : "");
 
 		float mx = CP_Input_GetMouseX();
 		float my = CP_Input_GetMouseY();
@@ -789,24 +761,41 @@ void spawn_update() {
 
 void spawnEnemy() {
 	for (int i = 0; i < enArrsize; ++i) {
-
-		float h_screen_width = (float)CP_System_GetWindowWidth() * 0.5f;
-		float h_screen_height = (float)CP_System_GetWindowHeight() * 0.5f;
-
-		float plPosx = g_pl1.player_body.pos.x;
-		float plPosy = g_pl1.player_body.pos.y;
-
-		float padding = 100.0f;
-
-		float spwan_minX = plPosx - h_screen_width + padding; float spawn_maxX = plPosx + h_screen_width - padding;
-		float spwan_minY = plPosy - h_screen_height + padding; float spawn_maxY = plPosy + h_screen_height - padding;
-
-		float spawn_x = CP_Random_RangeFloat(spwan_minX, spawn_maxX);
-		float spawn_y = CP_Random_RangeFloat(spwan_minY, spawn_maxY);
-
 		if (!enemyArr[i].is_alive) {
+
+			float h_screen_width = ((float)CP_System_GetWindowWidth() + 1000.0f) * 0.5f;
+			float h_screen_height = ((float)CP_System_GetWindowHeight() + 1000.0f) * 0.5f;
+
+			float plPosx = g_pl1.player_body.pos.x;
+			float plPosy = g_pl1.player_body.pos.y;
+
+			float padding = 100.0f;
+
+			float spwan_minX = plPosx - h_screen_width + padding;
+			float spawn_maxX = plPosx + h_screen_width - padding;
+			float spwan_minY = plPosy - h_screen_height + padding;
+			float spawn_maxY = plPosy + h_screen_height - padding;
+
+			float spawn_x = CP_Random_RangeFloat(spwan_minX, spawn_maxX);
+			float spawn_y = CP_Random_RangeFloat(spwan_minY, spawn_maxY);
+			CP_Vector spawn_pos = CP_Vector_Set(spawn_x, spawn_y);
+			float spawn_dist_to_pl = CP_Vector_Distance(g_pl1.player_body.pos, spawn_pos);
+			int width_larger = h_screen_width < h_screen_height;
+			if (spawn_dist_to_pl < (width_larger) ? h_screen_width : h_screen_height) {
+				//if spawn point is to the left
+				if (CP_Vector_CrossProduct(g_pl1.player_body.pos, spawn_pos) > 0) {
+					if (width_larger) { spawn_x -= h_screen_width; spawn_y -= h_screen_width; }
+					else { spawn_x -= h_screen_height; spawn_y -= h_screen_height; }
+				}
+				//else if spawn point is on the right
+				else if (CP_Vector_CrossProduct(g_pl1.player_body.pos, spawn_pos) < 0) {
+					if (width_larger) { spawn_x += h_screen_width; spawn_y += h_screen_width; }
+					else { spawn_x += h_screen_height; spawn_y += h_screen_height; }
+				}
+			}
+
 			//initializeEnemy(&enemyArr[i], circle, CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY()), 200.0f, 200.0f, 2.0f);
-			enemy_init(&enemyArr[i], CIRCLE, CP_Vector_Set(spawn_x, spawn_y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
+			enemy_init(&enemyArr[i], i , CIRCLE, CP_Vector_Set(spawn_x, spawn_y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
 		}
 	}
 }
@@ -854,7 +843,7 @@ void render_grid() {
 		int render_grid_j = _index % max_i;
 		int on_screen = 0;
 		on_screen = (render_grid_i >= start_i && render_grid_i <= end_i &&
-			render_grid_j >= start_j && render_grid_j <= end_j) ? 1 : 0;
+					 render_grid_j >= start_j && render_grid_j <= end_j)? 1 : 0;
 		//only render and update entity if on screen
 		if (on_screen) {
 			int _index_r1 = _index * 2;		//first index

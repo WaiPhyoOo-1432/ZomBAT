@@ -17,6 +17,7 @@ typedef enum { E_NORMAL, E_COLLIDED } EnemyState;
 int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radius2);
 
 typedef struct{
+	int id;	
 	int is_alive;
 	int ai_status;
 	int invul_time;
@@ -35,12 +36,14 @@ typedef struct{
 	float detect_radius;     // start chasing if within this
 	float lose_radius;       // stop chasing only if beyond this (must be > detect)
 
+	float steer_range;
+
 	//stun logic (Zejin)
 	float last_HP;        // already in your code
 }Enemy;
 
-void enemy_init(Enemy* enemy, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease, float drag, float maxHP);
-int enemy_update(Enemy* enemy);
+void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease, float drag, float maxHP);
+int enemy_update(Enemy* enemy,Enemy* enemyArray);
 void enemy_render(Enemy* enemy);
 void enemy_destroy(Enemy* enemy);
 
