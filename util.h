@@ -32,4 +32,5 @@ float math_absolute(float num);
 float math_ease_out_elastic(float x);
 float math_ease_in_out_cubic(float x);
 CP_Vector math_rotation_matrix(int x, int y, float angle);
+CP_Vector math_cubic_bezier(float t, CP_Vector p0, CP_Vector p1, CP_Vector p2, CP_Vector p3);
 #endif // !UTIL_HEADER

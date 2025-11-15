@@ -6,7 +6,7 @@
 #include "util.h"
 #include "Global.h"
 
-Button returning;
+Button returning_button;
 
 Slider music_slider;
 Slider sfx_slider;
@@ -28,6 +28,7 @@ Slider slider_init(float current, float max, float position_x, float position_y,
 	slider.max_bar.scale.x = width;
 	slider.max_bar.scale.y = height;
 	slider.max_bar.color = CP_Color_Create(0,0,0,255);
+	slider.timer = timer_init(1,1);
 	return slider;
 }
 
@@ -35,6 +36,9 @@ void slider_update(Slider* slider, SoundSetting* setting) {
 
 	float right_x = slider->max_bar.position.x + 300 + slider->max_bar.scale.x;
 	float right_y = slider->max_bar.position.y + slider->max_bar.scale.y;
+	if (is_area_hovered(slider->max_bar.position.x + 300, slider->max_bar.position.y, slider->max_bar.scale.x, slider->max_bar.scale.y, CP_Input_GetMouseX(), CP_Input_GetMouseY())) {
+		timer_reset(&slider->timer);
+	}
 	if (CP_Input_MouseDown(MOUSE_BUTTON_1)) {
 		if (is_slider_clicked(slider->max_bar.position.x + 300, slider->max_bar.position.y, right_x, right_y, CP_Input_GetMouseX(), CP_Input_GetMouseY())) {
 			slider->current = sliderDrag_return(slider->max_bar.position.x + 300, slider->max_bar.position.y, right_x, right_y, CP_Input_GetMouseX(), CP_Input_GetMouseY());
@@ -49,7 +53,9 @@ void slider_render(Slider* slider, SoundSetting* setting, const char* text, int 
 
 	slider_update(slider, setting);
 
-	slider->current_bar.color = CP_Color_Create(255, 255, 255, alpha);
+	int lerp = CP_Math_LerpFloat(200, 255, (slider->timer.max_time - slider->timer.current_time) / slider->timer.max_time);
+
+	slider->current_bar.color = CP_Color_Create(lerp, lerp, lerp, alpha);
 	slider->max_bar.color = CP_Color_Create(0, 0, 0, alpha);
 
 	
@@ -94,26 +100,27 @@ void options_init(void) {
 	float slider_height = window_size.y / 20;
 	float slider_origin_x = window_size.x / 6 - window_size.x / 12;
 	float slider_origin_y = window_size.y / 6;
+	g_exit_timer = 0;
 
 	
 	music_slider = slider_init(g_au.music.volume, 1, slider_origin_x, slider_origin_y, slider_width, slider_height);
 	sfx_slider = slider_init(g_au.sfx.volume, 1, slider_origin_x, slider_origin_y + 150, slider_width, slider_height);
 	ambience_slider = slider_init(g_au.ambience.volume, 1, slider_origin_x, slider_origin_y + 300, slider_width, slider_height);
 
+	button_init(&returning_button, CP_Vector_Set(window_size.x / 6, window_size.y / 2 + 300), CP_Vector_Set(window_size.x / 6, window_size.y / 8));
+
 	//set position, width and height for exit button
-	returning.position = CP_Vector_Set(window_size.x / 6, window_size.y / 2 + 300);
+	/*returning.position = CP_Vector_Set(window_size.x / 6, window_size.y / 2 + 300);
 	returning.scale = CP_Vector_Set(window_size.x / 6, window_size.y / 8);
 	returning.lerp = 0;
-	returning.exit_activation = FALSE;
+	returning.exit_activation = FALSE;*/
 
-	g_exit_timer = 0;
 
 }
 
 void options_update(void) {
-	alpha_update(&g_alpha, g_alpha_flag);
-	g_mouse_position = CP_Vector_Set(CP_Input_GetMouseWorldX(), CP_Input_GetMouseWorldY());
-	rect_button_draw(&returning, g_mouse_position, options_return, "RETURN", g_alpha, TRUE);
+	timer_update(&returning_button.timer);
+	rect_button_draw(&returning_button, g_mouse_position, options_return, "RETURN", g_alpha, TRUE);
 
 
 	slider_render(&music_slider, &g_au.music , "Music", g_alpha);

@@ -4,6 +4,7 @@
 #define OPTIONS_HEADER
 
 #include "cprocessing.h"
+#include "timer.h"
 
 typedef struct UIBar {
 	CP_Vector position;
@@ -14,13 +15,14 @@ typedef struct UIBar {
 typedef struct Slider {
 	float max;
 	float current;
-	struct UIBar max_bar;
-	struct UIBar current_bar;
+	UIBar max_bar;
+	UIBar current_bar;
+	Timer timer;
+
 }Slider;
 
 
 void options_init();
 void options_update();
-void options_exit();
 
 #endif // !OPTIONS_HEADER

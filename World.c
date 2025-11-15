@@ -11,6 +11,12 @@
 #include "combo.h"
 #include "score.h"
 #include "camera.h"
+#include "particle.h"
+
+
+ParticleSystem blood;
+ParticleSystem rain;
+ParticleSystem rain_puddle;
 
 //PAUSE CHECK
 static int g_paused = 0;
@@ -31,8 +37,8 @@ Timer Spawn_Timer;
 void spawn_update();
 void difficulty_update();
 
+//grid for world map
 int grid_collision_layer[MAXGRID_I][MAXGRID_J];
-//int collidable_index[];
 Entity collidables[MAXGRID_I * MAXGRID_J * 2];
 int r_grid_with_collision[MAXGRID_I * MAXGRID_J];
 CP_Vector grid_sprite_layer[MAXGRID_I * MAXGRID_J];
@@ -42,7 +48,7 @@ float grid_total_height;
 float grid_pos_X;
 float grid_pos_Y;
 
-
+//declaration
 void render();
 void respawn();
 //void spawnEnemy(struct Enemy* enemyarray, int arraySize);
@@ -65,8 +71,8 @@ Score g_score;
 
 void world_init() {
 	Level = 0;
-	Level_Timer = timer_init(0.0f,3600.0f);	// initialize the timer to be 1 hour
-	Spawn_Timer = timer_init(0.0f,20.0f);
+	Level_Timer = timer_init(0.0f, 3600.0f);	// initialize the timer to be 1 hour
+	Spawn_Timer = timer_init(0.0f, 20.0f);
 	//float grid_pos_X = grid_start_position.x + grid.total_width * 0.5f;
 	grid_total_width = MAXGRID_J * GRID_WIDTH;
 	grid_total_height = MAXGRID_I * GRID_HEIGHT;
@@ -74,6 +80,10 @@ void world_init() {
 	grid_pos_X = 0 + grid_total_width * 0.5f;
 	//float grid_pos_Y = grid_start_position.y + grid.total_height * 0.5f;
 	grid_pos_Y = 0 + grid_total_height * 0.5f;
+
+	blood = particleSystem_initialized(0, 0, 10, 10, PARTICLE_BLOOD, 400, 5, 5, 5, 1, 1);
+	rain = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth() + 400, 20, PARTICLE_FALLING, 400, 1, 20, 3, 4, 0.5);
+	rain_puddle = particleSystem_initialized(-200, 0, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
 
 
 	g_ai_status = 1;
@@ -129,10 +139,22 @@ static int ui_button(float x, float y, float w, float h, const char* label)
 	return hovered && CP_Input_MouseTriggered(MOUSE_BUTTON_1);
 }
 
+void particle_manager_spawn() {
+	//
+	particleSystem_spawn(&rain, 400, g_offset.x, g_offset.y);
+	particleSystem_spawn(&rain_puddle, 400, g_offset.x, g_offset.y);
+	//
+
+}
+
 void world_update() {
 	difficulty_update();
 	spawn_update();
+
+	particle_manager_spawn();
+
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(white));
+
 
 	//INPUTS
 
@@ -205,7 +227,7 @@ void world_update() {
 		// draw the current frame behind the overlay (no simulation)
 		render();
 
-		CP_Settings_Tint(CP_Color_Create(0, 0, 0, 50));
+		CP_Settings_Tint(CP_Color_Create(0, 0, 0, 0));
 		// overlay dim
 		float w = CP_System_GetWindowWidth();
 		float h = CP_System_GetWindowHeight();
@@ -254,6 +276,12 @@ void world_update() {
 
 		//if enemy is hit then launch the enemy.
 		if (enemy_hit) {
+			blood.position.x = enemyArr[i].body.pos.x;
+			blood.position.y = enemyArr[i].body.pos.y;
+
+			particleSystem_spawn(&blood, 400, 0, 0);
+
+
 			enemyArr[i].body.acceleration = CP_Vector_Zero();
 			enemyArr[i].body.velocity = CP_Vector_Zero();
 			enemyArr[i].ai_status = 0;	//disable AI
@@ -329,6 +357,9 @@ void world_update() {
 			}
 		}
 		enemy_update(&enemyArr[i]);
+
+
+
 		//combo kill detection
 		if (g_enemy_prev_alive[i] && !enemyArr[i].is_alive) {
 			combo_on_kill(&g_combo);
@@ -337,6 +368,9 @@ void world_update() {
 		//update the previous alive state
 		g_enemy_prev_alive[i] = (uint8_t)enemyArr[i].is_alive;
 	}
+	particleSystem_update(&rain);
+	particleSystem_update(&rain_puddle);
+	particleSystem_update(&blood);
 	//render
 	render();
 }
@@ -355,6 +389,9 @@ void render() {
 	}
 	//Settign strokes of entities (had to because when i added my powerup slots it made everything
 	//THIN LOL -ZEJ
+
+	particleSystem_render(&rain_puddle, g_offset.x, g_offset.y);
+
 
 	CP_Settings_Stroke(CP_Color_CreateHex(black));
 	CP_Settings_StrokeWeight(3.0f);   //thickness for player/enemies
@@ -441,6 +478,9 @@ void render() {
 		player_render(&g_pl1);
 	}
 
+	particleSystem_render(&blood, g_offset.x, g_offset.y);
+	particleSystem_render(&rain, g_offset.x, g_offset.y);
+
 	//Draw powerup slots
 	const float w = CP_System_GetWindowWidth();
 	const float h = CP_System_GetWindowHeight();
@@ -521,8 +561,8 @@ void render() {
 
 		char tip[512];
 		sprintf_s(tip, sizeof(tip), "%s\n\n%s",
-			(title&& title[0]) ? title : "Power-Up",
-			(desc&& desc[0]) ? desc : "");
+			(title && title[0]) ? title : "Power-Up",
+			(desc && desc[0]) ? desc : "");
 
 		float mx = CP_Input_GetMouseX();
 		float my = CP_Input_GetMouseY();
@@ -814,7 +854,7 @@ void render_grid() {
 		int render_grid_j = _index % max_i;
 		int on_screen = 0;
 		on_screen = (render_grid_i >= start_i && render_grid_i <= end_i &&
-					 render_grid_j >= start_j && render_grid_j <= end_j)? 1 : 0;
+			render_grid_j >= start_j && render_grid_j <= end_j) ? 1 : 0;
 		//only render and update entity if on screen
 		if (on_screen) {
 			int _index_r1 = _index * 2;		//first index

@@ -6,18 +6,11 @@
 #include "stdlib.h"
 #include "math.h"
 #include "tilemap.h"
+#include "util.h"
 
 
 
 //cubic bezier function with 4 choking points to control velocity curve.
-CP_Vector cubic_bezier(float t, CP_Vector p0, CP_Vector p1, CP_Vector p2, CP_Vector p3) {
-	CP_Vector vector;
-
-	vector.x = powf(1 - t, 3) * p0.x + (3 * powf(1 - t, 2) * t * p1.x) + (3 * (1 - t) * powf(t, 2) * p2.x) + (powf(t, 3) * p3.x);
-	vector.y = powf(1 - t, 3) * p0.y + (3 * powf(1 - t, 2) * t * p1.y) + (3 * (1 - t) * powf(t, 2) * p2.y) + (powf(t, 3) * p3.y);
-
-	return vector;
-}
 
 //initialize each individual particles
 Particle static particle_init(float position_x, float position_y, float width, float height, float alive_time, enum ParticleState STATE, int size){
@@ -71,15 +64,17 @@ void static particle_update(Particle* pp) {
 		p2 = CP_Vector_Set(pp->position.x + 5, pp->position.y - 5);
 		p3 = CP_Vector_Set(pp->position.x, pp->position.y - 10);
 
-		pp->position = cubic_bezier(pp->lerp, pp->position, p1, p2, p3);
+		pp->position = math_cubic_bezier(pp->lerp, pp->position, p1, p2, p3);
 
 		break;
 	case PARTICLE_OUTWARD:
 		pp->position.y += pp->velocity.x;
 		pp->position.x += pp->velocity.y;
-
+		
 		pp->velocity.x = pp->velocity.x > 0 ? pp->velocity.x - dt * 2 : pp->velocity.x < 0 ? pp->velocity.x + dt * 2 : 0;
 		pp->velocity.y = pp->velocity.y > 0 ? pp->velocity.y - dt * 2 : pp->velocity.y < 0 ? pp->velocity.y + dt * 2 : 0;
+		break;
+	case PARTICLE_BLOOD:
 		break;
 	}
 }
@@ -99,7 +94,7 @@ void static particle_render_static(Particle* pp, CP_Color color, int offset_x, i
 	CP_Settings_NoStroke();
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 	CP_Settings_Fill(color);
-	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x + pp->lerp, pp->scale.y + pp->lerp , 330, 100);
+	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x + pp->lerp, pp->scale.y + pp->lerp , 0, 100);
 }
 
 
@@ -129,8 +124,8 @@ ParticleSystem particleSystem_initialized(float position_x, float position_y, fl
 	ps.particle_counts = particle_counts;
 	//generate all particles in DEAD state
 	for (int i = 0; i < ps.particle_counts; i++) {
-		float pX = CP_Random_RangeFloat(position_x, CP_System_GetWindowWidth());
-		float pY = CP_Random_RangeFloat(position_y, CP_System_GetWindowHeight());
+		float pX = CP_Random_RangeFloat(position_x, width);
+		float pY = CP_Random_RangeFloat(position_y, height);
 
 		float s = CP_Random_RangeFloat(1, scale);
 		float random_time = CP_Random_RangeFloat(alive_time * 0.5, alive_time);
@@ -143,7 +138,7 @@ ParticleSystem particleSystem_initialized(float position_x, float position_y, fl
 }
 
 //spawn particles by switch them to different state and reset the alive timer
-void particleSystem_spawn(ParticleSystem* ps, int amount, int offset_x, int offset_y) {
+void particleSystem_spawn(ParticleSystem* ps, int amount, float offset_x, float offset_y) {
 
 	float x;
 	float y;
@@ -153,12 +148,12 @@ void particleSystem_spawn(ParticleSystem* ps, int amount, int offset_x, int offs
 	for (int i = 0; i < amount && i < ps->particle_counts; i++) {
 		if (ps->particles_array[i].state == PARTICLE_DEAD) {
 			//spawn them back alive
-			if (CP_Random_GetBool() == TRUE) {
-				ps->particles_array[i].state = ps->state;
+			//if (CP_Random_GetBool() == TRUE) {
 				ps->particles_array[i].position.x = CP_Random_RangeFloat(ps->position.x - offset_x, ps->scale.x - offset_x);
 				ps->particles_array[i].position.y = CP_Random_RangeFloat(ps->position.y - offset_y, ps->scale.y - offset_y);
+				ps->particles_array[i].state = ps->state;
 				timer_reset(&ps->particles_array[i].alive_timer);
-			}
+			//}
 		}
 
 		switch (ps->particles_array[i].state) {
@@ -179,6 +174,8 @@ void particleSystem_spawn(ParticleSystem* ps, int amount, int offset_x, int offs
 				}
 				break;
 			}
+			case PARTICLE_BLOOD:
+				break;
 		}
 	}
 		timer_reset(&ps->timer);
@@ -222,10 +219,13 @@ void particleSystem_render(ParticleSystem* ps, int offset_x, int offset_y) {
 				break;
 			case PARTICLE_FLOATING:
 
-				particle_render_circle(&ps->particles_array[i], CP_Color_Create(255, 255, 255, ps->particles_array[i].alpha), 0, 200);
+				particle_render_circle(&ps->particles_array[i], CP_Color_Create(255, 255, 255, ps->particles_array[i].alpha), offset_x, offset_y );
 				break;
 			case PARTICLE_OUTWARD:
 				particle_sprite_render(&ps->particles_array[i], offset_x, offset_y);
+				break;
+			case PARTICLE_BLOOD:
+				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 0, 0, 255), offset_x, offset_y);
 				break;
 
 		}

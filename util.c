@@ -16,7 +16,7 @@ int point2circle_intersect(float pointX, float pointY, float circleX, float circ
 	float radius = diameter * 0.5f;
 	float dx = pointX - circleX;
 	float dy = pointY - circleY;
-	float distanceSquared = (dx*dx+dy*dy);
+	float distanceSquared = (dx * dx + dy * dy);
 
 	if (distanceSquared < radius * radius) return 1;
 	else return 0;
@@ -87,19 +87,19 @@ int is_slider_clicked(float left_x, float left_y, float right_x, float right_y, 
 
 float sliderDrag_return(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y)
 {
-		return (click_x - left_x) / (right_x - left_x);
+	return (click_x - left_x) / (right_x - left_x);
 }
 int grid_find_i(float start_pos_y, int max_i, float grid_height, float point_y) {
-	return CP_Math_ClampInt((int)((point_y - start_pos_y) / grid_height),0,max_i - 1);
+	return CP_Math_ClampInt((int)((point_y - start_pos_y) / grid_height), 0, max_i - 1);
 }
 int grid_find_j(float start_pos_x, int max_j, float grid_width, float point_x) {
-	return CP_Math_ClampInt((int)((point_x - start_pos_x) / grid_width),0,max_j - 1);
+	return CP_Math_ClampInt((int)((point_x - start_pos_x) / grid_width), 0, max_j - 1);
 }
-int on_grid(float grid_center_x, float grid_center_y, float grid_width, float grid_height , float point_x, float point_y) {
+int on_grid(float grid_center_x, float grid_center_y, float grid_width, float grid_height, float point_x, float point_y) {
 	return is_area_hovered(grid_center_x, grid_center_y, grid_width, grid_height, point_x, point_y);
 }
 
-int load_level(char const* level_name, Entity* collidables, int collisionLayer[][MAXGRID_J],int grid_with_collision[], CP_Vector* grid_sprite) {
+int load_level(char const* level_name, Entity* collidables, int collisionLayer[][MAXGRID_J], int grid_with_collision[], CP_Vector* grid_sprite) {
 	char level_path[50];
 	sprintf_s(level_path, 50, "Levels/%s.txt", level_name);
 	FILE* level_data_file;
@@ -109,9 +109,9 @@ int load_level(char const* level_name, Entity* collidables, int collisionLayer[]
 	int counter = 0;
 
 	char current_line[17];
-	while (fgets(current_line,sizeof(current_line),level_data_file)) {
+	while (fgets(current_line, sizeof(current_line), level_data_file)) {
 		//checks if the label is substring of the current line read from file
-		if (strstr(current_line,"Collision_Layer")) {
+		if (strstr(current_line, "Collision_Layer")) {
 			for (int i = 0; i < MAXGRID_I; ++i) {
 				for (int j = 0; j < MAXGRID_J; ++j) {
 					int value;
@@ -128,14 +128,14 @@ int load_level(char const* level_name, Entity* collidables, int collisionLayer[]
 			for (int i = 0; i < (MAXGRID_I * MAXGRID_J * 2); ++i) {
 				int a;
 				float x, y, w, h;
-				fscanf_s(level_data_file,"%d-%f-%f-%f-%f",&a,&x,&y,&w,&h);
+				fscanf_s(level_data_file, "%d-%f-%f-%f-%f", &a, &x, &y, &w, &h);
 				static_RectangleEntity_initialize(&collidables[i], CP_Vector_Set(x, y), CP_Vector_Set(w, h));
 			}
 		}
 		if (strstr(current_line, "Sprite_Layer")) {
 			for (int i = 0; i < (MAXGRID_I * MAXGRID_J); ++i) {
 				int j = 0, k = 0;
-				fscanf_s(level_data_file,"%d-%d,", &j, &k);
+				fscanf_s(level_data_file, "%d-%d,", &j, &k);
 				grid_sprite[i].x = j;
 				grid_sprite[i].y = k;
 			}
@@ -208,14 +208,14 @@ int find_surrounding_tiles(float ex, float ey, int layer[][MAXGRID_J], int* fina
 	return total_check;
 }
 
-float math_ease_out_elastic(float x){
+float math_ease_out_elastic(float x) {
 	float c4 = (2 * PI) / 3;
 
 	return x == 0 ? 0 : (x == 1 ? 1
 		: (pow(2, -10 * x) * sin((x * 10 - 0.75) * c4) + 1));
 }
 
-float math_ease_in_out_cubic(float x){
+float math_ease_in_out_cubic(float x) {
 	return x < 0.5 ? (4 * x * x * x) : (1 - pow(-2 * x + 2, 3) / 2);
 
 }
@@ -225,5 +225,14 @@ CP_Vector math_rotation_matrix(int x, int y, float angle) {
 	int new_x = x * cos(radian) - y * sin(radian);
 	int new_y = x * sin(radian) + y * cos(radian);
 	CP_Vector vector = CP_Vector_Set(new_x, new_y);
+	return vector;
+}
+
+CP_Vector math_cubic_bezier(float t, CP_Vector p0, CP_Vector p1, CP_Vector p2, CP_Vector p3) {
+	CP_Vector vector;
+
+	vector.x = powf(1 - t, 3) * p0.x + (3 * powf(1 - t, 2) * t * p1.x) + (3 * (1 - t) * powf(t, 2) * p2.x) + (powf(t, 3) * p3.x);
+	vector.y = powf(1 - t, 3) * p0.y + (3 * powf(1 - t, 2) * t * p1.y) + (3 * (1 - t) * powf(t, 2) * p2.y) + (powf(t, 3) * p3.y);
+
 	return vector;
 }

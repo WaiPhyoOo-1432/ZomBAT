@@ -1,7 +1,7 @@
 #include "cprocessing.h"
 #include "timer.h"
 
-enum ParticleState { PARTICLE_DEAD, PARTICLE_IDLE, PARTICLE_FLOATING, PARTICLE_FALLING, PARTICLE_OUTWARD };
+enum ParticleState { PARTICLE_DEAD, PARTICLE_IDLE, PARTICLE_FLOATING, PARTICLE_FALLING, PARTICLE_OUTWARD, PARTICLE_BLOOD };
 
 typedef struct Particle {
 	//the shape of the particles
@@ -40,7 +40,7 @@ typedef struct ParticleSystem {
 }ParticleSystem;
 
 ParticleSystem particleSystem_initialized(float position_x, float position_y, float width, float height, enum ParticleState STATE, int particle_counts, float p_width, float p_height, float scale, float alive_time, float interval);
-void particleSystem_spawn(ParticleSystem* ps, int amount, int offset_x, int offset_y);
+void particleSystem_spawn(ParticleSystem* ps, int amount, float offset_x, float offset_y);
 void particleSystem_update(ParticleSystem* ps);
 void particleSystem_render(ParticleSystem* ps, int offset_x, int offset_y);
 void particleSystem_free(ParticleSystem* ps);
