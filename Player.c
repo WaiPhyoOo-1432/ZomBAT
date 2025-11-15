@@ -262,6 +262,7 @@ void player_destroy(struct Player* player) {
 	player->curattack_CD = 0.0f;
 	player->can_attack = 0;
 	hurtbox_destroy(&player->hurtbox);
+	hitbox_destroy(&player->hitbox,&player->player_body);
 	entity_destroy(&player->player_body);
 	player->player_body.pos = player_last_pos;
 }
@@ -413,12 +414,12 @@ void heavy_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult) 
 	attackerBod->state = ATTACKING;
 	float baseForce = 500.0f;
 	float F = baseForce * knockback_mult;
-	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(50, 50), 0.5f, 0.3f, 0.2f, F);
+	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(70, 70), 0.5f, 0.3f, 0.2f, F);
 }
 
 void light_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult) {
 	attackerBod->state = ATTACKING;
 	float baseForce = 300.0f;
 	float F = baseForce * knockback_mult;
-	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(50, 50), 0.5f, 0.3f, 0.2f, F);
+	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(70, 70), 0.5f, 0.3f, 0.2f, F);
 }

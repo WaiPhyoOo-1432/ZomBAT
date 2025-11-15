@@ -19,7 +19,7 @@
 #define MAXGRID_J 64
 
 #define MAX_VELOCITY 2000
-#define MAX_ENEMIES 15
+#define MAX_ENEMIES 30
 
 //global variable
 

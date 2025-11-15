@@ -61,10 +61,10 @@ void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, flo
 	//AI Logic (Zejin)
 	enemy->ai_status = 1;
 	enemy->alerted = 0;
-	enemy->detect_radius = 800.0f;   // tweak to taste
-	enemy->lose_radius = 800.0f;   // must be > detect_radius
+	enemy->detect_radius = 3000.0f;   // tweak to taste
+	enemy->lose_radius = 4000.0f;   // must be > detect_radius
 
-	enemy->steer_range = 200.0f;
+	enemy->steer_range = 100.0f;
 
 	enemy->enemy_state = E_NORMAL;
 	enemy->is_collided = 0;
@@ -231,6 +231,8 @@ void run_AI(Enemy* enemy, Enemy* enemyArray) {
 						float tx = -ny;
 						float ty = nx;
 						CP_Vector steer_direction = CP_Vector_Normalize(CP_Vector_Set(tx, ty));
+						enemy->body.velocity.x -= nx * (5 / dist);
+						enemy->body.velocity.y -= ny * (5 / dist);
 						direction = CP_Vector_Add(steer_direction, direction);
 					}
 				}
