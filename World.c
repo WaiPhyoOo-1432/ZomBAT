@@ -111,7 +111,7 @@ void world_init() {
 	// Clean slates
 	powerup_slots_init(&g_pl1.inv);
 	score_init(&g_score);
-	combo_init(&g_combo, 2.0f);  // 2 sec window per combo
+	combo_init(&g_combo, 3.5f);  // 3.5 sec window per combo
 }
 
 void particle_manager_spawn() {
@@ -194,6 +194,14 @@ void world_update() {
 				score_add(&g_score, n * 20);
 			}
 			player_recompute_mods(&g_pl1);
+		}
+
+		//Activate Frenzy
+		if (CP_Input_KeyTriggered(KEY_Q)) {
+			if (g_combo.frenzy_awarded) {
+				player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f);
+				score_on_frenzy(&g_score); //+400 on score
+			}
 		}
 
 		//PAUSE
@@ -471,7 +479,7 @@ void render() {
 	CP_Font_DrawText(scbuf, hud_x, hud_y);
 
 	//Tuan do your sprite stuff here, alr gave you a condition and stuff - Zejin
-	if (g_pl1.frenzy_active) {
+	if (g_combo.frenzy_awarded || g_pl1.frenzy_active) {
 		//blink
 		g_frenzy_blink_t += CP_System_GetDt();
 
@@ -480,17 +488,34 @@ void render() {
 		int show = fmodf(g_frenzy_blink_t, period) < half;
 
 		if (show) {
-			float w = CP_System_GetWindowWidth();
+			const float w = CP_System_GetWindowWidth();
+			const float x = w * 0.5f;
+			const float y = 18.0f;
 
-			//shadow
-			CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
+			// common text settings
 			CP_Settings_TextSize(28);
 			CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
 			CP_Font_Set(g_font);
-			CP_Font_DrawText("FRENZY MODE ACTIVATED", w * 0.5f + 2.0f, 18.0f + 2.0f);
 
-			CP_Settings_Fill(CP_Color_Create(255, 48, 48, 255)); // bright red
-			CP_Font_DrawText("FRENZY MODE ACTIVATED", w * 0.5f, 18.0f);
+			if (g_pl1.frenzy_active) {
+				// shadow
+				CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
+				CP_Font_DrawText("FRENZY MODE ACTIVATED", x + 2, y + 2);
+				// main
+				CP_Settings_Fill(CP_Color_Create(255, 48, 48, 255));
+				CP_Font_DrawText("FRENZY MODE ACTIVATED", x, y);
+			}
+			else {
+				// shadow
+				CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
+				CP_Font_DrawText("FRENZY MODE READY", x + 2, y + 2);
+				CP_Font_DrawText("'Q' TO ACTIVATE", x + 2, y + 34); // offset ~1.2� font size
+
+				// main
+				CP_Settings_Fill(CP_Color_Create(255, 48, 48, 255));
+				CP_Font_DrawText("FRENZY MODE READY", x, y);
+				CP_Font_DrawText("'Q' TO ACTIVATE", x, y + 34);
+			}
 		}
 	}
 	else {

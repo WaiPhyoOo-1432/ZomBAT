@@ -1,5 +1,4 @@
 ﻿#include "powerups.h"
-#include <string.h> // for memset if needed
 
 //Internal helpers
 static PowerUp make_base(PowerUpType t, float duration_sec, PowerUpMods m, int stackable) {
@@ -37,7 +36,8 @@ PowerUp powerup_default(void) {
 
 //power-ups
 
-// "One hit wonder" DMG -> 999
+// "One hit wonder" 
+// DMG set to 999
 PowerUp powerup_make_one_hit_wonder(float duration_sec) {
     PowerUpMods m = powerup_mods_default();
     m.dmg_mult = 999.0f;        // if base damage is 1, this becomes 999
@@ -62,10 +62,10 @@ PowerUp powerup_make_frenzy_mode(float duration_sec) {
 }
 
 // "Further Knockback": increases KB distance
-// multiplier, 2x on velocity
+// multiplier, 1.5x (was 2x) on velocity
 PowerUp powerup_make_further_knockback(float duration_sec) {
     PowerUpMods m = powerup_mods_default();
-    m.knockback_mult = 2.5f;   // tune this (2.0–3.0 feels “fly far”)
+    m.knockback_mult = 1.5f;   // tune this (2.0–3.0 feels “fly far”)
     return make_base(PU_FURTHER_KNOCKBACK, duration_sec, m, /*stackable=*/0);
 }
 
@@ -115,7 +115,7 @@ const char* powerup_type_name(PowerUpType t) {
     switch (t) {
     case PU_ONE_HIT_WONDER:   return "One Hit Wonder";
     case PU_ARMS_NEVER_TIRED: return "Arms Never Tired";
-    case PU_FURTHER_KNOCKBACK: return "Further Knockback";   // ← NEW
+    case PU_FURTHER_KNOCKBACK: return "Further Knockback";  
     case PU_FRENZY_MODE:      return "Frenzy";          // not used in slots per spec
     case PU_NONE:             return "Empty";
     default:                  return "Unknown";
@@ -127,14 +127,14 @@ const char* powerup_type_desc(PowerUpType t) {
     switch (t) {
     case PU_ONE_HIT_WONDER:
         return "It only takes one hit.\n\n"
-            "Knockback is no longer applied—take down zombies with only...\n"
+            "Knockback is no longer applied; take down zombies with only...\n\n"
             "ONE HIT.";
     case PU_ARMS_NEVER_TIRED:
         return "Is the bat lighter?\n\n"
-            "Cooldown is reduced by 0.5× — swing faster!";
-    case PU_FURTHER_KNOCKBACK:   // ← NEW
+            "Cooldown is reduced by 0.5×; swing faster!";
+    case PU_FURTHER_KNOCKBACK:   
         return "Tense up those muscles!\n\n"
-            "Zombie knockback is much further—velocity on hit significantly increased.";
+            "Zombie knockback is much further; velocity on hit significantly increased.";
     case PU_FRENZY_MODE:
         return "Blood rush!\n\n"
             "+10 damage and 0.2× attack cooldown for a short time.";
@@ -151,7 +151,7 @@ void powerup_grant_unactivated(PowerUpSlots* inv, PowerUpType t, float duration_
     switch (t) {
     case PU_ONE_HIT_WONDER:   p = powerup_make_one_hit_wonder(duration_sec);   break;
     case PU_ARMS_NEVER_TIRED: p = powerup_make_arms_never_tired(duration_sec); break;
-    case PU_FURTHER_KNOCKBACK: p = powerup_make_further_knockback(duration_sec); break; // ← NEW
+    case PU_FURTHER_KNOCKBACK: p = powerup_make_further_knockback(duration_sec); break;
     default: return;
     }
     p.active = 0;

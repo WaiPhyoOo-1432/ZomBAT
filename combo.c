@@ -1,5 +1,6 @@
 #include "combo.h"
 #include "powerups.h"
+#include "global.h"
 #include "score.h"
 
 void combo_init(ComboTracker* c, float window) {
@@ -21,7 +22,7 @@ void combo_on_kill(ComboTracker* c) {
     if (c->time_left <= 0.0f) c->count = 1;
     else                      c->count += 1;
 
-    c->time_left = c->window; //refresh link window
+    c->time_left = (c->count == 6) ? 6.0f : c->window; //refresh link window
     c->decay_timer = 0.0f;      //stop decay while chaining combo
 }
 
@@ -46,11 +47,9 @@ void combo_update(ComboTracker* c, float dt, struct Player* p) {
 
     //Frenzy at 6x
     if (c->count >= 6) {
-        if (!c->frenzy_awarded && !p->frenzy_active) {
-            player_activate_powerup(p, PU_FRENZY, 10.0f);
-            score_on_frenzy(&g_score); //+400 on score
+        if (!c->frenzy_awarded) {
             c->frenzy_awarded = 1;
-        }
+        } 
     }
     else {
         c->frenzy_awarded = 0; //go back to 0 when below 6x
