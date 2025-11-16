@@ -77,7 +77,6 @@ void draw_text(float position_x, float position_y, float size, const char* text,
 
 
 void menu_quit(void) {
-	music_free();
 	tile_free();
 	CP_Font_Free(g_font);
 	particleSystem_free(&particles);
@@ -248,7 +247,7 @@ void menu_start() {
 	particles2 = particleSystem_initialized(0, 0, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
 	menu_init();
 	audio_init();
-	music_play();
+	music_play(0);
 	ambience_play(0, TRUE);
 }
 

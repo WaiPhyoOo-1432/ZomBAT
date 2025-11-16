@@ -367,7 +367,7 @@ void player_render(struct Player* player) {
 				default:
 					break;
 			}
-			CP_Vector bat_position = math_rotation_matrix(50, 0, bat_lerp_rotation);
+			CP_Vector bat_position = math_rotation_matrix(45, 0, bat_lerp_rotation);
 
 			
 

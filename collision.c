@@ -1,6 +1,7 @@
 #include "collision.h"
 #include "util.h"
 #include "camera.h"
+#include "audio.h"
 
 int entity_collision_check(Entity* entity1,Entity* entity2,int dynamic_col) {
 	int intersect = 0;
@@ -53,6 +54,7 @@ int HB_collision_check(HitBox* hib, Entity* victimBody, HurtBox* hub, int scenar
 		case 0: {
 			//zombie is hit
 			sound_play_spam(1);	//play bat hit sound
+			sound_play_spam(2);	
 			timer_reset(&g_shake_timer);
 			victimBody->is_moving = 0;
 			ret = 1;
@@ -61,6 +63,7 @@ int HB_collision_check(HitBox* hib, Entity* victimBody, HurtBox* hub, int scenar
 		case 1: {
 			//player is hit
 			is_Hit_HUB(hub, hib);
+			sound_play_spam(5);
 			break;
 		}
 		default:

@@ -75,6 +75,11 @@ void static particle_update(Particle* pp) {
 		pp->velocity.y = pp->velocity.y > 0 ? pp->velocity.y - dt * 2 : pp->velocity.y < 0 ? pp->velocity.y + dt * 2 : 0;
 		break;
 	case PARTICLE_BLOOD:
+		pp->position.y += pp->velocity.x * 10;
+		pp->position.x += pp->velocity.y * 10;
+
+		/*pp->velocity.x = pp->velocity.x > 0 ? (pp->velocity.x - dt * 10) : pp->velocity.x < 0 ? pp->velocity.x + dt * 10 : 0;
+		pp->velocity.y = pp->velocity.y > 0 ? pp->velocity.y - dt * 5: pp->velocity.y < 0 ? pp->velocity.y + dt * 5 : 0;*/
 		break;
 	}
 }
@@ -149,8 +154,8 @@ void particleSystem_spawn(ParticleSystem* ps, int amount, float offset_x, float 
 		if (ps->particles_array[i].state == PARTICLE_DEAD) {
 			//spawn them back alive
 			//if (CP_Random_GetBool() == TRUE) {
-				ps->particles_array[i].position.x = CP_Random_RangeFloat(ps->position.x - offset_x, ps->scale.x - offset_x);
-				ps->particles_array[i].position.y = CP_Random_RangeFloat(ps->position.y - offset_y, ps->scale.y - offset_y);
+				ps->particles_array[i].position.x = CP_Random_RangeFloat(ps->position.x - offset_x, ps->position.x - offset_x + ps->scale.x);
+				ps->particles_array[i].position.y = CP_Random_RangeFloat(ps->position.y - offset_y, ps->position.y - offset_y + ps->scale.y);
 				ps->particles_array[i].state = ps->state;
 				timer_reset(&ps->particles_array[i].alive_timer);
 			//}
@@ -175,6 +180,8 @@ void particleSystem_spawn(ParticleSystem* ps, int amount, float offset_x, float 
 				break;
 			}
 			case PARTICLE_BLOOD:
+				ps->particles_array[i].velocity.x = CP_Random_RangeFloat(-1, 1);
+				ps->particles_array[i].velocity.y = CP_Random_RangeFloat(-1, 1);
 				break;
 		}
 	}

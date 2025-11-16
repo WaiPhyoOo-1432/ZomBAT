@@ -30,11 +30,11 @@ void sound_play_spam(int index);
 void sound_play(int index);
 void sound_reset(int index);
 
-void music_exit();
-void music_play();
+void music_exit(int index, float lerping);
+void music_play(int index);
 
 void audio_init();
 void audio_update();
-void music_free();
+void music_free(int index);
 
 #endif // !AUDIO_HEADER

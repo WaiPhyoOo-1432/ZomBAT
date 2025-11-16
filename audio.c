@@ -11,8 +11,9 @@
 #define AMBIENCE_COUNT 1
 
 SoundObject g_SFX[10];
-SoundObject g_music;
+SoundObject g_music[10];
 SoundObject g_ambience[10];
+SoundObject g_voice_over[10];
 float lerping;
 
 AudioSetting g_au;
@@ -25,15 +26,22 @@ SoundObject soundobject_init(const char* filepath) {
 }
 
 void load_music() {
-	g_music = soundobject_init("Assets/distill.wav");
+	g_music[0] = soundobject_init("Assets/music/distill.wav");
+	g_music[1] = soundobject_init("Assets/music/zombat.wav");
+}
+
+void load_vo() {
+
 }
 
 void load_sfx() {
 	g_SFX[0] = soundobject_init("Assets/sfx/bat_swing.wav");
 	g_SFX[1] = soundobject_init("Assets/sfx/bat_hit.wav");
-	g_SFX[2] = soundobject_init("Assets/sfx/body_hit.wav");
+	g_SFX[2] = soundobject_init("Assets/sfx/body_hit2.wav");
 	g_SFX[3] = soundobject_init("Assets/sfx/select.wav");
 	g_SFX[4] = soundobject_init("Assets/sfx/click.wav");
+	g_SFX[5] = soundobject_init("Assets/sfx/body_hit.wav");
+	g_SFX[6] = soundobject_init("Assets/sfx/body_hit3.wav");
 
 }
 
@@ -68,13 +76,14 @@ void audio_init() {
 
 
 
-void music_play() {
-	g_music.playing = TRUE;
-	CP_Sound_PlayAdvanced(g_music.sound, g_au.music.volume, g_au.music.pitch, g_au.music.looping, g_au.music.group);
+void music_play(int index) {
+	g_music[index].playing = TRUE;
+	CP_Sound_PlayAdvanced(g_music[index].sound, g_au.music.volume, g_au.music.pitch, g_au.music.looping, g_au.music.group);
 }
 
 void sound_play_spam(int index) {
-	CP_Sound_PlayAdvanced(g_SFX[index].sound, g_au.sfx.volume, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
+	float random = CP_Random_RangeFloat(0.8, 1.2);
+	CP_Sound_PlayAdvanced(g_SFX[index].sound, g_au.sfx.volume, random, g_au.sfx.looping, g_au.sfx.group);
 }
 
 void sound_play(int index) {
@@ -101,8 +110,8 @@ void sound_reset(int index) {
 
 
 
-void music_free() {
-	CP_Sound_Free(g_music.sound);
+void music_free(int index) {
+	CP_Sound_Free(g_music[index].sound);
 }
 
 void sound_free() {
@@ -118,16 +127,13 @@ void ambience_free() {
 }
 
 
-void music_exit() {
-	lerping -= (1 - lerping) * (1 - exp(-CP_System_GetDt() * 7));
-	if (lerping < 0) {
-		lerping = 0;
-	}
-	float current_volume = CP_Math_LerpFloat(0, g_au.music.volume, lerping);
+void music_exit(int index, float lerping) {
+	
+	float current_volume = CP_Math_LerpFloat(0, g_au.music.volume, (1 - lerping));
 	CP_Sound_SetGroupVolume(g_au.music.group, current_volume);
 	
-	if (lerping == 0) {
-		music_free();
+	if (lerping == 1) {
+		music_free(index);
 	}
 }
 

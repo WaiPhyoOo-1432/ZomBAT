@@ -13,6 +13,8 @@
 #include "camera.h"
 #include "particle.h"
 
+Timer leave_timer;
+
 //PAUSE CHECK
 
 ParticleSystem blood;
@@ -20,6 +22,9 @@ ParticleSystem rain;
 ParticleSystem rain_puddle;
 
 static int g_paused = 0;
+static int g_leave = 0;
+
+
 Enemy enemyArr[MAX_ENEMIES];
 int enArrsize = MAX_ENEMIES;
 
@@ -69,9 +74,12 @@ static uint8_t g_enemy_prev_alive[15];
 Score g_score;
 
 void world_init() {
+	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
+	music_play(1);
 	Level = 0;
 	Level_Timer = timer_init(0.0f,3600.0f);	// initialize the timer to be 1 hour
 	Spawn_Timer = timer_init(0.0f,20.0f);
+	leave_timer = timer_init(0.0f, 1.0f);
 	//float grid_pos_X = grid_start_position.x + grid.total_width * 0.5f;
 	grid_total_width = MAXGRID_J * GRID_WIDTH;
 	grid_total_height = MAXGRID_I * GRID_HEIGHT;
@@ -80,7 +88,7 @@ void world_init() {
 	//float grid_pos_Y = grid_start_position.y + grid.total_height * 0.5f;
 	grid_pos_Y = 0 + grid_total_height * 0.5f;
 
-	blood = particleSystem_initialized(0, 0, 10, 10, PARTICLE_BLOOD, 400, 5, 5, 5, 1, 1);
+	blood = particleSystem_initialized(0, 0, 100, 100, PARTICLE_BLOOD, 400, 2, 2, 2, 2, 1);
 	rain = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth() + 400, 20, PARTICLE_FALLING, 400, 1, 20, 3, 4, 0.5);
 	rain_puddle = particleSystem_initialized(-200, 0, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
 
@@ -111,6 +119,7 @@ void particle_manager_spawn() {
 }
 
 void world_update() {
+
 
 	difficulty_update();
 	spawn_update();
@@ -188,7 +197,7 @@ void world_update() {
 		// draw the current frame behind the overlay (no simulation)
 		render();
 
-		CP_Settings_Tint(CP_Color_Create(0, 0, 0, 50));
+		CP_Settings_Tint(CP_Color_Create(0, 0, 0, CP_Math_LerpInt(255, 50, (leave_timer.max_time - leave_timer.current_time) / leave_timer.max_time)));
 		// overlay dim
 		float w = CP_System_GetWindowWidth();
 		float h = CP_System_GetWindowHeight();
@@ -213,7 +222,13 @@ void world_update() {
 			g_paused = 0;
 		}
 		if (ui_button(cx - bw * 0.5f, by2 - bh * 0.5f, bw, bh, "Main Menu")) {
+			timer_reset(&leave_timer);
+			g_leave = 1;
+		}
+
+		if (g_leave == 1 && !timer_update(&leave_timer)) {
 			g_paused = 0;
+			g_leave = 0;
 			CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
 		}
 
@@ -352,7 +367,7 @@ void world_exit() {
 
 void render() {
 
-	CP_Settings_Tint(CP_Color_Create(0, 0, 100, 150));
+	CP_Settings_Tint(CP_Color_Create(0, 0, CP_Math_LerpInt(0, 100, (leave_timer.max_time - leave_timer.current_time) / leave_timer.max_time), CP_Math_LerpInt(255, 150, (leave_timer.max_time - leave_timer.current_time) / leave_timer.max_time)));
 	camera_update(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, MAXGRID_J * GRID_WIDTH, MAXGRID_I * GRID_HEIGHT);
 	tile_grid_render(&grid_sprite_layer, g_tilemap_map, 32, 32, 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_offset, FALSE);
 	if (g_isDebug) {
