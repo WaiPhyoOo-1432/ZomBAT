@@ -288,7 +288,7 @@ int player_update(Player* player) {
 		if (!player->hurtbox.is_active) {
 			player->is_alive = 0;
 			player_destroy(player);
-			return player->is_alive;
+			return 0;
 		}
 
 		if (!player->can_attack) {
@@ -308,8 +308,6 @@ int player_update(Player* player) {
 		switch (player->state)
 		{
 		case P_NORMAL: {
-			
-
 			float dx = 0.0f;
 			float dy = 0.0f;
 			if ((CP_Input_KeyDown(KEY_W))) { dy--; }
@@ -371,8 +369,8 @@ int player_update(Player* player) {
 		default:
 			break;
 		}
-		return player->is_alive;
 	}
+	return player->is_alive;
 }
 
 void player_render(Player* player) {

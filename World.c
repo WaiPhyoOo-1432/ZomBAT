@@ -22,8 +22,9 @@ ParticleSystem rain;
 ParticleSystem rain_puddle;
 
 static int g_paused = 0;
+static int g_restart = 0;
 static int g_leave = 0;
-
+static int g_gameover = 0;
 
 Enemy enemyArr[MAX_ENEMIES];
 int enArrsize = MAX_ENEMIES;
@@ -35,6 +36,7 @@ float p_maxSpeed = 300.0f, p_speedIncrease = 400.0f, p_drag = 60.0f, p_HP = 3.0f
 float e_maxSpeed = 150.0f, e_speedIncrease = 200.0f, e_drag = 60.0f, e_HP = 2.0f;
 
 int Level;
+Timer Global_Timer;
 Timer Level_Timer;
 Timer Spawn_Timer;
 
@@ -77,6 +79,8 @@ void world_init() {
 	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
 	music_play(1);
 	Level = 0;
+	
+	Global_Timer = timer_init(0.0f, 99999.0f);
 	Level_Timer = timer_init(0.0f,3600.0f);	// initialize the timer to be 1 hour
 	Spawn_Timer = timer_init(0.0f,10.0f);
 	leave_timer = timer_init(0.0f, 1.0f);
@@ -119,84 +123,246 @@ void particle_manager_spawn() {
 }
 
 void world_update() {
-
-
-	difficulty_update();
-	spawn_update();
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(white));
-	particle_manager_spawn();
+	if (g_pl1.is_alive) {
+		difficulty_update();
+		spawn_update();
+		particle_manager_spawn();
+		timer_update(&Global_Timer);
 
-	//INPUTS
+		//INPUTS
 
-	//Config Keys
-	if (CP_Input_KeyTriggered(KEY_ESCAPE)) {
-		g_paused = !g_paused;
-	}
-	if (CP_Input_KeyTriggered(KEY_F2)) {
-		ai_status = !ai_status;
-	}
-	if (CP_Input_KeyTriggered(KEY_F1)) {
-		g_isDebug = !g_isDebug;
-	}
-	if (CP_Input_KeyDown(KEY_EQUAL)) {
-		respawn();
-	}
-	if (CP_Input_KeyDown(KEY_BACKSLASH)) {
-		//spawnEnemy(&enemyArr,enArrsize);
-		spawnEnemy();
-	}
-	if (CP_Input_KeyDown(KEY_M)) {
-		timer_reset(&g_shake_timer);
-	}
-	if (CP_Input_KeyTriggered(KEY_BACKSPACE)) {
-		g_ai_status = !g_ai_status;
-	}
-	//Power-up Config
-	if (CP_Input_KeyTriggered(KEY_2)) {
-		player_activate_powerup(&g_pl1, PU_ONE_HIT_WONDER, 5.0f);
-	}
-	if (CP_Input_KeyTriggered(KEY_3)) {
-		player_activate_powerup(&g_pl1, PU_ARMS_NEVER_TIRED, 5.0f);
-	}
-	if (CP_Input_KeyTriggered(KEY_4)) {
-		player_activate_powerup(&g_pl1, PU_FURTHER_KNOCKBACK, 5.0f);
-	}
-	if (CP_Input_KeyTriggered(KEY_5)) {
-		player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f); // exclusive
-	}
-
-	//Config to Add Powerups into slot
-	if (CP_Input_KeyDown(KEY_H)) {
-		player_assign_slot(&g_pl1, 0, powerup_make_arms_never_tired(5.0f));
-	}
-
-	if (CP_Input_KeyDown(KEY_J)) {
-		player_assign_slot(&g_pl1, 1, powerup_make_one_hit_wonder(6.0f));
-	}
-
-	if (CP_Input_KeyDown(KEY_K)) {
-		player_assign_slot(&g_pl1, 2, powerup_make_further_knockback(7.0f));
-	}
-
-	//Slot Hotkeys
-	if (CP_Input_KeyTriggered(KEY_X)) player_activate_slot(&g_pl1, 0);
-	if (CP_Input_KeyTriggered(KEY_C)) player_activate_slot(&g_pl1, 1);
-	if (CP_Input_KeyTriggered(KEY_V)) player_activate_slot(&g_pl1, 2);
-
-	// Activate all Powerups with E
-	if (CP_Input_KeyTriggered(KEY_E)) {
-		int n = powerup_activate_all_non_frenzy(&g_pl1.inv);
-		if (n > 0) {
-			score_add(&g_score, n * 20);
+		//Config Keys
+		if (CP_Input_KeyTriggered(KEY_ESCAPE)) {
+			g_paused = !g_paused;
 		}
-		player_recompute_mods(&g_pl1);
-	}
+		if (CP_Input_KeyTriggered(KEY_F2)) {
+			ai_status = !ai_status;
+		}
+		if (CP_Input_KeyTriggered(KEY_F1)) {
+			g_isDebug = !g_isDebug;
+		}
+		if (CP_Input_KeyDown(KEY_EQUAL)) {
+			respawn();
+		}
+		if (CP_Input_KeyDown(KEY_BACKSLASH)) {
+			//spawnEnemy(&enemyArr,enArrsize);
+			spawnEnemy();
+		}
+		if (CP_Input_KeyDown(KEY_M)) {
+			timer_reset(&g_shake_timer);
+		}
+		if (CP_Input_KeyTriggered(KEY_BACKSPACE)) {
+			g_ai_status = !g_ai_status;
+		}
+		//Power-up Config
+		if (CP_Input_KeyTriggered(KEY_2)) {
+			player_activate_powerup(&g_pl1, PU_ONE_HIT_WONDER, 5.0f);
+		}
+		if (CP_Input_KeyTriggered(KEY_3)) {
+			player_activate_powerup(&g_pl1, PU_ARMS_NEVER_TIRED, 5.0f);
+		}
+		if (CP_Input_KeyTriggered(KEY_4)) {
+			player_activate_powerup(&g_pl1, PU_FURTHER_KNOCKBACK, 5.0f);
+		}
+		if (CP_Input_KeyTriggered(KEY_5)) {
+			player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f); // exclusive
+		}
 
-	//PAUSE
-	if (g_paused) {
+		//Config to Add Powerups into slot
+		if (CP_Input_KeyDown(KEY_H)) {
+			player_assign_slot(&g_pl1, 0, powerup_make_arms_never_tired(5.0f));
+		}
+
+		if (CP_Input_KeyDown(KEY_J)) {
+			player_assign_slot(&g_pl1, 1, powerup_make_one_hit_wonder(6.0f));
+		}
+
+		if (CP_Input_KeyDown(KEY_K)) {
+			player_assign_slot(&g_pl1, 2, powerup_make_further_knockback(7.0f));
+		}
+
+		//Slot Hotkeys
+		if (CP_Input_KeyTriggered(KEY_X)) player_activate_slot(&g_pl1, 0);
+		if (CP_Input_KeyTriggered(KEY_C)) player_activate_slot(&g_pl1, 1);
+		if (CP_Input_KeyTriggered(KEY_V)) player_activate_slot(&g_pl1, 2);
+
+		// Activate all Powerups with E
+		if (CP_Input_KeyTriggered(KEY_E)) {
+			int n = powerup_activate_all_non_frenzy(&g_pl1.inv);
+			if (n > 0) {
+				score_add(&g_score, n * 20);
+			}
+			player_recompute_mods(&g_pl1);
+		}
+
+		//PAUSE
+		if (g_paused) {
+			// draw the current frame behind the overlay (no simulation)
+			render();
+
+			CP_Settings_Tint(CP_Color_Create(0, 0, 0, CP_Math_LerpInt(255, 50, (leave_timer.max_time - leave_timer.current_time) / leave_timer.max_time)));
+			// overlay dim
+			float w = CP_System_GetWindowWidth();
+			float h = CP_System_GetWindowHeight();
+			CP_Settings_NoStroke();
+			CP_Settings_Fill(CP_Color_Create(0, 0, 0, 160));
+			CP_Graphics_DrawRect(w * 0.5f, h * 0.5f, w, h);
+
+			// title
+			CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+			CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
+			CP_Settings_TextSize(34);
+			CP_Font_Set(g_font);
+			CP_Font_DrawText("Paused", w * 0.5f, h * 0.5f - 150);
+
+			//buttons (Tuan you do ur magic) - Zejin
+			float bw = 260.0f, bh = 64.0f;
+			float cx = w * 0.5f;
+			float by1 = h * 0.5f - 40.0f;   // center Y Resume
+			float by2 = h * 0.5f + 50.0f;   // center Y Main Menu
+
+			if (ui_button(cx - bw * 0.5f, by1 - bh * 0.5f, bw, bh, "Resume")) {
+				g_paused = 0;
+			}
+			if (ui_button(cx - bw * 0.5f, by2 - bh * 0.5f, bw, bh, "Main Menu")) {
+				timer_reset(&leave_timer);
+				g_leave = 1;
+			}
+
+			if (g_leave == 1 && !timer_update(&leave_timer)) {
+				g_paused = 0;
+				g_leave = 0;
+				CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
+			}
+
+			// stop here so no timers/AI/physics update while paused
+			return;
+		}
+
+		//update player
+		player_update(&g_pl1);
+		env_collision();
+
+		float dt = CP_System_GetDt();
+
+		combo_update(&g_combo, dt, &g_pl1); //update combo
+
+		//check collision for hitboxes and hurtboxes 
+		for (int i = 0; i < enArrsize; ++i) {
+
+			int enemy_on_grid = on_grid(grid_pos_X, grid_pos_Y, grid_total_width, grid_total_height, enemyArr[i].body.pos.x, enemyArr[i].body.pos.y);
+			if (!enemy_on_grid) {
+				enemyArr[i].hurt_box.is_active = 0;
+			}
+
+			int enemy_hit = 0;
+			//scenario 0 : player hit zombie, scenario 1: zombie hit player
+			enemy_hit = HB_collision_check(&g_pl1.hitbox, &enemyArr[i].body, &enemyArr[i].hurt_box, 0);	//check if player hits enemies
+
+			//if enemy is hit then launch the enemy.
+			if (enemy_hit) {
+				blood.position.x = enemyArr[i].body.pos.x;
+				blood.position.y = enemyArr[i].body.pos.y;
+
+				particleSystem_spawn(&blood, 400, 0, 0);
+
+
+				enemyArr[i].body.acceleration = CP_Vector_Zero();
+				enemyArr[i].body.velocity = CP_Vector_Zero();
+				enemyArr[i].ai_status = 0;	//disable AI
+				enemyArr[i].body.is_moving = 0;
+
+				//Modified by zejin to add multiplier on velocity
+				float forceX = (enemyArr[i].body.pos.x - g_pl1.hitbox.body.pos.x);
+				float forceY = (enemyArr[i].body.pos.y - g_pl1.hitbox.body.pos.y);
+				CP_Vector dir = CP_Vector_Normalize(CP_Vector_Set(forceX, forceY)); //direction 
+
+				//knockback multiplier from player.c (1.0f in no power-up)
+				float kb = g_pl1.mod_knockback_mult;
+
+				//impulse (how far youre sending em' flying)
+				CP_Vector impulse = CP_Vector_Set(dir.x * g_pl1.hitbox.force * kb,
+					dir.y * g_pl1.hitbox.force * kb);
+
+				if (!enemyArr[i].body.is_static) {
+
+					enemyArr[i].body.velocity = impulse;
+					enemyArr[i].body.state = LAUNCHED;
+					enemyArr[i].body.launched_time = 0.001f;
+				}
+
+				is_Hit_HUB(&enemyArr[i].hurt_box, &g_pl1.hitbox);
+			}
+
+			if (!g_pl1.is_dashing) { HB_collision_check(&enemyArr[i].hit_box, &g_pl1.player_body, &g_pl1.hurtbox, 1); }	//check if enemy hits player}
+
+			if (!g_pl1.is_dashing) { entity_collision_check(&g_pl1.player_body, &enemyArr[i].body, 0); }
+
+			//check if the zombies collide
+			for (int j = i + 1/*to compare 2 enemies*/; j < enArrsize; ++j) {
+				if (enemyArr[i].is_alive && enemyArr[j].is_alive) {
+					if (enemyArr[i].body.state == LAUNCHED || enemyArr[j].body.state == LAUNCHED) {
+						// if one of the entity is launched then do dynamic collision else normal static
+						int ent_overlap = entity_collision_check(&enemyArr[i].body, &enemyArr[j].body, 1);
+						if (ent_overlap) {
+							// if the collided zombie body is not launched then set it as launched too so chain reaction can happen
+							if (enemyArr[i].body.state == LAUNCHED && enemyArr[j].body.state != LAUNCHED) {
+								--enemyArr[j].hurt_box.curHP;
+								enemyArr[j].body.cur_co_drag = enemyArr[j].body.ini_co_drag * 0.02f;
+								enemyArr[j].is_collided = 1;
+								enemyArr[j].body.state = LAUNCHED;
+								enemyArr[j].body.launched_time = 0.001f;
+							}
+							else if (enemyArr[j].body.state == LAUNCHED && enemyArr[i].body.state != LAUNCHED) {
+								--enemyArr[i].hurt_box.curHP;
+								enemyArr[i].body.cur_co_drag = enemyArr[i].body.ini_co_drag * 0.02f;
+								enemyArr[i].is_collided = 1;
+								enemyArr[i].body.state = LAUNCHED;
+								enemyArr[i].body.launched_time = 0.001f;
+							}
+						}
+					}
+					else {
+						entity_collision_check(&enemyArr[i].body, &enemyArr[j].body, 0);
+					}
+				}
+			}
+
+			//make zombies avoid or bounce of the wall
+			int e_collisions_to_be_tested[18];
+			int e_arraysize = find_surrounding_tiles(enemyArr[i].body.pos.x, enemyArr[i].body.pos.y, grid_collision_layer, &e_collisions_to_be_tested);
+			for (int h = 0; h < e_arraysize; ++h) {
+				if (enemyArr[i].is_alive) {
+					if (enemyArr[i].body.state == LAUNCHED) {
+						entity_collision_check(&enemyArr[i].body, &collidables[e_collisions_to_be_tested[h]], 1);
+					}
+					else {
+						entity_collision_check(&enemyArr[i].body, &collidables[e_collisions_to_be_tested[h]], 0);
+					}
+				}
+			}
+
+			enemy_update(&enemyArr[i], &enemyArr);
+			//combo kill detection
+			if (g_enemy_prev_alive[i] && !enemyArr[i].is_alive) {
+				combo_on_kill(&g_combo);
+				score_on_kill(&g_score, g_combo.count);
+			}
+			//update the previous alive state
+			g_enemy_prev_alive[i] = (uint8_t)enemyArr[i].is_alive;
+		}
+
+		particleSystem_update(&rain_puddle);
+		particleSystem_update(&blood);
+		particleSystem_update(&rain);
+
+		//render
+		render();
+	}
+	else if(!g_pl1.is_alive) {
 		// draw the current frame behind the overlay (no simulation)
 		render();
-
 		CP_Settings_Tint(CP_Color_Create(0, 0, 0, CP_Math_LerpInt(255, 50, (leave_timer.max_time - leave_timer.current_time) / leave_timer.max_time)));
 		// overlay dim
 		float w = CP_System_GetWindowWidth();
@@ -208,9 +374,18 @@ void world_update() {
 		// title
 		CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
-		CP_Settings_TextSize(34);
+		CP_Settings_TextSize(50);
 		CP_Font_Set(g_font);
-		CP_Font_DrawText("Paused", w * 0.5f, h * 0.5f - 150);
+		CP_Font_DrawText("Game Over", w * 0.5f, h * 0.5f - 150);
+
+		// Current Time
+		char go_curtime[50] = { 0 }; 
+		sprintf_s(go_curtime,50, "Current Time : %d",(int)Global_Timer.current_time);
+		CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
+		CP_Settings_TextSize(50);
+		CP_Font_Set(g_font);
+		CP_Font_DrawText(go_curtime, w * 0.5f, h * 0.5f - 300);
 
 		//buttons (Tuan you do ur magic) - Zejin
 		float bw = 260.0f, bh = 64.0f;
@@ -218,145 +393,27 @@ void world_update() {
 		float by1 = h * 0.5f - 40.0f;   // center Y Resume
 		float by2 = h * 0.5f + 50.0f;   // center Y Main Menu
 
-		if (ui_button(cx - bw * 0.5f, by1 - bh * 0.5f, bw, bh, "Resume")) {
-			g_paused = 0;
+		if (ui_button(cx - bw * 0.5f, by1 - bh * 0.5f, bw, bh, "Respawn")) {
+			timer_reset(&leave_timer);
+			g_restart = 1;
 		}
 		if (ui_button(cx - bw * 0.5f, by2 - bh * 0.5f, bw, bh, "Main Menu")) {
 			timer_reset(&leave_timer);
 			g_leave = 1;
 		}
 
+		if (g_restart == 1 && !timer_update(&leave_timer)) {
+			g_restart = 0;
+			CP_Engine_SetNextGameStateForced(world_init, world_update, world_exit);
+		}
 		if (g_leave == 1 && !timer_update(&leave_timer)) {
-			g_paused = 0;
 			g_leave = 0;
 			CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
 		}
 
-		// stop here so no timers/AI/physics update while paused
+		// stop here so no timers/AI/physics update while gameover
 		return;
 	}
-
-	//update player
-	player_update(&g_pl1);
-	env_collision();
-
-	float dt = CP_System_GetDt();
-
-	combo_update(&g_combo, dt, &g_pl1); //update combo
-
-	//check collision for hitboxes and hurtboxes 
-	for (int i = 0; i < enArrsize; ++i) {
-
-		int enemy_on_grid = on_grid(grid_pos_X, grid_pos_Y, grid_total_width, grid_total_height, enemyArr[i].body.pos.x, enemyArr[i].body.pos.y);
-		if (!enemy_on_grid) {
-			enemyArr[i].hurt_box.is_active = 0;
-		}
-
-		int enemy_hit = 0;
-		//scenario 0 : player hit zombie, scenario 1: zombie hit player
-		enemy_hit = HB_collision_check(&g_pl1.hitbox, &enemyArr[i].body, &enemyArr[i].hurt_box, 0);	//check if player hits enemies
-
-		//if enemy is hit then launch the enemy.
-		if (enemy_hit) {
-			blood.position.x = enemyArr[i].body.pos.x;
-			blood.position.y = enemyArr[i].body.pos.y;
-
-			particleSystem_spawn(&blood, 400, 0, 0);
-
-
-			enemyArr[i].body.acceleration = CP_Vector_Zero();
-			enemyArr[i].body.velocity = CP_Vector_Zero();
-			enemyArr[i].ai_status = 0;	//disable AI
-			enemyArr[i].body.is_moving = 0;
-
-			//Modified by zejin to add multiplier on velocity
-			float forceX = (enemyArr[i].body.pos.x - g_pl1.hitbox.body.pos.x);
-			float forceY = (enemyArr[i].body.pos.y - g_pl1.hitbox.body.pos.y);
-			CP_Vector dir = CP_Vector_Normalize(CP_Vector_Set(forceX, forceY)); //direction 
-
-			//knockback multiplier from player.c (1.0f in no power-up)
-			float kb = g_pl1.mod_knockback_mult;
-
-			//impulse (how far youre sending em' flying)
-			CP_Vector impulse = CP_Vector_Set(dir.x * g_pl1.hitbox.force * kb,
-				dir.y * g_pl1.hitbox.force * kb);
-
-			if (!enemyArr[i].body.is_static) {
-
-				enemyArr[i].body.velocity = impulse;
-				enemyArr[i].body.state = LAUNCHED;
-				enemyArr[i].body.launched_time = 0.001f;
-			}
-
-			is_Hit_HUB(&enemyArr[i].hurt_box, &g_pl1.hitbox);
-		}
-
-		if (!g_pl1.is_dashing) { HB_collision_check(&enemyArr[i].hit_box, &g_pl1.player_body, &g_pl1.hurtbox, 1); }	//check if enemy hits player}
-
-		if(!g_pl1.is_dashing){ entity_collision_check(&g_pl1.player_body, &enemyArr[i].body, 0); } 
-
-		//check if the zombies collide
-		for (int j = i + 1/*to compare 2 enemies*/; j < enArrsize; ++j) {
-			if (enemyArr[i].is_alive && enemyArr[j].is_alive) {
-				if (enemyArr[i].body.state == LAUNCHED || enemyArr[j].body.state == LAUNCHED) {
-					// if one of the entity is launched then do dynamic collision else normal static
-					int ent_overlap = entity_collision_check(&enemyArr[i].body, &enemyArr[j].body, 1);
-					if (ent_overlap) {
-						// if the collided zombie body is not launched then set it as launched too so chain reaction can happen
-						if (enemyArr[i].body.state == LAUNCHED && enemyArr[j].body.state != LAUNCHED) {
-							--enemyArr[j].hurt_box.curHP;
-							enemyArr[j].body.cur_co_drag = enemyArr[j].body.ini_co_drag * 0.02f;
-							enemyArr[j].is_collided = 1;
-							enemyArr[j].body.state = LAUNCHED;
-							enemyArr[j].body.launched_time = 0.001f;
-						}
-						else if (enemyArr[j].body.state == LAUNCHED && enemyArr[i].body.state != LAUNCHED) {
-							--enemyArr[i].hurt_box.curHP;
-							enemyArr[i].body.cur_co_drag = enemyArr[i].body.ini_co_drag * 0.02f;
-							enemyArr[i].is_collided = 1;
-							enemyArr[i].body.state = LAUNCHED;
-							enemyArr[i].body.launched_time = 0.001f;
-						}
-					}
-				}
-				else {
-					entity_collision_check(&enemyArr[i].body, &enemyArr[j].body, 0);
-				}
-			}
-		}
-
-		//make zombies avoid or bounce of the wall
-		int e_collisions_to_be_tested[18];
-		int e_arraysize = find_surrounding_tiles(enemyArr[i].body.pos.x, enemyArr[i].body.pos.y, grid_collision_layer, &e_collisions_to_be_tested);
-		for (int h = 0; h < e_arraysize; ++h) {
-			if (enemyArr[i].is_alive) {
-				if (enemyArr[i].body.state == LAUNCHED) {
-					entity_collision_check(&enemyArr[i].body, &collidables[e_collisions_to_be_tested[h]], 1);
-				}
-				else {
-					entity_collision_check(&enemyArr[i].body, &collidables[e_collisions_to_be_tested[h]], 0);
-				}
-			}
-		}
-
-
-
-		enemy_update(&enemyArr[i],&enemyArr);
-		//combo kill detection
-		if (g_enemy_prev_alive[i] && !enemyArr[i].is_alive) {
-			combo_on_kill(&g_combo);
-			score_on_kill(&g_score, g_combo.count);
-		}
-		//update the previous alive state
-		g_enemy_prev_alive[i] = (uint8_t)enemyArr[i].is_alive;
-	}
-
-	particleSystem_update(&rain_puddle);
-	particleSystem_update(&blood);
-	particleSystem_update(&rain);
-
-	//render
-	render();
 }
 void world_exit() {
 	memset(enemyArr,0,sizeof(enemyArr));
@@ -761,7 +818,7 @@ void render() {
 }
 
 void respawn() {
-	if (!g_pl1.is_alive) player_init(&g_pl1, CIRCLE, CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY()), p_maxSpeed, p_speedIncrease, p_drag, p_HP);
+	if (!g_pl1.is_alive) player_init(&g_pl1, CIRCLE, CP_Vector_Set(100.0f, 100.0f), p_maxSpeed, p_speedIncrease, p_drag, p_HP);
 }
 
 void spawn_update() {
