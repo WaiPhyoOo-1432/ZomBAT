@@ -1,0 +1,97 @@
+#include "consumables.h"
+#include "player.h"   // we need full Player definition
+
+// -------------------- Basic inventory helpers --------------------
+
+void consumable_inv_init(ConsumableInv* bag)
+{
+    if (!bag) return;
+    for (int i = 0; i < MAX_CONSUMABLE_SLOTS; ++i) {
+        bag->slots[i].type = CON_NONE;
+        bag->slots[i].count = 0;
+    }
+}
+
+static void consumable_consume_slot(ConsumableSlot* s)
+{
+    if (!s) return;
+    if (s->count > 0)
+        s->count--;
+    if (s->count <= 0) {
+        s->count = 0;
+        s->type = CON_NONE;
+    }
+}
+
+// -------------------- Player-facing API --------------------
+
+void player_add_consumable(struct Player* p, ConsumableType t)
+{
+    if (!p || t == CON_NONE) return;
+
+    // Try to stack onto existing slot
+    for (int i = 0; i < MAX_CONSUMABLE_SLOTS; ++i) {
+        ConsumableSlot* s = &p->bag.slots[i];
+        if (s->type == t && s->count < 99) {
+            s->count++;
+            return;
+        }
+    }
+
+    // Otherwise, use first empty slot
+    for (int i = 0; i < MAX_CONSUMABLE_SLOTS; ++i) {
+        ConsumableSlot* s = &p->bag.slots[i];
+        if (s->type == CON_NONE || s->count <= 0) {
+            s->type = t;
+            s->count = 1;
+            return;
+        }
+    }
+
+    // inventory full -> currently ignore
+}
+
+void player_use_consumable(struct Player* p, ConsumableType t)
+{
+    if (!p || t == CON_NONE) return;
+
+    // Find a slot that has this consumable
+    ConsumableSlot* slot = NULL;
+    for (int i = 0; i < MAX_CONSUMABLE_SLOTS; ++i) {
+        if (p->bag.slots[i].type == t && p->bag.slots[i].count > 0) {
+            slot = &p->bag.slots[i];
+            break;
+        }
+    }
+    if (!slot) return; // none to use
+
+    switch (t) {
+    case CON_MEDPACK:
+        // heal 3 HP, clamp to max HP
+        p->hurtbox.curHP += 3.0f;
+        if (p->hurtbox.curHP > p->hurtbox.maxHP)
+            p->hurtbox.curHP = p->hurtbox.maxHP;
+        break;
+
+    case CON_DAMAGE_PILL:
+        // permanent +2 base damage
+        p->base_light_damage += 2.0f;
+        p->base_heavy_damage += 2.0f;
+        break;
+
+    default:
+        break;
+    }
+
+    consumable_consume_slot(slot);
+}
+
+// Short label for UI
+const char* consumable_short_name(ConsumableType t)
+{
+    switch (t) {
+    case CON_MEDPACK:      return "MED";
+    case CON_DAMAGE_PILL:  return "PILL";
+    default:               return "";
+    }
+}

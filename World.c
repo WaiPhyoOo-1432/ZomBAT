@@ -12,6 +12,7 @@
 #include "score.h"
 #include "camera.h"
 #include "particle.h"
+#include "loot.h"
 
 Timer leave_timer;
 
@@ -25,6 +26,7 @@ static int g_paused = 0;
 static int g_restart = 0;
 static int g_leave = 0;
 static int g_gameover = 0;
+static int g_show_controls = 0;   //FOR CONTROLS IN DEV MODE
 
 Enemy enemyArr[MAX_ENEMIES];
 int enArrsize = MAX_ENEMIES;
@@ -32,7 +34,7 @@ int enArrsize = MAX_ENEMIES;
 int aliveEnemies[MAX_ENEMIES];
 int alive_enemies_count;
 // initial values
-float p_maxSpeed = 300.0f, p_speedIncrease = 400.0f, p_drag = 60.0f, p_HP = 3.0f;
+float p_maxSpeed = 300.0f, p_speedIncrease = 400.0f, p_drag = 60.0f, p_HP = 15.0f; //MAX = 15 (Zejin)
 float e_maxSpeed = 150.0f, e_speedIncrease = 200.0f, e_drag = 60.0f, e_HP = 2.0f;
 
 int Level;
@@ -62,23 +64,30 @@ void spawnEnemy();
 void render_grid();
 void env_collision();
 
-//AI Status
-BOOL ai_status;
-
 //FRENZY BLINK TIMER
 static float g_frenzy_blink_t = 0.0f;
 
 //Frenzy Combo
 static ComboTracker g_combo;
-static uint8_t g_enemy_prev_alive[15];
+static uint8_t g_enemy_prev_alive[MAX_ENEMIES];
+
+// Popup combo over player
+static float g_combo_popup_t = 0.0f;
+static int   g_combo_popup_value = 0;
+static const float COMBO_POPUP_DURATION = 0.6f;  // seconds
 
 //Scoreboard
 Score g_score;
+
+//Lootpool
+static LootPool g_loot;
 
 void world_init() {
 	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
 	music_play(1);
 	Level = 0;
+
+	memset(g_enemy_prev_alive, 0, sizeof(g_enemy_prev_alive));
 	
 	Global_Timer = timer_init(0.0f, 99999.0f);
 	Level_Timer = timer_init(0.0f,3600.0f);	// initialize the timer to be 1 hour
@@ -99,19 +108,29 @@ void world_init() {
 
 	g_ai_status = 1;
 	g_isDebug = 0;
-	ai_status = 1; //AI on at launch
 
 	total_size_to_render = load_level("map", &collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
 
 	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
 	camera_init();
 	//when creating player look at this
-	player_init(&g_pl1, CIRCLE, CP_Vector_Set(1000, 1000), p_maxSpeed, p_speedIncrease, p_drag, p_HP);
+	player_init(&g_pl1, CIRCLE, CP_Vector_Set(1000, 1000), p_maxSpeed, p_speedIncrease, p_drag, p_HP); 
+
+	g_pl1.hurtbox.curHP = 3.0f;   // start at 3 HP, Max at p_HP (15) - Zejin
 
 	// Clean slates
 	powerup_slots_init(&g_pl1.inv);
+	consumable_inv_init(&g_pl1.bag);
 	score_init(&g_score);
 	combo_init(&g_combo, 3.5f);  // 3.5 sec window per combo
+
+	//loot
+	loot_init(&g_loot);
+
+	// (Optional) debug: drop a couple on start
+	//loot_spawn(&g_loot, PU_ONE_HIT_WONDER,   5.0f, CP_Vector_Set(300, 300));
+	//loot_spawn(&g_loot, PU_ARMS_NEVER_TIRED, 6.0f, CP_Vector_Set(360, 300));
+	//loot_spawn(&g_loot, PU_FURTHER_KNOCKBACK,5.0f, CP_Vector_Set(420, 300));
 }
 
 void particle_manager_spawn() {
@@ -137,7 +156,7 @@ void world_update() {
 			g_paused = !g_paused;
 		}
 		if (CP_Input_KeyTriggered(KEY_F2)) {
-			ai_status = !ai_status;
+			g_ai_status = !g_ai_status;
 		}
 		if (CP_Input_KeyTriggered(KEY_F1)) {
 			g_isDebug = !g_isDebug;
@@ -155,18 +174,34 @@ void world_update() {
 		if (CP_Input_KeyTriggered(KEY_BACKSPACE)) {
 			g_ai_status = !g_ai_status;
 		}
+
+		//Consumables config
+		if (CP_Input_KeyTriggered(KEY_1))  player_use_consumable_slot(&g_pl1, 0);
+		if (CP_Input_KeyTriggered(KEY_2))  player_use_consumable_slot(&g_pl1, 1);
+		if (CP_Input_KeyTriggered(KEY_3))  player_use_consumable_slot(&g_pl1, 2);
+		if (CP_Input_KeyTriggered(KEY_4))  player_use_consumable_slot(&g_pl1, 3);
+
 		//Power-up Config
-		if (CP_Input_KeyTriggered(KEY_2)) {
+		if (CP_Input_KeyTriggered(KEY_5)) {
 			player_activate_powerup(&g_pl1, PU_ONE_HIT_WONDER, 5.0f);
 		}
-		if (CP_Input_KeyTriggered(KEY_3)) {
+		if (CP_Input_KeyTriggered(KEY_6)) {
 			player_activate_powerup(&g_pl1, PU_ARMS_NEVER_TIRED, 5.0f);
 		}
-		if (CP_Input_KeyTriggered(KEY_4)) {
+		if (CP_Input_KeyTriggered(KEY_7)) {
 			player_activate_powerup(&g_pl1, PU_FURTHER_KNOCKBACK, 5.0f);
 		}
-		if (CP_Input_KeyTriggered(KEY_5)) {
+		if (CP_Input_KeyTriggered(KEY_8)) {
 			player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f); // exclusive
+		}
+
+		//Config add Consumables to Slot
+		if (CP_Input_KeyDown(KEY_I)) {
+			player_add_consumable(&g_pl1, CON_MEDPACK);
+		}
+
+		if (CP_Input_KeyDown(KEY_O)) {
+			player_add_consumable(&g_pl1, CON_DAMAGE_PILL);
 		}
 
 		//Config to Add Powerups into slot
@@ -180,6 +215,25 @@ void world_update() {
 
 		if (CP_Input_KeyDown(KEY_K)) {
 			player_assign_slot(&g_pl1, 2, powerup_make_further_knockback(7.0f));
+		}
+
+		//config spawn powerup at cursor
+		if (CP_Input_KeyTriggered(KEY_R)) {
+			loot_spawn_at_cursor_world(&g_loot, PU_ONE_HIT_WONDER, 5.0f, g_offset.x, g_offset.y);
+		}
+		if (CP_Input_KeyTriggered(KEY_T)) {
+			loot_spawn_at_cursor_world(&g_loot, PU_ARMS_NEVER_TIRED, 6.0f, g_offset.x, g_offset.y);
+		}
+		if (CP_Input_KeyTriggered(KEY_Y)) {
+			loot_spawn_at_cursor_world(&g_loot, PU_FURTHER_KNOCKBACK, 5.0f, g_offset.x, g_offset.y);
+		}
+
+		//config spawn consumable at cursor
+		if (CP_Input_KeyTriggered(KEY_9)) {
+			loot_spawn_consumable_at_cursor_world(&g_loot, CON_MEDPACK, g_offset.x, g_offset.y);
+		}
+		if (CP_Input_KeyTriggered(KEY_0)) {
+			loot_spawn_consumable_at_cursor_world(&g_loot, CON_DAMAGE_PILL, g_offset.x, g_offset.y);
 		}
 
 		//Slot Hotkeys
@@ -224,18 +278,27 @@ void world_update() {
 			CP_Font_Set(g_font);
 			CP_Font_DrawText("Paused", w * 0.5f, h * 0.5f - 150);
 
-			//buttons (Tuan you do ur magic) - Zejin
+			// buttons (Tuan you do ur magic) - Zejin
 			float bw = 260.0f, bh = 64.0f;
 			float cx = w * 0.5f;
-			float by1 = h * 0.5f - 40.0f;   // center Y Resume
-			float by2 = h * 0.5f + 50.0f;   // center Y Main Menu
+			float by1 = h * 0.5f - 70.0f;   // Resume
+			float by2 = h * 0.5f + 10.0f;   // Controls
+			float by3 = h * 0.5f + 90.0f;   // Main Menu
 
 			if (ui_button(cx - bw * 0.5f, by1 - bh * 0.5f, bw, bh, "Resume")) {
 				g_paused = 0;
+				g_show_controls = 0; // hide panel when resuming
 			}
-			if (ui_button(cx - bw * 0.5f, by2 - bh * 0.5f, bw, bh, "Main Menu")) {
+
+			if (ui_button(cx - bw * 0.5f, by2 - bh * 0.5f, bw, bh, "Controls")) {
+				// toggle controls panel on/off
+				g_show_controls = !g_show_controls;
+			}
+
+			if (ui_button(cx - bw * 0.5f, by3 - bh * 0.5f, bw, bh, "Main Menu")) {
 				timer_reset(&leave_timer);
 				g_leave = 1;
+				g_show_controls = 0; // optional: hide when leaving
 			}
 
 			if (g_leave == 1 && !timer_update(&leave_timer)) {
@@ -244,7 +307,118 @@ void world_update() {
 				CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
 			}
 
-			// stop here so no timers/AI/physics update while paused
+			// --- controls overlay panels ---
+			if (g_show_controls) {
+				float w = CP_System_GetWindowWidth();
+				float h = CP_System_GetWindowHeight();
+
+				// made wider + taller
+				const float panel_w = 380.0f;
+				const float panel_h = 460.0f;
+				const float gap = 40.0f;
+
+				// pushed more to the sides, and slightly higher on screen
+				float cx_left = w * 0.5f - (panel_w + gap);
+				float cx_right = w * 0.5f + (panel_w + gap);
+				float cy = h * 0.5f - 40.0f;
+
+				// common panel style
+				CP_Settings_RectMode(CP_POSITION_CENTER);
+				CP_Settings_Stroke(CP_Color_Create(255, 255, 255, 80));
+				CP_Settings_StrokeWeight(2.0f);
+
+				// ---------- LEFT PANEL: GAMEPLAY BINDS ----------
+				CP_Settings_NoFill();
+				CP_Graphics_DrawRect(cx_left, cy, panel_w, panel_h);
+
+				CP_Settings_Fill(CP_Color_Create(10, 10, 10, 220));
+				CP_Graphics_DrawRect(cx_left, cy, panel_w, panel_h);
+
+				CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
+				CP_Settings_TextSize(20);
+				CP_Settings_Fill(CP_Color_Create(255, 255, 255, 240));
+				CP_Font_Set(g_font);
+
+				float text_x_left = cx_left - panel_w * 0.5f + 20.0f;
+				float text_y = cy - panel_h * 0.5f + 20.0f;
+
+				const char* text_left =
+					"GAMEPLAY BINDS\n"
+					"\n"
+					" Movement\n"
+					"  WASD   - Move player\n"
+					"  SHIFT  - Dash\n"
+					"\n"
+					" Attacks\n"
+					"  M1     - Light attack (quick swing)\n"
+					"  M2     - Heavy attack (slower, higher dmg)\n"
+					"\n"
+					" Frenzy\n"
+					"  Q      - Trigger Frenzy when combo is ready\n"
+					"\n"
+					" Powerups\n"
+					"  X/C/V  - Use Powerup Slots 1–3\n"
+					"\n"
+					" Consumables\n"
+					"  1–4    - Use Consumable Slots 1–4\n"
+					"\n"
+					" Score / Combo\n"
+					"  (auto) - Kills build combo & score;\n"
+					"           keep chaining hits to maintain Frenzy.\n";
+
+				CP_Font_DrawTextBox(text_left, text_x_left, text_y, panel_w - 40.0f);
+
+
+				// ---------- RIGHT PANEL: CONFIG / DEV / DEBUG ----------
+				CP_Settings_NoFill();
+				CP_Graphics_DrawRect(cx_right, cy + 60.0f, panel_w, panel_h + 120.0f);
+
+				CP_Settings_Fill(CP_Color_Create(10, 10, 10, 220));
+				CP_Graphics_DrawRect(cx_right, cy + 60.0f, panel_w, panel_h + 120.0f);
+
+				CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
+				CP_Settings_TextSize(18);
+				CP_Settings_Fill(CP_Color_Create(255, 255, 255, 240));
+				CP_Font_Set(g_font);
+
+				float text_x_right = cx_right - panel_w * 0.5f + 20.0f;
+
+				const char* text_right =
+					"CONFIG / DEV — POWERUPS\n"
+					"  5      - Force activate ONE HIT WONDER\n"
+					"           (next hit does huge damage)\n"
+					"  6      - Force activate ARMS NEVER TIRED\n"
+					"           (shorter attack cooldown)\n"
+					"  7      - Force activate FURTHER KNOCKBACK\n"
+					"           (stronger knockback on hit)\n"
+					"  8      - Force activate FRENZY\n"
+					"           (rapid attacks, bonus score)\n"
+					"\n"
+					"  H      - Put ARMS NEVER TIRED into Slot 1\n"
+					"  J      - Put ONE HIT WONDER into Slot 2\n"
+					"  K      - Put FURTHER KNOCKBACK into Slot 3\n"
+					"\n"
+					"  R      - Spawn ONE HIT WONDER orb at cursor\n"
+					"  T      - Spawn ARMS NEVER TIRED orb at cursor\n"
+					"  Y      - Spawn FURTHER KNOCKBACK orb at cursor\n"
+					"\n"
+					"CONFIG / DEV — CONSUMABLES\n"
+					"  I      - Add MEDPACK to bag (heal +3 HP)\n"
+					"  O      - Add DAMAGE PILL to bag (+2 base dmg)\n"
+					"  9      - Spawn MEDPACK on ground at cursor\n"
+					"  0      - Spawn DAMAGE PILL on ground at cursor\n"
+					"\n"
+					"DEBUG / SYSTEM\n"
+					"  ESC    - Pause / Resume\n"
+					"  F1     - Toggle debug overlay\n"
+					"  F2/Bksp- Toggle global enemy AI on/off\n"
+					"  =      - Respawn player\n"
+					"  M      - Trigger camera shake\n"
+					"  \\\\     - Force spawn enemies\n";
+
+				CP_Font_DrawTextBox(text_right, text_x_right, text_y, panel_w - 40.0f);
+			}
+
 			return;
 		}
 
@@ -254,7 +428,16 @@ void world_update() {
 
 		float dt = CP_System_GetDt();
 
+		// advance loot timers and handle auto-pickup
+		loot_update_all(&g_loot, dt, &g_pl1);
 		combo_update(&g_combo, dt, &g_pl1); //update combo
+
+		//decrement popup
+		if (g_combo_popup_t > 0.0f) {
+			g_combo_popup_t -= dt;
+			if (g_combo_popup_t < 0.0f)
+				g_combo_popup_t = 0.0f;
+		}
 
 		//check collision for hitboxes and hurtboxes 
 		for (int i = 0; i < enArrsize; ++i) {
@@ -356,6 +539,59 @@ void world_update() {
 			if (g_enemy_prev_alive[i] && !enemyArr[i].is_alive) {
 				combo_on_kill(&g_combo);
 				score_on_kill(&g_score, g_combo.count);
+
+				//DROPS LOGIC
+				CP_Vector base = g_pl1.player_body.pos;
+				float ang = CP_Random_RangeFloat(0.0f, 2.0f * 3.1415926f);
+				float dist = CP_Random_RangeFloat(40.0f, 120.0f); 
+				CP_Vector drop_pos = CP_Vector_Set(base.x + cosf(ang) * dist, base.y + sinf(ang) * dist
+				);
+
+				//<40% powerup
+				//40–80 consumable
+				//>=80  nothing
+				float kind_roll = CP_Random_RangeFloat(0.0f, 100.0f);
+
+				if (kind_roll < 40.0f) {
+					//POWERUP DROP (40% CHANCE)
+					// Further KB 40%, Arms 40%, OHW 10%, 10% no drop inside this branch
+					float r = CP_Random_RangeFloat(0.0f, 100.0f);
+
+					if (r < 40.0f) {
+						// Further Knockback 40%
+						loot_spawn(&g_loot, PU_FURTHER_KNOCKBACK, 5.0f, drop_pos);
+					}
+					else if (r < 80.0f) {
+						// Arms Never Tired 40%
+						loot_spawn(&g_loot, PU_ARMS_NEVER_TIRED, 5.0f, drop_pos);
+					}
+					else if (r < 90.0f) {
+						// One Hit Wonder 10%
+						loot_spawn(&g_loot, PU_ONE_HIT_WONDER, 5.0f, drop_pos);
+					}
+					// r >= 90 no powerup
+				}
+				else if (kind_roll < 80.0f) {
+					//CONSUMABLE DROP (40% CHANCE)
+					float r = CP_Random_RangeFloat(0.0f, 100.0f);
+					//50 50
+					if (r < 50.0f) {
+						// Medpack
+						loot_spawn_consumable(&g_loot, CON_MEDPACK, drop_pos);
+					}
+					else {
+						// Damage Pill
+						loot_spawn_consumable(&g_loot, CON_DAMAGE_PILL, drop_pos);
+					}
+				}
+				// kind_roll >= 80.0f -> no drop at all
+
+
+				//popup duration
+				if (g_combo.count > 0) {
+					g_combo_popup_value = g_combo.count;
+					g_combo_popup_t = COMBO_POPUP_DURATION;
+				}
 			}
 			//update the previous alive state
 			g_enemy_prev_alive[i] = (uint8_t)enemyArr[i].is_alive;
@@ -395,6 +631,15 @@ void world_update() {
 		CP_Font_Set(g_font);
 		CP_Font_DrawText(go_curtime, w * 0.5f, h * 0.5f - 300);
 
+		// Score
+		char scbuf[32];
+		sprintf_s(scbuf, 10, "%d", g_score.points);
+		CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
+		CP_Settings_TextSize(50);
+		CP_Font_Set(g_font);
+		CP_Font_DrawText(scbuf, w * 0.5f, h * 0.5f - 250);
+
 		//buttons (Tuan you do ur magic) - Zejin
 		float bw = 260.0f, bh = 64.0f;
 		float cx = w * 0.5f;
@@ -424,8 +669,9 @@ void world_update() {
 	}
 }
 void world_exit() {
-	memset(enemyArr,0,sizeof(enemyArr));
-	memset(aliveEnemies, 0, sizeof(enemyArr));
+	memset(enemyArr, 0, sizeof(enemyArr));
+	memset(aliveEnemies, 0, sizeof(aliveEnemies));
+	memset(g_enemy_prev_alive, 0, sizeof(g_enemy_prev_alive));
 }
 
 //=====================================================
@@ -438,6 +684,8 @@ void render() {
 	if (g_isDebug) {
 		render_grid();
 	}
+
+	loot_render_all(&g_loot, g_offset.x, g_offset.y);
 	//Settign strokes of entities (had to because when i added my powerup slots it made everything
 	//THIN LOL -ZEJ
 
@@ -445,14 +693,39 @@ void render() {
 	CP_Settings_StrokeWeight(3.0f);   //thickness for player/enemies
 	CP_Settings_Fill(CP_Color_CreateHex(white));
 
-	//combo print
 	if (g_combo.count > 0) {
 		char buf[64];
 		sprintf_s(buf, sizeof(buf), "COMBO x%d (%.1fs)", g_combo.count, g_combo.time_left);
+
 		CP_Settings_Fill(CP_Color_CreateHex(black));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(g_font);
+
+		// anchor
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
+
 		CP_Font_DrawTextBox(buf, 30, 300, 300);
+	}
+
+	//combo popup
+	if (g_combo_popup_t > 0.0f && g_combo_popup_value > 0 && g_pl1.is_alive) {
+		float px = g_pl1.player_body.pos_on_screen.x;
+		float py = g_pl1.player_body.pos_on_screen.y;
+
+		float t = g_combo_popup_t / COMBO_POPUP_DURATION;   // 1 → 0 over time
+		float rise = 30.0f;                                 // how far it floats up
+		float y = py - 60.0f - (1.0f - t) * rise;
+		int alpha = (int)(255 * t);                         // fade out
+
+		char popup_buf[32];
+		sprintf_s(popup_buf, sizeof(popup_buf), "x%d", g_combo_popup_value);
+
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_BOTTOM);
+		CP_Settings_TextSize(24);
+		CP_Font_Set(g_font);
+		CP_Settings_Fill(CP_Color_Create(255, 255, 0, alpha)); // yellow, fading
+
+		CP_Font_DrawText(popup_buf, px, y);
 	}
 
 	//scoreboard
@@ -477,6 +750,23 @@ void render() {
 	// main
 	CP_Settings_Fill(CP_Color_CreateHex(0xFFFFFF));
 	CP_Font_DrawText(scbuf, hud_x, hud_y);
+
+
+	//DEV MODE TAG --REMOVE ON FINAL BUILD--
+	const float dev_x = CP_System_GetWindowWidth() * 0.5f;
+	const float dev_y = 4.0f; // slightly from top
+
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
+	CP_Settings_TextSize(50);
+	CP_Font_Set(g_font);
+
+	// soft shadow
+	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 60));
+	CP_Font_DrawText("DEV MODE - BETA TEST PRESS F1 FOR DEBUG", dev_x + 2, dev_y + 2);
+
+	// main text (low opacity light yellow)
+	CP_Settings_Fill(CP_Color_Create(255, 240, 140, 120));
+	CP_Font_DrawText("DEV MODE - BETA TEST PRESS F1 FOR DEBUG", dev_x, dev_y);
 
 	//Tuan do your sprite stuff here, alr gave you a condition and stuff - Zejin
 	if (g_combo.frenzy_awarded || g_pl1.frenzy_active) {
@@ -657,6 +947,72 @@ void render() {
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
 		CP_Font_DrawTextBox(tip, box_x + pad * 0.5f, box_y + pad * 0.5f, tip_w - pad);
 	}
+
+	//Consumables Slots
+	const int slots = MAX_CONSUMABLE_SLOTS;
+	const float cslot_w = 60.0f;
+	const float cslot_h = 60.0f;
+	const float cgap = 10.0f;
+
+	float total_w = slots * cslot_w + (slots - 1) * cgap;
+	float cx0 = (w - total_w) * 0.5f + cslot_w * 0.5f;
+	float cy = h - 40.0f;    // 40 px from bottom
+
+	CP_Settings_RectMode(CP_POSITION_CENTER);
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+	CP_Font_Set(g_font);
+
+	for (int i = 0; i < slots; ++i) {
+		float x = cx0 + i * (cslot_w + cgap);
+
+		const ConsumableSlot* s = &g_pl1.bag.slots[i];
+		int has = (s->type != CON_NONE && s->count > 0);
+
+		// frame
+		CP_Settings_NoFill();
+		CP_Settings_Stroke(CP_Color_CreateHex(0xFFFFFF));
+		CP_Settings_StrokeWeight(2.0f);
+		CP_Graphics_DrawRect(x, cy, cslot_w, cslot_h);
+
+		if (has) {
+			// background
+			CP_Settings_Fill(CP_Color_CreateHex(0x222222));
+			CP_Settings_NoStroke();
+			CP_Graphics_DrawRect(x, cy, cslot_w - 6.0f, cslot_h - 6.0f);
+
+			const char* label = consumable_short_name(s->type);
+
+			char txt[32];
+			sprintf_s(txt, sizeof(txt), "%s x%d", label, s->count);
+
+			CP_Settings_Fill(CP_Color_CreateHex(0xFFFFAA));
+			CP_Settings_TextSize(14);
+			CP_Font_DrawText(txt, x, cy);
+		}
+	}
+
+	// center x is same as middle of slots row
+	float status_x = w * 0.5f;
+	// place a bit above the top of the consumable boxes
+	float status_y = cy - (cslot_h * 0.5f) - 18.0f;
+
+	char status[64];
+	sprintf_s(status, sizeof(status),
+		"HP: %d/%d   DMG: %.1f",
+		(int)g_pl1.hurtbox.curHP,
+		(int)g_pl1.hurtbox.maxHP,
+		g_pl1.hitbox.damage   // current damage after powerups
+	);
+
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+	CP_Settings_TextSize(20);
+	CP_Font_Set(g_font);
+	CP_Settings_Fill(CP_Color_CreateHex(0xFFFFFF));
+
+	// simple dark shadow
+	CP_Font_DrawText(status, status_x + 2.0f, status_y + 2.0f);
+	CP_Settings_Fill(CP_Color_CreateHex(0x000000));
+	CP_Font_DrawText(status, status_x, status_y);
 
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
 

@@ -8,6 +8,7 @@
 #include "powerups.h"
 #include "tilemap.h"
 #include "anim.h"
+#include "consumables.h"
 
 typedef enum PlayerState {
     P_UNIN,
@@ -48,8 +49,8 @@ typedef struct Player {
     //Power-up slots (powerups.h)
     PowerUpSlots inv;
 
-    //
-
+    //Consumables (consumbles.h)
+    ConsumableInv bag;
 
     //FRENZY MODE SAIIKYOOOO!!!!
     int   frenzy_active;
@@ -74,5 +75,8 @@ void player_init_powerups(Player* p);
 void player_activate_powerup(Player* p, PowerUpType t, float duration_sec);
 void player_powerups_tick(Player* p, float dt);
 void player_recompute_mods(Player* p);
+
+//Consumable helpers
+void player_use_consumable_slot(struct Player* p, int slot);
 
 #endif // !PLAYER_HEADER

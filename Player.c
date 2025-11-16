@@ -8,6 +8,7 @@
 #include "timer.h"
 #include "anim.h"
 #include "hb.h"
+#include "consumables.h"
 
 //Power-up helpers (Zej; sorry for sudden large blocks of code)
 
@@ -199,6 +200,40 @@ void player_activate_slot(struct Player* p, int slot) {
 
 	// Update derived stats immediately
 	player_recompute_mods(p);
+}
+
+//Consumable helpers
+void player_use_consumable_slot(Player* p, int slot) {
+    if (!p) return;
+    if (slot < 0 || slot >= MAX_CONSUMABLE_SLOTS) return;
+
+    ConsumableSlot* s = &p->bag.slots[slot];  // use bag, not consumables
+
+    // Slot empty or no more items
+    if (s->type == CON_NONE || s->count <= 0) return;
+
+    switch (s->type) {
+    case CON_MEDPACK:
+		player_use_consumable(&g_pl1, CON_MEDPACK);
+        break;
+
+    case CON_DAMAGE_PILL:
+		player_use_consumable(&g_pl1, CON_DAMAGE_PILL);
+        break;
+
+    default:
+        break;
+    }
+
+    //consume one from the stack
+    s->count--;
+
+    //clear the slot
+    if (s->count <= 0) {
+        s->type = CON_NONE;
+    }
+
+    player_recompute_mods(p);
 }
 
 void player_init(Player* player, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease, float drag, float maxHP) {

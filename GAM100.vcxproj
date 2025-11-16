@@ -16,11 +16,13 @@
     <ClInclude Include="camera.h" />
     <ClInclude Include="collision.h" />
     <ClInclude Include="combo.h" />
+    <ClInclude Include="consumables.h" />
     <ClInclude Include="enemy.h" />
     <ClInclude Include="entity.h" />
     <ClInclude Include="global.h" />
     <ClInclude Include="hb.h" />
     <ClInclude Include="level_editor.h" />
+    <ClInclude Include="loot.h" />
     <ClInclude Include="menu.h" />
     <ClInclude Include="options.h" />
     <ClInclude Include="particle.h" />
@@ -40,11 +42,13 @@
     <ClCompile Include="camera.c" />
     <ClCompile Include="collision.c" />
     <ClCompile Include="combo.c" />
+    <ClCompile Include="consumables.c" />
     <ClCompile Include="enemy.c" />
     <ClCompile Include="entity.c" />
     <ClCompile Include="global.c" />
     <ClCompile Include="hb.c" />
     <ClCompile Include="level_editor.c" />
+    <ClCompile Include="loot.c" />
     <ClCompile Include="main.c" />
     <ClCompile Include="menu.c" />
     <ClCompile Include="options.c" />
