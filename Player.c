@@ -11,7 +11,7 @@
 
 //Power-up helpers (Zej; sorry for sudden large blocks of code)
 
-void player_init_powerups(struct Player* p) {
+void player_init_powerups(Player* p) {
 	if (!p) return;
 
 	// Base stats
@@ -55,7 +55,7 @@ static void player_start_frenzy(struct Player* p, float duration_sec) {
 	player_recompute_mods(p);
 }
 
-void player_activate_powerup(struct Player* p, PowerUpType t, float duration_sec) {
+void player_activate_powerup(Player* p, PowerUpType t, float duration_sec) {
 	if (!p) return;
 
 	// Frenzy is a state — not an inventory item
@@ -79,7 +79,7 @@ void player_activate_powerup(struct Player* p, PowerUpType t, float duration_sec
 	(void)powerup_slots_add(&p->inv, &pu);
 }
 
-void player_powerups_tick(struct Player* p, float dt) {
+void player_powerups_tick(Player* p, float dt) {
 	if (!p) return;
 
 	//Tick inventory
@@ -113,7 +113,7 @@ void player_powerups_tick(struct Player* p, float dt) {
 	}
 }
 
-void player_recompute_mods(struct Player* p) {
+void player_recompute_mods(Player* p) {
 	if (!p) return;
 
 	//reset to neutral
@@ -201,7 +201,8 @@ void player_activate_slot(struct Player* p, int slot) {
 	player_recompute_mods(p);
 }
 
-void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease, float drag, float maxHP) {
+void player_init(Player* player, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease, float drag, float maxHP) {
+	player->state = P_NORMAL;
 	float diameter = 50.0f;
 	float padding = 10.0f;	//hurtbox padding for actual body
 
@@ -226,8 +227,12 @@ void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos, f
 
 	player->attack_CD = 1.0f;
 	player->curattack_CD = 0.0f;
+	player->dash_CD = 0.5f;
+	player->curdash_CD = 0.0f;
 	player->invul_time = 2.0f;
 	player->can_attack = 1;
+	player->can_dash = 1;
+	player->is_dashing = 0;
 
 	player->is_alive = 1;
 	circle_initialize(&player->player_body, pos, diameter, maxSpd, speedincrease, drag);
@@ -255,28 +260,35 @@ void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos, f
 	}
 }
 
-void player_destroy(struct Player* player) {
+void player_destroy(Player* player) {
+	player->state = P_UNIN;
 	CP_Vector player_last_pos = player->player_body.pos;
 	player->invul_time = 0.0f;
 	player->attack_CD = 0.0f;
 	player->curattack_CD = 0.0f;
+	player->curdash_CD = 0.0f;
+	player->dash_CD = 0.0f;
 	player->can_attack = 0;
+	player->can_dash = 0;
+	player->is_dashing = 0;
 	hurtbox_destroy(&player->hurtbox);
 	hitbox_destroy(&player->hitbox,&player->player_body);
 	entity_destroy(&player->player_body);
 	player->player_body.pos = player_last_pos;
 }
 
-int player_anim_update(struct Player* player) {
+int player_anim_update(Player* player) {
 	animation_update(&player->attack_animation);
 }
 
-int player_update(struct Player* player) {
+int player_update(Player* player) {
 
 	if (player->is_alive) {
+
 		if (!player->hurtbox.is_active) {
 			player->is_alive = 0;
 			player_destroy(player);
+			return player->is_alive;
 		}
 
 		if (!player->can_attack) {
@@ -293,44 +305,77 @@ int player_update(struct Player* player) {
 		player_powerups_tick(player, CP_System_GetDt());
 		player_recompute_mods(player);
 
-		float dx = 0.0f;
-		float dy = 0.0f;
-		if ((CP_Input_KeyDown(KEY_W))) { dy--; }
-		if ((CP_Input_KeyDown(KEY_S))) { dy++; }
-		if ((CP_Input_KeyDown(KEY_A))) { dx--; }
-		if ((CP_Input_KeyDown(KEY_D))) { dx++; }
+		switch (player->state)
+		{
+		case P_NORMAL: {
+			
 
-		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
-		int movingInput = (dx != 0 || dy != 0);
+			float dx = 0.0f;
+			float dy = 0.0f;
+			if ((CP_Input_KeyDown(KEY_W))) { dy--; }
+			if ((CP_Input_KeyDown(KEY_S))) { dy++; }
+			if ((CP_Input_KeyDown(KEY_A))) { dx--; }
+			if ((CP_Input_KeyDown(KEY_D))) { dx++; }
 
-		//Moving and Attacking States Modified by Zejin (alllows moving while in frenzy)
-		if (movingInput) {
-			if(player->player_body.state != ATTACKING) { player->player_body.state = MOVING; }
-			player->player_body.is_moving = 1;
-			accel_move(&player->player_body, direction);
+			CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
+			int movingInput = (dx != 0 || dy != 0);
+
+			//Moving and Attacking States Modified by Zejin (alllows moving while in frenzy)
+			if (movingInput) {
+				if (player->player_body.state != ATTACKING) { player->player_body.state = MOVING; }
+				player->player_body.is_moving = 1;
+				accel_move(&player->player_body, direction);
+			}
+			else {
+				if (player->player_body.state != ATTACKING) { player->player_body.state = IDLE; }
+				player->player_body.is_moving = 0;
+			}
+
+			//update body
+			entity_update(&player->player_body);
+			//update hurtbox
+			hurtbox_update(&player->hurtbox, player->player_body.pos);
+
+			//check attack
+			if (player->can_attack) {
+				attack(player);
+			}
+			if (player->can_dash) {
+				dash(player);
+			}
+			//after attack finishes
+			hitbox_update(&player->hitbox, &player->player_body);
 		}
-		else {
-			if (player->player_body.state != ATTACKING) { player->player_body.state = IDLE;}
-			player->player_body.is_moving = 0;
+		case P_DASHING: {
+			if (!player->can_dash) {
+				if (player->curdash_CD >= player->dash_CD) {
+					player->can_dash = 1;
+					player->state = P_NORMAL;
+					player->curdash_CD = 0.0f;
+					player->hurtbox.can_be_hit = 1;
+					player->is_dashing = 0;
+					player->player_body.cur_maxSpeed = player->player_body.initial_max_speed;
+				}
+				else {
+					//check attack
+					if (player->can_attack) {
+						attack(player);
+					}
+					player->curdash_CD += CP_System_GetDt();
+					entity_update(&player->player_body);
+					hurtbox_update(&player->hurtbox, player->player_body.pos);
+					hitbox_update(&player->hitbox, &player->player_body);
+				}
+			}
 		}
-
-		//update body
-		entity_update(&player->player_body);
-		//update hurtbox
-		hurtbox_update(&player->hurtbox, player->player_body.pos);
-
-		//check attack
-		if (player->can_attack) {
-			attack(player);
+		default:
+			break;
 		}
-		//after attack finishes
-		hitbox_update(&player->hitbox, &player->player_body);
-
 		return player->is_alive;
 	}
 }
 
-void player_render(struct Player* player) {
+void player_render(Player* player) {
 	if (player->is_alive) {
 		float playerX = player->player_body.pos_on_screen.x;
 		float playerY = player->player_body.pos_on_screen.y;
@@ -396,7 +441,7 @@ void player_render(struct Player* player) {
 }
 
 //this was modified by Zejin, I removed your hardcoded light and heavy atks.
-void attack(struct Player* player) {
+void attack(Player* player) {
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_1)) {
 		player->can_attack = 0;
 		light_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
@@ -410,6 +455,27 @@ void attack(struct Player* player) {
 		player->hitbox.damage = (player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 	}
 }
+
+void dash(Player *player) {
+	if (CP_Input_KeyTriggered(KEY_LEFT_SHIFT)) {
+		player->can_dash = 0;
+		player->is_dashing = 1;
+		player->state = P_DASHING;
+		player->player_body.acceleration = CP_Vector_Zero();
+
+		float dx = 0.0f;
+		float dy = 0.0f;
+		if ((CP_Input_KeyDown(KEY_W))) { dy--; }
+		if ((CP_Input_KeyDown(KEY_S))) { dy++; }
+		if ((CP_Input_KeyDown(KEY_A))) { dx--; }
+		if ((CP_Input_KeyDown(KEY_D))) { dx++; }
+		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
+		player->player_body.velocity = CP_Vector_Zero();
+		player->player_body.velocity = CP_Vector_Set(direction.x * 500.0f, direction.y * 500.0f);
+		player->player_body.cur_maxSpeed = 500.0f;
+	}
+}
+
 void heavy_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult) {
 	attackerBod->state = ATTACKING;
 	float baseForce = 500.0f;

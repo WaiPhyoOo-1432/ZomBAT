@@ -31,8 +31,8 @@ int enArrsize = MAX_ENEMIES;
 int aliveEnemies[MAX_ENEMIES];
 int alive_enemies_count;
 // initial values
-float p_maxSpeed = 300.0f, p_speedIncrease = 500.0f, p_drag = 20.0f, p_HP = 3.0f;
-float e_maxSpeed = 150.0f, e_speedIncrease = 200.0f, e_drag = 20.0f, e_HP = 2.0f;
+float p_maxSpeed = 300.0f, p_speedIncrease = 400.0f, p_drag = 60.0f, p_HP = 3.0f;
+float e_maxSpeed = 150.0f, e_speedIncrease = 200.0f, e_drag = 60.0f, e_HP = 2.0f;
 
 int Level;
 Timer Level_Timer;
@@ -78,7 +78,7 @@ void world_init() {
 	music_play(1);
 	Level = 0;
 	Level_Timer = timer_init(0.0f,3600.0f);	// initialize the timer to be 1 hour
-	Spawn_Timer = timer_init(0.0f,20.0f);
+	Spawn_Timer = timer_init(0.0f,10.0f);
 	leave_timer = timer_init(0.0f, 1.0f);
 	//float grid_pos_X = grid_start_position.x + grid.total_width * 0.5f;
 	grid_total_width = MAXGRID_J * GRID_WIDTH;
@@ -291,9 +291,9 @@ void world_update() {
 			is_Hit_HUB(&enemyArr[i].hurt_box, &g_pl1.hitbox);
 		}
 
-		HB_collision_check(&enemyArr[i].hit_box, &g_pl1.player_body, &g_pl1.hurtbox, 1);	//check if enemy hits player
+		if (!g_pl1.is_dashing) { HB_collision_check(&enemyArr[i].hit_box, &g_pl1.player_body, &g_pl1.hurtbox, 1); }	//check if enemy hits player}
 
-		entity_collision_check(&g_pl1.player_body, &enemyArr[i].body, 0);
+		if(!g_pl1.is_dashing){ entity_collision_check(&g_pl1.player_body, &enemyArr[i].body, 0); } 
 
 		//check if the zombies collide
 		for (int j = i + 1/*to compare 2 enemies*/; j < enArrsize; ++j) {
@@ -592,14 +592,14 @@ void render() {
 	CP_Font_Set(g_font);
 	CP_Font_DrawTextBox(difficulty, 1000, 30, 300);
 
-	if (g_isDebug) {
+	char timer[50] = { 0 };
+	sprintf_s(timer, 50, "Timer: %.2f", Level_Timer.current_time);
+	CP_Settings_Fill(CP_Color_CreateHex(black));
+	CP_Settings_TextSize(20);
+	CP_Font_Set(g_font);
+	CP_Font_DrawTextBox(timer, 1200, 30, 300);
 
-		char timer[50] = { 0 };
-		sprintf_s(timer, 50, "Timer: %.2f", Level_Timer.current_time);
-		CP_Settings_Fill(CP_Color_CreateHex(black));
-		CP_Settings_TextSize(20);
-		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(timer, 1200, 30, 300);
+	if (g_isDebug) {
 
 		char player_grid[50] = { 0 };
 		if (on_grid(grid_pos_X, grid_pos_Y, grid_total_width, grid_total_height, g_pl1.player_body.pos.x, g_pl1.player_body.pos.y)) {

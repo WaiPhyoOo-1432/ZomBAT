@@ -9,12 +9,21 @@
 #include "tilemap.h"
 #include "anim.h"
 
+typedef enum PlayerState {
+    P_UNIN,
+    P_NORMAL,
+    P_DASHING
+}PlayerState;
 
 typedef struct Player {
+    PlayerState state;
     int is_alive;
     float invul_time;
     int can_attack;
+    int can_dash;
+    int is_dashing;
     float attack_CD, curattack_CD;
+    float dash_CD, curdash_CD;
     Entity player_body;
     HitBox hitbox;
     HurtBox hurtbox;
@@ -48,22 +57,22 @@ typedef struct Player {
     float frenzy_duration;
     PowerUpMods frenzy_mods;    //mods applied while frenzy_active
 
-};
+}Player;
 
-void player_init(struct Player* player, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease, float drag, float maxHP);
-int player_update(struct Player* player);
-void player_render(struct Player* player);
-void player_destroy(struct Player* player);
-void attack(struct Player* player);
-
+void player_init(Player* player, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease, float drag, float maxHP);
+int player_update(Player* player);
+void player_render(Player* player);
+void player_destroy(Player* player);
+void attack(Player* player);
+void dash(Player* player);
 //player moves
 void heavy_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult);
 void light_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult);
 
 //Power-up helpers (Zejin; Used in player.c)
-void player_init_powerups(struct Player* p);
-void player_activate_powerup(struct Player* p, PowerUpType t, float duration_sec);
-void player_powerups_tick(struct Player* p, float dt);
-void player_recompute_mods(struct Player* p);
+void player_init_powerups(Player* p);
+void player_activate_powerup(Player* p, PowerUpType t, float duration_sec);
+void player_powerups_tick(Player* p, float dt);
+void player_recompute_mods(Player* p);
 
 #endif // !PLAYER_HEADER
