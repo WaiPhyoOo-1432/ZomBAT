@@ -172,21 +172,33 @@ int CTC_collision_resolve(Entity* entity1, Entity* entity2, int dynamic_col) {
 			float total_vel_x = math_absolute(currentVelocity_en1.x) + math_absolute(currentVelocity_en2.x);
 			float total_vel_y = math_absolute(currentVelocity_en1.y) + math_absolute(currentVelocity_en2.y);
 
-			float nx = (is_en1_vel_larger) ? (entity2->pos.x - entity1->pos.x) / distance : (entity1->pos.x - entity2->pos.x) / distance;
-			float ny = (is_en1_vel_larger) ? (entity2->pos.y - entity1->pos.y) / distance : (entity1->pos.y - entity2->pos.y) / distance;
+			float nx = 0.0f;
+			float ny = 0.0f;
+
+			if (entity1->state == LAUNCHED) {
+				nx = (entity2->pos.x - entity1->pos.x) / distance;
+				ny = (entity2->pos.y - entity1->pos.y) / distance;
+			}
+			else if (entity2->state == LAUNCHED) {
+				nx = (entity1->pos.x - entity2->pos.x) / distance;
+				ny = (entity1->pos.y - entity2->pos.y) / distance;
+			}
+			
+			/*float nx = (is_en1_vel_larger) ? (entity2->pos.x - entity1->pos.x) / distance : (entity1->pos.x - entity2->pos.x) / distance;
+			float ny = (is_en1_vel_larger) ? (entity2->pos.y - entity1->pos.y) / distance : (entity1->pos.y - entity2->pos.y) / distance;*/
 
 			float tx = -ny;
 			float ty = nx;
 
-			if (is_en1_vel_larger) {
+			if (entity1->state == LAUNCHED) {
 				entity1->velocity.x = tx * total_vel_x * 0.4f;
 				entity1->velocity.y = ty * total_vel_y * 0.4f;
 				entity2->velocity.x = nx * total_vel_x * 0.6f;
 				entity2->velocity.y = ny * total_vel_y * 0.6f;
 			}
-			else {
-				entity2->velocity.x = tx * total_vel_x * 0.4f;
+			else if(entity2->state == LAUNCHED) {
 				entity2->velocity.y = ty * total_vel_y * 0.4f;
+				entity2->velocity.x = tx * total_vel_x * 0.4f;
 				entity1->velocity.x = nx * total_vel_x * 0.6f;
 				entity1->velocity.y = ny * total_vel_y * 0.6f;
 			}

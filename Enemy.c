@@ -81,7 +81,6 @@ int enemy_update(Enemy* enemy, Enemy* enemyArray){
 		enemy_destroy(enemy);
 	}
 	update_state(enemy,enemyArray);
-
 	entity_update(&enemy->body);
 
 	float hp_bar_x = enemy->body.pos.x - enemy->body.diameter * 0.5f;
@@ -155,7 +154,7 @@ void update_state(Enemy* enemy, Enemy* enemyArray) {
 
 		if (enemy->is_collided) {
 			enemy->collided_timer += CP_System_GetDt();
-			if (enemy->collided_timer > 1.0f) {
+			if (enemy->collided_timer > 1.5f) {
 				//if above timer then reset it to normal
 				enemy->body.cur_co_drag = enemy->body.ini_co_drag;
 				enemy->is_collided = 0;
@@ -231,8 +230,10 @@ void run_AI(Enemy* enemy, Enemy* enemyArray) {
 						float tx = -ny;
 						float ty = nx;
 						CP_Vector steer_direction = CP_Vector_Normalize(CP_Vector_Set(tx, ty));
-						enemy->body.velocity.x -= nx * (5 / dist);
-						enemy->body.velocity.y -= ny * (5 / dist);
+						if (enemy->body.state != LAUNCHED || enemyArray[i].body.state != LAUNCHED) {
+							enemy->body.velocity.x -= nx * (5 / dist);
+							enemy->body.velocity.y -= ny * (5 / dist);
+						}
 						direction = CP_Vector_Add(steer_direction, direction);
 					}
 				}

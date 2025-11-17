@@ -24,6 +24,7 @@ ParticleSystem rain_puddle;
 
 static int g_paused = 0;
 static int g_restart = 0;
+static int g_win = 0;
 static int g_leave = 0;
 static int g_gameover = 0;
 static int g_show_controls = 0;   //FOR CONTROLS IN DEV MODE
@@ -495,6 +496,7 @@ void world_update() {
 							if (enemyArr[i].body.state == LAUNCHED && enemyArr[j].body.state != LAUNCHED) {
 								--enemyArr[j].hurt_box.curHP;
 								enemyArr[j].body.cur_co_drag = enemyArr[j].body.ini_co_drag * 0.02f;
+								enemyArr[j].ai_status = 0;
 								enemyArr[j].is_collided = 1;
 								enemyArr[j].body.state = LAUNCHED;
 								enemyArr[j].body.launched_time = 0.001f;
@@ -502,6 +504,7 @@ void world_update() {
 							else if (enemyArr[j].body.state == LAUNCHED && enemyArr[i].body.state != LAUNCHED) {
 								--enemyArr[i].hurt_box.curHP;
 								enemyArr[i].body.cur_co_drag = enemyArr[i].body.ini_co_drag * 0.02f;
+								enemyArr[j].ai_status = 0;
 								enemyArr[i].is_collided = 1;
 								enemyArr[i].body.state = LAUNCHED;
 								enemyArr[i].body.launched_time = 0.001f;
@@ -1403,6 +1406,9 @@ void difficulty_update() {
 			level_updated = 1;
 			Level = 3;
 			e_HP = 5.0f;
+		}
+		else if (Level == 3 && Level_Timer.current_time >= 120.0f) {
+			g_win = 1;
 		}
 		if (level_updated) {
 			for (int e = 0; e < enArrsize; ++e) {
