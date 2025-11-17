@@ -39,9 +39,19 @@ void ui_draw_pause_menu(float lerp,
     int* leave,
     Timer* leave_tmr);
 
+// game over
+void ui_draw_gameover(float lerp,
+    const Timer* global_timer,
+    const Score* score,
+    int* restart,
+    int* leave,
+    Timer* leave_tmr);
+
 // FRENZY BANNER (top center)
 void ui_draw_frenzy_banner(int frenzy_awarded,
     int frenzy_active,
     float* blink_timer);
+
+
 
 #endif // !UI_HEADER

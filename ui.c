@@ -1,14 +1,15 @@
 #include "cprocessing.h"
 #include <stdio.h>
 #include "ui.h"
-#include "Global.h"      // g_offset, g_font
-#include "player.h"      // Player, PowerUpSlot, ConsumableSlot
-#include "score.h"       // Score
-#include "util.h"        // Timer, timer_reset, timer_update
-#include "menu.h"        // menu_init/menu_update/menu_exit
-#include "powerups.h"    // powerup_type_name, powerup_type_desc
-#include "consumables.h" // consumable_short_name
-#include <math.h>   // for fmodf
+#include "Global.h"         // g_offset, g_font
+#include "player.h"         // Player, PowerUpSlot, ConsumableSlot
+#include "score.h"          // Score
+#include "util.h"           // Timer, timer_reset, timer_update
+#include "menu.h"           // menu_init/menu_update/menu_exit
+#include "powerups.h"       // powerup_type_name, powerup_type_desc
+#include "consumables.h"    // consumable_short_name
+#include <math.h>           // for fmodf
+#include "world.h" 
 
 
 // ---------- HP BAR ----------
@@ -493,6 +494,67 @@ void ui_draw_pause_menu(float lerp,
             "  \\\\     - Force spawn enemies\n";
 
         CP_Font_DrawTextBox(text_right, text_x_right, text_y, panel_w - 52.0f);
+    }
+}
+
+void ui_draw_gameover(float lerp,
+    const Timer* global_timer,
+    const Score* score,
+    int* restart,
+    int* leave,
+    Timer* leave_tmr)
+{
+    float w = CP_System_GetWindowWidth();
+    float h = CP_System_GetWindowHeight();
+
+    // same tint as before
+    CP_Settings_Tint(CP_Color_Create(0, 0, 0, CP_Math_LerpInt(255, 50, lerp)));
+
+    // overlay dim
+    CP_Settings_NoStroke();
+    CP_Settings_Fill(CP_Color_Create(0, 0, 0, 160));
+    CP_Graphics_DrawRect(w * 0.5f, h * 0.5f, w, h);
+
+    // title
+    CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
+    CP_Settings_TextSize(50);
+    CP_Font_Set(g_font);
+    CP_Font_DrawText("Game Over", w * 0.5f, h * 0.5f - 150.0f);
+
+    // Current Time
+    char go_curtime[50] = { 0 };
+    sprintf_s(go_curtime, sizeof(go_curtime),
+        "Current Time : %d", (int)global_timer->current_time);
+    CP_Font_DrawText(go_curtime, w * 0.5f, h * 0.5f - 300.0f);
+
+    // Score
+    char scbuf[32];
+    sprintf_s(scbuf, sizeof(scbuf), "%d", score->points);
+    CP_Font_DrawText(scbuf, w * 0.5f, h * 0.5f - 250.0f);
+
+    // buttons
+    float bw = 260.0f, bh = 64.0f;
+    float cx = w * 0.5f;
+    float by1 = h * 0.5f - 40.0f;   // Respawn
+    float by2 = h * 0.5f + 50.0f;   // Main Menu
+
+    if (ui_button(cx - bw * 0.5f, by1 - bh * 0.5f, bw, bh, "Respawn")) {
+        timer_reset(leave_tmr);
+        *restart = 1;
+    }
+    if (ui_button(cx - bw * 0.5f, by2 - bh * 0.5f, bw, bh, "Main Menu")) {
+        timer_reset(leave_tmr);
+        *leave = 1;
+    }
+
+    if (*restart == 1 && !timer_update(leave_tmr)) {
+        *restart = 0;
+        CP_Engine_SetNextGameStateForced(world_init, world_update, world_exit);
+    }
+    if (*leave == 1 && !timer_update(leave_tmr)) {
+        *leave = 0;
+        CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
     }
 }
 

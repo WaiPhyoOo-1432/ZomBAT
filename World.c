@@ -482,65 +482,16 @@ void world_update() {
 		//render
 		render();
 	}
-	else if(!g_pl1.is_alive) {
+	else if (!g_pl1.is_alive) {
 		// draw the current frame behind the overlay (no simulation)
 		render();
-		CP_Settings_Tint(CP_Color_Create(0, 0, 0, CP_Math_LerpInt(255, 50, lerp)));
-		// overlay dim
-		float w = CP_System_GetWindowWidth();
-		float h = CP_System_GetWindowHeight();
-		CP_Settings_NoStroke();
-		CP_Settings_Fill(CP_Color_Create(0, 0, 0, 160));
-		CP_Graphics_DrawRect(w * 0.5f, h * 0.5f, w, h);
 
-		// title
-		CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
-		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
-		CP_Settings_TextSize(50);
-		CP_Font_Set(g_font);
-		CP_Font_DrawText("Game Over", w * 0.5f, h * 0.5f - 150);
-
-		// Current Time
-		char go_curtime[50] = { 0 }; 
-		sprintf_s(go_curtime,50, "Current Time : %d",(int)Global_Timer.current_time);
-		CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
-		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
-		CP_Settings_TextSize(50);
-		CP_Font_Set(g_font);
-		CP_Font_DrawText(go_curtime, w * 0.5f, h * 0.5f - 300);
-
-		// Score
-		char scbuf[32];
-		sprintf_s(scbuf, 10, "%d", g_score.points);
-		CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
-		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
-		CP_Settings_TextSize(50);
-		CP_Font_Set(g_font);
-		CP_Font_DrawText(scbuf, w * 0.5f, h * 0.5f - 250);
-
-		//buttons (Tuan you do ur magic) - Zejin
-		float bw = 260.0f, bh = 64.0f;
-		float cx = w * 0.5f;
-		float by1 = h * 0.5f - 40.0f;   // center Y Resume
-		float by2 = h * 0.5f + 50.0f;   // center Y Main Menu
-
-		if (ui_button(cx - bw * 0.5f, by1 - bh * 0.5f, bw, bh, "Respawn")) {
-			timer_reset(&leave_timer);
-			g_restart = 1;
-		}
-		if (ui_button(cx - bw * 0.5f, by2 - bh * 0.5f, bw, bh, "Main Menu")) {
-			timer_reset(&leave_timer);
-			g_leave = 1;
-		}
-
-		if (g_restart == 1 && !timer_update(&leave_timer)) {
-			g_restart = 0;
-			CP_Engine_SetNextGameStateForced(world_init, world_update, world_exit);
-		}
-		if (g_leave == 1 && !timer_update(&leave_timer)) {
-			g_leave = 0;
-			CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
-		}
+		ui_draw_gameover(lerp,
+			&Global_Timer,
+			&g_score,
+			&g_restart,
+			&g_leave,
+			&leave_timer);
 
 		// stop here so no timers/AI/physics update while gameover
 		return;
