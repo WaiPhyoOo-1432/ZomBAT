@@ -13,6 +13,7 @@
 #include "camera.h"
 #include "particle.h"
 #include "loot.h"
+#include "chests.h"
 
 Timer leave_timer;
 
@@ -92,6 +93,10 @@ Score g_score;
 //Lootpool
 static LootPool g_loot;
 
+//Chests
+static ChestPool g_chests;
+static int g_chest_last_refresh_level = 0;
+
 void world_init() {
 	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
 	music_play(1);
@@ -137,10 +142,21 @@ void world_init() {
 	//loot
 	loot_init(&g_loot);
 
-	// (Optional) debug: drop a couple on start
-	//loot_spawn(&g_loot, PU_ONE_HIT_WONDER,   5.0f, CP_Vector_Set(300, 300));
-	//loot_spawn(&g_loot, PU_ARMS_NEVER_TIRED, 6.0f, CP_Vector_Set(360, 300));
-	//loot_spawn(&g_loot, PU_FURTHER_KNOCKBACK,5.0f, CP_Vector_Set(420, 300));
+	// chests
+	chest_init(&g_chests);
+	g_chest_last_refresh_level = 0;
+	chest_spawn_random_batch(
+		&g_chests,
+		4,                            // how many chests per cycle
+		g_pl1.player_body.pos,
+		grid_total_width,
+		grid_total_height,
+		400.0f                        // min distance from player
+	);
+
+	// TEMP debug placement – tweak or replace later with level data
+	chest_spawn(&g_chests, CP_Vector_Set(900.0f, 900.0f));
+	chest_spawn(&g_chests, CP_Vector_Set(1200.0f, 1100.0f));
 }
 
 void particle_manager_spawn() {
@@ -448,6 +464,10 @@ void world_update() {
 
 		// advance loot timers and handle auto-pickup
 		loot_update_all(&g_loot, dt, &g_pl1);
+
+		// update chests (hold F, open, spawn drops)
+		chest_update_all(&g_chests, dt, &g_loot);
+
 		combo_update(&g_combo, dt, &g_pl1); //update combo
 
 		//decrement popup
@@ -687,6 +707,7 @@ void render() {
 	}
 
 	loot_render_all(&g_loot, g_offset.x, g_offset.y);
+	chest_render_all(&g_chests, g_offset.x, g_offset.y);
 	//Settign strokes of entities (had to because when i added my powerup slots it made everything
 	//THIN LOL -ZEJ
 
@@ -1427,6 +1448,17 @@ void difficulty_update() {
 					enemyArr[e].hurt_box.curHP = (enemyArr[e].hurt_box.curHP == last_max_HP) ? e_HP : enemyArr[e].hurt_box.curHP;
 				}
 			}
+
+			chest_refresh_every_n_levels(
+				&g_chests,
+				Level,
+				&g_chest_last_refresh_level,
+				3,                          // levels per chest cycle
+				g_pl1.player_body.pos,
+				grid_total_width,
+				grid_total_height,
+				4                           // chests per cycle
+			);
 		}
 	}
 }
