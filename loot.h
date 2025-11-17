@@ -12,37 +12,35 @@ typedef enum LootKind {
 
 typedef struct Loot {
     uint8_t     alive;          // 1 = visible on floor
-    LootKind    kind;           // NEW: powerup or consumable?
+    LootKind    kind;           // powerup vs consumable
 
-    PowerUpType    type;        // used if kind == LOOT_KIND_POWERUP
-    ConsumableType ctype;       // used if kind == LOOT_KIND_CONSUMABLE
+    PowerUpType    type;
+    ConsumableType ctype;
 
-    float       duration;       // powerup duration (ignored for consumables)
-    CP_Vector   pos;            // world position
-    float       radius;         // pickup radius / visual size
-    float       t;              // local timer for bobbing/alpha
+    float       duration;       // duration (ignored for consumables)
+    CP_Vector   pos;
+    float       radius;         // pickup radius
+    float       t;              // local timer
 } Loot;
 
 #define LOOT_MAX          64
-#define LOOT_PICK_RADIUS  60.0f     // world units (touch to pick up)
-#define LOOT_VIS_RADIUS   20.0f     // draw size
+#define LOOT_PICK_RADIUS  60.0f     
+#define LOOT_VIS_RADIUS   20.0f // draw
 
-// global-ish container (simple for now)
 typedef struct LootPool {
     Loot items[LOOT_MAX];
 } LootPool;
 
-// lifecycle
+//lifespan
 void loot_init(LootPool* lp);
 int  loot_spawn(LootPool* lp, PowerUpType t, float duration, CP_Vector pos);
 
-// simulation & gameplay
 void loot_update_all(LootPool* lp, float dt, struct Player* p);
 
-// rendering
+//render
 void loot_render_all(const LootPool* lp, float ox, float oy);
 
-//debug spawner at cursor
+//debug/config functions; spawner at cursor
 void loot_spawn_at_cursor_world(LootPool* lp, PowerUpType t, float duration, float ox, float oy);
 void loot_spawn_consumable_at_cursor_world(LootPool* lp, ConsumableType ct, float ox, float oy);
 

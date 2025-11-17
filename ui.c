@@ -10,11 +10,11 @@
 #include "consumables.h"    // consumable_short_name
 #include <math.h>           // for fmodf
 #include "world.h" 
-#include "collision.h"  // for on_grid, grid_find_i, grid_find_j (same header world.c uses)
+#include "collision.h"      // for on_grid, grid_find_i, grid_find_j (same header world.c uses)
 
 
-// ---------- HP BAR ----------
 
+//HP bar (steven ur code)
 void init_HP_BAR(HP_BAR* hp_bar, float x, float y, float w, float h) {
     hp_bar->x = x;
     hp_bar->y = y;
@@ -30,7 +30,7 @@ void update_HP_BAR(HP_BAR* hp_bar, float new_pos_x, float new_pos_y) {
 void render_HP_BAR(HP_BAR* hp_bar, float curHP, float maxHP) {
     CP_Settings_RectMode(CP_POSITION_CORNER);
 
-    // background
+    //background
     CP_Settings_NoStroke();
     CP_Settings_Fill(CP_Color_CreateHex(0x8B0000FF));
     CP_Graphics_DrawRect(hp_bar->x + g_offset.x,
@@ -38,12 +38,12 @@ void render_HP_BAR(HP_BAR* hp_bar, float curHP, float maxHP) {
         hp_bar->width,
         hp_bar->height);
 
-    // clamp ratio
+    //clamp ratio
     float ratio = (maxHP > 0.0f) ? (curHP / maxHP) : 0.0f;
     if (ratio < 0.0f) ratio = 0.0f;
     if (ratio > 1.0f) ratio = 1.0f;
 
-    // foreground
+    //foreground
     CP_Settings_Fill(CP_Color_CreateHex(0xFF0000FF));
     CP_Graphics_DrawRect(hp_bar->x + g_offset.x,
         hp_bar->y + g_offset.y,
@@ -58,7 +58,7 @@ void destroy_HP_BAR(HP_BAR* hp_bar) {
     hp_bar->height = 0.0f;
 }
 
-// ---------- Generic button ----------
+//generic button
 
 int ui_button(float x, float y, float w, float h, const char* label)
 {
@@ -89,12 +89,9 @@ int ui_button(float x, float y, float w, float h, const char* label)
     return hovered && CP_Input_MouseTriggered(MOUSE_BUTTON_1);
 }
 
-// ---------- TOP HUD (score + timer/level/FPS) ----------
+//TOP UI HUD (Timer, FPS, LEVEL, Scoreboard
 
-void ui_draw_top_hud(const Score* score,
-    const Timer* level_timer,
-    int level)
-{
+void ui_draw_top_hud(const Score* score, const Timer* level_timer, int level) {
     // score (top-right)
     char scbuf[32];
     sprintf_s(scbuf, sizeof(scbuf), "%09d", score->points);
@@ -113,7 +110,6 @@ void ui_draw_top_hud(const Score* score,
     CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));     // main
     CP_Font_DrawText(scbuf, hud_x, hud_y);
 
-    // timer / level / fps (top-left)
     int fps_val = (int)CP_System_GetFrameRate();
 
     int elapsed = (int)level_timer->current_time;
@@ -150,7 +146,7 @@ void ui_draw_top_hud(const Score* score,
     CP_Font_DrawText(fps_str, left_x, top_y + 2.0f * line_h);
 }
 
-// ---------- POWER-UP SLOTS (left) ----------
+//POWER-UP SLOTS
 
 void ui_draw_powerup_slots(const Player* pl)
 {
@@ -264,7 +260,7 @@ void ui_draw_powerup_slots(const Player* pl)
     }
 }
 
-// ---------- CONSUMABLE BAR + STATUS ----------
+//CONSUMABLES SLOT
 
 void ui_draw_consumable_slots(const Player* pl)
 {
@@ -338,7 +334,7 @@ void ui_draw_status_bar(const Player* pl)
     CP_Font_DrawText(status, status_x, status_y);
 }
 
-// ---------- PAUSE MENU + CONTROLS ----------
+//Pause Menu
 
 void ui_draw_pause_menu(float lerp,
     int* paused,
@@ -352,12 +348,11 @@ void ui_draw_pause_menu(float lerp,
     CP_Settings_Tint(CP_Color_Create(0, 0, 0,
         CP_Math_LerpInt(255, 50, lerp)));
 
-    // overlay dim
+    //overlay dim
     CP_Settings_NoStroke();
     CP_Settings_Fill(CP_Color_Create(0, 0, 0, 160));
     CP_Graphics_DrawRect(w * 0.5f, h * 0.5f, w, h);
 
-    // title
     CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
     CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
     CP_Settings_TextSize(34);
@@ -406,7 +401,7 @@ void ui_draw_pause_menu(float lerp,
         CP_Settings_Stroke(CP_Color_Create(255, 255, 255, 80));
         CP_Settings_StrokeWeight(2.0f);
 
-        // LEFT PANEL
+        //LEFT PANEL (Actual Gameplay Controls)
         CP_Settings_NoFill();
         CP_Graphics_DrawRect(cx_left, cy, panel_w, panel_h);
 
@@ -436,7 +431,7 @@ void ui_draw_pause_menu(float lerp,
             "  Q      - Trigger Frenzy when combo is ready\n"
             "\n"
             " Powerups\n"
-            "  X/C/V  - Use Powerup Slots 1-3\n"   // <- plain hyphen
+            "  X/C/V  - Use Powerup Slots 1-3\n"   
             "\n"
             " Consumables\n"
             "  1-4    - Use Consumable Slots 1-4\n"
@@ -447,7 +442,7 @@ void ui_draw_pause_menu(float lerp,
 
         CP_Font_DrawTextBox(text_left, text_x_left, text_y, panel_w - 52.0f);
 
-        // RIGHT PANEL
+        // RIGHT PANEL (Config; Cheats)
         CP_Settings_NoFill();
         CP_Graphics_DrawRect(cx_right, cy + 60.0f, panel_w, panel_h + 140.0f);
 
@@ -462,7 +457,7 @@ void ui_draw_pause_menu(float lerp,
         float text_x_right = cx_right - panel_w * 0.5f + 26.0f;
 
         const char* text_right =
-            "CONFIG / DEV - POWERUPS\n"           // <- plain hyphen
+            "CONFIG / DEV - POWERUPS\n"          
             "  5      - Force activate ONE HIT WONDER\n"
             "           (next hit does huge damage)\n"
             "  6      - Force activate ARMS NEVER TIRED\n"
@@ -480,7 +475,7 @@ void ui_draw_pause_menu(float lerp,
             "  T      - Spawn ARMS NEVER TIRED orb at cursor\n"
             "  Y      - Spawn FURTHER KNOCKBACK orb at cursor\n"
             "\n"
-            "CONFIG / DEV - CONSUMABLES\n"        // <- plain hyphen
+            "CONFIG / DEV - CONSUMABLES\n"       
             "  I      - Add MEDPACK to bag (heal +3 HP)\n"
             "  O      - Add DAMAGE PILL to bag (+2 base dmg)\n"
             "  9      - Spawn MEDPACK on ground at cursor\n"
@@ -508,7 +503,7 @@ void ui_draw_gameover(float lerp,
     float w = CP_System_GetWindowWidth();
     float h = CP_System_GetWindowHeight();
 
-    // same tint as before
+    //tint
     CP_Settings_Tint(CP_Color_Create(0, 0, 0, CP_Math_LerpInt(255, 50, lerp)));
 
     // overlay dim
@@ -564,12 +559,12 @@ void ui_draw_frenzy_banner(int frenzy_awarded,
     float* blink_timer)
 {
     if (!frenzy_awarded && !frenzy_active) {
-        // reset when frenzy is off & not awarded
+        //reset when frenzy is off & not awarded
         *blink_timer = 0.0f;
         return;
     }
 
-    // Blink timing
+    //Blink
     *blink_timer += CP_System_GetDt();
 
     const float period = 0.6f;
@@ -586,20 +581,20 @@ void ui_draw_frenzy_banner(int frenzy_awarded,
     CP_Font_Set(g_font);
 
     if (frenzy_active) {
-        // shadow
+        //shadow
         CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
         CP_Font_DrawText("FRENZY MODE ACTIVATED", x + 2.0f, y + 2.0f);
-        // main
+        //main
         CP_Settings_Fill(CP_Color_Create(255, 48, 48, 255));
         CP_Font_DrawText("FRENZY MODE ACTIVATED", x, y);
     }
     else {
-        // shadow
+        //shadow
         CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
         CP_Font_DrawText("FRENZY MODE READY", x + 2.0f, y + 2.0f);
         CP_Font_DrawText("'Q' TO ACTIVATE", x + 2.0f, y + 34.0f);
 
-        // main
+        //main
         CP_Settings_Fill(CP_Color_Create(255, 48, 48, 255));
         CP_Font_DrawText("FRENZY MODE READY", x, y);
         CP_Font_DrawText("'Q' TO ACTIVATE", x, y + 34.0f);

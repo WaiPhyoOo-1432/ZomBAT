@@ -18,6 +18,7 @@ void combo_reset(ComboTracker* c) {
     c->frenzy_awarded = 0;
 }
 
+//tuan this is combo tracker on kill. do c->count to determine your conditions
 void combo_on_kill(ComboTracker* c) {
     if (c->time_left <= 0.0f) c->count = 1;
     else                      c->count += 1;

@@ -23,14 +23,14 @@ void loot_init(LootPool* lp) {
 
 int loot_spawn(LootPool* lp, PowerUpType t, float duration, CP_Vector pos) {
     if (!lp) return -1;
-    // frenzy is stateful; don’t drop as floor loot
+    // ignore frenzy
     if (t == PU_FRENZY_MODE || t == PU_NONE) return -1;
 
     for (int i = 0; i < LOOT_MAX; ++i) {
         if (!lp->items[i].alive) {
             Loot* L = &lp->items[i];
             L->alive = 1;
-            L->kind = LOOT_KIND_POWERUP;   // NEW
+            L->kind = LOOT_KIND_POWERUP;
             L->type = t;
             L->ctype = CON_NONE;
             L->duration = duration;
@@ -40,7 +40,7 @@ int loot_spawn(LootPool* lp, PowerUpType t, float duration, CP_Vector pos) {
             return i;
         }
     }
-    return -1; // pool full
+    return -1; //full
 }
 
 int loot_spawn_consumable(LootPool* lp, ConsumableType ct, CP_Vector pos) {
@@ -54,7 +54,7 @@ int loot_spawn_consumable(LootPool* lp, ConsumableType ct, CP_Vector pos) {
             L->kind = LOOT_KIND_CONSUMABLE;
             L->type = PU_NONE;
             L->ctype = ct;
-            L->duration = 0.0f;           // not used for consumables
+            L->duration = 0.0f;           // ignore for consumables
             L->pos = pos;
             L->radius = LOOT_VIS_RADIUS;
             L->t = 0.0f;
@@ -108,10 +108,10 @@ void loot_update_all(LootPool* lp, float dt, struct Player* p) {
                 if (after > before) {
                     L->alive = 0;
                 }
-                // else: inventory full → leave on ground
+                //when inventory full, leave on ground
             }
             else if (L->kind == LOOT_KIND_CONSUMABLE) {
-                // NEW: give consumable directly to bag
+                //give consumable directly to bag
                 player_add_consumable(p, L->ctype);
                 L->alive = 0;
             }
@@ -132,7 +132,6 @@ void loot_render_all(const LootPool* lp, float ox, float oy) {
         float sy = L->pos.y + oy + bob;
 
         if (L->kind == LOOT_KIND_POWERUP) {
-            // --- your original powerup circles ---
             CP_Color c = CP_Color_Create(220, 220, 220, 255);
             if (L->type == PU_ONE_HIT_WONDER)        c = CP_Color_Create(240, 80, 80, 255);
             else if (L->type == PU_ARMS_NEVER_TIRED) c = CP_Color_Create(80, 200, 255, 255);
@@ -151,7 +150,7 @@ void loot_render_all(const LootPool* lp, float ox, float oy) {
         }
         else if (L->kind == LOOT_KIND_CONSUMABLE) {
             CP_Settings_RectMode(CP_POSITION_CENTER);
-
+            //tuan medpack
             if (L->ctype == CON_MEDPACK) {
                 // glow
                 CP_Settings_NoStroke();
@@ -165,13 +164,14 @@ void loot_render_all(const LootPool* lp, float ox, float oy) {
                 CP_Settings_StrokeWeight(2.0f);
                 CP_Graphics_DrawRect(sx, sy, w, h);
 
-                // red +
+                // red cross
                 CP_Settings_NoStroke();
                 CP_Settings_Fill(CP_Color_Create(220, 40, 40, 255));
                 float bar = 5.0f;
                 CP_Graphics_DrawRect(sx, sy, w - 10.0f, bar); // horizontal
                 CP_Graphics_DrawRect(sx, sy, bar, h - 6.0f);  // vertical
             }
+            //tuan the pills / roids
             else if (L->ctype == CON_DAMAGE_PILL) {
                 // glow
                 CP_Settings_NoStroke();

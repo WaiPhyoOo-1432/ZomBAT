@@ -303,7 +303,7 @@ void world_update() {
 			player_recompute_mods(&g_pl1);
 		}
 
-		//Activate Frenzy
+		//Activate Frenzy Tuan Frenzy activate is here
 		if (CP_Input_KeyTriggered(KEY_Q)) {
 			if (g_combo.frenzy_awarded) {
 				player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f);
