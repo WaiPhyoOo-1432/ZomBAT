@@ -87,6 +87,9 @@
     <ClInclude Include="consumables.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="chests.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="enemy.c">
@@ -162,6 +165,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="consumables.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="chests.c">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

@@ -13,6 +13,7 @@
 #include "camera.h"
 #include "particle.h"
 #include "loot.h"
+#include "chests.h"
 
 Timer leave_timer;
 
@@ -92,6 +93,10 @@ Score g_score;
 //Lootpool
 static LootPool g_loot;
 
+//Chests
+static ChestPool g_chests;
+static int g_chest_last_refresh_level = 0;
+
 void world_init() {
 	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
 	music_play(1);
@@ -137,10 +142,21 @@ void world_init() {
 	//loot
 	loot_init(&g_loot);
 
-	// (Optional) debug: drop a couple on start
-	//loot_spawn(&g_loot, PU_ONE_HIT_WONDER,   5.0f, CP_Vector_Set(300, 300));
-	//loot_spawn(&g_loot, PU_ARMS_NEVER_TIRED, 6.0f, CP_Vector_Set(360, 300));
-	//loot_spawn(&g_loot, PU_FURTHER_KNOCKBACK,5.0f, CP_Vector_Set(420, 300));
+	// chests
+	chest_init(&g_chests);
+	g_chest_last_refresh_level = 0;
+	chest_spawn_random_batch(
+		&g_chests,
+		4,                            // how many chests per cycle
+		g_pl1.player_body.pos,
+		grid_total_width,
+		grid_total_height,
+		400.0f                        // min distance from player
+	);
+
+	// TEMP debug placement – tweak or replace later with level data
+	chest_spawn(&g_chests, CP_Vector_Set(900.0f, 900.0f));
+	chest_spawn(&g_chests, CP_Vector_Set(1200.0f, 1100.0f));
 }
 
 void particle_manager_spawn() {
@@ -448,6 +464,10 @@ void world_update() {
 
 		// advance loot timers and handle auto-pickup
 		loot_update_all(&g_loot, dt, &g_pl1);
+
+		// update chests (hold F, open, spawn drops)
+		chest_update_all(&g_chests, dt, &g_loot);
+
 		combo_update(&g_combo, dt, &g_pl1); //update combo
 
 		//decrement popup
@@ -513,26 +533,7 @@ void world_update() {
 				if (enemyArr[i].is_alive && enemyArr[j].is_alive) {
 					if (enemyArr[i].body.state == LAUNCHED || enemyArr[j].body.state == LAUNCHED) {
 						// if one of the entity is launched then do dynamic collision else normal static
-						int ent_overlap = entity_collision_check(&enemyArr[i].body, &enemyArr[j].body, 1);
-						if (ent_overlap) {
-							// if the collided zombie body is not launched then set it as launched too so chain reaction can happen
-							if (enemyArr[i].body.state == LAUNCHED && enemyArr[j].body.state != LAUNCHED) {
-								--enemyArr[j].hurt_box.curHP;
-								enemyArr[j].body.cur_co_drag = enemyArr[j].body.ini_co_drag * 0.02f;
-								enemyArr[j].ai_status = 0;
-								enemyArr[j].is_collided = 1;
-								enemyArr[j].body.state = LAUNCHED;
-								enemyArr[j].body.launched_time = 0.001f;
-							}
-							else if (enemyArr[j].body.state == LAUNCHED && enemyArr[i].body.state != LAUNCHED) {
-								--enemyArr[i].hurt_box.curHP;
-								enemyArr[i].body.cur_co_drag = enemyArr[i].body.ini_co_drag * 0.02f;
-								enemyArr[j].ai_status = 0;
-								enemyArr[i].is_collided = 1;
-								enemyArr[i].body.state = LAUNCHED;
-								enemyArr[i].body.launched_time = 0.001f;
-							}
-						}
+						enemy_collision_check(&enemyArr[i], &enemyArr[j], 1);
 					}
 					else {
 						entity_collision_check(&enemyArr[i].body, &enemyArr[j].body, 0);
@@ -706,6 +707,7 @@ void render() {
 	}
 
 	loot_render_all(&g_loot, g_offset.x, g_offset.y);
+	chest_render_all(&g_chests, g_offset.x, g_offset.y);
 	//Settign strokes of entities (had to because when i added my powerup slots it made everything
 	//THIN LOL -ZEJ
 
@@ -1326,9 +1328,13 @@ void spawnEnemy() {
 					else { spawn_x += h_screen_height; spawn_y += h_screen_height; }
 				}
 			}
-
-			//initializeEnemy(&enemyArr[i], circle, CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY()), 200.0f, 200.0f, 2.0f);
-			enemy_init(&enemyArr[i], i , CIRCLE, CP_Vector_Set(spawn_x, spawn_y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
+			int rand_N = CP_Random_RangeInt(0, 100);
+			if (rand_N >= 0 && rand_N <= 10) {
+				enemy_runner_init(&enemyArr[i], CP_Vector_Set(spawn_x, spawn_y), i);
+			}
+			else{
+				enemy_zombie_init(&enemyArr[i], CP_Vector_Set(spawn_x, spawn_y), i);
+			}
 		}
 	}
 }
@@ -1442,6 +1448,17 @@ void difficulty_update() {
 					enemyArr[e].hurt_box.curHP = (enemyArr[e].hurt_box.curHP == last_max_HP) ? e_HP : enemyArr[e].hurt_box.curHP;
 				}
 			}
+
+			chest_refresh_every_n_levels(
+				&g_chests,
+				Level,
+				&g_chest_last_refresh_level,
+				3,                          // levels per chest cycle
+				g_pl1.player_body.pos,
+				grid_total_width,
+				grid_total_height,
+				4                           // chests per cycle
+			);
 		}
 	}
 }

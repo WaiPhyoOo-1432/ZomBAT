@@ -2,6 +2,7 @@
 #include "util.h"
 #include "camera.h"
 #include "audio.h"
+#include "Enemy.h"
 
 int entity_collision_check(Entity* entity1,Entity* entity2,int dynamic_col) {
 	int intersect = 0;
@@ -20,6 +21,33 @@ int entity_collision_check(Entity* entity1,Entity* entity2,int dynamic_col) {
 			//resolve collision based on shape
 			int success = (entity1->shapeType == CIRCLE) ? CTR_collision_resolve(entity2, entity1, dynamic_col)
 														 : CTR_collision_resolve(entity1, entity2, dynamic_col);
+		}
+	}
+	return intersect;
+}
+
+int enemy_collision_check(Enemy* enemy1, Enemy* enemy2, int dynamic_col) {
+	int intersect = 0;
+	if (enemy1->body.shapeType == CIRCLE && enemy2->body.shapeType == CIRCLE) {
+		intersect = circle2circle_intersect(enemy1->body.pos.x, enemy1->body.pos.y, enemy1->body.diameter, enemy2->body.pos.x, enemy2->body.pos.y, enemy2->body.diameter);
+		if (intersect) {
+			if (enemy1->body.state == LAUNCHED && enemy2->body.state != LAUNCHED) {
+				--enemy2->hurt_box.curHP;
+				enemy2->body.cur_co_drag = enemy2->body.ini_co_drag * 0.02f;
+				enemy2->ai_status = 0;
+				enemy2->is_collided = 1;
+				enemy2->body.is_moving = 0;
+				enemy2->body.velocity = CP_Vector_Zero();
+			}
+			else if (enemy2->body.state == LAUNCHED && enemy1->body.state != LAUNCHED) {
+				--enemy1->hurt_box.curHP;
+				enemy1->body.cur_co_drag = enemy1->body.ini_co_drag * 0.02f;
+				enemy1->ai_status = 0;
+				enemy1->is_collided = 1;
+				enemy1->body.is_moving = 0;
+				enemy1->body.velocity = CP_Vector_Zero();
+			}
+			CTC_collision_resolve(&enemy1->body, &enemy2->body, dynamic_col);
 		}
 	}
 	return intersect;
@@ -136,11 +164,11 @@ int CTC_collision_resolve(Entity* entity1, Entity* entity2, int dynamic_col) {
 		if (!entity2->is_static) { currentAcceleration_en2 = entity2->acceleration; currentVelocity_en2 = entity2->velocity; }
 
 		//stop accelerations and velocity
-		if (!entity1->is_static) { entity1->acceleration = CP_Vector_Zero(); } 
+		/*if (!entity1->is_static) { entity1->acceleration = CP_Vector_Zero(); } 
 		if (!entity2->is_static) { entity2->acceleration = CP_Vector_Zero(); } 
 
 		if (!entity1->is_static) { entity1->velocity = CP_Vector_Zero(); }
-		if (!entity2->is_static) { entity2->velocity = CP_Vector_Zero(); }
+		if (!entity2->is_static) { entity2->velocity = CP_Vector_Zero(); }*/
 
 		float r1 = entity1->diameter * 0.5f;
 		float r2 = entity2->diameter * 0.5f;
@@ -191,13 +219,13 @@ int CTC_collision_resolve(Entity* entity1, Entity* entity2, int dynamic_col) {
 			float tx = -ny;
 			float ty = nx;
 
-			if (entity1->state == LAUNCHED) {
+			if (entity1->state == LAUNCHED && is_en1_vel_larger) {
 				entity1->velocity.x = tx * total_vel_x * 0.4f;
 				entity1->velocity.y = ty * total_vel_y * 0.4f;
 				entity2->velocity.x = nx * total_vel_x * 0.6f;
 				entity2->velocity.y = ny * total_vel_y * 0.6f;
 			}
-			else if(entity2->state == LAUNCHED) {
+			else if(entity2->state == LAUNCHED && !is_en1_vel_larger) {
 				entity2->velocity.y = ty * total_vel_y * 0.4f;
 				entity2->velocity.x = tx * total_vel_x * 0.4f;
 				entity1->velocity.x = nx * total_vel_x * 0.6f;
