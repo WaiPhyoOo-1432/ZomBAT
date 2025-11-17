@@ -1,4 +1,4 @@
-#include "chests.h"
+﻿#include "chests.h"
 #include "Global.h"       // colors
 #include "powerups.h"
 #include "consumables.h"

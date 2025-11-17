@@ -287,6 +287,12 @@ void player_init(Player* player, enum EntityShape shape, CP_Vector pos, float ma
 	player->can_dash = 1;
 	player->is_dashing = 0;
 
+	//Stamina for Dash
+	player->stamina_max = 100.0f;
+	player->stamina = player->stamina_max;
+	player->stamina_regen_rate = 20.0f;  // 20 stamina per second
+	player->stamina_dash_cost = 35.0f;  // cost per dash
+
 	player->is_alive = 1;
 	circle_initialize(&player->player_body, pos, diameter, maxSpd, speedincrease, drag);
 
@@ -343,6 +349,8 @@ int player_update(Player* player) {
 
 	if (player->is_alive) {
 
+		float dt = CP_System_GetDt();
+
 		if (!player->hurtbox.is_active) {
 			player->is_alive = 0;
 			player_destroy(player);
@@ -355,7 +363,7 @@ int player_update(Player* player) {
 				player->curattack_CD = 0.0f;
 			}
 			else {
-				player->curattack_CD += CP_System_GetDt();
+				player->curattack_CD += dt; //changed to dt for conveniece (Zejin)
 			}
 		}
 		if (!player->can_dash) {
@@ -364,9 +372,16 @@ int player_update(Player* player) {
 				player->curdash_CD = 0.0f;
 			}
 			else {
-				player->curdash_CD += CP_System_GetDt();
+				player->curdash_CD += dt; //changed to dt for conveniece (Zejin)
 			}
 		}
+
+		//Stamina Regen
+		player->stamina += player->stamina_regen_rate * dt;
+		if (player->stamina > player->stamina_max)
+			player->stamina = player->stamina_max;
+		if (player->stamina < 0.0f)
+			player->stamina = 0.0f;
 
 		//power-ups tick timers & recompute modifiers for each frame
 		player_powerups_tick(player, CP_System_GetDt());
@@ -572,24 +587,39 @@ void attack(Player* player) {
 	mouse_LMB_was_down = mouse_LMB_down;
 }
 
-void dash(Player *player) {
-	if (CP_Input_KeyTriggered(KEY_LEFT_SHIFT)) {
-		player->can_dash = 0;
-		player->is_dashing = 1;
-		player->state = P_DASHING;
-		player->player_body.acceleration = CP_Vector_Zero();
+void dash(Player* player) {
+	//only start dash if=enough stamina
+	if (!CP_Input_KeyTriggered(KEY_LEFT_SHIFT))
+		return;
 
-		float dx = 0.0f;
-		float dy = 0.0f;
-		if ((CP_Input_KeyDown(KEY_W))) { dy--; }
-		if ((CP_Input_KeyDown(KEY_S))) { dy++; }
-		if ((CP_Input_KeyDown(KEY_A))) { dx--; }
-		if ((CP_Input_KeyDown(KEY_D))) { dx++; }
-		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
-		player->player_body.velocity = CP_Vector_Zero();
-		player->player_body.velocity = CP_Vector_Set(direction.x * 500.0f, direction.y * 500.0f);
-		player->player_body.cur_maxSpeed = 500.0f;
-	}
+	if (player->stamina < player->stamina_dash_cost)
+		return;  //not enough stamina
+
+	float dx = 0.0f;
+	float dy = 0.0f;
+	if (CP_Input_KeyDown(KEY_W)) dy--;
+	if (CP_Input_KeyDown(KEY_S)) dy++;
+	if (CP_Input_KeyDown(KEY_A)) dx--;
+	if (CP_Input_KeyDown(KEY_D)) dx++;
+
+	if (dx == 0.0f && dy == 0.0f)
+		return; // no direction = no dash
+
+	//stamina cost
+	player->stamina -= player->stamina_dash_cost;
+	if (player->stamina < 0.0f)
+		player->stamina = 0.0f;
+
+	//Steven's existing dash behaviour
+	player->can_dash = 0;
+	player->is_dashing = 1;
+	player->state = P_DASHING;
+	player->player_body.acceleration = CP_Vector_Zero();
+
+	CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
+	player->player_body.velocity = CP_Vector_Zero();
+	player->player_body.velocity = CP_Vector_Set(direction.x * 500.0f, direction.y * 500.0f);
+	player->player_body.cur_maxSpeed = 500.0f;
 }
 
 void heavy_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult) {

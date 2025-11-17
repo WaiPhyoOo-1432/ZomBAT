@@ -17,19 +17,18 @@ typedef enum PlayerState {
 }PlayerState;
 
 typedef struct Player {
+
+    //States
     PlayerState state;
     int is_alive;
     float invul_time;
     int can_attack;
-    int can_dash;
-    int is_dashing;
-    float attack_CD, curattack_CD;
-    float dashing_CD,dash_CD, curdash_CD;
     Entity player_body;
     HitBox hitbox[3];
     float hb_angleoffset[3];
     HurtBox hurtbox;
 
+    //Sprites
     Sprite sprite;
     AnimationPlayer attack_animation;
     AnimationPlayer recover_animation;
@@ -45,6 +44,7 @@ typedef struct Player {
     float mod_dmg_mult;        //product of damage mul
     float mod_atkcd_mult;      //product of cooldown mul (<1 = faster)
     float mod_knockback_mult;  //knockback multiplier
+    int   invincible;        // 1 while any Invincible PU is active
 
 
     //Power-up slots (powerups.h)
@@ -58,6 +58,18 @@ typedef struct Player {
     float frenzy_time_left;
     float frenzy_duration;
     PowerUpMods frenzy_mods;    //mods applied while frenzy_active
+
+    //Dash
+    int can_dash;
+    int is_dashing;
+    float attack_CD, curattack_CD;
+    float dashing_CD, dash_CD, curdash_CD;
+
+    //Stamina
+    float stamina;             // current stamina
+    float stamina_max;         // max stamina
+    float stamina_regen_rate;  // per second
+    float stamina_dash_cost;   // cost per dash
 
 }Player;
 

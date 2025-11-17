@@ -292,7 +292,6 @@ void ui_draw_powerup_slots(const Player* pl)
 }
 
 //CONSUMABLES SLOT
-const char* hotkeys[4] = { "1", "2", "3", "4" };
 
 void ui_draw_consumable_slots(const Player* pl)
 {
@@ -339,20 +338,6 @@ void ui_draw_consumable_slots(const Player* pl)
             CP_Settings_TextSize(14);
             CP_Font_DrawText(txt, x, cy);
         }
-        if (i < 4) {
-            float key_y = cy - cslot_h * 0.5f + 6.0f;   // a bit below top
-
-            CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
-            CP_Settings_TextSize(20);
-
-            // shadow
-            CP_Settings_Fill(CP_Color_Create(0, 0, 0, 200));
-            CP_Font_DrawText(hotkeys[i], x + 1.5f, cy - 10);
-
-            // main
-            CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
-            CP_Font_DrawText(hotkeys[i], x, cy - 10);
-        }
     }
 }
 
@@ -367,6 +352,48 @@ void ui_draw_status_bar(const Player* pl)
     float status_y = h - 40.0f - (cslot_h * 0.5f) - 18.0f;
     float status_x = w * 0.5f;
 
+    //STAMINA BAR
+    // guard against divide-by-zero
+    float max_stam = (pl->stamina_max > 0.0f) ? pl->stamina_max : 1.0f;
+    float frac = pl->stamina / max_stam;
+    if (frac < 0.0f) frac = 0.0f;
+    if (frac > 1.0f) frac = 1.0f;
+
+    float bar_w = 260.0f;
+    float bar_h = 14.0f;
+    float bar_y = status_y - 22.0f;          // slightly above the text
+
+    CP_Settings_RectMode(CP_POSITION_CORNER);
+
+    float bar_x = status_x - bar_w * 0.5f;
+    float bar_y_top = bar_y - bar_h * 0.5f;
+
+    // background / border
+    CP_Settings_Fill(CP_Color_Create(20, 20, 20, 220));
+    CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
+    CP_Settings_StrokeWeight(2.0f);
+    CP_Graphics_DrawRect(bar_x, bar_y_top, bar_w, bar_h);
+
+    // empty bar
+    CP_Settings_NoStroke();
+    CP_Settings_Fill(CP_Color_Create(60, 60, 60, 255));
+    CP_Graphics_DrawRect(bar_x + 2.0f, bar_y_top + 2.0f,
+        bar_w - 4.0f, bar_h - 4.0f);
+
+    // filled stamina (left-to-right)
+    float fill_w = (bar_w - 4.0f) * frac;
+    CP_Settings_Fill(CP_Color_Create(100, 220, 255, 255)); // cyan-ish
+    CP_Graphics_DrawRect(bar_x + 2.0f, bar_y_top + 2.0f,
+        fill_w, bar_h - 4.0f);
+
+    //small label on top
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_BOTTOM);
+    CP_Settings_TextSize(14);
+    CP_Font_Set(g_font);
+    CP_Settings_Fill(CP_Color_Create(255, 255, 255, 200));
+    CP_Font_DrawText("STAMINA", status_x, bar_y_top - 2.0f);
+
+    // HP & DMG
     char status[64];
     sprintf_s(status, sizeof(status),
         "HP: %d/%d   DMG: %.1f",
@@ -378,9 +405,12 @@ void ui_draw_status_bar(const Player* pl)
     CP_Settings_TextSize(20);
     CP_Font_Set(g_font);
 
-    CP_Settings_Fill(CP_Color_CreateHex(0xFFFFFF));
-    CP_Font_DrawText(status, status_x + 2.0f, status_y + 2.0f); // shadow
-    CP_Settings_Fill(CP_Color_CreateHex(0x000000));
+    // shadow
+    CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+    CP_Font_DrawText(status, status_x + 2.0f, status_y + 2.0f);
+
+    // main text
+    CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
     CP_Font_DrawText(status, status_x, status_y);
 }
 
@@ -527,8 +557,8 @@ void ui_draw_pause_menu(float lerp,
             "CONFIG / DEV - CONSUMABLES\n"
             "  I      - Spawn MEDPACK on ground at cursor\n"
             "  O      - Spawn DAMAGE PILL on ground at cursor\n"
-            "  L      - Add MEDPACK to bag\n"
-            "  ;      - Add DAMAGE PILL to bag\n"
+            "  ;      - Add MEDPACK to bag\n"
+            "  '      - Add DAMAGE PILL to bag\n"
             "\n"
             "DEBUG / SYSTEM\n"
             "  ESC    - Pause / Resume\n"

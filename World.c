@@ -251,11 +251,11 @@ void world_update() {
 			player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f); // exclusive
 		}
 		//Config add Consumables to Slot
-		if (CP_Input_KeyTriggered(KEY_L)) {
+		if (CP_Input_KeyTriggered(KEY_SEMICOLON)) {
 			player_add_consumable(&g_pl1, CON_MEDPACK);
 		}
 
-		if (CP_Input_KeyTriggered(KEY_SEMICOLON)) {
+		if (CP_Input_KeyTriggered(KEY_APOSTROPHE)) {
 			player_add_consumable(&g_pl1, CON_DAMAGE_PILL);
 		}
 
@@ -431,60 +431,16 @@ void world_update() {
 				combo_on_kill(&g_combo);
 				score_on_kill(&g_score, g_combo.count);
 
-				//DROPS LOGIC
-				CP_Vector base = g_pl1.player_body.pos;
-				float ang = CP_Random_RangeFloat(0.0f, 2.0f * 3.1415926f);
-				float dist = CP_Random_RangeFloat(40.0f, 120.0f); 
-				CP_Vector drop_pos = CP_Vector_Set(base.x + cosf(ang) * dist, base.y + sinf(ang) * dist
-				);
+				// centralised drops logic
+				loot_enemy_drop(&g_loot, g_pl1.player_body.pos);
 
-				//<40% powerup
-				//40–80 consumable
-				//>=80  nothing
-				float kind_roll = CP_Random_RangeFloat(0.0f, 100.0f);
-
-				if (kind_roll < 40.0f) {
-					//POWERUP DROP (40% CHANCE)
-					// Further KB 40%, Arms 40%, OHW 10%, 10% no drop inside this branch
-					float r = CP_Random_RangeFloat(0.0f, 100.0f);
-
-					if (r < 40.0f) {
-						// Further Knockback 40%
-						loot_spawn(&g_loot, PU_FURTHER_KNOCKBACK, 5.0f, drop_pos);
-					}
-					else if (r < 80.0f) {
-						// Arms Never Tired 40%
-						loot_spawn(&g_loot, PU_ARMS_NEVER_TIRED, 5.0f, drop_pos);
-					}
-					else if (r < 90.0f) {
-						// One Hit Wonder 10%
-						loot_spawn(&g_loot, PU_ONE_HIT_WONDER, 5.0f, drop_pos);
-					}
-					// r >= 90 no powerup
-				}
-				else if (kind_roll < 80.0f) {
-					//CONSUMABLE DROP (40% CHANCE)
-					float r = CP_Random_RangeFloat(0.0f, 100.0f);
-					//50 50
-					if (r < 50.0f) {
-						// Medpack
-						loot_spawn_consumable(&g_loot, CON_MEDPACK, drop_pos);
-					}
-					else {
-						// Damage Pill
-						loot_spawn_consumable(&g_loot, CON_DAMAGE_PILL, drop_pos);
-					}
-				}
-				// kind_roll >= 80.0f -> no drop at all
-
-
-				//popup duration
+				// popup duration
 				if (g_combo.count > 0) {
 					g_combo_popup_value = g_combo.count;
 					g_combo_popup_t = COMBO_POPUP_DURATION;
 				}
 			}
-			//update the previous alive state
+			// update the previous alive state
 			g_enemy_prev_alive[i] = (uint8_t)enemyArr[i].is_alive;
 		}
 

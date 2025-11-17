@@ -45,4 +45,4 @@ void loot_spawn_at_cursor_world(LootPool* lp, PowerUpType t, float duration, flo
 void loot_spawn_consumable_at_cursor_world(LootPool* lp, ConsumableType ct, float ox, float oy);
 
 int  loot_spawn_consumable(LootPool* lp, ConsumableType ct, CP_Vector pos);
-
+void loot_enemy_drop(LootPool* lp, CP_Vector base_pos);

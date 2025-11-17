@@ -79,15 +79,25 @@ void loot_spawn_at_cursor_world(LootPool* lp, PowerUpType t, float duration, flo
     (void)loot_spawn(lp, t, duration, world);
 }
 
-void loot_update_all(LootPool* lp, float dt, struct Player* p) {
+void loot_update_all(LootPool* lp, float dt, struct Player* p)
+{
     if (!lp || !p) return;
 
     for (int i = 0; i < LOOT_MAX; ++i) {
         Loot* L = &lp->items[i];
-        if (!L->alive) continue;
+        if (!L->alive)
+            continue;
+
         L->t += dt;
 
-        if (!p->is_alive) continue;
+        // AUTO DESPAWN AFTER 6.5s
+        if (L->t > 6.5f) {
+            L->alive = 0;
+            continue;
+        }
+
+        if (!p->is_alive)
+            continue;
 
         float r = LOOT_PICK_RADIUS;
         if (dist2(L->pos, p->player_body.pos) <= r * r) {
@@ -108,12 +118,11 @@ void loot_update_all(LootPool* lp, float dt, struct Player* p) {
                 if (after > before) {
                     L->alive = 0;
                 }
-                //when inventory full, leave on ground
+                // inventory full → leave on ground
             }
             else if (L->kind == LOOT_KIND_CONSUMABLE) {
-                //give consumable directly to bag
                 player_add_consumable(p, L->ctype);
-                L->alive = 0;
+                L->alive = 0;          // now ignored next frame
             }
         }
     }
@@ -203,6 +212,72 @@ void loot_render_all(const LootPool* lp, float ox, float oy) {
                 CP_Settings_Fill(CP_Color_Create(255, 180, 60, 255));
                 CP_Graphics_DrawRect(sx, sy - bh * 0.5f + cap_h * 0.5f, bw * 0.9f, cap_h);
             }
+        }
+    }
+}
+
+void loot_enemy_drop(LootPool* lp, CP_Vector base_pos)
+{
+    if (!lp) return;
+
+    // random position around the given point (player)
+    float ang = CP_Random_RangeFloat(0.0f, 2.0f * 3.1415926f);
+    float dist = CP_Random_RangeFloat(40.0f, 120.0f);
+    CP_Vector drop_pos = CP_Vector_Set(
+        base_pos.x + cosf(ang) * dist,
+        base_pos.y + sinf(ang) * dist
+    );
+
+    // kind_roll:
+    //   < 20  → 20% powerup
+    //   20-50 → 30% consumable
+    //   ≥ 50  → 50% nothing
+    float kind_roll = CP_Random_RangeFloat(0.0f, 100.0f);
+
+    if (kind_roll < 20.0f) {
+        //POWERUP DROP PROBABILITY
+        // Weights:
+        //      Further Knockback : 50
+        //      Arms Never Tired  : 35
+        //      Invincible        : 10
+        //      One Hit Wonder    : 5
+        //
+        // Total = 100
+        float w_fk = 50.0f;
+        float w_arms = 35.0f;
+        float w_inv = 10.0f;
+        float w_ohw = 5.0f;
+        float total = w_fk + w_arms + w_inv + w_ohw; // 100
+
+        float r = CP_Random_RangeFloat(0.0f, total);
+
+        if (r < w_fk) {
+            // Further Knockback (50%)
+            loot_spawn(lp, PU_FURTHER_KNOCKBACK, 5.0f, drop_pos);
+        }
+        else if (r < w_fk + w_arms) {
+            // Arms Never Tired (35%)
+            loot_spawn(lp, PU_ARMS_NEVER_TIRED, 5.0f, drop_pos);
+        }
+        else if (r < w_fk + w_arms + w_inv) {
+            // Invincible (10%)
+            loot_spawn(lp, PU_INVINCIBLE, 5.0f, drop_pos);
+        }
+        else {
+            // One Hit Wonder (5%)
+            loot_spawn(lp, PU_ONE_HIT_WONDER, 5.0f, drop_pos);
+        }
+    }
+    else if (kind_roll < 50.0f) {
+        //CONSUMABLE DROP PROBABILITY
+        // 50/50 between Medpack & Damage Pill
+        float r = CP_Random_RangeFloat(0.0f, 100.0f);
+
+        if (r < 50.0f) {
+            loot_spawn_consumable(lp, CON_MEDPACK, drop_pos);
+        }
+        else {
+            loot_spawn_consumable(lp, CON_DAMAGE_PILL, drop_pos);
         }
     }
 }
