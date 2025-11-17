@@ -157,6 +157,7 @@ void update_state(Enemy* enemy, Enemy* enemyArray) {
 			if (enemy->collided_timer > 1.5f) {
 				//if above timer then reset it to normal
 				enemy->body.cur_co_drag = enemy->body.ini_co_drag;
+				enemy->ai_status = 1;
 				enemy->is_collided = 0;
 				enemy->collided_timer = 0.0f;
 			}
