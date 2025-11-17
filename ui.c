@@ -10,6 +10,7 @@
 #include "consumables.h"    // consumable_short_name
 #include <math.h>           // for fmodf
 #include "world.h" 
+#include "collision.h"  // for on_grid, grid_find_i, grid_find_j (same header world.c uses)
 
 
 // ---------- HP BAR ----------
@@ -603,4 +604,116 @@ void ui_draw_frenzy_banner(int frenzy_awarded,
         CP_Font_DrawText("FRENZY MODE READY", x, y);
         CP_Font_DrawText("'Q' TO ACTIVATE", x, y + 34.0f);
     }
+}
+
+void ui_draw_debug_overlay(const Player* pl,
+    float grid_pos_X, float grid_pos_Y,
+    float grid_total_width, float grid_total_height,
+    int global_ai){
+    char player_grid[50] = { 0 };
+    if (on_grid(grid_pos_X, grid_pos_Y,
+        grid_total_width, grid_total_height,
+        pl->player_body.pos.x, pl->player_body.pos.y)) {
+
+        sprintf_s(player_grid, sizeof(player_grid),
+            "Grid Pos: %d:%d",
+            grid_find_i(0.0f, MAXGRID_I, GRID_HEIGHT, pl->player_body.pos.y),
+            grid_find_j(0.0f, MAXGRID_J, GRID_WIDTH, pl->player_body.pos.x));
+    }
+    else {
+        sprintf_s(player_grid, sizeof(player_grid), "Player not on grid");
+    }
+
+    CP_Settings_Fill(CP_Color_CreateHex(black));
+    CP_Settings_TextSize(20);
+    CP_Font_Set(g_font);
+    CP_Font_DrawTextBox(player_grid, 30, 10, 300);
+
+    char buffer[50] = { 0 };
+    sprintf_s(buffer, sizeof(buffer), "Current HitboxTime: %.2f",
+        pl->hitbox.current_time);
+    CP_Font_DrawTextBox(buffer, 30, 30, 300);
+
+    char dt[50] = { 0 };
+    sprintf_s(dt, sizeof(dt), "Current DT: %.4f", CP_System_GetDt());
+    CP_Font_DrawTextBox(dt, 30, 50, 300);
+
+    char playerState[50] = { 0 };
+    sprintf_s(playerState, sizeof(playerState), "Player State: %d",
+        pl->player_body.state);
+    CP_Font_DrawTextBox(playerState, 30, 70, 300);
+
+    char playerHP[50] = { 0 };
+    sprintf_s(playerHP, sizeof(playerHP), "Player HP: %d",
+        (int)pl->hurtbox.curHP);
+    CP_Font_DrawTextBox(playerHP, 30, 90, 300);
+
+    char playerforce[50] = { 0 };
+    sprintf_s(playerforce, sizeof(playerforce),
+        "Player Force: %.1f,%.1f",
+        pl->player_body.applied_force.x,
+        pl->player_body.applied_force.y);
+    CP_Font_DrawTextBox(playerforce, 30, 110, 300);
+
+    char playerAcceleration[50] = { 0 };
+    sprintf_s(playerAcceleration, sizeof(playerAcceleration),
+        "Player Acceleration: %.1f,%.1f",
+        pl->player_body.acceleration.x,
+        pl->player_body.acceleration.y);
+    CP_Font_DrawTextBox(playerAcceleration, 30, 130, 300);
+
+    char playervelo[50] = { 0 };
+    sprintf_s(playervelo, sizeof(playervelo),
+        "Player Velocity: %.1f,%.1f",
+        pl->player_body.velocity.x,
+        pl->player_body.velocity.y);
+    CP_Font_DrawTextBox(playervelo, 30, 150, 300);
+
+    // Modified by Zejin
+    char playerCanAttack[128] = { 0 };
+    sprintf_s(playerCanAttack, sizeof(playerCanAttack),
+        "CanAttack: %d  curCD: %.2f  CD: %.2f  DMG: %.2f",
+        pl->can_attack,
+        pl->curattack_CD,
+        pl->attack_CD,
+        pl->hitbox.damage);
+    CP_Font_DrawTextBox(playerCanAttack, 30, 170, 300);
+
+    char global_ai_buf[50] = { 0 };
+    sprintf_s(global_ai_buf, sizeof(global_ai_buf), "Global_AI: %d", global_ai);
+    CP_Font_DrawTextBox(global_ai_buf, 30, 190, 300);
+
+    char pwr[250];
+    float ohw_left = 0.0f, arms_left = 0.0f, frenzy_left = 0.0f, fknock_left = 0.0f;
+
+    for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
+        if (!pl->inv.slots[i].occupied) continue;
+        PowerUp* it = &pl->inv.slots[i].item;
+        if (!it->active) continue;
+        if (it->type == PU_ONE_HIT_WONDER)   ohw_left = it->time_left;
+        if (it->type == PU_ARMS_NEVER_TIRED) arms_left = it->time_left;
+        if (it->type == PU_FURTHER_KNOCKBACK) fknock_left = it->time_left;
+        if (it->type == PU_FRENZY_MODE)      frenzy_left = it->time_left;
+    }
+
+    int s0occ = pl->inv.slots[0].occupied;
+    int s1occ = pl->inv.slots[1].occupied;
+    int s2occ = pl->inv.slots[2].occupied;
+    int s0act = s0occ ? pl->inv.slots[0].item.active : 0;
+    int s1act = s1occ ? pl->inv.slots[1].item.active : 0;
+
+    sprintf_s(pwr, sizeof(pwr),
+        "PU: OHW %.1fs | ARMS %.1fs | F_K %.1fs\n"
+        "S0 occ=%d act=%d |\n S1 occ=%d act=%d |\n S2 occ=%d",
+        ohw_left, arms_left, fknock_left,
+        s0occ, s0act, s1occ, s1act, s2occ);
+    CP_Font_DrawTextBox(pwr, 30, 210, 520);
+
+    // Frenzy State
+    char frenz[64];
+    sprintf_s(frenz, sizeof(frenz),
+        "FRENZY: %s (%.1fs)",
+        (pl->frenzy_active ? "ACTIVATED" : "OFF"),
+        pl->frenzy_time_left);
+    CP_Font_DrawTextBox(frenz, 30, 300, 300);
 }

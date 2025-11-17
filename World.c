@@ -666,163 +666,47 @@ void render() {
 	ui_draw_top_hud(&g_score, &Level_Timer, Level);
 
 	if (g_isDebug) {
-
-		char player_grid[50] = { 0 };
-		if (on_grid(grid_pos_X, grid_pos_Y, grid_total_width, grid_total_height, g_pl1.player_body.pos.x, g_pl1.player_body.pos.y)) {
-			sprintf_s(player_grid, 50, "Grid Pos: %d:%d", grid_find_i(0.0f, MAXGRID_I, GRID_HEIGHT, g_pl1.player_body.pos.y)
-				, grid_find_j(0.0f, MAXGRID_J, GRID_WIDTH, g_pl1.player_body.pos.x));
-		}
-		else {
-			sprintf_s(player_grid, 50, "Player not on grid");
-		}
-		CP_Settings_Fill(CP_Color_CreateHex(black));
-		CP_Settings_TextSize(20);
-		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(player_grid, 30, 10, 300);
-
-		char buffer[50] = { 0 };
-		sprintf_s(buffer, 50, "Current HitboxTime: %.2f", g_pl1.hitbox.current_time);
-		CP_Settings_Fill(CP_Color_CreateHex(black));
-		CP_Settings_TextSize(20);
-		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(buffer, 30, 30, 300);
-
-		char dt[50] = { 0 };
-		sprintf_s(dt, 50, "Current DT: %.4f", CP_System_GetDt());
-		CP_Settings_Fill(CP_Color_CreateHex(black));
-		CP_Settings_TextSize(20);
-		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(dt, 30, 50, 300);
-
-		char playerState[50] = { 0 };
-		sprintf_s(playerState, 50, "Player State: %d", g_pl1.player_body.state);
-		CP_Settings_Fill(CP_Color_CreateHex(black));
-		CP_Settings_TextSize(20);
-		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(playerState, 30, 70, 300);
-
-		char playerHP[50] = { 0 };
-		sprintf_s(playerHP, 50, "Player HP: %d", (int)g_pl1.hurtbox.curHP);
-		CP_Settings_Fill(CP_Color_CreateHex(black));
-		CP_Settings_TextSize(20);
-		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(playerHP, 30, 90, 300);
-
-		char playerforce[50] = { 0 };
-		sprintf_s(playerforce, 50, "Player Force: %.1f,%.1f", g_pl1.player_body.applied_force.x, g_pl1.player_body.applied_force.y);
-		CP_Settings_Fill(CP_Color_CreateHex(black));
-		CP_Settings_TextSize(20);
-		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(playerforce, 30, 110, 300);
-
-		char playerAcceleration[50] = { 0 };
-		sprintf_s(playerAcceleration, 50, "Player Acceleration: %.1f,%.1f", g_pl1.player_body.acceleration.x, g_pl1.player_body.acceleration.y);
-		CP_Settings_Fill(CP_Color_CreateHex(black));
-		CP_Settings_TextSize(20);
-		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(playerAcceleration, 30, 130, 300);
-
-		char playervelo[50] = { 0 };
-		sprintf_s(playervelo, 50, "Player Velocity: %.1f,%.1f", g_pl1.player_body.velocity.x, g_pl1.player_body.velocity.y);
-		CP_Settings_Fill(CP_Color_CreateHex(black));
-		CP_Settings_TextSize(20);
-		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(playervelo, 30, 150, 300);
-
-		//Modified by Zejin
-		char playerCanAttack[128] = { 0 };
-		sprintf_s(
-			playerCanAttack, sizeof(playerCanAttack),
-			"CanAttack: %d  curCD: %.2f  CD: %.2f  DMG: %.2f",
-			g_pl1.can_attack,
-			g_pl1.curattack_CD,
-			g_pl1.attack_CD,
-			g_pl1.hitbox.damage
-		);
-		CP_Settings_Fill(CP_Color_CreateHex(black));
-		CP_Settings_TextSize(20);
-		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(playerCanAttack, 30, 170, 300);
-
-		char global_ai[50] = { 0 };
-		sprintf_s(global_ai, 50, "Global_AI: %d", g_ai_status);
-		CP_Settings_Fill(CP_Color_CreateHex(black));
-		CP_Settings_TextSize(20);
-		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(global_ai, 30, 190, 300);
-
-		char pwr[250];
-		float ohw_left = 0.0f, arms_left = 0.0f, frenzy_left = 0.0f, fknock_left = 0.0f;
-
-		for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
-			if (!g_pl1.inv.slots[i].occupied) continue;
-			PowerUp* it = &g_pl1.inv.slots[i].item;
-			if (!it->active) continue;
-			if (it->type == PU_ONE_HIT_WONDER)   ohw_left = it->time_left;
-			if (it->type == PU_ARMS_NEVER_TIRED) arms_left = it->time_left;
-			if (it->type == PU_FURTHER_KNOCKBACK) fknock_left = it->time_left;
-			if (it->type == PU_FRENZY_MODE)      frenzy_left = it->time_left;
-		}
-
-		int s0occ = g_pl1.inv.slots[0].occupied;
-		int s1occ = g_pl1.inv.slots[1].occupied;
-		int s2occ = g_pl1.inv.slots[2].occupied;
-		int s0act = s0occ ? g_pl1.inv.slots[0].item.active : 0;
-		int s1act = s1occ ? g_pl1.inv.slots[1].item.active : 0;
-
-		sprintf_s(pwr, sizeof(pwr),
-			"PU: OHW %.1fs | ARMS %.1fs | F_K %.1fs\n"
-			"S0 occ=%d act=%d |\n S1 occ=%d act=%d |\n S2 occ=%d",
-			ohw_left, arms_left, fknock_left,
-			s0occ, s0act, s1occ, s1act, s2occ);
-
-		CP_Font_DrawTextBox(pwr, 30, 210, 520);
-
-		//Frenzy State
-		char frenz[64];
-		sprintf_s(frenz, 50, "FRENZY: %s (%.1fs)",
-			(g_pl1.frenzy_active ? "ACTIVATED" : "OFF"),
-			g_pl1.frenzy_time_left);
-		CP_Settings_Fill(CP_Color_CreateHex(black)); // dark red for off
-		CP_Settings_TextSize(20);
-		CP_Font_Set(g_font);
-		CP_Font_DrawTextBox(frenz, 30, 300, 300);
-
+		ui_draw_debug_overlay(&g_pl1,
+			grid_pos_X, grid_pos_Y,
+			grid_total_width, grid_total_height,
+			g_ai_status);
 		for (int i = 0; i < enArrsize; ++i) {
+			Enemy* e = &enemyArr[i];
 
-			//Color logic black if alive, red if dead
+			// Color logic
 			CP_Color enemy_stat_color;
-			if (!enemyArr[i].is_alive) {
-				enemy_stat_color = CP_Color_CreateHex(red);// red when dead
+			if (!e->is_alive) {
+				enemy_stat_color = CP_Color_CreateHex(red);
 			}
-			else if (enemyArr[i].body.state == LAUNCHED && enemyArr[i].is_collided) {
-				enemy_stat_color = CP_Color_CreateHex(blue);// blue when launched and collided
+			else if (e->body.state == LAUNCHED && e->is_collided) {
+				enemy_stat_color = CP_Color_CreateHex(blue);
 			}
-			else if (enemyArr[i].body.state == LAUNCHED) {
-				enemy_stat_color = CP_Color_CreateHex(green);// green when launched
+			else if (e->body.state == LAUNCHED) {
+				enemy_stat_color = CP_Color_CreateHex(green);
 			}
 			else {
-				enemy_stat_color = CP_Color_CreateHex(black);// black otherwise
+				enemy_stat_color = CP_Color_CreateHex(black);
 			}
 
 			char enemyStats[256] = { 0 };
-			char stateText[48] = { 0 };
-
-			// --- State logic ---
 			sprintf_s(enemyStats, sizeof(enemyStats),
-				"Enemy %d:AI: %d | IsMoving: %d | IsCollided : %d | CurDrag: %.2f | Vel(%.1f, %.1f) Acc(%.1f, %.1f) State: %d | HP: %d | Active: %d",
-				i, enemyArr[i].ai_status, enemyArr[i].body.is_moving, enemyArr[i].is_collided,
-				enemyArr[i].body.cur_co_drag, enemyArr[i].body.velocity.x, enemyArr[i].body.velocity.y,
-				enemyArr[i].body.acceleration.x, enemyArr[i].body.acceleration.y,
-				enemyArr[i].body.state,
-				(int)enemyArr[i].hurt_box.curHP,
-				enemyArr[i].body.is_active);
+				"Enemy %d:AI: %d | IsMoving: %d | IsCollided : %d | "
+				"CurDrag: %.2f | Vel(%.1f, %.1f) Acc(%.1f, %.1f) "
+				"State: %d | HP: %d | Active: %d",
+				i, e->ai_status, e->body.is_moving, e->is_collided,
+				e->body.cur_co_drag,
+				e->body.velocity.x, e->body.velocity.y,
+				e->body.acceleration.x, e->body.acceleration.y,
+				e->body.state,
+				(int)e->hurt_box.curHP,
+				e->body.is_active);
 
 			CP_Settings_Fill(enemy_stat_color);
 			CP_Settings_TextSize(20);
 			CP_Font_Set(g_font);
 			CP_Font_DrawTextBox(enemyStats, 900, (i * 20) + 50, 1000);
 		}
+
 	}
 }
 

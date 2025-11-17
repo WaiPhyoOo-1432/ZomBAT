@@ -14,8 +14,8 @@ void destroy_HP_BAR(HP_BAR* hp_bar);
 
 // Forward declarations for types used by UI functions
 typedef struct Player Player;
-typedef struct Score Score;
-typedef struct Timer Timer;
+typedef struct Score  Score;
+typedef struct Timer  Timer;
 
 // Simple clickable button helper (now NON-static, implemented in ui.c)
 int ui_button(float x, float y, float w, float h, const char* label);
@@ -39,7 +39,7 @@ void ui_draw_pause_menu(float lerp,
     int* leave,
     Timer* leave_tmr);
 
-// game over
+// GAME OVER
 void ui_draw_gameover(float lerp,
     const Timer* global_timer,
     const Score* score,
@@ -47,11 +47,15 @@ void ui_draw_gameover(float lerp,
     int* leave,
     Timer* leave_tmr);
 
-// FRENZY BANNER (top center)
+// DEBUG OVERLAY
+void ui_draw_debug_overlay(const Player* pl,
+    float grid_pos_X, float grid_pos_Y,
+    float grid_total_width, float grid_total_height,
+    int global_ai);
+
+// FRENZY BANNER
 void ui_draw_frenzy_banner(int frenzy_awarded,
     int frenzy_active,
     float* blink_timer);
-
-
 
 #endif // !UI_HEADER
