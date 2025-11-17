@@ -36,16 +36,15 @@ typedef struct Player {
 
     //Zejin's Additions
     //Base stats
-    float base_light_damage;    //1.0f
-    float base_heavy_damage;    //2.0f
-    float base_attack_cd;       //attack_CD will be derived from this.
+    float base_light_damage;   //1.0f
+    float base_heavy_damage;   //2.0f
+    float base_attack_cd;      //attack_CD will be derived from this.
 
     //Power Up Modifiers
-    float   mod_dmg_add;            //sum damage add
-    float   mod_dmg_mult;           //product of damage mul
-    float   mod_atkcd_mult;         //product of cooldown mul (<1 = faster)
-    float   mod_knockback_mult;     //knockback multiplier
-    int     invincible;             // 1 while any Invincible PU is active
+    float mod_dmg_add;         //sum damage add
+    float mod_dmg_mult;        //product of damage mul
+    float mod_atkcd_mult;      //product of cooldown mul (<1 = faster)
+    float mod_knockback_mult;  //knockback multiplier
 
 
     //Power-up slots (powerups.h)
@@ -81,4 +80,6 @@ void player_recompute_mods(Player* p);
 //Consumable helpers
 void player_use_consumable_slot(struct Player* p, int slot);
 
+
+int getCharged();
 #endif // !PLAYER_HEADER

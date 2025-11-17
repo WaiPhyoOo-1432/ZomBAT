@@ -674,8 +674,8 @@ void ui_draw_debug_overlay(const Player* pl,
     CP_Font_DrawTextBox(player_grid, 30, 10, 300);
 
     char buffer[50] = { 0 };
-    sprintf_s(buffer, sizeof(buffer), "Current HitboxTime: %.2f",
-        pl->hitbox[0].current_time);
+    sprintf_s(buffer, sizeof(buffer), "Charged: %d Current HitboxTime: %.2f",
+       getCharged(), pl->hitbox[0].current_time);
     CP_Font_DrawTextBox(buffer, 30, 30, 300);
 
     char dt[50] = { 0 };
