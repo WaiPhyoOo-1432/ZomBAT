@@ -6,8 +6,9 @@ typedef enum PowerUpType {
     PU_NONE = 0,
     PU_ONE_HIT_WONDER,
     PU_ARMS_NEVER_TIRED,
+    PU_FURTHER_KNOCKBACK, 
+    PU_INVINCIBLE,          //NEW
     PU_FRENZY_MODE,
-    PU_FURTHER_KNOCKBACK,   // ← NEW
     PU__COUNT
 } PowerUpType;
 
@@ -17,11 +18,12 @@ typedef enum PowerUpType {
 
 //base stats for player
 typedef struct {
-    float dmg_add;      // damage bonus
-    float dmg_mult;     // multiply damage
-    float atk_cd_mult;  // multiply attack cooldown
-    float atk_cd_add;   // incase (debuff)
-    float knockback_mult;   // ← NEW (1.0 = normal)
+    float dmg_add;                  // damage bonus
+    float dmg_mult;                 // multiply damage
+    float atk_cd_mult;              // multiply attack cooldown
+    float atk_cd_add;               // incase (debuff)
+    float knockback_mult;           // multiply force
+    int   invincible;               // 1 = invincibility
 } PowerUpMods;
 
 //powerup structure
@@ -69,3 +71,4 @@ PowerUp     powerup_make_one_hit_wonder(float dur);
 PowerUp     powerup_make_arms_never_tired(float dur);
 PowerUp     powerup_make_frenzy_mode(float dur);
 PowerUp     powerup_make_further_knockback(float dur);
+PowerUp     powerup_make_invincible(float dur);   // NEW

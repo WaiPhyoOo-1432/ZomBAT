@@ -147,7 +147,6 @@ void ui_draw_top_hud(const Score* score, const Timer* level_timer, int level) {
 }
 
 //POWER-UP SLOTS
-
 void ui_draw_powerup_slots(const Player* pl)
 {
     const float w = CP_System_GetWindowWidth();
@@ -168,6 +167,9 @@ void ui_draw_powerup_slots(const Player* pl)
 
     int hovered_slot = -1;
 
+    // hotkey labels for slots 0,1,2
+    const char* hotkeys[3] = { "X", "C", "V" };
+
     for (int i = 0; i < slots_to_show; ++i) {
         float y = start_y + i * (slot_size + gap);
 
@@ -180,11 +182,29 @@ void ui_draw_powerup_slots(const Player* pl)
         if (occ && !act) col = CP_Color_CreateHex(0xBBBBBB);
         if (occ && act)  col = CP_Color_CreateHex(0x88EE88);
 
+        // --- slot box ---
         CP_Settings_Fill(col);
         CP_Graphics_DrawRect(x, y, slot_size, slot_size);
         CP_Settings_NoFill();
         CP_Graphics_DrawRect(x, y, slot_size, slot_size);
 
+        //hotkey label on the LEFT side (with shadow, larger, crisp) ---
+        CP_Settings_TextSize(24);     // bigger & readable
+        CP_Font_Set(g_font);
+        CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+
+        float key_x = x - slot_size * 0.8f;   // position to the left
+        float key_y = y;
+
+        // shadow (black, slight offset)
+        CP_Settings_Fill(CP_Color_Create(0, 0, 0, 180));   // soft black shadow
+        CP_Font_DrawText(hotkeys[i], key_x + 2.0f, key_y + 2.0f);
+
+        // main text (bright white)
+        CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+        CP_Font_DrawText(hotkeys[i], key_x, key_y);
+
+        // --- name text inside the slot ---
         const char* name_str = (occ ? powerup_type_name(s->item.type) : "Empty");
         if (!name_str || !name_str[0]) name_str = "Empty";
 
@@ -220,6 +240,7 @@ void ui_draw_powerup_slots(const Player* pl)
         }
     }
 
+    // (tooltip code stays exactly as you already have it)
     if (hovered_slot >= 0) {
         const PowerUpSlot* hs = &pl->inv.slots[hovered_slot];
         const char* title = powerup_type_name(hs->item.type);
@@ -233,34 +254,45 @@ void ui_draw_powerup_slots(const Player* pl)
         float mx = CP_Input_GetMouseX();
         float my = CP_Input_GetMouseY();
 
-        const int   tip_w = 220;
-        const float pad = 12.0f;
-        float box_x = mx + 16.0f;
-        float box_y = my + 16.0f;
+        const int   tip_w = 300;
+        const float tip_h = 200.0f;
+        const float pad = 16.0f;
+
+        float box_x = mx + 18.0f;
+        float box_y = my + 18.0f;
 
         float scr_w = CP_System_GetWindowWidth();
         float scr_h = CP_System_GetWindowHeight();
+
         if (box_x + tip_w + pad > scr_w) box_x = scr_w - tip_w - pad;
         if (box_x < pad)                 box_x = pad;
         if (box_y < pad)                 box_y = pad;
-        if (box_y > scr_h - 100.0f)      box_y = scr_h - 100.0f;
+        if (box_y + tip_h + pad > scr_h) box_y = scr_h - tip_h - pad;
 
         CP_Settings_NoStroke();
-        CP_Settings_Fill(CP_Color_Create(20, 20, 20, 220));
-        CP_Graphics_DrawRect(box_x + tip_w * 0.5f, box_y + 60.0f,
-            tip_w + pad, 120.0f);
+        CP_Settings_Fill(CP_Color_Create(20, 20, 20, 230));
+        CP_Graphics_DrawRect(
+            box_x + tip_w * 0.5f,
+            box_y + tip_h * 0.5f,
+            tip_w + pad,
+            tip_h
+        );
 
         CP_Settings_Fill(CP_Color_Create(255, 215, 100, 255));
-        CP_Settings_TextSize(14);
+        CP_Settings_TextSize(20);
         CP_Font_Set(g_font);
         CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
-        CP_Font_DrawTextBox(tip, box_x + pad * 0.5f,
+        CP_Font_DrawTextBox(
+            tip,
+            box_x + pad * 0.5f,
             box_y + pad * 0.5f,
-            tip_w - pad);
+            tip_w - pad
+        );
     }
 }
 
 //CONSUMABLES SLOT
+const char* hotkeys[4] = { "1", "2", "3", "4" };
 
 void ui_draw_consumable_slots(const Player* pl)
 {
@@ -291,6 +323,8 @@ void ui_draw_consumable_slots(const Player* pl)
         CP_Settings_StrokeWeight(2.0f);
         CP_Graphics_DrawRect(x, cy, cslot_w, cslot_h);
 
+
+
         if (has) {
             CP_Settings_Fill(CP_Color_CreateHex(0x222222));
             CP_Settings_NoStroke();
@@ -305,8 +339,24 @@ void ui_draw_consumable_slots(const Player* pl)
             CP_Settings_TextSize(14);
             CP_Font_DrawText(txt, x, cy);
         }
+        if (i < 4) {
+            float key_y = cy - cslot_h * 0.5f + 6.0f;   // a bit below top
+
+            CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
+            CP_Settings_TextSize(20);
+
+            // shadow
+            CP_Settings_Fill(CP_Color_Create(0, 0, 0, 200));
+            CP_Font_DrawText(hotkeys[i], x + 1.5f, cy - 10);
+
+            // main
+            CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+            CP_Font_DrawText(hotkeys[i], x, cy - 10);
+        }
     }
 }
+
+
 
 void ui_draw_status_bar(const Player* pl)
 {
@@ -457,37 +507,36 @@ void ui_draw_pause_menu(float lerp,
         float text_x_right = cx_right - panel_w * 0.5f + 26.0f;
 
         const char* text_right =
-            "CONFIG / DEV - POWERUPS\n"          
+            "CONFIG / DEV - POWERUPS\n"
             "  5      - Force activate ONE HIT WONDER\n"
-            "           (next hit does huge damage)\n"
             "  6      - Force activate ARMS NEVER TIRED\n"
-            "           (shorter attack cooldown)\n"
             "  7      - Force activate FURTHER KNOCKBACK\n"
-            "           (stronger knockback on hit)\n"
-            "  8      - Force activate FRENZY\n"
-            "           (rapid attacks, bonus score)\n"
+            "  8      - Force activate INVINCIBLE\n"
+            "  9      - Force activate FRENZY\n"
             "\n"
-            "  H      - Put ARMS NEVER TIRED into Slot 1\n"
-            "  J      - Put ONE HIT WONDER into Slot 2\n"
-            "  K      - Put FURTHER KNOCKBACK into Slot 3\n"
+            "  H      - Add ARMS NEVER TIRED to inventory\n"
+            "  J      - Add ONE HIT WONDER to inventory\n"
+            "  K      - Add FURTHER KNOCKBACK to inventory\n"
+            "  L      - Add INVINCIBLE to inventory\n"
             "\n"
             "  R      - Spawn ONE HIT WONDER orb at cursor\n"
             "  T      - Spawn ARMS NEVER TIRED orb at cursor\n"
             "  Y      - Spawn FURTHER KNOCKBACK orb at cursor\n"
+            "  U      - Spawn INVINCIBLE orb at cursor\n"
             "\n"
-            "CONFIG / DEV - CONSUMABLES\n"       
-            "  I      - Add MEDPACK to bag (heal +3 HP)\n"
-            "  O      - Add DAMAGE PILL to bag (+2 base dmg)\n"
-            "  9      - Spawn MEDPACK on ground at cursor\n"
-            "  0      - Spawn DAMAGE PILL on ground at cursor\n"
+            "CONFIG / DEV - CONSUMABLES\n"
+            "  I      - Spawn MEDPACK on ground at cursor\n"
+            "  O      - Spawn DAMAGE PILL on ground at cursor\n"
+            "  L      - Add MEDPACK to bag\n"
+            "  ;      - Add DAMAGE PILL to bag\n"
             "\n"
             "DEBUG / SYSTEM\n"
             "  ESC    - Pause / Resume\n"
             "  F1     - Toggle debug overlay\n"
-            "  F2/Bksp- Toggle global enemy AI on/off\n"
+            "  F2     - Toggle global enemy AI on/off\n"
             "  =      - Respawn player\n"
             "  M      - Trigger camera shake\n"
-            "  \\\\     - Force spawn enemies\n";
+            "  \\     - Force spawn enemies\n";
 
         CP_Font_DrawTextBox(text_right, text_x_right, text_y, panel_w - 52.0f);
     }

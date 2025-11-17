@@ -133,9 +133,18 @@ void loot_render_all(const LootPool* lp, float ox, float oy) {
 
         if (L->kind == LOOT_KIND_POWERUP) {
             CP_Color c = CP_Color_Create(220, 220, 220, 255);
-            if (L->type == PU_ONE_HIT_WONDER)        c = CP_Color_Create(240, 80, 80, 255);
-            else if (L->type == PU_ARMS_NEVER_TIRED) c = CP_Color_Create(80, 200, 255, 255);
-            else if (L->type == PU_FURTHER_KNOCKBACK)c = CP_Color_Create(255, 200, 80, 255);
+            if (L->type == PU_ONE_HIT_WONDER) {
+                c = CP_Color_Create(240, 80, 80, 255);              //red
+            }
+            else if (L->type == PU_ARMS_NEVER_TIRED) {
+                c = CP_Color_Create(120, 255, 120, 255);            //green
+            }
+            else if (L->type == PU_FURTHER_KNOCKBACK) {
+                c = CP_Color_Create(255, 200, 80, 255);             //yellow/orange
+            }
+            else if (L->type == PU_INVINCIBLE) {
+                c = CP_Color_Create(80, 200, 255, 255);             //blue
+            }
 
             CP_Settings_NoStroke();
             // OUTER glow

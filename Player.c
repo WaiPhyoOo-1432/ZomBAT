@@ -20,6 +20,7 @@ void player_init_powerups(Player* p) {
 	p->base_light_damage = 1.0f;
 	p->base_heavy_damage = 2.0f;
 	p->base_attack_cd = 1.0f;
+	p->invincible = 0;
 
 	// Neutral mods
 	p->mod_dmg_add = 0.0f;
@@ -69,9 +70,10 @@ void player_activate_powerup(Player* p, PowerUpType t, float duration_sec) {
 	// Regular slot-based powerups
 	PowerUp pu = powerup_default();
 	switch (t) {
-	case PU_ONE_HIT_WONDER:   pu = powerup_make_one_hit_wonder(duration_sec);   break;
-	case PU_ARMS_NEVER_TIRED: pu = powerup_make_arms_never_tired(duration_sec); break;
-	case PU_FURTHER_KNOCKBACK: pu = powerup_make_further_knockback(duration_sec); break;
+	case PU_ONE_HIT_WONDER:		pu = powerup_make_one_hit_wonder(duration_sec);   break;
+	case PU_ARMS_NEVER_TIRED:	pu = powerup_make_arms_never_tired(duration_sec); break;
+	case PU_FURTHER_KNOCKBACK:	pu = powerup_make_further_knockback(duration_sec); break;
+	case PU_INVINCIBLE:         pu = powerup_make_invincible(duration_sec);       break; // NEW
 	default: return;
 	}
 
@@ -123,13 +125,13 @@ void player_recompute_mods(Player* p) {
 	p->mod_dmg_mult = 1.0f;
 	p->mod_atkcd_mult = 1.0f;
 	p->mod_knockback_mult = 1.0f;
+	p->invincible = 0;				// NEW
 
 	//for frezy (exclusive state)
 	if (p->frenzy_active) {
-		// match powerup_make_frenzy_mode()
 		p->mod_dmg_add += 10.0f;
 		p->mod_dmg_mult *= 1.0f;
-		p->mod_atkcd_mult *= 0.2f;   // 1.0s -> 0.2s
+		p->mod_atkcd_mult *= 0.2f;   // 1.0s to 0.2s
 	}
 	else {
 		//combine all active NON-EXCLUSIVE slots
@@ -142,6 +144,10 @@ void player_recompute_mods(Player* p) {
 			p->mod_dmg_mult *= it->mods.dmg_mult;
 			p->mod_atkcd_mult *= it->mods.atk_cd_mult;
 			p->mod_knockback_mult *= it->mods.knockback_mult;
+
+			if (it->type == PU_INVINCIBLE) {
+				p->invincible = 1;
+			}
 		}
 	}
 

@@ -245,29 +245,35 @@ void world_update() {
 			player_activate_powerup(&g_pl1, PU_FURTHER_KNOCKBACK, 5.0f);
 		}
 		if (CP_Input_KeyTriggered(KEY_8)) {
+			player_activate_powerup(&g_pl1, PU_INVINCIBLE, 5.0f);
+		}
+		if (CP_Input_KeyTriggered(KEY_9)) {
 			player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f); // exclusive
 		}
-
 		//Config add Consumables to Slot
-		if (CP_Input_KeyDown(KEY_I)) {
+		if (CP_Input_KeyTriggered(KEY_L)) {
 			player_add_consumable(&g_pl1, CON_MEDPACK);
 		}
 
-		if (CP_Input_KeyDown(KEY_O)) {
+		if (CP_Input_KeyTriggered(KEY_SEMICOLON)) {
 			player_add_consumable(&g_pl1, CON_DAMAGE_PILL);
 		}
 
 		//Config to Add Powerups into slot
-		if (CP_Input_KeyDown(KEY_H)) {
-			player_assign_slot(&g_pl1, 0, powerup_make_arms_never_tired(5.0f));
+		if (CP_Input_KeyTriggered(KEY_H)) {
+			powerup_grant_unactivated(&g_pl1.inv, PU_ARMS_NEVER_TIRED, 5.0f);
 		}
 
-		if (CP_Input_KeyDown(KEY_J)) {
-			player_assign_slot(&g_pl1, 1, powerup_make_one_hit_wonder(6.0f));
+		if (CP_Input_KeyTriggered(KEY_J)) {
+			powerup_grant_unactivated(&g_pl1.inv, PU_ONE_HIT_WONDER, 5.0f);
 		}
 
-		if (CP_Input_KeyDown(KEY_K)) {
-			player_assign_slot(&g_pl1, 2, powerup_make_further_knockback(7.0f));
+		if (CP_Input_KeyTriggered(KEY_K)) {
+			powerup_grant_unactivated(&g_pl1.inv, PU_FURTHER_KNOCKBACK, 5.0f);
+		}
+
+		if (CP_Input_KeyTriggered(KEY_L)) {
+			powerup_grant_unactivated(&g_pl1.inv, PU_INVINCIBLE, 5.0f);
 		}
 
 		//config spawn powerup at cursor
@@ -280,12 +286,15 @@ void world_update() {
 		if (CP_Input_KeyTriggered(KEY_Y)) {
 			loot_spawn_at_cursor_world(&g_loot, PU_FURTHER_KNOCKBACK, 5.0f, g_offset.x, g_offset.y);
 		}
+		if (CP_Input_KeyTriggered(KEY_U)) {
+			loot_spawn_at_cursor_world(&g_loot, PU_INVINCIBLE, 5.0f, g_offset.x, g_offset.y);
+		}
 
 		//config spawn consumable at cursor
-		if (CP_Input_KeyTriggered(KEY_9)) {
+		if (CP_Input_KeyTriggered(KEY_I)) {
 			loot_spawn_consumable_at_cursor_world(&g_loot, CON_MEDPACK, g_offset.x, g_offset.y);
 		}
-		if (CP_Input_KeyTriggered(KEY_0)) {
+		if (CP_Input_KeyTriggered(KEY_O)) {
 			loot_spawn_consumable_at_cursor_world(&g_loot, CON_DAMAGE_PILL, g_offset.x, g_offset.y);
 		}
 
@@ -383,7 +392,9 @@ void world_update() {
 				}
 			}
 
-			if (!g_pl1.is_dashing) { HB_collision_check(&enemyArr[i].hit_box, &g_pl1.player_body, &g_pl1.hurtbox, 1); }	//check if enemy hits player}
+			if (!g_pl1.is_dashing && !g_pl1.invincible /*no damage when invincible*/) { 
+				HB_collision_check(&enemyArr[i].hit_box, &g_pl1.player_body, &g_pl1.hurtbox, 1); 
+			}	//check if enemy hits player
 
 			if (!g_pl1.is_dashing) { entity_collision_check(&g_pl1.player_body, &enemyArr[i].body, 0); }
 

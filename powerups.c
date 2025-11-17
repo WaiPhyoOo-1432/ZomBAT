@@ -19,7 +19,8 @@ PowerUpMods powerup_mods_default(void) {
     m.dmg_mult = 1.0f;
     m.atk_cd_mult = 1.0f;
     m.atk_cd_add = 0.0f;
-    m.knockback_mult = 1.0f;    // NEW
+    m.knockback_mult = 1.0f;
+    m.invincible = 0;
     return m;
 }
 
@@ -52,6 +53,20 @@ PowerUp powerup_make_arms_never_tired(float duration_sec) {
     return make_base(PU_ARMS_NEVER_TIRED, duration_sec, m, /*stackable=*/0);
 }
 
+// "Further Knockback": increases KB distance
+// multiplier, 1.5x (was 2x) on velocity
+PowerUp powerup_make_further_knockback(float duration_sec) {
+    PowerUpMods m = powerup_mods_default();
+    m.knockback_mult = 1.5f;   // tune this (2.0–3.0 feels “fly far”)
+    return make_base(PU_FURTHER_KNOCKBACK, duration_sec, m, /*stackable=*/0);
+}
+
+PowerUp powerup_make_invincible(float duration_sec) {
+    PowerUpMods m = powerup_mods_default();
+    m.invincible = 1;    // mark this PU as giving invincibility
+    return make_base(PU_INVINCIBLE, duration_sec, m, /*stackable=*/0);
+}
+
 // "Frenzy Mode": Damage > 10, Attack Speed > 0.5s. 
 //EXCLUSIVE STATE: strong damage boost + cap cooldown at 0.5s using mult.
 PowerUp powerup_make_frenzy_mode(float duration_sec) {
@@ -59,14 +74,6 @@ PowerUp powerup_make_frenzy_mode(float duration_sec) {
     m.dmg_add = 10.0f;      // add 10 damage per hit
     m.atk_cd_mult = 0.2f;       //cd 1.0s -> 0.2s
     return make_base(PU_FRENZY_MODE, duration_sec, m, /*stackable=*/1);
-}
-
-// "Further Knockback": increases KB distance
-// multiplier, 1.5x (was 2x) on velocity
-PowerUp powerup_make_further_knockback(float duration_sec) {
-    PowerUpMods m = powerup_mods_default();
-    m.knockback_mult = 1.5f;   // tune this (2.0–3.0 feels “fly far”)
-    return make_base(PU_FURTHER_KNOCKBACK, duration_sec, m, /*stackable=*/0);
 }
 
 //Slot helpers
@@ -116,9 +123,10 @@ const char* powerup_type_name(PowerUpType t) {
     case PU_ONE_HIT_WONDER:   return "One Hit Wonder";
     case PU_ARMS_NEVER_TIRED: return "Arms Never Tired";
     case PU_FURTHER_KNOCKBACK: return "Further Knockback";  
-    case PU_FRENZY_MODE:      return "Frenzy";          // not used in slots per spec
+    case PU_INVINCIBLE:        return "Invincible";
+    case PU_FRENZY_MODE:      return "Frenzy";              // not used in slots per spec
     case PU_NONE:             return "Empty";
-    default:                  return "Unknown";
+    default:                  return "Unknown";             // bug indicator
     }
 }
 
@@ -135,6 +143,10 @@ const char* powerup_type_desc(PowerUpType t) {
     case PU_FURTHER_KNOCKBACK:   
         return "Tense up those muscles!\n\n"
             "Zombie knockback is much further; velocity on hit significantly increased.";
+    case PU_INVINCIBLE:
+        return "\"THINK, MARK, THINK!\"\n\n"
+            "Take no damage for a period of time;\n"
+            "truly... In-";
     case PU_FRENZY_MODE:
         return "Blood rush!\n\n"
             "+10 damage and 0.2× attack cooldown for a short time.";
@@ -149,9 +161,10 @@ void powerup_grant_unactivated(PowerUpSlots* inv, PowerUpType t, float duration_
     if (!inv) return;
     PowerUp p = powerup_default();
     switch (t) {
-    case PU_ONE_HIT_WONDER:   p = powerup_make_one_hit_wonder(duration_sec);   break;
-    case PU_ARMS_NEVER_TIRED: p = powerup_make_arms_never_tired(duration_sec); break;
-    case PU_FURTHER_KNOCKBACK: p = powerup_make_further_knockback(duration_sec); break;
+    case PU_ONE_HIT_WONDER:     p = powerup_make_one_hit_wonder(duration_sec);   break;
+    case PU_ARMS_NEVER_TIRED:   p = powerup_make_arms_never_tired(duration_sec); break;
+    case PU_FURTHER_KNOCKBACK:  p = powerup_make_further_knockback(duration_sec); break;
+    case PU_INVINCIBLE:         p = powerup_make_invincible(duration_sec);       break; // NEW
     default: return;
     }
     p.active = 0;
