@@ -24,7 +24,7 @@ typedef struct Player {
     int can_dash;
     int is_dashing;
     float attack_CD, curattack_CD;
-    float dash_CD, curdash_CD;
+    float dashing_CD,dash_CD, curdash_CD;
     Entity player_body;
     HitBox hitbox;
     HurtBox hurtbox;

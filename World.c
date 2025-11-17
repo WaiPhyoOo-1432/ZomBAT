@@ -25,6 +25,7 @@ ParticleSystem rain_puddle;
 //global variable
 static int g_paused = 0;
 static int g_restart = 0;
+static int g_win = 0;
 static int g_leave = 0;
 static int g_gameover = 0;
 static int g_show_controls = 0;   //FOR CONTROLS IN DEV MODE
@@ -332,25 +333,19 @@ void world_update() {
 
 			// --- controls overlay panels ---
 			if (g_show_controls) {
-				float w = CP_System_GetWindowWidth();
-				float h = CP_System_GetWindowHeight();
+				float panel_w = 420.0f;      
+				float panel_h = 620.0f;      
+				float gap = 60.0f;
 
-				// made wider + taller
-				const float panel_w = 380.0f;
-				const float panel_h = 460.0f;
-				const float gap = 40.0f;
-
-				// pushed more to the sides, and slightly higher on screen
 				float cx_left = w * 0.5f - (panel_w + gap);
 				float cx_right = w * 0.5f + (panel_w + gap);
-				float cy = h * 0.5f - 40.0f;
+				float cy = h * 0.5f - 20.0f;
 
-				// common panel style
 				CP_Settings_RectMode(CP_POSITION_CENTER);
 				CP_Settings_Stroke(CP_Color_Create(255, 255, 255, 80));
 				CP_Settings_StrokeWeight(2.0f);
 
-				// ---------- LEFT PANEL: GAMEPLAY BINDS ----------
+				// LEFT PANEL
 				CP_Settings_NoFill();
 				CP_Graphics_DrawRect(cx_left, cy, panel_w, panel_h);
 
@@ -358,12 +353,12 @@ void world_update() {
 				CP_Graphics_DrawRect(cx_left, cy, panel_w, panel_h);
 
 				CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
-				CP_Settings_TextSize(20);
+				CP_Settings_TextSize(24);          // was 20
 				CP_Settings_Fill(CP_Color_Create(255, 255, 255, 240));
 				CP_Font_Set(g_font);
 
-				float text_x_left = cx_left - panel_w * 0.5f + 20.0f;
-				float text_y = cy - panel_h * 0.5f + 20.0f;
+				float text_x_left = cx_left - panel_w * 0.5f + 26.0f;
+				float text_y = cy - panel_h * 0.5f + 26.0f;
 
 				const char* text_left =
 					"GAMEPLAY BINDS\n"
@@ -389,22 +384,22 @@ void world_update() {
 					"  (auto) - Kills build combo & score;\n"
 					"           keep chaining hits to maintain Frenzy.\n";
 
-				CP_Font_DrawTextBox(text_left, text_x_left, text_y, panel_w - 40.0f);
+				CP_Font_DrawTextBox(text_left, text_x_left, text_y, panel_w - 52.0f);
 
 
-				// ---------- RIGHT PANEL: CONFIG / DEV / DEBUG ----------
+				// RIGHT PANEL
 				CP_Settings_NoFill();
-				CP_Graphics_DrawRect(cx_right, cy + 60.0f, panel_w, panel_h + 120.0f);
+				CP_Graphics_DrawRect(cx_right, cy + 60.0f, panel_w, panel_h + 140.0f);
 
 				CP_Settings_Fill(CP_Color_Create(10, 10, 10, 220));
-				CP_Graphics_DrawRect(cx_right, cy + 60.0f, panel_w, panel_h + 120.0f);
+				CP_Graphics_DrawRect(cx_right, cy + 60.0f, panel_w, panel_h + 140.0f);
 
 				CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
-				CP_Settings_TextSize(18);
+				CP_Settings_TextSize(22);      // was 18
 				CP_Settings_Fill(CP_Color_Create(255, 255, 255, 240));
 				CP_Font_Set(g_font);
 
-				float text_x_right = cx_right - panel_w * 0.5f + 20.0f;
+				float text_x_right = cx_right - panel_w * 0.5f + 26.0f;
 
 				const char* text_right =
 					"CONFIG / DEV — POWERUPS\n"
@@ -439,7 +434,7 @@ void world_update() {
 					"  M      - Trigger camera shake\n"
 					"  \\\\     - Force spawn enemies\n";
 
-				CP_Font_DrawTextBox(text_right, text_x_right, text_y, panel_w - 40.0f);
+				CP_Font_DrawTextBox(text_right, text_x_right, text_y, panel_w - 52.0f);
 			}
 
 			return;
@@ -524,6 +519,7 @@ void world_update() {
 							if (enemyArr[i].body.state == LAUNCHED && enemyArr[j].body.state != LAUNCHED) {
 								--enemyArr[j].hurt_box.curHP;
 								enemyArr[j].body.cur_co_drag = enemyArr[j].body.ini_co_drag * 0.02f;
+								enemyArr[j].ai_status = 0;
 								enemyArr[j].is_collided = 1;
 								enemyArr[j].body.state = LAUNCHED;
 								enemyArr[j].body.launched_time = 0.001f;
@@ -531,6 +527,7 @@ void world_update() {
 							else if (enemyArr[j].body.state == LAUNCHED && enemyArr[i].body.state != LAUNCHED) {
 								--enemyArr[i].hurt_box.curHP;
 								enemyArr[i].body.cur_co_drag = enemyArr[i].body.ini_co_drag * 0.02f;
+								enemyArr[j].ai_status = 0;
 								enemyArr[i].is_collided = 1;
 								enemyArr[i].body.state = LAUNCHED;
 								enemyArr[i].body.launched_time = 0.001f;
@@ -755,23 +752,20 @@ void render() {
 	char scbuf[32];
 	sprintf_s(scbuf, sizeof(scbuf), "%09d", g_score.points);
 
-	float hud_x = CP_System_GetWindowWidth() - 20.0f;  // 20 px from right edge
-	float hud_y = 16.0f;                               // 16 px from top
+	float hud_margin = 20.0f;
+	float hud_x = CP_System_GetWindowWidth() - hud_margin;
+	float hud_y = hud_margin;
 
 	CP_Font_Set(g_font);
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_TOP);
-	CP_Settings_TextSize(28);
-	CP_Settings_Fill(CP_Color_CreateHex(black));
-
-	// draw text
-	CP_Font_DrawText(scbuf, hud_x, hud_y);
+	CP_Settings_TextSize(40); // bigger scoreboard
 
 	// shadow
-	CP_Settings_Fill(CP_Color_CreateHex(0x000000));
-	CP_Font_DrawText(scbuf, hud_x + 2, hud_y + 2);
+	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 200));
+	CP_Font_DrawText(scbuf, hud_x + 2.0f, hud_y + 2.0f);
 
 	// main
-	CP_Settings_Fill(CP_Color_CreateHex(0xFFFFFF));
+	CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
 	CP_Font_DrawText(scbuf, hud_x, hud_y);
 
 
@@ -790,6 +784,57 @@ void render() {
 	// main text (low opacity light yellow)
 	CP_Settings_Fill(CP_Color_Create(255, 240, 140, 120));
 	CP_Font_DrawText("DEV MODE - BETA TEST PRESS F1 FOR DEBUG", dev_x, dev_y);
+
+	//QUICK INTRO IN START OF GAME
+	const float intro_duration = 12.0f;
+	float t = Level_Timer.current_time;
+
+	if (t < intro_duration) {
+
+		float w = CP_System_GetWindowWidth();
+		float h = CP_System_GetWindowHeight();
+
+		// global fade: quick fade-in at start, fade-out in last 3s
+		float alpha_factor = 1.0f;
+		if (t < 0.8f)                          // fade in first 0.8s
+			alpha_factor = t / 0.8f;
+		else if (t > intro_duration - 3.0f)    // fade out last 3s
+			alpha_factor = (intro_duration - t) / 3.0f;
+
+		if (alpha_factor < 0.0f) alpha_factor = 0.0f;
+		if (alpha_factor > 1.0f) alpha_factor = 1.0f;
+		int alpha = (int)(255 * alpha_factor);
+
+		const char* line1 = "Night calls... Zombies are approaching...";
+		const char* line2 = "And you only have a mere bat... (sigh)";
+		const char* line3 = "Defeat as many and survive the night!";
+
+		// when each line is allowed to appear
+		float reveal1 = 0.0f;
+		float reveal2 = 3.0f;
+		float reveal3 = 6.0f;
+
+		float cx = w * 0.5f;
+		float cy = h * 0.28f;
+		float line_h = 42.0f;   // spacing
+
+		CP_Font_Set(g_font);
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+		CP_Settings_TextSize(36);
+
+		// helper macro for shadow + main
+	#define DRAW_LINE(text, x, y)                                  \
+            CP_Settings_Fill(CP_Color_Create(0, 0, 0, alpha));         \
+            CP_Font_DrawText(text, (x) + 3.0f, (y) + 3.0f);            \
+            CP_Settings_Fill(CP_Color_Create(255, 255, 255, alpha));   \
+            CP_Font_DrawText(text, (x), (y));
+
+		if (t >= reveal1) DRAW_LINE(line1, cx, cy);
+		if (t >= reveal2) DRAW_LINE(line2, cx, cy + line_h);
+		if (t >= reveal3) DRAW_LINE(line3, cx, cy + 2.0f * line_h);
+
+	#undef DRAW_LINE
+	}
 
 	//Tuan do your sprite stuff here, alr gave you a condition and stuff - Zejin
 	if (g_combo.frenzy_awarded || g_pl1.frenzy_active) {
@@ -961,7 +1006,7 @@ void render() {
 		//bg
 		CP_Settings_NoStroke();
 		CP_Settings_Fill(CP_Color_Create(20, 20, 20, 220));			//black bg
-		CP_Graphics_DrawRect(box_x + tip_w * 0.5f, box_y + 40.0f, tip_w + pad, 80.0f);
+		CP_Graphics_DrawRect(box_x + tip_w * 0.5f, box_y + 60.0f, tip_w + pad, 120.0f);
 
 		//text
 		CP_Settings_Fill(CP_Color_Create(255, 215, 100, 255));		//yellow text
@@ -1037,28 +1082,43 @@ void render() {
 	CP_Settings_Fill(CP_Color_CreateHex(0x000000));
 	CP_Font_DrawText(status, status_x, status_y);
 
+	//LEFT HUD: Timer / Level / FPS
+	int fps_val = (int)CP_System_GetFrameRate();
+
+	//timer to MM:SS
+	int elapsed = (int)Level_Timer.current_time;
+	int minutes = elapsed / 60;
+	int seconds = elapsed % 60;
+
+	//Timer
+	char timer_str[32];
+	sprintf_s(timer_str, sizeof(timer_str), "%02d:%02d", minutes, seconds);
+	//Level
+	char level_str[32];
+	sprintf_s(level_str, sizeof(level_str), "LEVEL - %d", Level);
+	//FPS
+	char fps_str[32];
+	sprintf_s(fps_str, sizeof(fps_str), "FPS : %d", fps_val);
+
+	float left_x = 20.0f;
+	float top_y = 20.0f;
+	float line_h = 32.0f; 
+
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
-
-	char fps[50] = { 0 };
-	sprintf_s(fps, 50, "FPS: %d", (int)CP_System_GetFrameRate());
-	CP_Settings_Fill(CP_Color_CreateHex(black));
-	CP_Settings_TextSize(20);
+	CP_Settings_TextSize(32);
 	CP_Font_Set(g_font);
-	CP_Font_DrawTextBox(fps, 1000, 10, 300);
 
-	char difficulty[50] = { 0 };
-	sprintf_s(difficulty, 50, "Level: %d", Level);
-	CP_Settings_Fill(CP_Color_CreateHex(black));
-	CP_Settings_TextSize(20);
-	CP_Font_Set(g_font);
-	CP_Font_DrawTextBox(difficulty, 1000, 30, 300);
+	// shadow (black)
+	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 200));
+	CP_Font_DrawText(timer_str, left_x + 2.0f, top_y + 2.0f);
+	CP_Font_DrawText(level_str, left_x + 2.0f, top_y + line_h + 2.0f);
+	CP_Font_DrawText(fps_str, left_x + 2.0f, top_y + 2.0f * line_h + 2.0f);
 
-	char timer[50] = { 0 };
-	sprintf_s(timer, 50, "Timer: %.2f", Level_Timer.current_time);
-	CP_Settings_Fill(CP_Color_CreateHex(black));
-	CP_Settings_TextSize(20);
-	CP_Font_Set(g_font);
-	CP_Font_DrawTextBox(timer, 1200, 30, 300);
+	// main (white)
+	CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+	CP_Font_DrawText(timer_str, left_x, top_y);
+	CP_Font_DrawText(level_str, left_x, top_y + line_h);
+	CP_Font_DrawText(fps_str, left_x, top_y + 2.0f * line_h);
 
 	if (g_isDebug) {
 
@@ -1369,6 +1429,9 @@ void difficulty_update() {
 			level_updated = 1;
 			Level = 3;
 			e_HP = 5.0f;
+		}
+		else if (Level == 3 && Level_Timer.current_time >= 120.0f) {
+			g_win = 1;
 		}
 		if (level_updated) {
 			for (int e = 0; e < enArrsize; ++e) {
