@@ -2,39 +2,46 @@
 #ifndef UI_HEADER
 #define UI_HEADER
 
+// Basic HP bar struct
 typedef struct {
-	float x, y, width, height;
-}HP_BAR;
+    float x, y, width, height;
+} HP_BAR;
+
 void init_HP_BAR(HP_BAR* hp_bar, float x, float y, float w, float h);
 void update_HP_BAR(HP_BAR* hp_bar, float new_pos_x, float new_pos_y);
 void render_HP_BAR(HP_BAR* hp_bar, float curHP, float maxHP);
 void destroy_HP_BAR(HP_BAR* hp_bar);
 
-// Simple clickable button helper
-static int ui_button(float x, float y, float w, float h, const char* label)
-{
-	float mx = CP_Input_GetMouseX();
-	float my = CP_Input_GetMouseY();
-	int hovered = (mx >= x && mx <= x + w && my >= y && my <= y + h);
+// Forward declarations for types used by UI functions
+typedef struct Player Player;
+typedef struct Score Score;
+typedef struct Timer Timer;
 
-	// Draw button background
-	CP_Settings_Fill(hovered ? CP_Color_Create(100, 100, 100, 255)
-		: CP_Color_Create(60, 60, 60, 255));
-	CP_Graphics_DrawRect(x + w * 0.5f, y + h * 0.5f, w, h);
+// Simple clickable button helper (now NON-static, implemented in ui.c)
+int ui_button(float x, float y, float w, float h, const char* label);
 
-	// Border
-	CP_Settings_Stroke(CP_Color_Create(255, 255, 255, 255));
-	CP_Settings_StrokeWeight(2.0f);
-	CP_Graphics_DrawRect(x + w * 0.5f, y + h * 0.5f, w, h);
+// TOP HUD (score + timer + level + FPS)
+void ui_draw_top_hud(const Score* score,
+    const Timer* level_timer,
+    int level);
 
-	// Label text
-	CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
-	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-	CP_Settings_TextSize(24);
-	CP_Font_DrawText(label, x + w * 0.5f, y + h * 0.5f);
+// POWER-UP SLOTS (left side)
+void ui_draw_powerup_slots(const Player* pl);
 
-	// Return click
-	return hovered && CP_Input_MouseTriggered(MOUSE_BUTTON_1);
-}
+// CONSUMABLE BAR + HP/DMG STATUS (bottom)
+void ui_draw_consumable_slots(const Player* pl);
+void ui_draw_status_bar(const Player* pl);
+
+// PAUSE MENU + CONTROLS OVERLAY
+void ui_draw_pause_menu(float lerp,
+    int* paused,
+    int* show_ctrls,
+    int* leave,
+    Timer* leave_tmr);
+
+// FRENZY BANNER (top center)
+void ui_draw_frenzy_banner(int frenzy_awarded,
+    int frenzy_active,
+    float* blink_timer);
 
 #endif // !UI_HEADER

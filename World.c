@@ -14,6 +14,7 @@
 #include "particle.h"
 #include "loot.h"
 #include "chests.h"
+#include "ui.h"
 
 Timer leave_timer;
 
@@ -177,6 +178,25 @@ void world_update() {
 
 	}
 
+	//Config Keys
+	if (CP_Input_KeyTriggered(KEY_ESCAPE)) {
+		g_paused = !g_paused;
+	}
+
+	// PAUSE - Zejin
+	if (g_paused) {
+		// draw current frame behind overlay (no simulation)
+		render();
+
+		ui_draw_pause_menu(lerp,
+			&g_paused,
+			&g_show_controls,
+			&g_leave,
+			&leave_timer);
+
+		return; // don’t update game while paused
+	}
+
 
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(white));
 	if (g_pl1.is_alive) {
@@ -187,10 +207,7 @@ void world_update() {
 
 		//INPUTS
 
-		//Config Keys
-		if (CP_Input_KeyTriggered(KEY_ESCAPE)) {
-			g_paused = !g_paused;
-		}
+
 		if (CP_Input_KeyTriggered(KEY_F2)) {
 			g_ai_status = !g_ai_status;
 		}
@@ -295,166 +312,6 @@ void world_update() {
 		}
 
 		if (g_leave == 0 && timer_update(&leave_timer));
-
-		//PAUSE
-		if (g_paused) {
-			// draw the current frame behind the overlay (no simulation)
-			render();
-			
-			CP_Settings_Tint(CP_Color_Create(0, 0, 0, CP_Math_LerpInt(255, 50, lerp)));
-		
-			// overlay dim
-			float w = CP_System_GetWindowWidth();
-			float h = CP_System_GetWindowHeight();
-			CP_Settings_NoStroke();
-			CP_Settings_Fill(CP_Color_Create(0, 0, 0, 160));
-			CP_Graphics_DrawRect(w * 0.5f, h * 0.5f, w, h);
-
-			// title
-			CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
-			CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
-			CP_Settings_TextSize(34);
-			CP_Font_Set(g_font);
-			CP_Font_DrawText("Paused", w * 0.5f, h * 0.5f - 150);
-
-			// buttons (Tuan you do ur magic) - Zejin
-			float bw = 260.0f, bh = 64.0f;
-			float cx = w * 0.5f;
-			float by1 = h * 0.5f - 70.0f;   // Resume
-			float by2 = h * 0.5f + 10.0f;   // Controls
-			float by3 = h * 0.5f + 90.0f;   // Main Menu
-
-			if (ui_button(cx - bw * 0.5f, by1 - bh * 0.5f, bw, bh, "Resume")) {
-				g_paused = 0;
-				g_show_controls = 0; // hide panel when resuming
-			}
-
-			if (ui_button(cx - bw * 0.5f, by2 - bh * 0.5f, bw, bh, "Controls")) {
-				// toggle controls panel on/off
-				g_show_controls = !g_show_controls;
-			}
-
-			if (ui_button(cx - bw * 0.5f, by3 - bh * 0.5f, bw, bh, "Main Menu")) {
-				timer_reset(&leave_timer);
-				g_leave = 1;
-				g_show_controls = 0; // optional: hide when leaving
-			}
-
-			if (g_leave == 1 && !timer_update(&leave_timer)) {
-				g_paused = 0;
-				g_leave = 0;
-				CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
-			}
-
-
-			// --- controls overlay panels ---
-			if (g_show_controls) {
-				float panel_w = 420.0f;      
-				float panel_h = 620.0f;      
-				float gap = 60.0f;
-
-				float cx_left = w * 0.5f - (panel_w + gap);
-				float cx_right = w * 0.5f + (panel_w + gap);
-				float cy = h * 0.5f - 20.0f;
-
-				CP_Settings_RectMode(CP_POSITION_CENTER);
-				CP_Settings_Stroke(CP_Color_Create(255, 255, 255, 80));
-				CP_Settings_StrokeWeight(2.0f);
-
-				// LEFT PANEL
-				CP_Settings_NoFill();
-				CP_Graphics_DrawRect(cx_left, cy, panel_w, panel_h);
-
-				CP_Settings_Fill(CP_Color_Create(10, 10, 10, 220));
-				CP_Graphics_DrawRect(cx_left, cy, panel_w, panel_h);
-
-				CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
-				CP_Settings_TextSize(24);          // was 20
-				CP_Settings_Fill(CP_Color_Create(255, 255, 255, 240));
-				CP_Font_Set(g_font);
-
-				float text_x_left = cx_left - panel_w * 0.5f + 26.0f;
-				float text_y = cy - panel_h * 0.5f + 26.0f;
-
-				const char* text_left =
-					"GAMEPLAY BINDS\n"
-					"\n"
-					" Movement\n"
-					"  WASD   - Move player\n"
-					"  SHIFT  - Dash\n"
-					"\n"
-					" Attacks\n"
-					"  M1     - Light attack (quick swing)\n"
-					"  M2     - Heavy attack (slower, higher dmg)\n"
-					"\n"
-					" Frenzy\n"
-					"  Q      - Trigger Frenzy when combo is ready\n"
-					"\n"
-					" Powerups\n"
-					"  X/C/V  - Use Powerup Slots 1–3\n"
-					"\n"
-					" Consumables\n"
-					"  1–4    - Use Consumable Slots 1–4\n"
-					"\n"
-					" Score / Combo\n"
-					"  (auto) - Kills build combo & score;\n"
-					"           keep chaining hits to maintain Frenzy.\n";
-
-				CP_Font_DrawTextBox(text_left, text_x_left, text_y, panel_w - 52.0f);
-
-
-				// RIGHT PANEL
-				CP_Settings_NoFill();
-				CP_Graphics_DrawRect(cx_right, cy + 60.0f, panel_w, panel_h + 140.0f);
-
-				CP_Settings_Fill(CP_Color_Create(10, 10, 10, 220));
-				CP_Graphics_DrawRect(cx_right, cy + 60.0f, panel_w, panel_h + 140.0f);
-
-				CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
-				CP_Settings_TextSize(22);      // was 18
-				CP_Settings_Fill(CP_Color_Create(255, 255, 255, 240));
-				CP_Font_Set(g_font);
-
-				float text_x_right = cx_right - panel_w * 0.5f + 26.0f;
-
-				const char* text_right =
-					"CONFIG / DEV — POWERUPS\n"
-					"  5      - Force activate ONE HIT WONDER\n"
-					"           (next hit does huge damage)\n"
-					"  6      - Force activate ARMS NEVER TIRED\n"
-					"           (shorter attack cooldown)\n"
-					"  7      - Force activate FURTHER KNOCKBACK\n"
-					"           (stronger knockback on hit)\n"
-					"  8      - Force activate FRENZY\n"
-					"           (rapid attacks, bonus score)\n"
-					"\n"
-					"  H      - Put ARMS NEVER TIRED into Slot 1\n"
-					"  J      - Put ONE HIT WONDER into Slot 2\n"
-					"  K      - Put FURTHER KNOCKBACK into Slot 3\n"
-					"\n"
-					"  R      - Spawn ONE HIT WONDER orb at cursor\n"
-					"  T      - Spawn ARMS NEVER TIRED orb at cursor\n"
-					"  Y      - Spawn FURTHER KNOCKBACK orb at cursor\n"
-					"\n"
-					"CONFIG / DEV — CONSUMABLES\n"
-					"  I      - Add MEDPACK to bag (heal +3 HP)\n"
-					"  O      - Add DAMAGE PILL to bag (+2 base dmg)\n"
-					"  9      - Spawn MEDPACK on ground at cursor\n"
-					"  0      - Spawn DAMAGE PILL on ground at cursor\n"
-					"\n"
-					"DEBUG / SYSTEM\n"
-					"  ESC    - Pause / Resume\n"
-					"  F1     - Toggle debug overlay\n"
-					"  F2/Bksp- Toggle global enemy AI on/off\n"
-					"  =      - Respawn player\n"
-					"  M      - Trigger camera shake\n"
-					"  \\\\     - Force spawn enemies\n";
-
-				CP_Font_DrawTextBox(text_right, text_x_right, text_y, panel_w - 52.0f);
-			}
-
-			return;
-		}
 
 		//update player
 		player_update(&g_pl1);
@@ -706,8 +563,6 @@ void render() {
 		render_grid();
 	}
 
-	loot_render_all(&g_loot, g_offset.x, g_offset.y);
-	chest_render_all(&g_chests, g_offset.x, g_offset.y);
 	//Settign strokes of entities (had to because when i added my powerup slots it made everything
 	//THIN LOL -ZEJ
 
@@ -749,26 +604,6 @@ void render() {
 
 		CP_Font_DrawText(popup_buf, px, y);
 	}
-
-	//scoreboard
-	char scbuf[32];
-	sprintf_s(scbuf, sizeof(scbuf), "%09d", g_score.points);
-
-	float hud_margin = 20.0f;
-	float hud_x = CP_System_GetWindowWidth() - hud_margin;
-	float hud_y = hud_margin;
-
-	CP_Font_Set(g_font);
-	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_TOP);
-	CP_Settings_TextSize(40); // bigger scoreboard
-
-	// shadow
-	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 200));
-	CP_Font_DrawText(scbuf, hud_x + 2.0f, hud_y + 2.0f);
-
-	// main
-	CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
-	CP_Font_DrawText(scbuf, hud_x, hud_y);
 
 
 	//DEV MODE TAG --REMOVE ON FINAL BUILD--
@@ -839,49 +674,12 @@ void render() {
 	}
 
 	//Tuan do your sprite stuff here, alr gave you a condition and stuff - Zejin
-	if (g_combo.frenzy_awarded || g_pl1.frenzy_active) {
-		//blink
-		g_frenzy_blink_t += CP_System_GetDt();
+	ui_draw_frenzy_banner(
+		g_combo.frenzy_awarded,
+		g_pl1.frenzy_active,
+		&g_frenzy_blink_t
+	);
 
-		const float period = 0.6f;
-		const float half = period * 0.5f;
-		int show = fmodf(g_frenzy_blink_t, period) < half;
-
-		if (show) {
-			const float w = CP_System_GetWindowWidth();
-			const float x = w * 0.5f;
-			const float y = 18.0f;
-
-			// common text settings
-			CP_Settings_TextSize(28);
-			CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
-			CP_Font_Set(g_font);
-
-			if (g_pl1.frenzy_active) {
-				// shadow
-				CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
-				CP_Font_DrawText("FRENZY MODE ACTIVATED", x + 2, y + 2);
-				// main
-				CP_Settings_Fill(CP_Color_Create(255, 48, 48, 255));
-				CP_Font_DrawText("FRENZY MODE ACTIVATED", x, y);
-			}
-			else {
-				// shadow
-				CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
-				CP_Font_DrawText("FRENZY MODE READY", x + 2, y + 2);
-				CP_Font_DrawText("'Q' TO ACTIVATE", x + 2, y + 34); // offset ~1.2� font size
-
-				// main
-				CP_Settings_Fill(CP_Color_Create(255, 48, 48, 255));
-				CP_Font_DrawText("FRENZY MODE READY", x, y);
-				CP_Font_DrawText("'Q' TO ACTIVATE", x, y + 34);
-			}
-		}
-	}
-	else {
-		//reset when frenzy turns off
-		g_frenzy_blink_t = 0.0f;
-	}
 	particleSystem_render(&rain_puddle, g_offset.x, g_offset.y);
 
 	//render alive enemies
@@ -899,6 +697,10 @@ void render() {
 			CP_Graphics_DrawCircle(enemyArr[i].hurt_box.body.pos_on_screen.x, enemyArr[i].hurt_box.body.pos_on_screen.y, enemyArr[i].hurt_box.body.diameter);
 		}
 	}
+
+	chest_render_all(&g_chests, g_offset.x, g_offset.y);
+	loot_render_all(&g_loot, g_offset.x, g_offset.y);
+
 	//player always on top and rendering player
 	if (g_pl1.is_alive) {
 		player_render(&g_pl1);
@@ -907,220 +709,10 @@ void render() {
 	particleSystem_render(&blood, g_offset.x, g_offset.y);
 	particleSystem_render(&rain, g_offset.x, g_offset.y);
 
-	//Draw powerup slots
-	const float w = CP_System_GetWindowWidth();
-	const float h = CP_System_GetWindowHeight();
-
-	const int   slots_to_show = 3;
-	const float slot_size = 70.0f;
-	const float gap = 10.0f;
-
-	const float total_h = slots_to_show * slot_size + (slots_to_show - 1) * gap;
-	const float start_y = (h - total_h) * 0.5f + slot_size * 0.5f;
-
-	// left margin offset
-	const float x = 80.0f;
-
-	CP_Font_Set(g_font);
-	CP_Settings_Stroke(CP_Color_CreateHex(0x222222));
-	CP_Settings_StrokeWeight(3.0f);
-	CP_Settings_RectMode(CP_POSITION_CENTER);
-
-	int hovered_slot = -1; //check if slot was hovered
-
-	for (int i = 0; i < slots_to_show; ++i) {
-		float y = start_y + i * (slot_size + gap);
-
-		const PowerUpSlot* s = &g_pl1.inv.slots[i];
-		int   occ = s->occupied;
-		int   act = occ ? s->item.active : 0;
-		float tleft = occ ? s->item.time_left : 0.0f;
-
-		// slot color depending on state
-		CP_Color col = CP_Color_CreateHex(0xDDDDDD);
-		if (occ && !act) col = CP_Color_CreateHex(0xBBBBBB);
-		if (occ && act)  col = CP_Color_CreateHex(0x88EE88);
-		CP_Settings_Fill(col);
-		CP_Graphics_DrawRect(x, y, slot_size, slot_size);
-		CP_Settings_NoFill();
-		CP_Graphics_DrawRect(x, y, slot_size, slot_size);
-
-		// name text
-		const char* name_str = (occ ? powerup_type_name(s->item.type) : "Empty");
-		if (!name_str || !name_str[0]) name_str = "Empty";
-
-		CP_Settings_Fill(CP_Color_CreateHex(black));
-		CP_Settings_TextSize(14);
-		CP_Font_Set(g_font);
-		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
-
-		float box_x = x - slot_size / 2;
-		float box_y = (occ) ? y - slot_size / 2 + (slot_size / 2) - 12 :
-			y - slot_size / 2 + (slot_size / 2) - 5;
-		int box_w = (int)slot_size;
-
-		CP_Font_DrawTextBox(name_str, box_x, box_y, box_w);
-
-		// timer text just below
-		if (occ && act) {
-			char buf[32];
-			sprintf_s(buf, sizeof(buf), "%.1fs", tleft);
-			CP_Settings_TextSize(12);
-			CP_Font_DrawTextBox(buf, box_x, box_y + 32, box_w);
-		}
-		float left = x - slot_size * 0.5f;
-		float right = x + slot_size * 0.5f;
-		float top = y - slot_size * 0.5f;
-		float bottom = y + slot_size * 0.5f;
-
-		float mx = CP_Input_GetMouseX();
-		float my = CP_Input_GetMouseY();
-		if (occ && mx >= left && mx <= right && my >= top && my <= bottom) {
-			hovered_slot = i;  // mark this slot for tooltip
-		}
-	}
-
-	if (hovered_slot >= 0) {
-		const PowerUpSlot* hs = &g_pl1.inv.slots[hovered_slot];
-		const char* title = powerup_type_name(hs->item.type);
-		const char* desc = powerup_type_desc(hs->item.type);
-
-		char tip[512];
-		sprintf_s(tip, sizeof(tip), "%s\n\n%s",
-			(title&& title[0]) ? title : "Power-Up",
-			(desc&& desc[0]) ? desc : "");
-
-		float mx = CP_Input_GetMouseX();
-		float my = CP_Input_GetMouseY();
-
-		const int tip_w = 220;           // narrower width
-		const float pad = 12.0f;         // consistent padding
-		float box_x = mx + 16.0f;
-		float box_y = my + 16.0f;
-
-		float scr_w = CP_System_GetWindowWidth();
-		float scr_h = CP_System_GetWindowHeight();
-		if (box_x + tip_w + pad > scr_w) box_x = scr_w - tip_w - pad;
-		if (box_x < pad)                 box_x = pad;
-		if (box_y < pad)                 box_y = pad;
-		if (box_y > scr_h - 100)         box_y = scr_h - 100;
-
-		//bg
-		CP_Settings_NoStroke();
-		CP_Settings_Fill(CP_Color_Create(20, 20, 20, 220));			//black bg
-		CP_Graphics_DrawRect(box_x + tip_w * 0.5f, box_y + 60.0f, tip_w + pad, 120.0f);
-
-		//text
-		CP_Settings_Fill(CP_Color_Create(255, 215, 100, 255));		//yellow text
-		CP_Settings_TextSize(14);
-		CP_Font_Set(g_font);
-		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
-		CP_Font_DrawTextBox(tip, box_x + pad * 0.5f, box_y + pad * 0.5f, tip_w - pad);
-	}
-
-	//Consumables Slots
-	const int slots = MAX_CONSUMABLE_SLOTS;
-	const float cslot_w = 60.0f;
-	const float cslot_h = 60.0f;
-	const float cgap = 10.0f;
-
-	float total_w = slots * cslot_w + (slots - 1) * cgap;
-	float cx0 = (w - total_w) * 0.5f + cslot_w * 0.5f;
-	float cy = h - 40.0f;    // 40 px from bottom
-
-	CP_Settings_RectMode(CP_POSITION_CENTER);
-	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-	CP_Font_Set(g_font);
-
-	for (int i = 0; i < slots; ++i) {
-		float x = cx0 + i * (cslot_w + cgap);
-
-		const ConsumableSlot* s = &g_pl1.bag.slots[i];
-		int has = (s->type != CON_NONE && s->count > 0);
-
-		// frame
-		CP_Settings_NoFill();
-		CP_Settings_Stroke(CP_Color_CreateHex(0xFFFFFF));
-		CP_Settings_StrokeWeight(2.0f);
-		CP_Graphics_DrawRect(x, cy, cslot_w, cslot_h);
-
-		if (has) {
-			// background
-			CP_Settings_Fill(CP_Color_CreateHex(0x222222));
-			CP_Settings_NoStroke();
-			CP_Graphics_DrawRect(x, cy, cslot_w - 6.0f, cslot_h - 6.0f);
-
-			const char* label = consumable_short_name(s->type);
-
-			char txt[32];
-			sprintf_s(txt, sizeof(txt), "%s x%d", label, s->count);
-
-			CP_Settings_Fill(CP_Color_CreateHex(0xFFFFAA));
-			CP_Settings_TextSize(14);
-			CP_Font_DrawText(txt, x, cy);
-		}
-	}
-
-	// center x is same as middle of slots row
-	float status_x = w * 0.5f;
-	// place a bit above the top of the consumable boxes
-	float status_y = cy - (cslot_h * 0.5f) - 18.0f;
-
-	char status[64];
-	sprintf_s(status, sizeof(status),
-		"HP: %d/%d   DMG: %.1f",
-		(int)g_pl1.hurtbox.curHP,
-		(int)g_pl1.hurtbox.maxHP,
-		g_pl1.hitbox.damage   // current damage after powerups
-	);
-
-	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-	CP_Settings_TextSize(20);
-	CP_Font_Set(g_font);
-	CP_Settings_Fill(CP_Color_CreateHex(0xFFFFFF));
-
-	// simple dark shadow
-	CP_Font_DrawText(status, status_x + 2.0f, status_y + 2.0f);
-	CP_Settings_Fill(CP_Color_CreateHex(0x000000));
-	CP_Font_DrawText(status, status_x, status_y);
-
-	//LEFT HUD: Timer / Level / FPS
-	int fps_val = (int)CP_System_GetFrameRate();
-
-	//timer to MM:SS
-	int elapsed = (int)Level_Timer.current_time;
-	int minutes = elapsed / 60;
-	int seconds = elapsed % 60;
-
-	//Timer
-	char timer_str[32];
-	sprintf_s(timer_str, sizeof(timer_str), "%02d:%02d", minutes, seconds);
-	//Level
-	char level_str[32];
-	sprintf_s(level_str, sizeof(level_str), "LEVEL - %d", Level);
-	//FPS
-	char fps_str[32];
-	sprintf_s(fps_str, sizeof(fps_str), "FPS : %d", fps_val);
-
-	float left_x = 20.0f;
-	float top_y = 20.0f;
-	float line_h = 32.0f; 
-
-	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
-	CP_Settings_TextSize(32);
-	CP_Font_Set(g_font);
-
-	// shadow (black)
-	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 200));
-	CP_Font_DrawText(timer_str, left_x + 2.0f, top_y + 2.0f);
-	CP_Font_DrawText(level_str, left_x + 2.0f, top_y + line_h + 2.0f);
-	CP_Font_DrawText(fps_str, left_x + 2.0f, top_y + 2.0f * line_h + 2.0f);
-
-	// main (white)
-	CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
-	CP_Font_DrawText(timer_str, left_x, top_y);
-	CP_Font_DrawText(level_str, left_x, top_y + line_h);
-	CP_Font_DrawText(fps_str, left_x, top_y + 2.0f * line_h);
+	ui_draw_powerup_slots(&g_pl1);
+	ui_draw_consumable_slots(&g_pl1);
+	ui_draw_status_bar(&g_pl1);
+	ui_draw_top_hud(&g_score, &Level_Timer, Level);
 
 	if (g_isDebug) {
 

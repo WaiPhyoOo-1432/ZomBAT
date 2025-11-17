@@ -1,33 +1,544 @@
 #include "cprocessing.h"
+#include <stdio.h>
 #include "ui.h"
-#include "Global.h"
+#include "Global.h"      // g_offset, g_font
+#include "player.h"      // Player, PowerUpSlot, ConsumableSlot
+#include "score.h"       // Score
+#include "util.h"        // Timer, timer_reset, timer_update
+#include "menu.h"        // menu_init/menu_update/menu_exit
+#include "powerups.h"    // powerup_type_name, powerup_type_desc
+#include "consumables.h" // consumable_short_name
+#include <math.h>   // for fmodf
 
 
-void init_HP_BAR(HP_BAR* hp_bar,float x, float y, float w, float h) {
-	hp_bar->x = x;
-	hp_bar->y = y;
-	hp_bar->width = w;
-	hp_bar->height = h;
+// ---------- HP BAR ----------
+
+void init_HP_BAR(HP_BAR* hp_bar, float x, float y, float w, float h) {
+    hp_bar->x = x;
+    hp_bar->y = y;
+    hp_bar->width = w;
+    hp_bar->height = h;
 }
 
 void update_HP_BAR(HP_BAR* hp_bar, float new_pos_x, float new_pos_y) {
-	hp_bar->x = new_pos_x;
-	hp_bar->y = new_pos_y;
+    hp_bar->x = new_pos_x;
+    hp_bar->y = new_pos_y;
 }
 
-void render_HP_BAR(HP_BAR* hp_bar,float curHP,float maxHP) {
-	CP_Settings_RectMode(CP_POSITION_CORNER);
-	CP_Settings_Fill(CP_Color_CreateHex(0x8B0000FF));
-	CP_Graphics_DrawRect(hp_bar->x + g_offset.x, hp_bar->y + g_offset.y, hp_bar->width, hp_bar->height);
+void render_HP_BAR(HP_BAR* hp_bar, float curHP, float maxHP) {
+    CP_Settings_RectMode(CP_POSITION_CORNER);
 
-	CP_Settings_RectMode(CP_POSITION_CORNER);
-	CP_Settings_Fill(CP_Color_CreateHex(0xFF0000FF));
-	CP_Graphics_DrawRect(hp_bar->x + g_offset.x, hp_bar->y+ g_offset.y, hp_bar->width * (curHP / maxHP), hp_bar->height);
+    // background
+    CP_Settings_NoStroke();
+    CP_Settings_Fill(CP_Color_CreateHex(0x8B0000FF));
+    CP_Graphics_DrawRect(hp_bar->x + g_offset.x,
+        hp_bar->y + g_offset.y,
+        hp_bar->width,
+        hp_bar->height);
+
+    // clamp ratio
+    float ratio = (maxHP > 0.0f) ? (curHP / maxHP) : 0.0f;
+    if (ratio < 0.0f) ratio = 0.0f;
+    if (ratio > 1.0f) ratio = 1.0f;
+
+    // foreground
+    CP_Settings_Fill(CP_Color_CreateHex(0xFF0000FF));
+    CP_Graphics_DrawRect(hp_bar->x + g_offset.x,
+        hp_bar->y + g_offset.y,
+        hp_bar->width * ratio,
+        hp_bar->height);
 }
 
 void destroy_HP_BAR(HP_BAR* hp_bar) {
-	hp_bar->x = 0.0f;
-	hp_bar->y = 0.0f;
-	hp_bar->width  =  0.0f;
-	hp_bar->height =  0.0f;
+    hp_bar->x = 0.0f;
+    hp_bar->y = 0.0f;
+    hp_bar->width = 0.0f;
+    hp_bar->height = 0.0f;
+}
+
+// ---------- Generic button ----------
+
+int ui_button(float x, float y, float w, float h, const char* label)
+{
+    float mx = CP_Input_GetMouseX();
+    float my = CP_Input_GetMouseY();
+    int hovered = (mx >= x && mx <= x + w && my >= y && my <= y + h);
+
+    // Background
+    CP_Settings_NoStroke();
+    CP_Settings_Fill(hovered
+        ? CP_Color_Create(100, 100, 100, 255)
+        : CP_Color_Create(60, 60, 60, 255));
+    CP_Graphics_DrawRect(x + w * 0.5f, y + h * 0.5f, w, h);
+
+    // Border
+    CP_Settings_Stroke(CP_Color_Create(255, 255, 255, 255));
+    CP_Settings_StrokeWeight(2.0f);
+    CP_Graphics_DrawRect(x + w * 0.5f, y + h * 0.5f, w, h);
+
+    // Label
+    CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+    CP_Settings_TextSize(24);
+    CP_Font_Set(g_font);
+    CP_Font_DrawText(label, x + w * 0.5f, y + h * 0.5f);
+
+    // Click
+    return hovered && CP_Input_MouseTriggered(MOUSE_BUTTON_1);
+}
+
+// ---------- TOP HUD (score + timer/level/FPS) ----------
+
+void ui_draw_top_hud(const Score* score,
+    const Timer* level_timer,
+    int level)
+{
+    // score (top-right)
+    char scbuf[32];
+    sprintf_s(scbuf, sizeof(scbuf), "%09d", score->points);
+
+    float hud_margin = 20.0f;
+    float hud_x = CP_System_GetWindowWidth() - hud_margin;
+    float hud_y = hud_margin;
+
+    CP_Font_Set(g_font);
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_TOP);
+    CP_Settings_TextSize(40);
+
+    CP_Settings_Fill(CP_Color_Create(0, 0, 0, 200));           // shadow
+    CP_Font_DrawText(scbuf, hud_x + 2.0f, hud_y + 2.0f);
+
+    CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));     // main
+    CP_Font_DrawText(scbuf, hud_x, hud_y);
+
+    // timer / level / fps (top-left)
+    int fps_val = (int)CP_System_GetFrameRate();
+
+    int elapsed = (int)level_timer->current_time;
+    int minutes = elapsed / 60;
+    int seconds = elapsed % 60;
+
+    char timer_str[32];
+    sprintf_s(timer_str, sizeof(timer_str), "%02d:%02d", minutes, seconds);
+
+    char level_str[32];
+    sprintf_s(level_str, sizeof(level_str), "LEVEL - %d", level);
+
+    char fps_str[32];
+    sprintf_s(fps_str, sizeof(fps_str), "FPS : %d", fps_val);
+
+    float left_x = 20.0f;
+    float top_y = 20.0f;
+    float line_h = 32.0f;
+
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
+    CP_Settings_TextSize(32);
+    CP_Font_Set(g_font);
+
+    // shadow
+    CP_Settings_Fill(CP_Color_Create(0, 0, 0, 200));
+    CP_Font_DrawText(timer_str, left_x + 2.0f, top_y + 2.0f);
+    CP_Font_DrawText(level_str, left_x + 2.0f, top_y + line_h + 2.0f);
+    CP_Font_DrawText(fps_str, left_x + 2.0f, top_y + 2.0f * line_h + 2.0f);
+
+    // main
+    CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+    CP_Font_DrawText(timer_str, left_x, top_y);
+    CP_Font_DrawText(level_str, left_x, top_y + line_h);
+    CP_Font_DrawText(fps_str, left_x, top_y + 2.0f * line_h);
+}
+
+// ---------- POWER-UP SLOTS (left) ----------
+
+void ui_draw_powerup_slots(const Player* pl)
+{
+    const float w = CP_System_GetWindowWidth();
+    const float h = CP_System_GetWindowHeight();
+
+    const int   slots_to_show = 3;
+    const float slot_size = 70.0f;
+    const float gap = 10.0f;
+
+    const float total_h = slots_to_show * slot_size + (slots_to_show - 1) * gap;
+    const float start_y = (h - total_h) * 0.5f + slot_size * 0.5f;
+    const float x = 80.0f;   // left margin
+
+    CP_Font_Set(g_font);
+    CP_Settings_Stroke(CP_Color_CreateHex(0x222222));
+    CP_Settings_StrokeWeight(3.0f);
+    CP_Settings_RectMode(CP_POSITION_CENTER);
+
+    int hovered_slot = -1;
+
+    for (int i = 0; i < slots_to_show; ++i) {
+        float y = start_y + i * (slot_size + gap);
+
+        const PowerUpSlot* s = &pl->inv.slots[i];
+        int   occ = s->occupied;
+        int   act = occ ? s->item.active : 0;
+        float tleft = occ ? s->item.time_left : 0.0f;
+
+        CP_Color col = CP_Color_CreateHex(0xDDDDDD);
+        if (occ && !act) col = CP_Color_CreateHex(0xBBBBBB);
+        if (occ && act)  col = CP_Color_CreateHex(0x88EE88);
+
+        CP_Settings_Fill(col);
+        CP_Graphics_DrawRect(x, y, slot_size, slot_size);
+        CP_Settings_NoFill();
+        CP_Graphics_DrawRect(x, y, slot_size, slot_size);
+
+        const char* name_str = (occ ? powerup_type_name(s->item.type) : "Empty");
+        if (!name_str || !name_str[0]) name_str = "Empty";
+
+        CP_Settings_Fill(CP_Color_CreateHex(black));
+        CP_Settings_TextSize(14);
+        CP_Font_Set(g_font);
+        CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
+
+        float box_x = x - slot_size / 2.0f;
+        float box_y = (occ)
+            ? y - slot_size / 2.0f + (slot_size / 2.0f) - 12.0f
+            : y - slot_size / 2.0f + (slot_size / 2.0f) - 5.0f;
+        int box_w = (int)slot_size;
+
+        CP_Font_DrawTextBox(name_str, box_x, box_y, box_w);
+
+        if (occ && act) {
+            char buf[32];
+            sprintf_s(buf, sizeof(buf), "%.1fs", tleft);
+            CP_Settings_TextSize(12);
+            CP_Font_DrawTextBox(buf, box_x, box_y + 32.0f, box_w);
+        }
+
+        float left = x - slot_size * 0.5f;
+        float right = x + slot_size * 0.5f;
+        float top = y - slot_size * 0.5f;
+        float bottom = y + slot_size * 0.5f;
+
+        float mx = CP_Input_GetMouseX();
+        float my = CP_Input_GetMouseY();
+        if (occ && mx >= left && mx <= right && my >= top && my <= bottom) {
+            hovered_slot = i;
+        }
+    }
+
+    if (hovered_slot >= 0) {
+        const PowerUpSlot* hs = &pl->inv.slots[hovered_slot];
+        const char* title = powerup_type_name(hs->item.type);
+        const char* desc = powerup_type_desc(hs->item.type);
+
+        char tip[512];
+        sprintf_s(tip, sizeof(tip), "%s\n\n%s",
+            (title && title[0]) ? title : "Power-Up",
+            (desc && desc[0]) ? desc : "");
+
+        float mx = CP_Input_GetMouseX();
+        float my = CP_Input_GetMouseY();
+
+        const int   tip_w = 220;
+        const float pad = 12.0f;
+        float box_x = mx + 16.0f;
+        float box_y = my + 16.0f;
+
+        float scr_w = CP_System_GetWindowWidth();
+        float scr_h = CP_System_GetWindowHeight();
+        if (box_x + tip_w + pad > scr_w) box_x = scr_w - tip_w - pad;
+        if (box_x < pad)                 box_x = pad;
+        if (box_y < pad)                 box_y = pad;
+        if (box_y > scr_h - 100.0f)      box_y = scr_h - 100.0f;
+
+        CP_Settings_NoStroke();
+        CP_Settings_Fill(CP_Color_Create(20, 20, 20, 220));
+        CP_Graphics_DrawRect(box_x + tip_w * 0.5f, box_y + 60.0f,
+            tip_w + pad, 120.0f);
+
+        CP_Settings_Fill(CP_Color_Create(255, 215, 100, 255));
+        CP_Settings_TextSize(14);
+        CP_Font_Set(g_font);
+        CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
+        CP_Font_DrawTextBox(tip, box_x + pad * 0.5f,
+            box_y + pad * 0.5f,
+            tip_w - pad);
+    }
+}
+
+// ---------- CONSUMABLE BAR + STATUS ----------
+
+void ui_draw_consumable_slots(const Player* pl)
+{
+    const float w = CP_System_GetWindowWidth();
+    const float h = CP_System_GetWindowHeight();
+
+    const int   slots = MAX_CONSUMABLE_SLOTS;
+    const float cslot_w = 60.0f;
+    const float cslot_h = 60.0f;
+    const float cgap = 10.0f;
+
+    float total_w = slots * cslot_w + (slots - 1) * cgap;
+    float cx0 = (w - total_w) * 0.5f + cslot_w * 0.5f;
+    float cy = h - 40.0f;
+
+    CP_Settings_RectMode(CP_POSITION_CENTER);
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+    CP_Font_Set(g_font);
+
+    for (int i = 0; i < slots; ++i) {
+        float x = cx0 + i * (cslot_w + cgap);
+
+        const ConsumableSlot* s = &pl->bag.slots[i];
+        int has = (s->type != CON_NONE && s->count > 0);
+
+        CP_Settings_NoFill();
+        CP_Settings_Stroke(CP_Color_CreateHex(0xFFFFFF));
+        CP_Settings_StrokeWeight(2.0f);
+        CP_Graphics_DrawRect(x, cy, cslot_w, cslot_h);
+
+        if (has) {
+            CP_Settings_Fill(CP_Color_CreateHex(0x222222));
+            CP_Settings_NoStroke();
+            CP_Graphics_DrawRect(x, cy, cslot_w - 6.0f, cslot_h - 6.0f);
+
+            const char* label = consumable_short_name(s->type);
+
+            char txt[32];
+            sprintf_s(txt, sizeof(txt), "%s x%d", label, s->count);
+
+            CP_Settings_Fill(CP_Color_CreateHex(0xFFFFAA));
+            CP_Settings_TextSize(14);
+            CP_Font_DrawText(txt, x, cy);
+        }
+    }
+}
+
+void ui_draw_status_bar(const Player* pl)
+{
+    const float w = CP_System_GetWindowWidth();
+    const float h = CP_System_GetWindowHeight();
+
+    const float cslot_h = 60.0f;
+    float status_y = h - 40.0f - (cslot_h * 0.5f) - 18.0f;
+    float status_x = w * 0.5f;
+
+    char status[64];
+    sprintf_s(status, sizeof(status),
+        "HP: %d/%d   DMG: %.1f",
+        (int)pl->hurtbox.curHP,
+        (int)pl->hurtbox.maxHP,
+        pl->hitbox.damage);
+
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+    CP_Settings_TextSize(20);
+    CP_Font_Set(g_font);
+
+    CP_Settings_Fill(CP_Color_CreateHex(0xFFFFFF));
+    CP_Font_DrawText(status, status_x + 2.0f, status_y + 2.0f); // shadow
+    CP_Settings_Fill(CP_Color_CreateHex(0x000000));
+    CP_Font_DrawText(status, status_x, status_y);
+}
+
+// ---------- PAUSE MENU + CONTROLS ----------
+
+void ui_draw_pause_menu(float lerp,
+    int* paused,
+    int* show_ctrls,
+    int* leave,
+    Timer* leave_tmr)
+{
+    float w = CP_System_GetWindowWidth();
+    float h = CP_System_GetWindowHeight();
+
+    CP_Settings_Tint(CP_Color_Create(0, 0, 0,
+        CP_Math_LerpInt(255, 50, lerp)));
+
+    // overlay dim
+    CP_Settings_NoStroke();
+    CP_Settings_Fill(CP_Color_Create(0, 0, 0, 160));
+    CP_Graphics_DrawRect(w * 0.5f, h * 0.5f, w, h);
+
+    // title
+    CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
+    CP_Settings_TextSize(34);
+    CP_Font_Set(g_font);
+    CP_Font_DrawText("Paused", w * 0.5f, h * 0.5f - 150.0f);
+
+    // buttons
+    float bw = 260.0f, bh = 64.0f;
+    float cx = w * 0.5f;
+    float by1 = h * 0.5f - 70.0f;   // Resume
+    float by2 = h * 0.5f + 10.0f;   // Controls
+    float by3 = h * 0.5f + 90.0f;   // Main Menu
+
+    if (ui_button(cx - bw * 0.5f, by1 - bh * 0.5f, bw, bh, "Resume")) {
+        *paused = 0;
+        *show_ctrls = 0;
+    }
+
+    if (ui_button(cx - bw * 0.5f, by2 - bh * 0.5f, bw, bh, "Controls")) {
+        *show_ctrls = !(*show_ctrls);
+    }
+
+    if (ui_button(cx - bw * 0.5f, by3 - bh * 0.5f, bw, bh, "Main Menu")) {
+        timer_reset(leave_tmr);
+        *leave = 1;
+        *show_ctrls = 0;
+    }
+
+    if (*leave == 1 && !timer_update(leave_tmr)) {
+        *paused = 0;
+        *leave = 0;
+        CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
+    }
+
+    // controls panels
+    if (*show_ctrls) {
+        float panel_w = 420.0f;
+        float panel_h = 620.0f;
+        float gap = 60.0f;
+
+        float cx_left = w * 0.5f - (panel_w + gap);
+        float cx_right = w * 0.5f + (panel_w + gap);
+        float cy = h * 0.5f - 20.0f;
+
+        CP_Settings_RectMode(CP_POSITION_CENTER);
+        CP_Settings_Stroke(CP_Color_Create(255, 255, 255, 80));
+        CP_Settings_StrokeWeight(2.0f);
+
+        // LEFT PANEL
+        CP_Settings_NoFill();
+        CP_Graphics_DrawRect(cx_left, cy, panel_w, panel_h);
+
+        CP_Settings_Fill(CP_Color_Create(10, 10, 10, 220));
+        CP_Graphics_DrawRect(cx_left, cy, panel_w, panel_h);
+
+        CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
+        CP_Settings_TextSize(24);
+        CP_Settings_Fill(CP_Color_Create(255, 255, 255, 240));
+        CP_Font_Set(g_font);
+
+        float text_x_left = cx_left - panel_w * 0.5f + 26.0f;
+        float text_y = cy - panel_h * 0.5f + 26.0f;
+
+        const char* text_left =
+            "GAMEPLAY BINDS\n"
+            "\n"
+            " Movement\n"
+            "  WASD   - Move player\n"
+            "  SHIFT  - Dash\n"
+            "\n"
+            " Attacks\n"
+            "  M1     - Light attack (quick swing)\n"
+            "  M2     - Heavy attack (slower, higher dmg)\n"
+            "\n"
+            " Frenzy\n"
+            "  Q      - Trigger Frenzy when combo is ready\n"
+            "\n"
+            " Powerups\n"
+            "  X/C/V  - Use Powerup Slots 1-3\n"   // <- plain hyphen
+            "\n"
+            " Consumables\n"
+            "  1-4    - Use Consumable Slots 1-4\n"
+            "\n"
+            " Score / Combo\n"
+            "  (auto) - Kills build combo & score;\n"
+            "           keep chaining hits to maintain Frenzy.\n";
+
+        CP_Font_DrawTextBox(text_left, text_x_left, text_y, panel_w - 52.0f);
+
+        // RIGHT PANEL
+        CP_Settings_NoFill();
+        CP_Graphics_DrawRect(cx_right, cy + 60.0f, panel_w, panel_h + 140.0f);
+
+        CP_Settings_Fill(CP_Color_Create(10, 10, 10, 220));
+        CP_Graphics_DrawRect(cx_right, cy + 60.0f, panel_w, panel_h + 140.0f);
+
+        CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
+        CP_Settings_TextSize(22);
+        CP_Settings_Fill(CP_Color_Create(255, 255, 255, 240));
+        CP_Font_Set(g_font);
+
+        float text_x_right = cx_right - panel_w * 0.5f + 26.0f;
+
+        const char* text_right =
+            "CONFIG / DEV - POWERUPS\n"           // <- plain hyphen
+            "  5      - Force activate ONE HIT WONDER\n"
+            "           (next hit does huge damage)\n"
+            "  6      - Force activate ARMS NEVER TIRED\n"
+            "           (shorter attack cooldown)\n"
+            "  7      - Force activate FURTHER KNOCKBACK\n"
+            "           (stronger knockback on hit)\n"
+            "  8      - Force activate FRENZY\n"
+            "           (rapid attacks, bonus score)\n"
+            "\n"
+            "  H      - Put ARMS NEVER TIRED into Slot 1\n"
+            "  J      - Put ONE HIT WONDER into Slot 2\n"
+            "  K      - Put FURTHER KNOCKBACK into Slot 3\n"
+            "\n"
+            "  R      - Spawn ONE HIT WONDER orb at cursor\n"
+            "  T      - Spawn ARMS NEVER TIRED orb at cursor\n"
+            "  Y      - Spawn FURTHER KNOCKBACK orb at cursor\n"
+            "\n"
+            "CONFIG / DEV - CONSUMABLES\n"        // <- plain hyphen
+            "  I      - Add MEDPACK to bag (heal +3 HP)\n"
+            "  O      - Add DAMAGE PILL to bag (+2 base dmg)\n"
+            "  9      - Spawn MEDPACK on ground at cursor\n"
+            "  0      - Spawn DAMAGE PILL on ground at cursor\n"
+            "\n"
+            "DEBUG / SYSTEM\n"
+            "  ESC    - Pause / Resume\n"
+            "  F1     - Toggle debug overlay\n"
+            "  F2/Bksp- Toggle global enemy AI on/off\n"
+            "  =      - Respawn player\n"
+            "  M      - Trigger camera shake\n"
+            "  \\\\     - Force spawn enemies\n";
+
+        CP_Font_DrawTextBox(text_right, text_x_right, text_y, panel_w - 52.0f);
+    }
+}
+
+void ui_draw_frenzy_banner(int frenzy_awarded,
+    int frenzy_active,
+    float* blink_timer)
+{
+    if (!frenzy_awarded && !frenzy_active) {
+        // reset when frenzy is off & not awarded
+        *blink_timer = 0.0f;
+        return;
+    }
+
+    // Blink timing
+    *blink_timer += CP_System_GetDt();
+
+    const float period = 0.6f;
+    const float half = period * 0.5f;
+    int show = fmodf(*blink_timer, period) < half;
+    if (!show) return;
+
+    const float w = CP_System_GetWindowWidth();
+    const float x = w * 0.5f;
+    const float y = 18.0f;
+
+    CP_Settings_TextSize(28);
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
+    CP_Font_Set(g_font);
+
+    if (frenzy_active) {
+        // shadow
+        CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
+        CP_Font_DrawText("FRENZY MODE ACTIVATED", x + 2.0f, y + 2.0f);
+        // main
+        CP_Settings_Fill(CP_Color_Create(255, 48, 48, 255));
+        CP_Font_DrawText("FRENZY MODE ACTIVATED", x, y);
+    }
+    else {
+        // shadow
+        CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
+        CP_Font_DrawText("FRENZY MODE READY", x + 2.0f, y + 2.0f);
+        CP_Font_DrawText("'Q' TO ACTIVATE", x + 2.0f, y + 34.0f);
+
+        // main
+        CP_Settings_Fill(CP_Color_Create(255, 48, 48, 255));
+        CP_Font_DrawText("FRENZY MODE READY", x, y);
+        CP_Font_DrawText("'Q' TO ACTIVATE", x, y + 34.0f);
+    }
 }
