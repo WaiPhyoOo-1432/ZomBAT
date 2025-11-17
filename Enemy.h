@@ -11,8 +11,8 @@
 
 extern int g_ai_status;
 
-typedef enum { E_NORMAL, E_COLLIDED } EnemyState;
-
+typedef enum EnemyState_TAG { E_NORMAL, E_COLLIDED } EnemyState;
+typedef enum EnemyType_TAG{ ET_ZOMBIE, ET_RUNNER, ET_HEAVY }EnemyType;
 //AI Logic prototypes (Zejin)
 int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radius2);
 
@@ -24,6 +24,7 @@ typedef struct{
 	int is_collided;
 	float collided_timer;
 	EnemyState enemy_state;
+	EnemyType enemy_type;
 	CP_Vector direction_faced;
 	Entity body;
 	HitBox hit_box;
@@ -42,6 +43,9 @@ typedef struct{
 	float last_HP;        // already in your code
 }Enemy;
 
+void enemy_zombie_init(Enemy* enemy, CP_Vector pos,int id);
+void enemy_runner_init(Enemy* enemy, CP_Vector pos,int id);
+void enemy_heavy_init(Enemy* enemy, CP_Vector pos, int id);
 void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease, float drag, float maxHP);
 int enemy_update(Enemy* enemy,Enemy* enemyArray);
 void enemy_render(Enemy* enemy);

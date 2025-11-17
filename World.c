@@ -533,26 +533,7 @@ void world_update() {
 				if (enemyArr[i].is_alive && enemyArr[j].is_alive) {
 					if (enemyArr[i].body.state == LAUNCHED || enemyArr[j].body.state == LAUNCHED) {
 						// if one of the entity is launched then do dynamic collision else normal static
-						int ent_overlap = entity_collision_check(&enemyArr[i].body, &enemyArr[j].body, 1);
-						if (ent_overlap) {
-							// if the collided zombie body is not launched then set it as launched too so chain reaction can happen
-							if (enemyArr[i].body.state == LAUNCHED && enemyArr[j].body.state != LAUNCHED) {
-								--enemyArr[j].hurt_box.curHP;
-								enemyArr[j].body.cur_co_drag = enemyArr[j].body.ini_co_drag * 0.02f;
-								enemyArr[j].ai_status = 0;
-								enemyArr[j].is_collided = 1;
-								enemyArr[j].body.state = LAUNCHED;
-								enemyArr[j].body.launched_time = 0.001f;
-							}
-							else if (enemyArr[j].body.state == LAUNCHED && enemyArr[i].body.state != LAUNCHED) {
-								--enemyArr[i].hurt_box.curHP;
-								enemyArr[i].body.cur_co_drag = enemyArr[i].body.ini_co_drag * 0.02f;
-								enemyArr[j].ai_status = 0;
-								enemyArr[i].is_collided = 1;
-								enemyArr[i].body.state = LAUNCHED;
-								enemyArr[i].body.launched_time = 0.001f;
-							}
-						}
+						enemy_collision_check(&enemyArr[i], &enemyArr[j], 1);
 					}
 					else {
 						entity_collision_check(&enemyArr[i].body, &enemyArr[j].body, 0);
@@ -1347,9 +1328,7 @@ void spawnEnemy() {
 					else { spawn_x += h_screen_height; spawn_y += h_screen_height; }
 				}
 			}
-
-			//initializeEnemy(&enemyArr[i], circle, CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY()), 200.0f, 200.0f, 2.0f);
-			enemy_init(&enemyArr[i], i , CIRCLE, CP_Vector_Set(spawn_x, spawn_y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
+			enemy_zombie_init(&enemyArr[i], CP_Vector_Set(spawn_x, spawn_y),i);
 		}
 	}
 }
