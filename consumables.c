@@ -1,8 +1,7 @@
 #include "consumables.h"
-#include "player.h"   // we need full Player definition
+#include "player.h"
 
-// -------------------- Basic inventory helpers --------------------
-
+//Basic inventory helpers
 void consumable_inv_init(ConsumableInv* bag)
 {
     if (!bag) return;
@@ -23,13 +22,12 @@ static void consumable_consume_slot(ConsumableSlot* s)
     }
 }
 
-// -------------------- Player-facing API --------------------
-
+//Player API
 void player_add_consumable(struct Player* p, ConsumableType t)
 {
     if (!p || t == CON_NONE) return;
 
-    // Try to stack onto existing slot
+    //Try to stack onto existing slot
     for (int i = 0; i < MAX_CONSUMABLE_SLOTS; ++i) {
         ConsumableSlot* s = &p->bag.slots[i];
         if (s->type == t && s->count < 99) {
@@ -38,7 +36,7 @@ void player_add_consumable(struct Player* p, ConsumableType t)
         }
     }
 
-    // Otherwise, use first empty slot
+    //use empty slot if max stack/different type
     for (int i = 0; i < MAX_CONSUMABLE_SLOTS; ++i) {
         ConsumableSlot* s = &p->bag.slots[i];
         if (s->type == CON_NONE || s->count <= 0) {
@@ -47,15 +45,14 @@ void player_add_consumable(struct Player* p, ConsumableType t)
             return;
         }
     }
-
-    // inventory full -> currently ignore
 }
 
+//consume consumable
 void player_use_consumable(struct Player* p, ConsumableType t)
 {
     if (!p || t == CON_NONE) return;
 
-    // Find a slot that has this consumable
+    //Find a slot that has this consumable
     ConsumableSlot* slot = NULL;
     for (int i = 0; i < MAX_CONSUMABLE_SLOTS; ++i) {
         if (p->bag.slots[i].type == t && p->bag.slots[i].count > 0) {
@@ -86,7 +83,7 @@ void player_use_consumable(struct Player* p, ConsumableType t)
     consumable_consume_slot(slot);
 }
 
-// Short label for UI
+//name of consumable
 const char* consumable_short_name(ConsumableType t)
 {
     switch (t) {

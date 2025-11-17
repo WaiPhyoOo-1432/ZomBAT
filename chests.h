@@ -1,15 +1,15 @@
 #pragma once
 #include "cprocessing.h"
-#include "loot.h"     // LootPool
-#include "player.h"   // g_pl1
+#include "loot.h"    
+#include "player.h"
 
 typedef struct Chest {
-    int      alive;          // exists in world
-    int      opened;         // already opened
-    CP_Vector pos;           // world position
-    float    radius;         // interact radius
-    float    open_timer;     // how long F has been held
-    float    open_time_needed; // seconds to open
+    int      alive;
+    int      opened;
+    CP_Vector pos;
+    float    radius;
+    float    open_timer;
+    float    open_time_needed;
 } Chest;
 
 #define CHEST_MAX 16

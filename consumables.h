@@ -4,7 +4,7 @@
 
 #include <stdint.h>
 
-// -------------------- Types --------------------
+//Types
 typedef enum ConsumableType {
     CON_NONE = 0,
     CON_MEDPACK,        // +3 HP (clamped to max)
@@ -22,11 +22,9 @@ typedef struct {
 typedef struct {
     ConsumableSlot slots[MAX_CONSUMABLE_SLOTS];
 } ConsumableInv;
-
-// Forward declare Player so we can use Player* without including player.h
 struct Player;
 
-// -------------------- API --------------------
+//API
 void consumable_inv_init(ConsumableInv* bag);
 
 void player_add_consumable(struct Player* p, ConsumableType t);
