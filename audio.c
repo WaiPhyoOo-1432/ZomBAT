@@ -14,6 +14,7 @@ SoundObject g_SFX[10];
 SoundObject g_music[10];
 SoundObject g_ambience[10];
 SoundObject g_voice_over[10];
+SoundObject g_zombie[10];
 float lerping;
 
 AudioSetting g_au;
@@ -31,7 +32,22 @@ void load_music() {
 }
 
 void load_vo() {
+	//player hurt
+	g_voice_over[0] = soundobject_init("Assets/sfx/player_hurt.wav");
+	g_voice_over[1] = soundobject_init("Assets/sfx/player_hurt1.wav");
+	g_voice_over[2] = soundobject_init("Assets/sfx/player_hurt2.wav");
+	//player attack
+	g_voice_over[3] = soundobject_init("Assets/sfx/player_attack.wav");
+	g_voice_over[4] = soundobject_init("Assets/sfx/player_attack1.wav");
+	g_voice_over[5] = soundobject_init("Assets/sfx/player_attack2.wav");
+	g_voice_over[6] = soundobject_init("Assets/sfx/player_attack3.wav");
+	g_voice_over[7] = soundobject_init("Assets/sfx/player_attack4.wav");
+	g_voice_over[8] = soundobject_init("Assets/sfx/player_attack5.wav");
 
+
+}
+void load_zombie() {
+	
 }
 
 void load_sfx() {
@@ -55,6 +71,8 @@ void audio_init() {
 	load_amb();
 	load_music();
 	load_sfx();
+	load_vo();
+	load_zombie();
 	g_au.music.volume = 0.2f;
 	g_au.music.pitch = 1.0f;
 	g_au.music.looping = TRUE;
@@ -83,13 +101,18 @@ void music_play(int index) {
 
 void sound_play_spam(int index) {
 	float random = CP_Random_RangeFloat(0.8, 1.2);
-	CP_Sound_PlayAdvanced(g_SFX[index].sound, g_au.sfx.volume, random, g_au.sfx.looping, g_au.sfx.group);
+	CP_Sound_PlayAdvanced(g_SFX[index].sound, g_au.sfx.volume - 0.2, random, g_au.sfx.looping, g_au.sfx.group);
 }
+
+void vo_play_spam(int index) {
+	CP_Sound_PlayAdvanced(g_voice_over[index].sound, g_au.sfx.volume, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
+}
+
 
 void sound_play(int index) {
 	if (g_SFX[index].playing == FALSE) {
 		g_SFX[index].playing = TRUE;
-		CP_Sound_PlayAdvanced(g_SFX[index].sound, g_au.sfx.volume, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
+		CP_Sound_PlayAdvanced(g_SFX[index].sound, g_au.sfx.volume - 0.2, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
 	}
 }
 

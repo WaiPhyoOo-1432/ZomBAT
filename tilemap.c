@@ -34,6 +34,7 @@ void tilesheet_init() {
 	g_bat = CP_Image_Load("Assets/sprite/bat.png");
 	g_zombie = CP_Image_Load("Assets/sprite/zombie/zoimbie1_hold.png");
 	g_fx_circle = sprite_update(CP_Image_Load("Assets/sprite/circle_01.png"), CP_Color_Create(200,50,200,255));
+	g_tilemap_player_hit = sprite_update(CP_Image_Load("Assets/sprite/hitman/hitman1_hold1.png"), CP_Color_Create(255,255,255,255));
 	g_tilemap_cursor = CP_Image_Load("Assets/sprite/cursor.png");
 }
 
@@ -55,12 +56,10 @@ CP_Image sprite_update(CP_Image sprite, CP_Color color) {
 
 	for (int i = 0; i < arraySize; i++) {
 		if (colorArray != NULL) {
-			colorArray[i].g = colorArray[i].g - color.g < 0 ? 0 : colorArray[i].g - color.g;
-			colorArray[i].b = colorArray[i].b - color.b < 0 ? 0 : colorArray[i].b - color.b;
-			colorArray[i].r = colorArray[i].r - color.r < 0 ? 0 : colorArray[i].r - color.r;
-
-			if (colorArray[i].g < 50 && colorArray[i].b < 50 && colorArray[i].r < 50 && colorArray[i].a > 50) {
-				colorArray[i].a = colorArray[i].a - color.a < 0 ? 0 : colorArray[i].a - color.a;
+			if (colorArray[i].a != 0) {
+				colorArray[i].g = color.g;
+				colorArray[i].b = color.b;
+				colorArray[i].r = color.r;
 			}
 
 		}

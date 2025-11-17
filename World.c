@@ -920,7 +920,13 @@ void spawnEnemy() {
 					else { spawn_x += h_screen_height; spawn_y += h_screen_height; }
 				}
 			}
-			enemy_zombie_init(&enemyArr[i], CP_Vector_Set(spawn_x, spawn_y),i);
+			int rand_N = CP_Random_RangeInt(0, 100);
+			if (rand_N >= 0 && rand_N <= 10) {
+				enemy_runner_init(&enemyArr[i], CP_Vector_Set(spawn_x, spawn_y), i);
+			}
+			else{
+				enemy_zombie_init(&enemyArr[i], CP_Vector_Set(spawn_x, spawn_y), i);
+			}
 		}
 	}
 }

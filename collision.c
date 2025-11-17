@@ -92,6 +92,7 @@ int HB_collision_check(HitBox* hib, Entity* victimBody, HurtBox* hub, int scenar
 			//player is hit
 			is_Hit_HUB(hub, hib);
 			sound_play_spam(5);
+			vo_play_spam(CP_Random_RangeInt(0, 2));
 			break;
 		}
 		default:
