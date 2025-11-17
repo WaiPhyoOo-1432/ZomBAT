@@ -309,25 +309,19 @@ void world_update() {
 
 			// --- controls overlay panels ---
 			if (g_show_controls) {
-				float w = CP_System_GetWindowWidth();
-				float h = CP_System_GetWindowHeight();
+				float panel_w = 420.0f;      
+				float panel_h = 620.0f;      
+				float gap = 60.0f;
 
-				// made wider + taller
-				const float panel_w = 380.0f;
-				const float panel_h = 460.0f;
-				const float gap = 40.0f;
-
-				// pushed more to the sides, and slightly higher on screen
 				float cx_left = w * 0.5f - (panel_w + gap);
 				float cx_right = w * 0.5f + (panel_w + gap);
-				float cy = h * 0.5f - 40.0f;
+				float cy = h * 0.5f - 20.0f;
 
-				// common panel style
 				CP_Settings_RectMode(CP_POSITION_CENTER);
 				CP_Settings_Stroke(CP_Color_Create(255, 255, 255, 80));
 				CP_Settings_StrokeWeight(2.0f);
 
-				// ---------- LEFT PANEL: GAMEPLAY BINDS ----------
+				// LEFT PANEL
 				CP_Settings_NoFill();
 				CP_Graphics_DrawRect(cx_left, cy, panel_w, panel_h);
 
