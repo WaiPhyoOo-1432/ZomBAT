@@ -1307,9 +1307,7 @@ void spawnEnemy() {
 					else { spawn_x += h_screen_height; spawn_y += h_screen_height; }
 				}
 			}
-
-			//initializeEnemy(&enemyArr[i], circle, CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY()), 200.0f, 200.0f, 2.0f);
-			enemy_init(&enemyArr[i], i , CIRCLE, CP_Vector_Set(spawn_x, spawn_y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
+			enemy_zombie_init(&enemyArr[i], CP_Vector_Set(spawn_x, spawn_y),i);
 		}
 	}
 }

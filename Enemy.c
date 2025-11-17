@@ -19,6 +19,18 @@ int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radiu
 	return (dx * dx + dy * dy) <= rr * rr;
 }
 
+void enemy_zombie_init(Enemy* enemy, CP_Vector pos, int id) {
+	enemy->enemy_type = ET_ZOMBIE;
+	float e_maxSpeed = 150.0f, e_speedIncrease = 200.0f, e_drag = 60.0f, e_HP = 2.0f;
+	enemy_init(enemy, id, CIRCLE, CP_Vector_Set(pos.x, pos.y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
+}
+void enemy_runner_init(Enemy* enemy, CP_Vector pos, int id) {
+	enemy->enemy_type = ET_RUNNER;
+	float e_maxSpeed = 500.0f, e_speedIncrease = 400.0f, e_drag = 60.0f, e_HP = 2.0f;
+	enemy_init(enemy, id, CIRCLE, CP_Vector_Set(pos.x, pos.y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
+}
+void enemy_heavy_init(Enemy* enemy, CP_Vector pos, int id);
+
 void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease,float drag,float maxHP) {
 	enemy->id = id;
 	float diameter = 50.0f;
