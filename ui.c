@@ -322,7 +322,7 @@ void ui_draw_status_bar(const Player* pl)
         "HP: %d/%d   DMG: %.1f",
         (int)pl->hurtbox.curHP,
         (int)pl->hurtbox.maxHP,
-        pl->hitbox.damage);
+        pl->hitbox[0].damage);
 
     CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
     CP_Settings_TextSize(20);
@@ -626,7 +626,7 @@ void ui_draw_debug_overlay(const Player* pl,
 
     char buffer[50] = { 0 };
     sprintf_s(buffer, sizeof(buffer), "Current HitboxTime: %.2f",
-        pl->hitbox.current_time);
+        pl->hitbox[0].current_time);
     CP_Font_DrawTextBox(buffer, 30, 30, 300);
 
     char dt[50] = { 0 };
@@ -671,7 +671,7 @@ void ui_draw_debug_overlay(const Player* pl,
         pl->can_attack,
         pl->curattack_CD,
         pl->attack_CD,
-        pl->hitbox.damage);
+        pl->hitbox[0].damage);
     CP_Font_DrawTextBox(playerCanAttack, 30, 170, 300);
 
     char global_ai_buf[50] = { 0 };

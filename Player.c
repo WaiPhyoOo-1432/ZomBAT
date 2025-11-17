@@ -261,6 +261,10 @@ void player_init(Player* player, enum EntityShape shape, CP_Vector pos, float ma
 		player->inv = saved_inv;
 	}
 
+	player->hb_angleoffset[0] = 0.0f;
+	player->hb_angleoffset[1] = -20.0f;
+	player->hb_angleoffset[2] = 20.0f;
+
 	player->attack_CD = 1.0f;
 	player->curattack_CD = 0.0f;
 	player->dash_CD = 1.0f;
@@ -274,7 +278,9 @@ void player_init(Player* player, enum EntityShape shape, CP_Vector pos, float ma
 	player->is_alive = 1;
 	circle_initialize(&player->player_body, pos, diameter, maxSpd, speedincrease, drag);
 
-	player->hitbox = hitbox_create();	//create hitbox not initialized yet
+	for (int hb = 0; hb < 3; ++hb) {
+		player->hitbox[hb] = hitbox_create();	//create hitbox not initialized yet
+	}
 
 	player->hurtbox = hurtbox_create();	//create hurtbox not initialized yet
 
@@ -310,7 +316,9 @@ void player_destroy(Player* player) {
 	player->can_dash = 0;
 	player->is_dashing = 0;
 	hurtbox_destroy(&player->hurtbox);
-	hitbox_destroy(&player->hitbox,&player->player_body);
+	for (int hb = 0; hb < 3; ++hb) {
+		hitbox_destroy(&player->hitbox[hb], &player->player_body);
+	}
 	entity_destroy(&player->player_body);
 	player->player_body.pos = player_last_pos;
 }
@@ -389,7 +397,10 @@ int player_update(Player* player) {
 				dash(player);
 			}
 			//after attack finishes
-			hitbox_update(&player->hitbox, &player->player_body);
+			for (int hb = 0; hb < 3; ++hb) {
+				float range_offset = (hb == 0) ? 0.0f : 15.0f;
+				hitbox_update(&player->hitbox[hb], &player->player_body,player->hb_angleoffset[hb],range_offset);
+			}
 		}
 		case P_DASHING: {
 			if (!player->can_dash) {
@@ -405,7 +416,10 @@ int player_update(Player* player) {
 					}
 					entity_update(&player->player_body);
 					hurtbox_update(&player->hurtbox, player->player_body.pos);
-					hitbox_update(&player->hitbox, &player->player_body);
+					for (int hb = 0; hb < 3; ++hb) {
+						float range_offset = (hb == 0) ? 0.0f : 15.0f;
+						hitbox_update(&player->hitbox[hb], &player->player_body, player->hb_angleoffset[hb], range_offset);
+					}
 				}
 			}
 		}
@@ -440,7 +454,7 @@ void player_render(Player* player) {
 
 			float bat_lerp_rotation = rotation;
 
-			switch (player->hitbox.state) {
+			switch (player->hitbox[0].state) {
 				case STARTUP:
 					bat_lerp_rotation = rotation - 30;
 
@@ -478,10 +492,13 @@ void player_render(Player* player) {
 			break;
 		}
 
-		if (player->hitbox.is_active && g_isDebug) {
-			CP_Settings_RectMode(CP_POSITION_CENTER);
-			CP_Settings_Fill(CP_Color_CreateHex(player->hitbox.color));
-			CP_Graphics_DrawRect(player->hitbox.body.pos_on_screen.x, player->hitbox.body.pos_on_screen.y, player->hitbox.body.area.x, player->hitbox.body.area.y);
+		for (int hb = 0; hb < 3; ++hb) {
+			if (player->hitbox[hb].is_active && g_isDebug) {
+				CP_Settings_RectMode(CP_POSITION_CENTER);
+				CP_Settings_NoStroke();
+				CP_Settings_Fill(CP_Color_CreateHex(player->hitbox[hb].color));
+				CP_Graphics_DrawRect(player->hitbox[hb].body.pos_on_screen.x, player->hitbox[hb].body.pos_on_screen.y, player->hitbox[hb].body.area.x, player->hitbox[hb].body.area.y);
+			}
 		}
 	}
 }
@@ -490,15 +507,27 @@ void player_render(Player* player) {
 void attack(Player* player) {
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_1)) {
 		player->can_attack = 0;
-		light_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
-		// apply power-up–modified damage
-		player->hitbox.damage = (player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
+		//light_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
+		for (int hb = 0; hb < 3; ++hb) {
+			player->player_body.state = ATTACKING;
+			float baseForce = 800.0f;
+			float F = baseForce * player->mod_knockback_mult;
+			hitbox_initialize(&player->hitbox[hb], &player->player_body, CP_Vector_Set(60, 60), 0.5f, 0.3f, 0.2f, F);
+			// apply power-up–modified damage
+			player->hitbox[hb].damage = (player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
+		}
 	}
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
 		player->can_attack = 0;
-		heavy_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
-		// apply power-up–modified damage
-		player->hitbox.damage = (player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;
+		for (int hb = 0; hb < 3; ++hb) {
+			//heavy_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
+			player->player_body.state = ATTACKING;
+			float baseForce = 1500.0f;
+			float F = baseForce * player->mod_knockback_mult;
+			hitbox_initialize(&player->hitbox[hb], &player->player_body, CP_Vector_Set(60, 60), 0.5f, 0.3f, 0.2f, F);
+			// apply power-up–modified damage
+			player->hitbox[hb].damage = (player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;
+		}
 	}
 }
 
@@ -526,12 +555,12 @@ void heavy_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult) 
 	attackerBod->state = ATTACKING;
 	float baseForce = 1500.0f;
 	float F = baseForce * knockback_mult;
-	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(70, 70), 0.5f, 0.3f, 0.2f, F);
+	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.5f, 0.3f, 0.2f, F);
 }
 
 void light_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult) {
 	attackerBod->state = ATTACKING;
 	float baseForce = 800.0f;
 	float F = baseForce * knockback_mult;
-	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(70, 70), 0.5f, 0.3f, 0.2f, F);
+	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.5f, 0.3f, 0.2f, F);
 }

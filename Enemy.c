@@ -7,8 +7,6 @@
 #include "player.h"
 #include "Global.h"
 
-
-void update_state(struct Enemy* enemy, Enemy* enemyArray);
 void run_AI(Enemy* enemy, Enemy* enemyArray);
 //Collision
 int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radius2)
@@ -35,7 +33,7 @@ void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, flo
 	enemy->id = id;
 	float diameter = 50.0f;
 	float padding = 0.0f;	//hurtbox padding for actual body
-
+	enemy->body.velocity_clamp = 1.0f;
 	// initialize the sprite to be used
 	sprite_init(&enemy->sprite, g_zombie, 0, 0, 35, 43);
 
@@ -49,7 +47,7 @@ void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, flo
 	static_hitbox_initialize(&enemy->hit_box,&enemy->body,10.0f);
 
 	enemy->hurt_box = hurtbox_create();	//create hurtbox not initialized yet
-
+	
 	enemy->collided_timer = 0.0f;
 	switch (shape)	//initialize hurtbox based on shape
 	{
@@ -92,7 +90,36 @@ int enemy_update(Enemy* enemy, Enemy* enemyArray){
 		enemy->is_alive = 0; 
 		enemy_destroy(enemy);
 	}
-	update_state(enemy,enemyArray);
+	if (enemy->is_collided) {
+		enemy->collided_timer += CP_System_GetDt();
+		if (enemy->collided_timer > 1.5f) {
+			//if above timer then reset it to normal
+			enemy->body.cur_co_drag = enemy->body.ini_co_drag;
+			if (g_ai_status) {
+				enemy->ai_status = 1;
+			}
+			enemy->is_collided = 0;
+			enemy->collided_timer = 0.0f;
+		}
+	}
+
+	if (enemy->body.state == LAUNCHED) {
+		enemy->body.launched_time += CP_System_GetDt();
+		if (enemy->body.launched_time >= 1.0f) {
+			enemy->body.state = IDLE;
+			enemy->body.launched_time = 0.0f;
+			if (g_ai_status) {
+				enemy->ai_status = 1;
+			}
+		}
+	}
+	if (!g_ai_status) {
+		enemy->body.is_moving = 0;
+	}
+
+	if (g_ai_status && enemy->ai_status) {
+		run_AI(enemy, enemyArray);
+	}
 	entity_update(&enemy->body);
 
 	float hp_bar_x = enemy->body.pos.x - enemy->body.diameter * 0.5f;
@@ -101,7 +128,7 @@ int enemy_update(Enemy* enemy, Enemy* enemyArray){
 	update_HP_BAR(&enemy->hp_bar, hp_bar_x, hp_bar_y);
 	//update hurtbox
 	hurtbox_update(&enemy->hurt_box, enemy->body.pos);
-	hitbox_update(&enemy->hit_box, &enemy->body);
+	hitbox_update(&enemy->hit_box, &enemy->body,0.0f,0.0f);
 
 	return enemy->is_alive;
 }
@@ -157,44 +184,6 @@ void enemy_destroy(Enemy* enemy) {
 	entity_destroy(&enemy->body);
 	destroy_HP_BAR(&enemy->hp_bar);
 	enemy->direction_faced = CP_Vector_Zero();
-}
-
-void update_state(Enemy* enemy, Enemy* enemyArray) {
-	switch (enemy->enemy_state)
-	{
-	case E_NORMAL: {
-
-		if (enemy->is_collided) {
-			enemy->collided_timer += CP_System_GetDt();
-			if (enemy->collided_timer > 1.5f) {
-				//if above timer then reset it to normal
-				enemy->body.cur_co_drag = enemy->body.ini_co_drag;
-				if (g_ai_status) {
-					enemy->ai_status = 1;
-				}
-				enemy->is_collided = 0;
-				enemy->collided_timer = 0.0f;
-			}
-		}
-
-		run_AI(enemy,enemyArray);
-
-		if (enemy->body.state == LAUNCHED) {
-			enemy->body.launched_time += CP_System_GetDt();
-			if (enemy->body.launched_time >= 1.0f) {
-				enemy->body.state = IDLE;
-				enemy->body.launched_time = 0.0f;
-				enemy->ai_status = 1;
-			}
-		}
-		if (!g_ai_status) {
-			enemy->body.is_moving = 0;
-		}
-		break;
-	}
-	default:
-		break;
-	}
 }
 
 void run_AI(Enemy* enemy, Enemy* enemyArray) {
@@ -257,7 +246,7 @@ void run_AI(Enemy* enemy, Enemy* enemyArray) {
 			accel_move(&enemy->body, direction);
 		}
 	}
-	if (enemy->ai_status && !enemy->alerted) {
+	if (g_ai_status && enemy->ai_status && !enemy->alerted) {
 		enemy->body.is_moving = 0;
 		enemy->body.acceleration = CP_Vector_Zero();
 		enemy->body.velocity = CP_Vector_Zero();

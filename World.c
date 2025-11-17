@@ -342,43 +342,45 @@ void world_update() {
 				enemyArr[i].hurt_box.is_active = 0;
 			}
 
-			int enemy_hit = 0;
-			//scenario 0 : player hit zombie, scenario 1: zombie hit player
-			enemy_hit = HB_collision_check(&g_pl1.hitbox, &enemyArr[i].body, &enemyArr[i].hurt_box, 0);	//check if player hits enemies
+			for (int hb = 0; hb < 3; ++hb) {
+				int enemy_hit = 0;
+				//scenario 0 : player hit zombie, scenario 1: zombie hit player
+				enemy_hit = HB_collision_check(&g_pl1.hitbox[hb], &enemyArr[i].body, &enemyArr[i].hurt_box, 0);	//check if player hits enemies
 
-			//if enemy is hit then launch the enemy.
-			if (enemy_hit) {
-				blood.position.x = enemyArr[i].body.pos.x;
-				blood.position.y = enemyArr[i].body.pos.y;
+				//if enemy is hit then launch the enemy.
+				if (enemy_hit) {
+					blood.position.x = enemyArr[i].body.pos.x;
+					blood.position.y = enemyArr[i].body.pos.y;
 
-				particleSystem_spawn(&blood, 400, 0, 0);
+					particleSystem_spawn(&blood, 400, 0, 0);
 
 
-				enemyArr[i].body.acceleration = CP_Vector_Zero();
-				enemyArr[i].body.velocity = CP_Vector_Zero();
-				enemyArr[i].ai_status = 0;	//disable AI
-				enemyArr[i].body.is_moving = 0;
+					enemyArr[i].body.acceleration = CP_Vector_Zero();
+					enemyArr[i].body.velocity = CP_Vector_Zero();
+					enemyArr[i].ai_status = 0;	//disable AI
+					enemyArr[i].body.is_moving = 0;
 
-				//Modified by zejin to add multiplier on velocity
-				float forceX = (enemyArr[i].body.pos.x - g_pl1.hitbox.body.pos.x);
-				float forceY = (enemyArr[i].body.pos.y - g_pl1.hitbox.body.pos.y);
-				CP_Vector dir = CP_Vector_Normalize(CP_Vector_Set(forceX, forceY)); //direction 
+					//Modified by zejin to add multiplier on velocity
+					float forceX = (enemyArr[i].body.pos.x - g_pl1.hitbox[hb].body.pos.x);
+					float forceY = (enemyArr[i].body.pos.y - g_pl1.hitbox[hb].body.pos.y);
+					CP_Vector dir = CP_Vector_Normalize(CP_Vector_Set(forceX, forceY)); //direction 
 
-				//knockback multiplier from player.c (1.0f in no power-up)
-				float kb = g_pl1.mod_knockback_mult;
+					//knockback multiplier from player.c (1.0f in no power-up)
+					float kb = g_pl1.mod_knockback_mult;
 
-				//impulse (how far youre sending em' flying)
-				CP_Vector impulse = CP_Vector_Set(dir.x * g_pl1.hitbox.force * kb,
-					dir.y * g_pl1.hitbox.force * kb);
+					//impulse (how far youre sending em' flying)
+					CP_Vector impulse = CP_Vector_Set(dir.x * g_pl1.hitbox[hb].force * kb,
+						dir.y * g_pl1.hitbox[hb].force * kb);
 
-				if (!enemyArr[i].body.is_static) {
+					if (!enemyArr[i].body.is_static) {
 
-					enemyArr[i].body.velocity = impulse;
-					enemyArr[i].body.state = LAUNCHED;
-					enemyArr[i].body.launched_time = 0.001f;
+						enemyArr[i].body.velocity = impulse;
+						enemyArr[i].body.state = LAUNCHED;
+						enemyArr[i].body.launched_time = 0.001f;
+					}
+
+					is_Hit_HUB(&enemyArr[i].hurt_box, &g_pl1.hitbox[hb]);
 				}
-
-				is_Hit_HUB(&enemyArr[i].hurt_box, &g_pl1.hitbox);
 			}
 
 			if (!g_pl1.is_dashing) { HB_collision_check(&enemyArr[i].hit_box, &g_pl1.player_body, &g_pl1.hurtbox, 1); }	//check if enemy hits player}

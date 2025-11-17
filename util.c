@@ -217,7 +217,11 @@ float math_ease_out_elastic(float x) {
 
 float math_ease_in_out_cubic(float x) {
 	return x < 0.5 ? (4 * x * x * x) : (1 - pow(-2 * x + 2, 3) / 2);
+}
 
+float degree2radian(float degree) {
+	const float pi = 3.14159265358979323846;
+	return pi / 180 * degree;
 }
 
 CP_Vector math_rotation_matrix(int x, int y, float angle) {

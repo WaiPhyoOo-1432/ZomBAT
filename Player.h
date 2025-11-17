@@ -26,7 +26,8 @@ typedef struct Player {
     float attack_CD, curattack_CD;
     float dashing_CD,dash_CD, curdash_CD;
     Entity player_body;
-    HitBox hitbox;
+    HitBox hitbox[3];
+    float hb_angleoffset[3];
     HurtBox hurtbox;
 
     Sprite sprite;
