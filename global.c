@@ -22,6 +22,7 @@ CP_Image g_bat;
 CP_Image g_zombie;
 CP_Image g_fx_circle;
 CP_Image g_tilemap_cursor;
+CP_Image g_tilemap_player_hit;
 
 int g_ai_status;
 

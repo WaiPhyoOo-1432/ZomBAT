@@ -12,6 +12,7 @@
 
 //Power-up helpers (Zej; sorry for sudden large blocks of code)
 
+
 void player_init_powerups(Player* p) {
 	if (!p) return;
 
@@ -429,7 +430,12 @@ void player_render(Player* player) {
 
 			float rotation = angle_cal_return(playerX, playerY, playerX + 1, playerY, CP_Input_GetMouseX(), CP_Input_GetMouseY());
 
-			sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
+			if (player->hurtbox.can_be_hit == 0) {
+				sprite_draw(g_tilemap_player_hit, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
+			}
+			else {
+				sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
+			}
 			CP_Settings_RectMode(CP_POSITION_CORNER);
 
 			float bat_lerp_rotation = rotation;

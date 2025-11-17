@@ -30,6 +30,8 @@ void sound_play_spam(int index);
 void sound_play(int index);
 void sound_reset(int index);
 
+void vo_play_spam(int index);
+
 void music_exit(int index, float lerping);
 void music_play(int index);
 

@@ -81,11 +81,13 @@ void hitbox_update(HitBox* targetHiB, Entity* attackerBod) {
 		targetHiB->body.pos_on_screen = CP_Vector_Set(X + g_offset.x, Y + g_offset.y);
 
 		if (targetHiB->state == STARTUP && targetHiB->current_time == 0) {
-			sound_play_spam(0);
+			vo_play_spam(CP_Random_RangeInt(3, 8));
+
 		}
 
 		else if (targetHiB->state == STARTUP && targetHiB->current_time > targetHiB->startup_time) {
 			targetHiB->state = ACTIVE;
+			sound_play_spam(0);
 		}
 		else if (targetHiB->state == ACTIVE && targetHiB->current_time > targetHiB->startup_time + targetHiB->active_time) {
 			targetHiB->state = RECOVERY;
