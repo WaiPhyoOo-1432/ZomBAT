@@ -17,6 +17,7 @@
     <ClInclude Include="collision.h" />
     <ClInclude Include="combo.h" />
     <ClInclude Include="consumables.h" />
+    <ClInclude Include="chests.h" />
     <ClInclude Include="enemy.h" />
     <ClInclude Include="entity.h" />
     <ClInclude Include="global.h" />
@@ -43,6 +44,7 @@
     <ClCompile Include="collision.c" />
     <ClCompile Include="combo.c" />
     <ClCompile Include="consumables.c" />
+    <ClCompile Include="chests.c" />
     <ClCompile Include="enemy.c" />
     <ClCompile Include="entity.c" />
     <ClCompile Include="global.c" />
