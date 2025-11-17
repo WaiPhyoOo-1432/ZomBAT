@@ -11,7 +11,13 @@
 #include "consumables.h"
 
 //Power-up helpers (Zej; sorry for sudden large blocks of code)
-
+int mouse_LMB_was_down = 0;
+int atk_charged = 0;
+float charge_time = 0.8f;
+float cur_charge_time = 0.0f;
+int getCharged() {
+	return atk_charged;
+}
 
 void player_init_powerups(Player* p) {
 	if (!p) return;
@@ -241,7 +247,7 @@ void player_init(Player* player, enum EntityShape shape, CP_Vector pos, float ma
 	player->state = P_NORMAL;
 	float diameter = 50.0f;
 	float padding = 10.0f;	//hurtbox padding for actual body
-
+	atk_charged = 0;
 	// initialize the sprite to be used
 	sprite_init(&player->sprite, g_tilemap_player, 0, 0, 35, 43);
 
@@ -502,10 +508,7 @@ void player_render(Player* player) {
 		}
 	}
 }
-int mouse_LMB_was_down = 0;
-int atk_charged = 0;
-float charge_time = 1.5f;
-float cur_charge_time = 0.0f;
+
 //this was modified by Zejin, I removed your hardcoded light and heavy atks.
 void attack(Player* player) {
 
@@ -534,6 +537,8 @@ void attack(Player* player) {
 		}
 	}
 	else if (mouse_released) {
+		cur_charge_time = 0.0f;
+		atk_charged = 0;
 		player->can_attack = 0;
 		//light_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
 		for (int hb = 0; hb < 3; ++hb) {
