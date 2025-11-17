@@ -412,6 +412,10 @@ void ui_draw_status_bar(const Player* pl)
     // main text
     CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
     CP_Font_DrawText(status, status_x, status_y);
+
+    //RESTORE GLOBAL SETTINGS
+    CP_Settings_RectMode(CP_POSITION_CENTER);
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
 }
 
 //Pause Menu
