@@ -21,12 +21,12 @@ int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radiu
 
 void enemy_zombie_init(Enemy* enemy, CP_Vector pos, int id) {
 	enemy->enemy_type = ET_ZOMBIE;
-	float e_maxSpeed = 150.0f, e_speedIncrease = 200.0f, e_drag = 60.0f, e_HP = 2.0f;
+	float e_maxSpeed = 150.0f, e_speedIncrease = 200.0f, e_drag = 200.0f, e_HP = 2.0f;
 	enemy_init(enemy, id, CIRCLE, CP_Vector_Set(pos.x, pos.y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
 }
 void enemy_runner_init(Enemy* enemy, CP_Vector pos, int id) {
 	enemy->enemy_type = ET_RUNNER;
-	float e_maxSpeed = 500.0f, e_speedIncrease = 400.0f, e_drag = 60.0f, e_HP = 2.0f;
+	float e_maxSpeed = 500.0f, e_speedIncrease = 400.0f, e_drag = 200.0f, e_HP = 2.0f;
 	enemy_init(enemy, id, CIRCLE, CP_Vector_Set(pos.x, pos.y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
 }
 void enemy_heavy_init(Enemy* enemy, CP_Vector pos, int id);
@@ -169,7 +169,9 @@ void update_state(Enemy* enemy, Enemy* enemyArray) {
 			if (enemy->collided_timer > 1.5f) {
 				//if above timer then reset it to normal
 				enemy->body.cur_co_drag = enemy->body.ini_co_drag;
-				enemy->ai_status = 1;
+				if (g_ai_status) {
+					enemy->ai_status = 1;
+				}
 				enemy->is_collided = 0;
 				enemy->collided_timer = 0.0f;
 			}
@@ -222,7 +224,7 @@ void run_AI(Enemy* enemy, Enemy* enemyArray) {
 		};
 	}
 
-	//Only chase if: AI on, alerted, not launched
+	//Only chase if: AI on
 	if (g_ai_status && enemy->ai_status && enemy->alerted) {
 		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
 		if (direction.x != 0 || direction.y != 0) {
@@ -244,23 +246,20 @@ void run_AI(Enemy* enemy, Enemy* enemyArray) {
 						float ty = nx;
 						CP_Vector steer_direction = CP_Vector_Normalize(CP_Vector_Set(tx, ty));
 						if (enemy->body.state != LAUNCHED || enemyArray[i].body.state != LAUNCHED) {
-							enemy->body.velocity.x -= nx * (5 / dist);
-							enemy->body.velocity.y -= ny * (5 / dist);
+							enemy->body.velocity.x -= nx * (7 / dist);
+							enemy->body.velocity.y -= ny * (7 / dist);
 						}
 						direction = CP_Vector_Add(steer_direction, direction);
 					}
 				}
 			}
-
-
-
 			enemy->body.is_moving = 1;
 			accel_move(&enemy->body, direction);
 		}
-		if (g_ai_status && enemy->ai_status && !enemy->alerted) {
-			enemy->body.is_moving = 0;
-			enemy->body.acceleration = CP_Vector_Zero();
-			enemy->body.velocity = CP_Vector_Zero();
-		}
+	}
+	if (enemy->ai_status && !enemy->alerted) {
+		enemy->body.is_moving = 0;
+		enemy->body.acceleration = CP_Vector_Zero();
+		enemy->body.velocity = CP_Vector_Zero();
 	}
 }
