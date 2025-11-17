@@ -2,12 +2,13 @@
 #include "cprocessing.h"
 #include "camera.h"
 #include "audio.h"
+#include <math.h>
 
 struct HitBox hitbox_create() {
 	struct HitBox newHitbox;
 	newHitbox.is_active = 0;
 	newHitbox.is_static = 0;
-	newHitbox.attack_range = 20.0f;
+	newHitbox.attack_range = 75.0f;
 	newHitbox.body.pos = CP_Vector_Zero();
 	newHitbox.body.area = CP_Vector_Zero();
 	newHitbox.startup_time = 0.0f;
@@ -59,7 +60,7 @@ void static_hitbox_initialize(HitBox* targetHiB, Entity* attackerBod, float forc
 	targetHiB->is_active = 1;
 }
 
-void hitbox_update(HitBox* targetHiB, Entity* attackerBod) {
+void hitbox_update(HitBox* targetHiB, Entity* attackerBod,float degree_offset, float range_offset) {
 	//if not static do this
 	if (targetHiB->is_active && !targetHiB->is_static) {
 
@@ -72,11 +73,13 @@ void hitbox_update(HitBox* targetHiB, Entity* attackerBod) {
 		targetHiB->attackerBodyPreviousPos = attackerBod->pos;*/
 
 		//attach the hitbox to attackerbody //determine new position
+		
 		float x = CP_Input_GetMouseX() - attackerBod->pos_on_screen.x;
 		float y = CP_Input_GetMouseY() - attackerBod->pos_on_screen.y;
-		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(x, y));
-		float X = attackerBod->pos.x + direction.x * (attackerBod->diameter * 0.5f + targetHiB->attack_range);
-		float Y = attackerBod->pos.y + direction.y * (attackerBod->diameter * 0.5f + targetHiB->attack_range);
+		float angle = atan2f(y,x) + degree2radian(degree_offset);
+		
+		float X = attackerBod->pos.x + cosf(angle) * (attackerBod->diameter * 0.5f + targetHiB->attack_range - range_offset);
+		float Y = attackerBod->pos.y + sinf(angle) * (attackerBod->diameter * 0.5f + targetHiB->attack_range - range_offset);
 		targetHiB->body.pos = CP_Vector_Set(X, Y);
 		targetHiB->body.pos_on_screen = CP_Vector_Set(X + g_offset.x, Y + g_offset.y);
 

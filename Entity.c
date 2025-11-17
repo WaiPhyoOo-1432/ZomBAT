@@ -123,7 +123,6 @@ void entity_update(Entity* targetEntity) {
 				targetEntity->velocity.y *= scaleFactor;
 			}
 		}
-
 		targetEntity->velocity.x = CP_Math_ClampFloat(targetEntity->velocity.x, -MAX_VELOCITY, MAX_VELOCITY);
 		targetEntity->velocity.y = CP_Math_ClampFloat(targetEntity->velocity.y, -MAX_VELOCITY, MAX_VELOCITY);
 

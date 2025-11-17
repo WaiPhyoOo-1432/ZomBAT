@@ -24,7 +24,7 @@ typedef struct HitBox {
 HitBox hitbox_create();
 void hitbox_initialize(HitBox* targetHiB, Entity* attackerBod, CP_Vector area, float startuptime, float activetime, float recoverytime,float force);
 void static_hitbox_initialize(HitBox* targetHiB, Entity* attackerBod,float force);
-void hitbox_update(HitBox* targetHiB, Entity* attackerBod);
+void hitbox_update(HitBox* targetHiB, Entity* attackerBod, float degree_offset, float range_offset);
 void hitbox_destroy(HitBox* targetHiB, Entity* attackerBod);
 
 //===============================================================================================================================================
