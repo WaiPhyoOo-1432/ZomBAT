@@ -45,44 +45,68 @@ static void chest_open(Chest* C, LootPool* loot) {
 
     C->opened = 1;
 
-    CP_Vector pos = C->pos;
+    CP_Vector base_pos = C->pos;
 
-    // ----- POWERUP / CONSUMABLE DROPS -----
-    // Mirror your enemy drop logic roughly:
+    // Number of items: 2–3
+    // NOTE: If CP_Random_RangeInt is [min, max), this gives 2 or 3.
+    //       If it's [min, max], you'll get 2–4; then change 4 -> 3.
+    int drops = CP_Random_RangeInt(2, 4);   // 2 or 3 items
 
-    // 40%: powerup, 40%: consumable, 20%: nothing extra
-    float kind_roll = CP_Random_RangeFloat(0.0f, 100.0f);
+    for (int i = 0; i < drops; ++i) {
+        // small spread around chest
+        float ang = CP_Random_RangeFloat(0.0f, 2.0f * 3.1415926f);
+        float dist = CP_Random_RangeFloat(20.0f, 70.0f);
+        CP_Vector drop_pos = CP_Vector_Set(
+            base_pos.x + cosf(ang) * dist,
+            base_pos.y + sinf(ang) * dist
+        );
 
-    if (kind_roll < 40.0f) {
-        // POWERUP (Further KB / Arms / OHW)
-        float r = CP_Random_RangeFloat(0.0f, 100.0f);
-        if (r < 40.0f) {
-            loot_spawn(loot, PU_FURTHER_KNOCKBACK, 5.0f, pos);
-        }
-        else if (r < 80.0f) {
-            loot_spawn(loot, PU_ARMS_NEVER_TIRED, 5.0f, pos);
-        }
-        else if (r < 90.0f) {
-            loot_spawn(loot, PU_ONE_HIT_WONDER, 5.0f, pos);
-        }
-    }
-    else if (kind_roll < 80.0f) {
-        // CONSUMABLE (50/50 medpack or pill)
-        float r = CP_Random_RangeFloat(0.0f, 100.0f);
-        if (r < 50.0f) {
-            loot_spawn_consumable(loot, CON_MEDPACK, pos);
+        // Per-item type:
+        //  0–60  → powerup (60%)
+        //  60–100 → consumable (40%)
+        float kind_roll = CP_Random_RangeFloat(0.0f, 100.0f);
+
+        if (kind_roll < 60.0f) {
+            // ---- POWERUP BRANCH ----
+            // Chest powerup distribution (buffed OHW/Invincible):
+            //   Further Knockback : 30%
+            //   Arms Never Tired  : 30%
+            //   Invincible        : 20%
+            //   One Hit Wonder    : 20%
+            float w_fk = 30.0f;
+            float w_arms = 30.0f;
+            float w_inv = 20.0f;
+            float w_ohw = 20.0f;
+            float total = w_fk + w_arms + w_inv + w_ohw; // 100
+
+            float r = CP_Random_RangeFloat(0.0f, total);
+
+            if (r < w_fk) {
+                loot_spawn(loot, PU_FURTHER_KNOCKBACK, 5.0f, drop_pos);
+            }
+            else if (r < w_fk + w_arms) {
+                loot_spawn(loot, PU_ARMS_NEVER_TIRED, 5.0f, drop_pos);
+            }
+            else if (r < w_fk + w_arms + w_inv) {
+                loot_spawn(loot, PU_INVINCIBLE, 5.0f, drop_pos);
+            }
+            else {
+                loot_spawn(loot, PU_ONE_HIT_WONDER, 5.0f, drop_pos);
+            }
         }
         else {
-            loot_spawn_consumable(loot, CON_DAMAGE_PILL, pos);
+            // ---- CONSUMABLE BRANCH ----
+            // 50/50 Medpack vs Damage Pill
+            float r = CP_Random_RangeFloat(0.0f, 100.0f);
+            if (r < 50.0f) {
+                loot_spawn_consumable(loot, CON_MEDPACK, drop_pos);
+            }
+            else {
+                loot_spawn_consumable(loot, CON_DAMAGE_PILL, drop_pos);
+            }
         }
     }
-
-    // guaranteed �basic� reward: 1 consumable
-    float c = CP_Random_RangeFloat(0.0f, 100.0f);
-    ConsumableType ct = (c < 50.0f) ? CON_MEDPACK : CON_DAMAGE_PILL;
-    loot_spawn_consumable(loot, ct, pos);
 }
-
 void chest_update_all(ChestPool* cp, float dt, LootPool* loot) {
     if (!cp || !loot) return;
 
@@ -219,20 +243,33 @@ void chest_spawn_random_batch(
     if (num_chests > CHEST_MAX)
         num_chests = CHEST_MAX;
 
+    // derive grid size from world size and tile size
+    int cols = (int)(world_w / GRID_WIDTH);   // how many cells horizontally
+    int rows = (int)(world_h / GRID_HEIGHT);  // how many cells vertically
+
+    if (cols <= 0 || rows <= 0)
+        return;
+
     for (int i = 0; i < num_chests; ++i) {
         int tries = 0;
         while (tries < 16) {
-            float x = CP_Random_RangeFloat(0.0f, world_w);
-            float y = CP_Random_RangeFloat(0.0f, world_h);
+            // pick a random grid cell
+            int cell_i = CP_Random_RangeInt(0, rows); // row
+            int cell_j = CP_Random_RangeInt(0, cols); // col
+
+            // center of that grid cell
+            float x = (cell_j + 0.5f) * GRID_WIDTH;
+            float y = (cell_i + 0.5f) * GRID_HEIGHT;
             CP_Vector pos = CP_Vector_Set(x, y);
 
+            // keep some distance from the player
             float dx = pos.x - player_pos.x;
             float dy = pos.y - player_pos.y;
             float d2 = dx * dx + dy * dy;
 
             if (d2 < min_dist_from_player * min_dist_from_player) {
                 ++tries;
-                continue;   // too close to player, try again
+                continue;   // too close, try another cell
             }
 
             chest_spawn(cp, pos);
