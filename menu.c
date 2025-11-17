@@ -104,6 +104,7 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 		g_exit_timer += CP_System_GetDt();
 		g_alpha_flag = FALSE;
 		rect->position.y += CP_System_GetDt();
+		//CP_Settings_Tint(CP_Color_Create(0, 0, 50, 255 - g_alpha));
 		if (g_exit_timer >= 0.3) {
 			rect->exit_activation = FALSE;
 			func();
@@ -256,6 +257,7 @@ void menu_update(void)
 {
 
 	effects_thunder();
+
 
 	CP_Settings_ResetMatrix();
 	g_mouse_position = CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY());

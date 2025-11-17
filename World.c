@@ -22,21 +22,28 @@ ParticleSystem blood;
 ParticleSystem rain;
 ParticleSystem rain_puddle;
 
+//global variable
 static int g_paused = 0;
 static int g_restart = 0;
 static int g_leave = 0;
 static int g_gameover = 0;
 static int g_show_controls = 0;   //FOR CONTROLS IN DEV MODE
 
+//enemy
 Enemy enemyArr[MAX_ENEMIES];
 int enArrsize = MAX_ENEMIES;
-
 int aliveEnemies[MAX_ENEMIES];
 int alive_enemies_count;
+
+//lerp
+float lerp;
+
 // initial values
 float p_maxSpeed = 300.0f, p_speedIncrease = 400.0f, p_drag = 60.0f, p_HP = 15.0f; //MAX = 15 (Zejin)
 float e_maxSpeed = 150.0f, e_speedIncrease = 200.0f, e_drag = 60.0f, e_HP = 2.0f;
 
+
+//level
 int Level;
 Timer Global_Timer;
 Timer Level_Timer;
@@ -45,6 +52,7 @@ Timer Spawn_Timer;
 void spawn_update();
 void difficulty_update();
 
+//tilemap
 int grid_collision_layer[MAXGRID_I][MAXGRID_J];
 //int collidable_index[];
 Entity collidables[MAXGRID_I * MAXGRID_J * 2];
@@ -57,6 +65,7 @@ float grid_pos_X;
 float grid_pos_Y;
 
 
+//declaration
 void render();
 void respawn();
 //void spawnEnemy(struct Enemy* enemyarray, int arraySize);
@@ -142,6 +151,16 @@ void particle_manager_spawn() {
 }
 
 void world_update() {
+
+	if (g_leave == 1) {
+		lerp = (leave_timer.max_time - leave_timer.current_time) / leave_timer.max_time;
+	}
+	else {
+		lerp = leave_timer.current_time / leave_timer.max_time;
+
+	}
+
+
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(white));
 	if (g_pl1.is_alive) {
 		difficulty_update();
@@ -258,12 +277,15 @@ void world_update() {
 			}
 		}
 
+		if (g_leave == 0 && timer_update(&leave_timer));
+
 		//PAUSE
 		if (g_paused) {
 			// draw the current frame behind the overlay (no simulation)
 			render();
-
-			CP_Settings_Tint(CP_Color_Create(0, 0, 0, CP_Math_LerpInt(255, 50, (leave_timer.max_time - leave_timer.current_time) / leave_timer.max_time)));
+			
+			CP_Settings_Tint(CP_Color_Create(0, 0, 0, CP_Math_LerpInt(255, 50, lerp)));
+		
 			// overlay dim
 			float w = CP_System_GetWindowWidth();
 			float h = CP_System_GetWindowHeight();
@@ -306,6 +328,7 @@ void world_update() {
 				g_leave = 0;
 				CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
 			}
+
 
 			// --- controls overlay panels ---
 			if (g_show_controls) {
@@ -607,7 +630,7 @@ void world_update() {
 	else if(!g_pl1.is_alive) {
 		// draw the current frame behind the overlay (no simulation)
 		render();
-		CP_Settings_Tint(CP_Color_Create(0, 0, 0, CP_Math_LerpInt(255, 50, (leave_timer.max_time - leave_timer.current_time) / leave_timer.max_time)));
+		CP_Settings_Tint(CP_Color_Create(0, 0, 0, CP_Math_LerpInt(255, 50, lerp)));
 		// overlay dim
 		float w = CP_System_GetWindowWidth();
 		float h = CP_System_GetWindowHeight();
@@ -678,7 +701,7 @@ void world_exit() {
 
 void render() {
 
-	CP_Settings_Tint(CP_Color_Create(0, 0, CP_Math_LerpInt(0, 100, (leave_timer.max_time - leave_timer.current_time) / leave_timer.max_time), CP_Math_LerpInt(255, 150, (leave_timer.max_time - leave_timer.current_time) / leave_timer.max_time)));
+	CP_Settings_Tint(CP_Color_Create(0, 0, CP_Math_LerpInt(0, 100, lerp), CP_Math_LerpInt(255, 150, lerp)));
 	camera_update(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, MAXGRID_J * GRID_WIDTH, MAXGRID_I * GRID_HEIGHT);
 	tile_grid_render(&grid_sprite_layer, g_tilemap_map, 32, 32, 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_offset, FALSE);
 	if (g_isDebug) {
