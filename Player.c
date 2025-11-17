@@ -502,22 +502,50 @@ void player_render(Player* player) {
 		}
 	}
 }
-
+int mouse_LMB_was_down = 0;
+int atk_charged = 0;
+float charge_time = 1.5f;
+float cur_charge_time = 0.0f;
 //this was modified by Zejin, I removed your hardcoded light and heavy atks.
 void attack(Player* player) {
-	if (CP_Input_MouseTriggered(MOUSE_BUTTON_1)) {
+
+	//check left click
+	int mouse_LMB_down = CP_Input_MouseDown(MOUSE_BUTTON_1);
+	int mouse_released = mouse_LMB_was_down && !mouse_LMB_down;
+	//if not charged and greater than charge time flag the attak charged
+	if (!atk_charged && cur_charge_time >= charge_time) {
+		atk_charged = 1;
+		cur_charge_time = 0.0f;
+	}
+	else if(!atk_charged && cur_charge_time < charge_time){
+		cur_charge_time += CP_System_GetDt();
+	}
+	if (atk_charged && mouse_released) {
+		atk_charged = 0;
 		player->can_attack = 0;
 		//light_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
 		for (int hb = 0; hb < 3; ++hb) {
 			player->player_body.state = ATTACKING;
 			float baseForce = 800.0f;
 			float F = baseForce * player->mod_knockback_mult;
-			hitbox_initialize(&player->hitbox[hb], &player->player_body, CP_Vector_Set(60, 60), 0.5f, 0.3f, 0.2f, F);
+			hitbox_initialize(&player->hitbox[hb], &player->player_body, CP_Vector_Set(90, 90), 0.5f, 0.3f, 0.2f, F);
 			// apply power-up–modified damage
 			player->hitbox[hb].damage = (player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 		}
 	}
-	if (CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
+	else if (mouse_released) {
+		player->can_attack = 0;
+		//light_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
+		for (int hb = 0; hb < 3; ++hb) {
+			player->player_body.state = ATTACKING;
+			float baseForce = 800.0f;
+			float F = baseForce * player->mod_knockback_mult;
+			hitbox_initialize(&player->hitbox[hb], &player->player_body, CP_Vector_Set(50, 50), 0.5f, 0.3f, 0.2f, F);
+			// apply power-up–modified damage
+			player->hitbox[hb].damage = (player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
+		}
+	}
+	else if(CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
 		player->can_attack = 0;
 		for (int hb = 0; hb < 3; ++hb) {
 			//heavy_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
@@ -529,6 +557,8 @@ void attack(Player* player) {
 			player->hitbox[hb].damage = (player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 		}
 	}
+
+	mouse_LMB_was_down = mouse_LMB_down;
 }
 
 void dash(Player *player) {

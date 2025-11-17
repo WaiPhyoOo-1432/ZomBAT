@@ -108,6 +108,12 @@ void entity_update(Entity* targetEntity) {
 			targetEntity->acceleration.y = -targetEntity->velocity.y * targetEntity->cur_co_drag;
 		}
 
+		targetEntity->acceleration.x = CP_Math_ClampFloat(targetEntity->acceleration.x, -MAX_ACCELERATION, MAX_ACCELERATION);
+		targetEntity->acceleration.y = CP_Math_ClampFloat(targetEntity->acceleration.y, -MAX_ACCELERATION, MAX_ACCELERATION);
+
+		if (math_absolute(targetEntity->acceleration.x) < 0.01f) targetEntity->acceleration.x = 0.0f;
+		if (math_absolute(targetEntity->acceleration.y) < 0.01f) targetEntity->acceleration.y = 0.0f;
+
 		//acceleration
 		targetEntity->velocity.x += targetEntity->acceleration.x * CP_System_GetDt();
 		targetEntity->velocity.y += targetEntity->acceleration.y * CP_System_GetDt();

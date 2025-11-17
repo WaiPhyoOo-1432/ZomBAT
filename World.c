@@ -43,7 +43,7 @@ float lerp;
 
 // initial values
 float p_maxSpeed = 300.0f, p_speedIncrease = 400.0f, p_drag = 60.0f, p_HP = 15.0f; //MAX = 15 (Zejin)
-float e_maxSpeed = 150.0f, e_speedIncrease = 200.0f, e_drag = 60.0f, e_HP = 2.0f;
+float e_HP = 2.0f;
 
 
 //level
@@ -303,7 +303,7 @@ void world_update() {
 			player_recompute_mods(&g_pl1);
 		}
 
-		//Activate Frenzy Tuan Frenzy activate is here
+		//Activate Frenzy
 		if (CP_Input_KeyTriggered(KEY_Q)) {
 			if (g_combo.frenzy_awarded) {
 				player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f);
@@ -758,7 +758,7 @@ void spawnEnemy() {
 				}
 			}
 			int rand_N = CP_Random_RangeInt(0, 100);
-			if (rand_N >= 0 && rand_N <= 10) {
+			if (Level > 2 && rand_N >= 0 && rand_N <= 10) {
 				enemy_runner_init(&enemyArr[i], CP_Vector_Set(spawn_x, spawn_y), i);
 			}
 			else{
@@ -853,24 +853,31 @@ void difficulty_update() {
 		if (Level == 0 && Level_Timer.current_time >= 10.0f) {
 			level_updated = 1;
 			Level = 1;
-			e_HP = 3.0f;
+			++e_HP;
 		}
 		else if (Level == 1 && Level_Timer.current_time >= 30.0f) {
 			level_updated = 1;
 			Level = 2;
-			e_HP = 4.0f;
+			++e_HP;
 		}
 		else if (Level == 2 && Level_Timer.current_time >= 40.0f) {
 			level_updated = 1;
 			Level = 3;
-			e_HP = 5.0f;
+			e_HP += 2.0f;
 		}
-		else if (Level == 3 && Level_Timer.current_time >= 120.0f) {
-			g_win = 1;
+		else if (Level == 3 && Level_Timer.current_time >= 60.0f) {
+			level_updated = 1;
+			Level = 4;
+			++e_HP;
+		}
+		else if(Level == 4 && Level_Timer.current_time >= 120.0f){
+			level_updated = 1;
+			Level = 5;
+			e_HP = 20.0f;
 		}
 		if (level_updated) {
 			for (int e = 0; e < enArrsize; ++e) {
-				if (enemyArr[e].is_alive) {
+				if (enemyArr[e].is_alive && enemyArr[e].enemy_type == ET_ZOMBIE) {
 					float last_max_HP = enemyArr[e].hurt_box.maxHP;
 					enemyArr[e].hurt_box.initial_maxHP = e_HP;
 					enemyArr[e].hurt_box.maxHP = e_HP;

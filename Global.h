@@ -18,6 +18,7 @@
 #define MAXGRID_I 64
 #define MAXGRID_J 64
 
+#define MAX_ACCELERATION 2000
 #define MAX_VELOCITY 2000
 #define MAX_ENEMIES 30
 
