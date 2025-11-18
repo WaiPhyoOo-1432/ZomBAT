@@ -25,7 +25,7 @@ CP_Image g_tilemap_cursor;
 CP_Image g_tilemap_player_hit;
 
 int g_ai_status;
-
+int g_Level;
 //player
 struct Player g_pl1;
 

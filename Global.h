@@ -52,5 +52,5 @@ extern CP_Image g_tilemap_cursor;
 extern CP_Image g_tilemap_player_hit;
 
 extern int g_ai_status;
-
+extern int g_Level;
 #endif // !GLOBAL_HEADER
