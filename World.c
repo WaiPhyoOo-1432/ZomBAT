@@ -297,7 +297,9 @@ void world_update() {
 		if (CP_Input_KeyTriggered(KEY_O)) {
 			loot_spawn_consumable_at_cursor_world(&g_loot, CON_DAMAGE_PILL, g_offset.x, g_offset.y);
 		}
-
+		if (CP_Input_KeyTriggered(KEY_P)) {
+			loot_spawn_consumable_at_cursor_world(&g_loot, CON_WATER_BOTTLE, g_offset.x, g_offset.y);
+		}
 		//Slot Hotkeys
 		if (CP_Input_KeyTriggered(KEY_X)) player_activate_slot(&g_pl1, 0);
 		if (CP_Input_KeyTriggered(KEY_C)) player_activate_slot(&g_pl1, 1);
