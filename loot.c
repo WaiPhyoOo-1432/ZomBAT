@@ -212,6 +212,34 @@ void loot_render_all(const LootPool* lp, float ox, float oy) {
                 CP_Settings_Fill(CP_Color_Create(255, 180, 60, 255));
                 CP_Graphics_DrawRect(sx, sy - bh * 0.5f + cap_h * 0.5f, bw * 0.9f, cap_h);
             }
+            //tuan the water bottle
+            else if (L->ctype == CON_WATER_BOTTLE) {
+                // glow
+                CP_Settings_NoStroke();
+                CP_Settings_Fill(CP_Color_Create(100, 200, 255, a));  // bluish glow
+                CP_Graphics_DrawCircle(sx, sy, L->radius * 1.1f);
+
+                // bottle shape
+                float bw = 18.0f;  // body width
+                float bh = 30.0f;  // body height
+                float neck_h = 8.0f;
+                float cap_h = 4.0f;
+
+                // body
+                CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
+                CP_Settings_StrokeWeight(2.0f);
+                CP_Settings_Fill(CP_Color_Create(180, 230, 255, 255)); // light blue
+                CP_Graphics_DrawRect(sx, sy + neck_h * 0.3f, bw, bh);
+
+                // neck
+                CP_Settings_NoStroke();
+                CP_Settings_Fill(CP_Color_Create(200, 240, 255, 255));
+                CP_Graphics_DrawRect(sx, sy - bh * 0.5f, bw * 0.6f, neck_h);
+
+                // cap
+                CP_Settings_Fill(CP_Color_Create(40, 120, 255, 255));
+                CP_Graphics_DrawRect(sx, sy - bh * 0.5f - neck_h * 0.4f, bw * 0.7f, cap_h);
+            }
         }
     }
 }
@@ -273,11 +301,18 @@ void loot_enemy_drop(LootPool* lp, CP_Vector base_pos)
         // 50/50 between Medpack & Damage Pill
         float r = CP_Random_RangeFloat(0.0f, 100.0f);
 
-        if (r < 50.0f) {
+        if (r < 40.0f) {
             loot_spawn_consumable(lp, CON_MEDPACK, drop_pos);
         }
-        else {
+        else if (r < 80.0f) {
             loot_spawn_consumable(lp, CON_DAMAGE_PILL, drop_pos);
+        }
+        else if (r < 90.0f) {
+            loot_spawn_consumable(lp, CON_WATER_BOTTLE, drop_pos);
+        }
+        else {
+            // small extra MEDPACK chance
+            loot_spawn_consumable(lp, CON_MEDPACK, drop_pos);
         }
     }
 }

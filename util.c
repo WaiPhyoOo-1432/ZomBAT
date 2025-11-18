@@ -2,6 +2,7 @@
 #include "cprocessing.h"
 #include "Entity.h"
 #include "timer.h"
+#include "score.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -239,4 +240,47 @@ CP_Vector math_cubic_bezier(float t, CP_Vector p0, CP_Vector p1, CP_Vector p2, C
 	vector.y = powf(1 - t, 3) * p0.y + (3 * powf(1 - t, 2) * t * p1.y) + (3 * (1 - t) * powf(t, 2) * p2.y) + (powf(t, 3) * p3.y);
 
 	return vector;
+}
+
+int load_scoreboard(Leaderboard* leaderboard) {
+	FILE* scoreboard = NULL;
+	fopen_s(&scoreboard, "scoreboard.txt", "r");
+	int count = 0;
+	if (scoreboard == NULL) { 
+		return -1; 
+	}
+	for (int i = 0; i < MAX_LEADERBOARD; ++i) {
+		char name[256] = { 0 }; float time; int points;
+		//check if all three were able to parse
+		if (fscanf_s(scoreboard, "%255[^,],%f,%d\n", name, 256, &time, &points) < 3) {
+			break;
+		}
+		strcpy_s(leaderboard->name[i], 256, name);
+		leaderboard->time[i] = time;
+		leaderboard->points[i] = points;
+		++count;
+	}
+	fclose(scoreboard);
+	return count;
+}
+
+int save_scoreboard(Leaderboard* leaderboard,int count,float curTime,int curScore) {
+	FILE* scoreboard = NULL;
+	if (count >= MAX_LEADERBOARD) {
+		fopen_s(&scoreboard, "scoreboard.txt", "w");
+	}
+	else {
+		fopen_s(&scoreboard, "scoreboard.txt", "a");
+	}
+	if (scoreboard == NULL) {
+		return -1;
+	}
+	if (count >= MAX_LEADERBOARD) {
+		for (int i = 1; i < count; ++i) {
+			fprintf(scoreboard, "%s,%.2f,%d\n", leaderboard->name[i], leaderboard->time[i], leaderboard->points[i]);
+		}
+	}
+	fprintf(scoreboard, "%s,%.2f,%d\n", "CurPlayer", curTime, curScore);
+	fclose(scoreboard);
+	return 1;
 }

@@ -76,6 +76,22 @@ void player_use_consumable(struct Player* p, ConsumableType t)
         p->base_heavy_damage += 2.0f;
         break;
 
+    case CON_WATER_BOTTLE: {
+        // increase stamina cap & regen, with hard cap 100
+        const float STAM_CAP = 100.0f;
+
+        p->stamina_max += 20.0f;
+        if (p->stamina_max > STAM_CAP)
+            p->stamina_max = STAM_CAP;
+
+        // boost regen a bit
+        p->stamina_regen_rate += 5.0f;
+
+        // feel-good effect: refill to new max
+        p->stamina = p->stamina_max;
+        break;
+    }
+
     default:
         break;
     }
@@ -89,6 +105,7 @@ const char* consumable_short_name(ConsumableType t)
     switch (t) {
     case CON_MEDPACK:      return "MED";
     case CON_DAMAGE_PILL:  return "PILL";
+    case CON_WATER_BOTTLE: return "H2O";
     default:               return "";
     }
 }

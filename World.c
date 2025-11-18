@@ -17,6 +17,9 @@
 #include "ui.h"
 
 
+Timer leave_timer;
+Leaderboard leaderboard;
+int leaderboard_total_count;
 //PAUSE CHECK
 
 ParticleSystem blood_effect;
@@ -46,7 +49,6 @@ float e_HP = 2.0f;
 
 
 //level
-int Level;
 Timer Global_Timer;
 Timer Level_Timer;
 Timer Spawn_Timer;
@@ -114,9 +116,10 @@ void world_effect_init() {
 }
 
 void world_init() {
+	leaderboard_total_count = load_scoreboard(&leaderboard);
 	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
 	music_play(1);
-	Level = 0;
+	g_Level = 1;
 
 	memset(g_enemy_prev_alive, 0, sizeof(g_enemy_prev_alive));
 	world_effect_init();
@@ -305,7 +308,9 @@ void world_update() {
 		if (CP_Input_KeyTriggered(KEY_O)) {
 			loot_spawn_consumable_at_cursor_world(&g_loot, CON_DAMAGE_PILL, g_offset.x, g_offset.y);
 		}
-
+		if (CP_Input_KeyTriggered(KEY_P)) {
+			loot_spawn_consumable_at_cursor_world(&g_loot, CON_WATER_BOTTLE, g_offset.x, g_offset.y);
+		}
 		//Slot Hotkeys
 		if (CP_Input_KeyTriggered(KEY_X)) player_activate_slot(&g_pl1, 0);
 		if (CP_Input_KeyTriggered(KEY_C)) player_activate_slot(&g_pl1, 1);
@@ -474,7 +479,7 @@ void world_update() {
 			&g_score,
 			&g_restart,
 			&g_leave,
-			&leave_timer);
+			&leave_timer, leaderboard_total_count);
 
 		// stop here so no timers/AI/physics update while gameover
 		return;
@@ -651,7 +656,7 @@ void render() {
 	ui_draw_powerup_slots(&g_pl1);
 	ui_draw_consumable_slots(&g_pl1);
 	ui_draw_status_bar(&g_pl1);
-	ui_draw_top_hud(&g_score, &Level_Timer, Level);
+	ui_draw_top_hud(&g_score, &Level_Timer, g_Level);
 
 	if (g_isDebug) {
 		ui_draw_debug_overlay(&g_pl1,
@@ -744,7 +749,7 @@ void spawnEnemy() {
 				}
 			}
 			int rand_N = CP_Random_RangeInt(0, 100);
-			if (Level > 2 && rand_N >= 0 && rand_N <= 10) {
+			if (g_Level > 2 && rand_N >= 0 && rand_N <= 10) {
 				enemy_runner_init(&enemyArr[i], CP_Vector_Set(spawn_x, spawn_y), i);
 			}
 			else{
@@ -836,32 +841,13 @@ void difficulty_update() {
 	if (timer_update(&Level_Timer)) {
 		int level_updated = 0;
 		//after two minutes Level becomes 2
-		if (Level == 0 && Level_Timer.current_time >= 10.0f) {
+		if (((int)(Level_Timer.current_time / 20.0f) - g_Level) > 0 && g_Level <= 20) {
 			level_updated = 1;
-			Level = 1;
-			++e_HP;
+			++g_Level;
 		}
-		else if (Level == 1 && Level_Timer.current_time >= 30.0f) {
-			level_updated = 1;
-			Level = 2;
-			++e_HP;
-		}
-		else if (Level == 2 && Level_Timer.current_time >= 40.0f) {
-			level_updated = 1;
-			Level = 3;
-			e_HP += 2.0f;
-		}
-		else if (Level == 3 && Level_Timer.current_time >= 60.0f) {
-			level_updated = 1;
-			Level = 4;
-			++e_HP;
-		}
-		else if(Level == 4 && Level_Timer.current_time >= 120.0f){
-			level_updated = 1;
-			Level = 5;
-			e_HP = 20.0f;
-		}
+		//refresh HP
 		if (level_updated) {
+			float e_HP = 2.0f * (float)g_Level;
 			for (int e = 0; e < enArrsize; ++e) {
 				if (enemyArr[e].is_alive && enemyArr[e].enemy_type == ET_ZOMBIE) {
 					float last_max_HP = enemyArr[e].hurt_box.maxHP;
@@ -873,7 +859,7 @@ void difficulty_update() {
 
 			chest_refresh_every_n_levels(
 				&g_chests,
-				Level,
+				g_Level,
 				&g_chest_last_refresh_level,
 				3,                          // levels per chest cycle
 				g_pl1.player_body.pos,

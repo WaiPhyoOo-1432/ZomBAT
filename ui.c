@@ -581,7 +581,7 @@ void ui_draw_gameover(float lerp,
     const Score* score,
     int* restart,
     int* leave,
-    Timer* leave_tmr)
+    Timer* leave_tmr,int leaderboard_count)
 {
     float w = CP_System_GetWindowWidth();
     float h = CP_System_GetWindowHeight();
@@ -628,10 +628,12 @@ void ui_draw_gameover(float lerp,
     }
 
     if (*restart == 1 && !timer_update(leave_tmr)) {
+        save_scoreboard(&leaderboard, leaderboard_count, global_timer->current_time, g_score.points);
         *restart = 0;
         CP_Engine_SetNextGameStateForced(world_init, world_update, world_exit);
     }
     if (*leave == 1 && !timer_update(leave_tmr)) {
+        save_scoreboard(&leaderboard,leaderboard_count,global_timer->current_time,g_score.points);
         *leave = 0;
         CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
     }

@@ -1,5 +1,7 @@
 #include "cprocessing.h"
 #include <math.h>
+#include <stdio.h>
+#include <string.h>
 #include "audio.h"
 /*CP_SOUND_GROUP_1 - Music
 * CP_SOUND_GROUP_2 - SFX
@@ -78,21 +80,23 @@ void audio_init() {
 	load_sfx();
 	load_vo();
 	load_zombie();
-	g_au.music.volume = 0.2f;
-	g_au.music.pitch = 1.0f;
-	g_au.music.looping = TRUE;
-	g_au.music.group = CP_SOUND_GROUP_1;
+	int load_setting_success = load_audio_setting();
+	if (load_setting_success == -1) {
+		g_au.music.volume = 0.2f;
+		g_au.music.pitch = 1.0f;
+		g_au.music.looping = TRUE;
+		g_au.music.group = CP_SOUND_GROUP_1;
 
-	g_au.sfx.volume = 0.3f;
-	g_au.sfx.pitch = 1.0f;
-	g_au.sfx.looping = FALSE;
-	g_au.sfx.group = CP_SOUND_GROUP_2;
+		g_au.sfx.volume = 0.3f;
+		g_au.sfx.pitch = 1.0f;
+		g_au.sfx.looping = FALSE;
+		g_au.sfx.group = CP_SOUND_GROUP_2;
 
-	g_au.ambience.volume = 0.2f;
-	g_au.ambience.pitch = 1.0f;
-	g_au.ambience.looping = TRUE;
-	g_au.ambience.group = CP_SOUND_GROUP_3;
-
+		g_au.ambience.volume = 0.2f;
+		g_au.ambience.pitch = 1.0f;
+		g_au.ambience.looping = TRUE;
+		g_au.ambience.group = CP_SOUND_GROUP_3;
+	}
 	lerping = 1.0f;
 }
 
@@ -170,7 +174,6 @@ void music_exit(int index, float lerping) {
 	
 	float current_volume = CP_Math_LerpFloat(0, g_au.music.volume, (1 - lerping));
 	CP_Sound_SetGroupVolume(g_au.music.group, current_volume);
-	
 	if (lerping == 1) {
 		music_free(index);
 	}
@@ -180,4 +183,47 @@ void audio_update() {
 	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_1, g_au.music.volume);
 	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_2, g_au.sfx.volume);
 	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_3, g_au.ambience.volume);
+}
+
+int save_audio_setting() {
+	FILE* config_file = NULL;
+	fopen_s(&config_file, "config.txt", "w");
+	if (config_file == NULL) {
+		return -1;
+	}
+	fprintf_s(config_file, "Music\n");
+	fprintf_s(config_file, "%.2f,%.2f,%i,%i", g_au.music.volume, g_au.music.pitch, g_au.music.looping, g_au.music.group);
+
+	fprintf_s(config_file, "\nSFX\n");
+	fprintf_s(config_file, "%.2f,%.2f,%i,%i", g_au.sfx.volume,g_au.sfx.pitch,g_au.sfx.looping,g_au.sfx.group);
+
+	fprintf_s(config_file, "\nAmbience\n");
+	fprintf_s(config_file, "%.2f,%.2f,%i,%i", g_au.ambience.volume, g_au.ambience.pitch, g_au.ambience.looping, g_au.ambience.group);
+	
+	fclose(config_file);
+	return 1;
+}
+
+int load_audio_setting() {
+	FILE* config_file = NULL;
+	fopen_s(&config_file, "config.txt", "r");
+	if (config_file == NULL) {
+		return -1;
+	}
+	char current_line[17];
+	while (fgets(current_line, sizeof(current_line), config_file)) {
+
+		//checks if the label is substring of the current line read from file
+		if (strstr(current_line, "Music")) {
+			fscanf_s(config_file, "%f,%f,%i,%i", &g_au.music.volume, &g_au.music.pitch, &g_au.music.looping, &g_au.music.group);
+		}
+		if (strstr(current_line, "SFX")) {
+			fscanf_s(config_file, "%f,%f,%i,%i", &g_au.sfx.volume, &g_au.sfx.pitch, &g_au.sfx.looping, &g_au.sfx.group);
+		}
+		if (strstr(current_line, "Ambience")) {
+			fscanf_s(config_file, "%f,%f,%i,%i", &g_au.ambience.volume, &g_au.ambience.pitch, &g_au.ambience.looping, &g_au.ambience.group);
+		}
+	}
+	fclose(config_file);
+	return 1;
 }

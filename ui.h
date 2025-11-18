@@ -45,7 +45,7 @@ void ui_draw_gameover(float lerp,
     const Score* score,
     int* restart,
     int* leave,
-    Timer* leave_tmr);
+    Timer* leave_tmr, int leaderboard_count);
 
 // DEBUG OVERLAY
 void ui_draw_debug_overlay(const Player* pl,

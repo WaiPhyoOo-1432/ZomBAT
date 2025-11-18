@@ -4,7 +4,7 @@
 
 #include "Global.h"
 #include "Entity.h"
-
+#include "score.h"
 
 //intersect between shapes
 int point2circle_intersect(float pointX, float pointY, float circleX, float circleY, float diameter);
@@ -34,4 +34,7 @@ float math_ease_in_out_cubic(float x);
 float degree2radian(float degree);
 CP_Vector math_rotation_matrix(int x, int y, float angle);
 CP_Vector math_cubic_bezier(float t, CP_Vector p0, CP_Vector p1, CP_Vector p2, CP_Vector p3);
+
+int load_scoreboard(Leaderboard* leaderboard);
+int save_scoreboard(Leaderboard* leaderboard, int count, float curTime, int curScore);
 #endif // !UTIL_HEADER

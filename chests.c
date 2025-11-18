@@ -95,14 +95,20 @@ static void chest_open(Chest* C, LootPool* loot) {
             }
         }
         else {
-            // ---- CONSUMABLE BRANCH ----
-            // 50/50 Medpack vs Damage Pill
+            // CONSUMABLE (40% MED, 40% PILL, 10% WATER BOTTLE)
             float r = CP_Random_RangeFloat(0.0f, 100.0f);
-            if (r < 50.0f) {
+
+            if (r < 30.0f) {
                 loot_spawn_consumable(loot, CON_MEDPACK, drop_pos);
             }
-            else {
+            else if (r < 30.0f) {
                 loot_spawn_consumable(loot, CON_DAMAGE_PILL, drop_pos);
+            }
+            else if (r < 50.0f) {
+                loot_spawn_consumable(loot, CON_WATER_BOTTLE, drop_pos);
+            }
+            else {
+                loot_spawn_consumable(loot, CON_MEDPACK, drop_pos);
             }
         }
     }

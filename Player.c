@@ -184,7 +184,7 @@ void player_activate_slot(struct Player* p, int slot) {
 	PowerUpSlot* s = &p->inv.slots[slot];
 	if (!s->occupied) return;
 
-	// If it's already active, ignore so we can't "spam refresh"
+	// If it's already active, ignore so spam
 	if (s->item.active) return;
 
 	// Handle Frenzy exclusivity
@@ -239,6 +239,10 @@ void player_use_consumable_slot(Player* p, int slot) {
     case CON_DAMAGE_PILL:
 		player_use_consumable(&g_pl1, CON_DAMAGE_PILL);
         break;
+	
+	case CON_WATER_BOTTLE:
+		player_use_consumable(&g_pl1, CON_WATER_BOTTLE);
+		break;
 
     default:
         break;
@@ -293,10 +297,10 @@ void player_init(Player* player, enum EntityShape shape, CP_Vector pos, float ma
 	player->is_dashing = 0;
 
 	//Stamina for Dash
-	player->stamina_max = 100.0f;
+	player->stamina_max = 40.0f;
 	player->stamina = player->stamina_max;
-	player->stamina_regen_rate = 20.0f;  // 20 stamina per second
-	player->stamina_dash_cost = 35.0f;  // cost per dash
+	player->stamina_regen_rate = 6.0f;  // 20 stamina per second
+	player->stamina_dash_cost = 30.0f;  // cost per dash
 
 	player->is_alive = 1;
 	circle_initialize(&player->player_body, pos, diameter, maxSpd, speedincrease, drag);
@@ -381,8 +385,15 @@ int player_update(Player* player) {
 			}
 		}
 
-		//Stamina Regen
+		// Hard cap for stamina max
+		const float STAMINA_MAX_CAP = 100.0f;
+		if (player->stamina_max > STAMINA_MAX_CAP)
+			player->stamina_max = STAMINA_MAX_CAP;
+
+		// Stamina regen
 		player->stamina += player->stamina_regen_rate * dt;
+
+		// Clamp stamina to [0, stamina_max] (which is now <= 100)
 		if (player->stamina > player->stamina_max)
 			player->stamina = player->stamina_max;
 		if (player->stamina < 0.0f)

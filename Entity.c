@@ -103,6 +103,7 @@ void entity_update(Entity* targetEntity) {
 	//if the target is initilaized and is not static then apply physics
 	if (targetEntity->is_active && !targetEntity->is_static) {
 
+
 		//if not moving or attacking start decelerating
 		if (!targetEntity->is_moving) {
 			targetEntity->acceleration.x = -targetEntity->velocity.x * targetEntity->cur_co_drag;
