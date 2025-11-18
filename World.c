@@ -17,7 +17,8 @@
 #include "ui.h"
 
 Timer leave_timer;
-
+Leaderboard leaderboard;
+int leaderboard_total_count;
 //PAUSE CHECK
 
 ParticleSystem blood;
@@ -96,6 +97,7 @@ static ChestPool g_chests;
 static int g_chest_last_refresh_level = 0;
 
 void world_init() {
+	leaderboard_total_count = load_scoreboard(&leaderboard);
 	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
 	music_play(1);
 	g_Level = 1;
@@ -463,7 +465,7 @@ void world_update() {
 			&g_score,
 			&g_restart,
 			&g_leave,
-			&leave_timer);
+			&leave_timer, leaderboard_total_count);
 
 		// stop here so no timers/AI/physics update while gameover
 		return;

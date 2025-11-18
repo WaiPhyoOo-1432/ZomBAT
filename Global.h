@@ -22,7 +22,7 @@
 #define MAX_VELOCITY 2000
 #define MAX_ENEMIES 30
 
-#define MAX_SCOREBOARD 20
+#define MAX_LEADERBOARD 20
 //global variable
 
 extern CP_Font g_font;
