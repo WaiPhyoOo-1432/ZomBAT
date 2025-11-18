@@ -2,6 +2,7 @@
 #include "world.h"
 #include <math.h>
 #include "menu.h"
+#include "ui.h"
 #include "audio.h"
 #include "options.h"
 #include "tilemap.h"
@@ -9,6 +10,8 @@
 #include "level_editor.h"
 #include "Global.h"
 #include "util.h"
+
+Inputbox inputbox[10];
 
 CP_Vector menu_background[64][64];
 CP_Vector menu_foreground[64][64];
@@ -32,6 +35,15 @@ Timer lightning_duration_timer;
 Timer lightning_timer2;
 
 CP_BOOL g_option_menu;
+
+void initialize_inputboxes(Inputbox* inputbox, int count) {
+	for (int i = 0; i < count; ++i) {
+		if (!inputbox[i].is_active) {
+			inputbox_rect_init(&inputbox[i],g_font,(float)CP_Input_GetMouseX(),(float)CP_Input_GetMouseY(),100.0f,100.0f,10,256,1,blue);
+			break;
+		}
+	}
+}
 
 void alpha_update(int* alpha, CP_BOOL alpha_up) {
 	if (alpha_up == TRUE) {
@@ -256,9 +268,11 @@ void menu_update(void)
 
 {
 
+	if (CP_Input_KeyTriggered(KEY_ENTER)) {
+		initialize_inputboxes(inputbox,10);
+	}
+
 	effects_thunder();
-
-
 	CP_Settings_ResetMatrix();
 	g_mouse_position = CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY());
 	
@@ -312,6 +326,14 @@ void menu_update(void)
 		draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 70, 50, "ILCHICKEN", g_alpha);
 	}
 
+
+	//render inputboxes
+	for (int i = 0; i < 10; ++i) {
+		if (inputbox[i].is_active) {
+			inputbox_update(&inputbox[i]);
+			inputbox_render(&inputbox[i]);
+		}
+	}
 
 	audio_update();
 

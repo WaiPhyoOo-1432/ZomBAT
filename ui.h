@@ -3,9 +3,26 @@
 #define UI_HEADER
 
 // Basic HP bar struct
-typedef struct {
+typedef struct HP_BAR {
     float x, y, width, height;
 } HP_BAR;
+
+typedef struct Inputbox {
+    int is_active,activated;
+    CP_Font font;
+    char text[256];
+    int text_count;
+    float x, y, w, h;
+    int curcolor,inicolor;
+    int has_stroke;
+}Inputbox;
+
+void inputbox_rect_init(Inputbox* inputbox, CP_Font font, float x, float y,
+    float width, float height, float text_size, int text_count, int has_stroke, int color);
+void inputbox_update(Inputbox* inputbox);
+void inputbox_render(Inputbox* inputbox);
+void inputbox_destroy(Inputbox* inputbox);
+void inputbox_update_text(Inputbox* inputbox);
 
 void init_HP_BAR(HP_BAR* hp_bar, float x, float y, float w, float h);
 void update_HP_BAR(HP_BAR* hp_bar, float new_pos_x, float new_pos_y);
