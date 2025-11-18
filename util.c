@@ -240,3 +240,10 @@ CP_Vector math_cubic_bezier(float t, CP_Vector p0, CP_Vector p1, CP_Vector p2, C
 
 	return vector;
 }
+
+int save_scoreboard(char *data) {
+	FILE* scoreboard = NULL;
+	fopen_s(scoreboard, "scoreboard.txt", "a");
+	fprintf("%s",data);
+	fclose(scoreboard);
+}
