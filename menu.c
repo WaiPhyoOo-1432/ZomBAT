@@ -244,7 +244,7 @@ void effects_thunder() {
 void menu_start() {
 	tilesheet_init();
 	g_font = CP_Font_Load("Assets/PixelAE_Regular.ttf");
-	particles = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth(), 20, PARTICLE_FALLING, 400, 1, 20, 3, 4, 0.5);
+	particles = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1, 20, 3, 4, 0.5);
 	particles2 = particleSystem_initialized(0, 0, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
 	menu_init();
 	audio_init();

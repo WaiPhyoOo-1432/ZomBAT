@@ -13,7 +13,7 @@
 SoundObject g_SFX[10];
 SoundObject g_music[10];
 SoundObject g_ambience[10];
-SoundObject g_voice_over[10];
+SoundObject g_voice_over[12];
 SoundObject g_zombie[10];
 float lerping;
 
@@ -43,6 +43,11 @@ void load_vo() {
 	g_voice_over[6] = soundobject_init("Assets/sfx/player_attack3.wav");
 	g_voice_over[7] = soundobject_init("Assets/sfx/player_attack4.wav");
 	g_voice_over[8] = soundobject_init("Assets/sfx/player_attack5.wav");
+
+
+	g_voice_over[9] = soundobject_init("Assets/sfx/frenzy.wav");
+	g_voice_over[10] = soundobject_init("Assets/sfx/frenzy1.wav");
+	g_voice_over[11] = soundobject_init("Assets/sfx/frenzy2.wav");
 
 
 }
@@ -106,6 +111,17 @@ void sound_play_spam(int index) {
 
 void vo_play_spam(int index) {
 	CP_Sound_PlayAdvanced(g_voice_over[index].sound, g_au.sfx.volume, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
+}
+
+void vo_play(int index) {
+	if (g_voice_over[index].playing == FALSE) {
+		g_voice_over[index].playing = TRUE;
+		CP_Sound_PlayAdvanced(g_voice_over[index].sound, g_au.sfx.volume, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
+	}
+}
+
+void vo_reset(int index) {
+	g_voice_over[index].playing = FALSE;
 }
 
 

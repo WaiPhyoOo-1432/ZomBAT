@@ -16,13 +16,12 @@
 #include "chests.h"
 #include "ui.h"
 
-Timer leave_timer;
 
 //PAUSE CHECK
 
-ParticleSystem blood;
-ParticleSystem rain;
-ParticleSystem rain_puddle;
+ParticleSystem blood_effect;
+ParticleSystem rain_effect;
+ParticleSystem rain_puddle_effect;
 
 //global variable
 static int g_paused = 0;
@@ -42,7 +41,7 @@ int alive_enemies_count;
 float lerp;
 
 // initial values
-float p_maxSpeed = 300.0f, p_speedIncrease = 400.0f, p_drag = 30.0f, p_HP = 15.0f; //MAX = 15 (Zejin)
+float p_maxSpeed = 300.0f, p_speedIncrease = 400.0f, p_drag = 10.0f, p_HP = 15.0f; //MAX = 15 (Zejin)
 float e_HP = 2.0f;
 
 
@@ -51,6 +50,7 @@ int Level;
 Timer Global_Timer;
 Timer Level_Timer;
 Timer Spawn_Timer;
+Timer leave_timer;
 
 void spawn_update();
 void difficulty_update();
@@ -98,17 +98,29 @@ static LootPool g_loot;
 static ChestPool g_chests;
 static int g_chest_last_refresh_level = 0;
 
+void world_time_init() {
+	Global_Timer = timer_init(0.0f, 99999.0f);
+	Level_Timer = timer_init(0.0f, 3600.0f);	// initialize the timer to be 1 hour
+	Spawn_Timer = timer_init(0.0f, 10.0f);
+	leave_timer = timer_init(0.0f, 1.0f);
+}
+
+void world_effect_init() {
+
+	blood_effect = particleSystem_initialized(0, 0, 100, 100, PARTICLE_BLOOD, 600, 2, 2, 3, 1, 1);
+	rain_effect = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1, 20, 1, 1, 0.5);
+	rain_puddle_effect = particleSystem_initialized(-200, 0, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
+	g_pl1.player_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100, 100, PARTICLE_OUTWARD, 600, 5, 10, 20, 0.5, 0.2);
+}
+
 void world_init() {
 	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
 	music_play(1);
 	Level = 0;
 
 	memset(g_enemy_prev_alive, 0, sizeof(g_enemy_prev_alive));
-	
-	Global_Timer = timer_init(0.0f, 99999.0f);
-	Level_Timer = timer_init(0.0f,3600.0f);	// initialize the timer to be 1 hour
-	Spawn_Timer = timer_init(0.0f,10.0f);
-	leave_timer = timer_init(0.0f, 1.0f);
+	world_effect_init();
+	world_time_init();
 	//float grid_pos_X = grid_start_position.x + grid.total_width * 0.5f;
 	grid_total_width = MAXGRID_J * GRID_WIDTH;
 	grid_total_height = MAXGRID_I * GRID_HEIGHT;
@@ -116,10 +128,6 @@ void world_init() {
 	grid_pos_X = 0 + grid_total_width * 0.5f;
 	//float grid_pos_Y = grid_start_position.y + grid.total_height * 0.5f;
 	grid_pos_Y = 0 + grid_total_height * 0.5f;
-
-	blood = particleSystem_initialized(0, 0, 100, 100, PARTICLE_BLOOD, 400, 2, 2, 2, 2, 1);
-	rain = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth() + 400, 20, PARTICLE_FALLING, 400, 1, 20, 3, 4, 0.5);
-	rain_puddle = particleSystem_initialized(-200, 0, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
 
 
 	g_ai_status = 1;
@@ -162,8 +170,8 @@ void world_init() {
 
 void particle_manager_spawn() {
 	//
-	particleSystem_spawn(&rain, 400, g_offset.x, g_offset.y);
-	particleSystem_spawn(&rain_puddle, 400, g_offset.x, g_offset.y);
+	particleSystem_spawn(&rain_effect, 400, g_offset.x, g_offset.y);
+	particleSystem_spawn(&rain_puddle_effect, 400, g_offset.x, g_offset.y);
 	//
 
 }
@@ -199,10 +207,10 @@ void world_update() {
 
 
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(white));
+	particle_manager_spawn();
 	if (g_pl1.is_alive) {
 		difficulty_update();
 		spawn_update();
-		particle_manager_spawn();
 		timer_update(&Global_Timer);
 
 		//INPUTS
@@ -317,6 +325,7 @@ void world_update() {
 			if (g_combo.frenzy_awarded) {
 				player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f);
 				score_on_frenzy(&g_score); //+400 on score
+				vo_play(CP_Random_RangeInt(9,11));
 			}
 		}
 
@@ -358,10 +367,10 @@ void world_update() {
 
 				//if enemy is hit then launch the enemy.
 				if (enemy_hit) {
-					blood.position.x = enemyArr[i].body.pos.x;
-					blood.position.y = enemyArr[i].body.pos.y;
+					blood_effect.position.x = enemyArr[i].body.pos.x;
+					blood_effect.position.y = enemyArr[i].body.pos.y;
 
-					particleSystem_spawn(&blood, 400, 0, 0);
+					particleSystem_spawn(&blood_effect, 400, 0, 0);
 
 
 					enemyArr[i].body.acceleration = CP_Vector_Zero();
@@ -448,9 +457,10 @@ void world_update() {
 			g_enemy_prev_alive[i] = (uint8_t)enemyArr[i].is_alive;
 		}
 
-		particleSystem_update(&rain_puddle);
-		particleSystem_update(&blood);
-		particleSystem_update(&rain);
+		particleSystem_update(&rain_puddle_effect);
+		particleSystem_update(&g_pl1.player_effect);
+		particleSystem_update(&blood_effect);
+		particleSystem_update(&rain_effect);
 
 		//render
 		render();
@@ -507,6 +517,8 @@ void render() {
 
 		CP_Font_DrawTextBox(buf, 30, 300, 300);
 	}
+
+	
 
 	//combo popup
 	if (g_combo_popup_t > 0.0f && g_combo_popup_value > 0 && g_pl1.is_alive) {
@@ -604,7 +616,7 @@ void render() {
 		&g_frenzy_blink_t
 	);
 
-	particleSystem_render(&rain_puddle, g_offset.x, g_offset.y);
+	particleSystem_render(&rain_puddle_effect, g_offset.x, g_offset.y);
 
 	//render alive enemies
 	for (int i = 0; i < enArrsize; ++i) {
@@ -627,11 +639,14 @@ void render() {
 
 	//player always on top and rendering player
 	if (g_pl1.is_alive) {
+		g_pl1.player_effect.position.x = g_pl1.player_body.pos.x - g_pl1.player_body.diameter * 1.2;
+		g_pl1.player_effect.position.y = g_pl1.player_body.pos.y - g_pl1.player_body.diameter;
+		particleSystem_render(&g_pl1.player_effect, g_offset.x, g_offset.y);
 		player_render(&g_pl1);
 	}
 
-	particleSystem_render(&blood, g_offset.x, g_offset.y);
-	particleSystem_render(&rain, g_offset.x, g_offset.y);
+	particleSystem_render(&blood_effect, g_offset.x, g_offset.y);
+	particleSystem_render(&rain_effect, g_offset.x, g_offset.y);
 
 	ui_draw_powerup_slots(&g_pl1);
 	ui_draw_consumable_slots(&g_pl1);
