@@ -406,13 +406,12 @@ int player_update(Player* player) {
 			if (movingInput) {
 				if (player->player_body.state != ATTACKING) { player->player_body.state = MOVING; }
 				player->player_body.is_moving = 1;
-				accel_move(&player->player_body, direction);
 			}
 			else {
 				if (player->player_body.state != ATTACKING) { player->player_body.state = IDLE; }
 				player->player_body.is_moving = 0;
 			}
-
+			accel_move(&player->player_body, direction);
 			//update body
 			entity_update(&player->player_body);
 			//update hurtbox
@@ -552,9 +551,9 @@ void attack(Player* player) {
 		//light_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
 		for (int hb = 0; hb < 3; ++hb) {
 			player->player_body.state = ATTACKING;
-			float baseForce = 800.0f;
+			float baseForce = 1500.0f;
 			float F = baseForce * player->mod_knockback_mult;
-			hitbox_initialize(&player->hitbox[hb], &player->player_body, CP_Vector_Set(90, 90), 0.5f, 0.3f, 0.2f, F);
+			hitbox_initialize(&player->hitbox[hb], &player->player_body, CP_Vector_Set(90, 90), 0.0f, 0.3f, 0.2f, F);
 			// apply power-up–modified damage
 			player->hitbox[hb].damage = (player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 		}
@@ -566,7 +565,7 @@ void attack(Player* player) {
 		//light_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
 		for (int hb = 0; hb < 3; ++hb) {
 			player->player_body.state = ATTACKING;
-			float baseForce = 800.0f;
+			float baseForce = 400.0f;
 			float F = baseForce * player->mod_knockback_mult;
 			hitbox_initialize(&player->hitbox[hb], &player->player_body, CP_Vector_Set(50, 50), 0.5f, 0.3f, 0.2f, F);
 			// apply power-up–modified damage
@@ -578,7 +577,7 @@ void attack(Player* player) {
 		for (int hb = 0; hb < 3; ++hb) {
 			//heavy_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
 			player->player_body.state = ATTACKING;
-			float baseForce = 1500.0f;
+			float baseForce = 800.0f;
 			float F = baseForce * player->mod_knockback_mult;
 			hitbox_initialize(&player->hitbox[hb], &player->player_body, CP_Vector_Set(60, 60), 0.5f, 0.3f, 0.2f, F);
 			// apply power-up–modified damage

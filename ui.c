@@ -707,18 +707,18 @@ void ui_draw_debug_overlay(const Player* pl,
     CP_Font_Set(g_font);
     CP_Font_DrawTextBox(player_grid, 30, 10, 300);
 
-    char buffer[100] = { 0 };
+    char buffer[80] = { 0 };
     sprintf_s(buffer, sizeof(buffer), "Charged: %d Current ChargeTime: %.2f Current HitboxTime: %.2f",
        getCharged(), getChargedTime(), pl->hitbox[0].current_time);
-    CP_Font_DrawTextBox(buffer, 100, 30, 300);
+    CP_Font_DrawTextBox(buffer, 80, 30, 300);
 
     char dt[50] = { 0 };
     sprintf_s(dt, sizeof(dt), "Current DT: %.4f", CP_System_GetDt());
     CP_Font_DrawTextBox(dt, 30, 50, 300);
 
     char playerState[50] = { 0 };
-    sprintf_s(playerState, sizeof(playerState), "Player State: %d",
-        pl->player_body.state);
+    sprintf_s(playerState, sizeof(playerState), "Player Moving : %d Player State: %d",
+       pl->player_body.is_moving, pl->player_body.state);
     CP_Font_DrawTextBox(playerState, 30, 70, 300);
 
     char playerHP[50] = { 0 };

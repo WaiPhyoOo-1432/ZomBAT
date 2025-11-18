@@ -42,7 +42,7 @@ int alive_enemies_count;
 float lerp;
 
 // initial values
-float p_maxSpeed = 300.0f, p_speedIncrease = 400.0f, p_drag = 60.0f, p_HP = 15.0f; //MAX = 15 (Zejin)
+float p_maxSpeed = 300.0f, p_speedIncrease = 400.0f, p_drag = 30.0f, p_HP = 15.0f; //MAX = 15 (Zejin)
 float e_HP = 2.0f;
 
 
@@ -388,6 +388,7 @@ void world_update() {
 
 						enemyArr[i].body.velocity = impulse;
 						enemyArr[i].body.state = LAUNCHED;
+						enemyArr[i].body.cur_co_drag = enemyArr[i].body.ini_co_drag * 0.02f;
 						enemyArr[i].body.launched_time = 0.001f;
 					}
 

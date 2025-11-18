@@ -19,12 +19,12 @@ int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radiu
 
 void enemy_zombie_init(Enemy* enemy, CP_Vector pos, int id) {
 	enemy->enemy_type = ET_ZOMBIE;
-	float e_maxSpeed = 150.0f, e_speedIncrease = 200.0f, e_drag = 200.0f, e_HP = 2.0f;
+	float e_maxSpeed = 150.0f, e_speedIncrease = 200.0f, e_drag = 60.0f, e_HP = 2.0f;
 	enemy_init(enemy, id, CIRCLE, CP_Vector_Set(pos.x, pos.y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
 }
 void enemy_runner_init(Enemy* enemy, CP_Vector pos, int id) {
 	enemy->enemy_type = ET_RUNNER;
-	float e_maxSpeed = 500.0f, e_speedIncrease = 400.0f, e_drag = 200.0f, e_HP = 2.0f;
+	float e_maxSpeed = 500.0f, e_speedIncrease = 400.0f, e_drag = 60.0f, e_HP = 2.0f;
 	enemy_init(enemy, id, CIRCLE, CP_Vector_Set(pos.x, pos.y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
 }
 void enemy_heavy_init(Enemy* enemy, CP_Vector pos, int id);
@@ -33,7 +33,6 @@ void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, flo
 	enemy->id = id;
 	float diameter = 50.0f;
 	float padding = 0.0f;	//hurtbox padding for actual body
-	enemy->body.velocity_clamp = 1.0f;
 	// initialize the sprite to be used
 	sprite_init(&enemy->sprite, g_zombie, 0, 0, 35, 43);
 
@@ -93,11 +92,12 @@ int enemy_update(Enemy* enemy, Enemy* enemyArray){
 	if (enemy->is_collided) {
 		enemy->collided_timer += CP_System_GetDt();
 		if (enemy->collided_timer > 1.5f) {
+			enemy->body.state = IDLE;
 			//if above timer then reset it to normal
-			enemy->body.cur_co_drag = enemy->body.ini_co_drag;
 			if (g_ai_status) {
 				enemy->ai_status = 1;
 			}
+			enemy->body.cur_co_drag = enemy->body.ini_co_drag;
 			enemy->is_collided = 0;
 			enemy->collided_timer = 0.0f;
 		}
@@ -105,15 +105,16 @@ int enemy_update(Enemy* enemy, Enemy* enemyArray){
 
 	if (enemy->body.state == LAUNCHED) {
 		enemy->body.launched_time += CP_System_GetDt();
-		if (enemy->body.launched_time >= 1.0f) {
+		if (enemy->body.launched_time >= 2.0f) {
 			enemy->body.state = IDLE;
 			enemy->body.launched_time = 0.0f;
+			enemy->body.cur_co_drag = enemy->body.ini_co_drag;
 			if (g_ai_status) {
 				enemy->ai_status = 1;
 			}
 		}
 	}
-	if (!g_ai_status) {
+	if (!g_ai_status || !enemy->ai_status || !enemy->alerted) {
 		enemy->body.is_moving = 0;
 	}
 
@@ -143,7 +144,7 @@ void enemy_render(Enemy* enemy) {
 			CP_Settings_Fill(CP_Color_CreateHex(blue));
 			CP_Graphics_DrawCircle(enemyX, enemyY, enemy->body.diameter);
 
-			if (enemy->alerted == 1) {
+			if (enemy->alerted) {
 				enemy->direction_faced.x = g_pl1.player_body.pos_on_screen.x;
 				enemy->direction_faced.y = g_pl1.player_body.pos_on_screen.y;
 			CP_Random_RangeFloat(0, 1920) + g_offset.x;}

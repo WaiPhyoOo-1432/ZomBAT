@@ -16,7 +16,7 @@ typedef struct Entity {
 	float diameter; //if circle used
 	float accel, initial_accel;
 	float cur_maxSpeed, cur_speed, initial_max_speed;
-	float ini_co_drag,cur_co_drag, velocity_clamp;
+	float ini_co_drag,cur_co_drag;
 	float launched_time;
 	EntityShape shapeType;
 	EntityState state;

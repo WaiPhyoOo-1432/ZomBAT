@@ -99,11 +99,12 @@ void entity_destroy(Entity* targetEntity) {
 }
 
 void entity_update(Entity* targetEntity) {
+
 	//if the target is initilaized and is not static then apply physics
 	if (targetEntity->is_active && !targetEntity->is_static) {
 
 		//if not moving or attacking start decelerating
-		if ((!targetEntity->is_moving) && targetEntity->state != LAUNCHED) {
+		if (!targetEntity->is_moving) {
 			targetEntity->acceleration.x = -targetEntity->velocity.x * targetEntity->cur_co_drag;
 			targetEntity->acceleration.y = -targetEntity->velocity.y * targetEntity->cur_co_drag;
 		}
@@ -111,8 +112,8 @@ void entity_update(Entity* targetEntity) {
 		targetEntity->acceleration.x = CP_Math_ClampFloat(targetEntity->acceleration.x, -MAX_ACCELERATION, MAX_ACCELERATION);
 		targetEntity->acceleration.y = CP_Math_ClampFloat(targetEntity->acceleration.y, -MAX_ACCELERATION, MAX_ACCELERATION);
 
-		if (math_absolute(targetEntity->acceleration.x) < 0.01f) targetEntity->acceleration.x = 0.0f;
-		if (math_absolute(targetEntity->acceleration.y) < 0.01f) targetEntity->acceleration.y = 0.0f;
+		if (math_absolute(targetEntity->acceleration.x) < 0.1f) targetEntity->acceleration.x = 0.0f;
+		if (math_absolute(targetEntity->acceleration.y) < 0.1f) targetEntity->acceleration.y = 0.0f;
 
 		//acceleration
 		targetEntity->velocity.x += targetEntity->acceleration.x * CP_System_GetDt();
@@ -133,8 +134,8 @@ void entity_update(Entity* targetEntity) {
 		targetEntity->velocity.y = CP_Math_ClampFloat(targetEntity->velocity.y, -MAX_VELOCITY, MAX_VELOCITY);
 
 		//reset the velocity to 0 when very low
-		if (math_absolute(targetEntity->velocity.x) < targetEntity->velocity_clamp) targetEntity->velocity.x = 0.0f;
-		if (math_absolute(targetEntity->velocity.y) < targetEntity->velocity_clamp) targetEntity->velocity.y = 0.0f;
+		if (math_absolute(targetEntity->velocity.x) < 1.0f) targetEntity->velocity.x = 0.0f;
+		if (math_absolute(targetEntity->velocity.y) < 1.0f) targetEntity->velocity.y = 0.0f;
 
 		//update position based on velocity
 		if (targetEntity->velocity.x != 0.0f || targetEntity->velocity.y != 0.0f) {
