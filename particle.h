@@ -1,3 +1,7 @@
+
+#ifndef PARTICLE_H
+#define PARTICLE_H
+
 #include "cprocessing.h"
 #include "timer.h"
 
@@ -44,3 +48,4 @@ void particleSystem_spawn(ParticleSystem* ps, int amount, float offset_x, float 
 void particleSystem_update(ParticleSystem* ps);
 void particleSystem_render(ParticleSystem* ps, int offset_x, int offset_y);
 void particleSystem_free(ParticleSystem* ps);
+#endif // !PARTICLE.H

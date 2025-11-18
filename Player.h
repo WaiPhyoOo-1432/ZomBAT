@@ -9,6 +9,7 @@
 #include "tilemap.h"
 #include "anim.h"
 #include "consumables.h"
+#include "particle.h"
 
 typedef enum PlayerState {
     P_UNIN,
@@ -32,6 +33,9 @@ typedef struct Player {
     Sprite sprite;
     AnimationPlayer attack_animation;
     AnimationPlayer recover_animation;
+
+    //particle
+    ParticleSystem player_effect;
 
     //Zejin's Additions
     //Base stats
