@@ -33,6 +33,7 @@ int enemy_collision_check(Enemy* enemy1, Enemy* enemy2, int dynamic_col) {
 		if (intersect) {
 			if (enemy1->body.state == LAUNCHED && enemy2->body.state != LAUNCHED) {
 				--enemy2->hurt_box.curHP;
+				enemy2->body.state = LAUNCHED;
 				enemy2->body.cur_co_drag = enemy2->body.ini_co_drag * 0.02f;
 				enemy2->ai_status = 0;
 				enemy2->is_collided = 1;
@@ -41,6 +42,7 @@ int enemy_collision_check(Enemy* enemy1, Enemy* enemy2, int dynamic_col) {
 			}
 			else if (enemy2->body.state == LAUNCHED && enemy1->body.state != LAUNCHED) {
 				--enemy1->hurt_box.curHP;
+				enemy1->body.state = LAUNCHED;
 				enemy1->body.cur_co_drag = enemy1->body.ini_co_drag * 0.02f;
 				enemy1->ai_status = 0;
 				enemy1->is_collided = 1;

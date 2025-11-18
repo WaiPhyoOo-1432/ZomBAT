@@ -18,6 +18,9 @@ float cur_charge_time = 0.0f;
 int getCharged() {
 	return atk_charged;
 }
+float getChargedTime() {
+	return cur_charge_time;
+}
 
 void player_init_powerups(Player* p) {
 	if (!p) return;
@@ -253,7 +256,6 @@ void player_init(Player* player, enum EntityShape shape, CP_Vector pos, float ma
 	player->state = P_NORMAL;
 	float diameter = 50.0f;
 	float padding = 10.0f;	//hurtbox padding for actual body
-	atk_charged = 0;
 	// initialize the sprite to be used
 	sprite_init(&player->sprite, g_tilemap_player, 0, 0, 35, 43);
 
@@ -537,11 +539,11 @@ void attack(Player* player) {
 	int mouse_LMB_down = CP_Input_MouseDown(MOUSE_BUTTON_1);
 	int mouse_released = mouse_LMB_was_down && !mouse_LMB_down;
 	//if not charged and greater than charge time flag the attak charged
-	if (!atk_charged && cur_charge_time >= charge_time) {
+	if (!atk_charged && cur_charge_time >= charge_time && mouse_LMB_down) {
 		atk_charged = 1;
 		cur_charge_time = 0.0f;
 	}
-	else if(!atk_charged && cur_charge_time < charge_time){
+	else if(!atk_charged && cur_charge_time < charge_time && mouse_LMB_down){
 		cur_charge_time += CP_System_GetDt();
 	}
 	if (atk_charged && mouse_released) {
@@ -621,17 +623,17 @@ void dash(Player* player) {
 	player->player_body.velocity = CP_Vector_Set(direction.x * 500.0f, direction.y * 500.0f);
 	player->player_body.cur_maxSpeed = 500.0f;
 }
-
-void heavy_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult) {
-	attackerBod->state = ATTACKING;
-	float baseForce = 1500.0f;
-	float F = baseForce * knockback_mult;
-	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.5f, 0.3f, 0.2f, F);
-}
-
-void light_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult) {
-	attackerBod->state = ATTACKING;
-	float baseForce = 800.0f;
-	float F = baseForce * knockback_mult;
-	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.5f, 0.3f, 0.2f, F);
-}
+//
+//void heavy_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult) {
+//	attackerBod->state = ATTACKING;
+//	float baseForce = 1500.0f;
+//	float F = baseForce * knockback_mult;
+//	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.5f, 0.3f, 0.2f, F);
+//}
+//
+//void light_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult) {
+//	attackerBod->state = ATTACKING;
+//	float baseForce = 800.0f;
+//	float F = baseForce * knockback_mult;
+//	hitbox_initialize(AtkHitbox, attackerBod, CP_Vector_Set(20, 20), 0.5f, 0.3f, 0.2f, F);
+//}

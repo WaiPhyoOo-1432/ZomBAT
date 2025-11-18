@@ -370,8 +370,11 @@ void world_update() {
 					enemyArr[i].body.is_moving = 0;
 
 					//Modified by zejin to add multiplier on velocity
-					float forceX = (enemyArr[i].body.pos.x - g_pl1.hitbox[hb].body.pos.x);
-					float forceY = (enemyArr[i].body.pos.y - g_pl1.hitbox[hb].body.pos.y);
+					/*float forceX = (enemyArr[i].body.pos.x - g_pl1.hitbox[hb].body.pos.x);
+					float forceY = (enemyArr[i].body.pos.y - g_pl1.hitbox[hb].body.pos.y);*/
+					// new direction
+					float forceX = (CP_Input_GetMouseX() - enemyArr[i].body.pos_on_screen.x);
+					float forceY = (CP_Input_GetMouseY() - enemyArr[i].body.pos_on_screen.y);
 					CP_Vector dir = CP_Vector_Normalize(CP_Vector_Set(forceX, forceY)); //direction 
 
 					//knockback multiplier from player.c (1.0f in no power-up)

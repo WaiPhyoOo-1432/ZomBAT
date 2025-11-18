@@ -707,10 +707,10 @@ void ui_draw_debug_overlay(const Player* pl,
     CP_Font_Set(g_font);
     CP_Font_DrawTextBox(player_grid, 30, 10, 300);
 
-    char buffer[50] = { 0 };
-    sprintf_s(buffer, sizeof(buffer), "Charged: %d Current HitboxTime: %.2f",
-       getCharged(), pl->hitbox[0].current_time);
-    CP_Font_DrawTextBox(buffer, 30, 30, 300);
+    char buffer[100] = { 0 };
+    sprintf_s(buffer, sizeof(buffer), "Charged: %d Current ChargeTime: %.2f Current HitboxTime: %.2f",
+       getCharged(), getChargedTime(), pl->hitbox[0].current_time);
+    CP_Font_DrawTextBox(buffer, 100, 30, 300);
 
     char dt[50] = { 0 };
     sprintf_s(dt, sizeof(dt), "Current DT: %.4f", CP_System_GetDt());
