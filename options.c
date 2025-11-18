@@ -90,6 +90,7 @@ void options_return(void) {
 	g_option_menu = FALSE;
 	g_alpha = 0;
 	g_alpha_flag = TRUE;
+	save_audio_setting();
 }
 
 void options_init(void) {

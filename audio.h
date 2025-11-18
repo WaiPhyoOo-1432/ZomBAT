@@ -39,4 +39,6 @@ void audio_init();
 void audio_update();
 void music_free(int index);
 
+int save_audio_setting();
+int load_audio_setting();
 #endif // !AUDIO_HEADER
