@@ -25,7 +25,7 @@ struct HitBox hitbox_create() {
 
 	return newHitbox;
 }
-void hitbox_initialize(HitBox* targetHiB, Entity* attackerBod, CP_Vector area, float startuptime, float activetime, float recoverytime, float force) {
+void hitbox_initialize(HitBox* targetHiB, Entity* attackerBod, CP_Vector area, float startuptime, float activetime, float recoverytime, float force,HitboxType type) {
 
 	targetHiB->is_static = 0;
 	targetHiB->force = force;
@@ -33,6 +33,7 @@ void hitbox_initialize(HitBox* targetHiB, Entity* attackerBod, CP_Vector area, f
 	targetHiB->active_time = activetime;
 	targetHiB->recovery_time = recoverytime;
 	targetHiB->total_time = startuptime + activetime + recoverytime;
+	targetHiB->type = type;
 
 	//attach the hitbox to attackerbody //determine new position
 	float x = CP_Input_GetMouseX() - attackerBod->pos.x;
@@ -52,7 +53,7 @@ void hitbox_initialize(HitBox* targetHiB, Entity* attackerBod, CP_Vector area, f
 	targetHiB->attacker_body_previous_pos = attackerBod->pos;
 }
 
-void static_hitbox_initialize(HitBox* targetHiB, Entity* attackerBod, float force) {
+void static_hitbox_initialize(HitBox* targetHiB, Entity* attackerBod, float force, HitboxType type) {
 	targetHiB->is_static = 1;
 	targetHiB->state = ACTIVE;
 	targetHiB->force = force;
@@ -60,6 +61,7 @@ void static_hitbox_initialize(HitBox* targetHiB, Entity* attackerBod, float forc
 	targetHiB->body.diameter = attackerBod->diameter - 10.0f;
 	targetHiB->body.shapeType = CIRCLE;
 	targetHiB->is_active = 1;
+	targetHiB->type = type;
 }
 
 void hitbox_update(HitBox* targetHiB, Entity* attackerBod,float degree_offset, float range_offset) {
