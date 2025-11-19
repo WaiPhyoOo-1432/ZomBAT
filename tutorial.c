@@ -1602,7 +1602,8 @@ static void tut_load_messages(const char* filename)
         g_tut_messages[i][0] = '\0';
     }
 
-    FILE* f = fopen(filename, "r");
+    FILE* f = NULL;
+    fopen_s(f,filename, "r");
     if (!f) {
         // Fallback: put something safe for a few key stages
         strncpy_s(g_tut_messages[TUT_A1_MOVE],
