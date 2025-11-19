@@ -99,4 +99,5 @@ void player_use_consumable_slot(struct Player* p, int slot);
 
 int getCharged();
 float getChargedTime();
+int getCharging();
 #endif // !PLAYER_HEADER
