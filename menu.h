@@ -29,5 +29,6 @@ void menu_start();
 void menu_exit(void);
 void menu_quit(void);
 void menu_state_world(void);
+void effects_thunder(void);
 
 #endif // MENU
