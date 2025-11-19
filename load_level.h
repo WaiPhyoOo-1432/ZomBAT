@@ -1,0 +1,8 @@
+#pragma once
+#ifndef LOAD_LEVEL_HEADER
+#define LOAD_LEVEL_HEADER
+
+void load_level_init();
+void load_level_update();
+
+#endif // !LOAD_LEVEL_HEADER
