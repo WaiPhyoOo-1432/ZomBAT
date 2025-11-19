@@ -54,7 +54,8 @@ void ui_draw_pause_menu(float lerp,
     int* paused,
     int* show_ctrls,
     int* leave,
-    Timer* leave_tmr);
+    Timer* leave_tmr,
+    int dev_mode);
 
 // GAME OVER
 void ui_draw_gameover(float lerp,

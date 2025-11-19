@@ -247,7 +247,8 @@ void tutorial_update(void)
             &g_tut_paused,
             &(int){ 0 },   // show_ctrls (unused for tutorial)
             & g_tut_leave,
-            & tut_leave_timer);
+            & tut_leave_timer,
+            0);
 
         return;
     }
