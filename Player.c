@@ -504,7 +504,35 @@ void player_render(Player* player) {
 
 			float bat_lerp_rotation = rotation;
 
-			if (player->hitbox->type == HT_LA) {
+			//if is charging rotate the bat  TUAN PLEASEW HELP
+			if (is_charging) {
+				bat_lerp_rotation = rotation - 30;
+			}
+
+			switch (player->hitbox[0].type)
+			{
+			case HT_LA: {
+				switch (player->hitbox[0].state) {
+				case STARTUP:
+					animation_play(&player->attack_animation);
+					player->attack_animation.animation_lerp = cur_charge_time / charge_time;
+					bat_lerp_rotation = CP_Math_LerpFloat(rotation, rotation - 30, math_ease_in_out_cubic(player->attack_animation.animation_lerp) - 0.2);
+					break;
+				case ACTIVE:
+					animation_play(&player->attack_animation);
+					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+					bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30, rotation + 90, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2);
+					break;
+				case RECOVERY:
+					animation_play(&player->recover_animation);
+					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+					bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation, math_ease_in_out_cubic(player->attack_animation.animation_lerp));
+					break;
+				default:
+					break;
+				}
+			}
+			case HT_HA: {
 				switch (player->hitbox[0].state) {
 				case STARTUP:
 					bat_lerp_rotation = rotation - 30;
@@ -523,76 +551,27 @@ void player_render(Player* player) {
 					break;
 				}
 			}
-			else if (player->hitbox->type == HT_CA) {
-				//if is charging rotate the bat  TUAN PLEASEW HELP
-				if (is_charging) {
+			case HT_CA: {
+				switch (player->hitbox[0].state) {
+				case STARTUP:
 					bat_lerp_rotation = rotation - 30;
-				}
-
-				switch (player->hitbox[0].type)
-				{
-				case HT_LA: {
-					switch (player->hitbox[0].state) {
-					case STARTUP:
-						animation_play(&player->attack_animation);
-						player->attack_animation.animation_lerp = cur_charge_time / charge_time;
-						bat_lerp_rotation = CP_Math_LerpFloat(rotation, rotation - 30, math_ease_in_out_cubic(player->attack_animation.animation_lerp) - 0.2);
-						break;
-					case ACTIVE:
-						animation_play(&player->attack_animation);
-						player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
-						bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30, rotation + 90, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2);
-						break;
-					case RECOVERY:
-						animation_play(&player->recover_animation);
-						player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
-						bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation, math_ease_in_out_cubic(player->attack_animation.animation_lerp));
-						break;
-					default:
-						break;
-					}
-				}
-				case HT_HA: {
-					switch (player->hitbox[0].state) {
-					case STARTUP:
-						bat_lerp_rotation = rotation - 30;
-						break;
-					case ACTIVE:
-						animation_play(&player->attack_animation);
-						player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
-						bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30, rotation + 90, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2);
-						break;
-					case RECOVERY:
-						animation_play(&player->recover_animation);
-						player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
-						bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation, math_ease_in_out_cubic(player->attack_animation.animation_lerp));
-						break;
-					default:
-						break;
-					}
-				}
-				case HT_CA: {
-					switch (player->hitbox[0].state) {
-					case STARTUP:
-						bat_lerp_rotation = rotation - 30;
-						break;
-					case ACTIVE:
-						animation_play(&player->attack_animation);
-						player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
-						bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30, rotation + 90, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2);
-						break;
-					case RECOVERY:
-						animation_play(&player->recover_animation);
-						player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
-						bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation, math_ease_in_out_cubic(player->attack_animation.animation_lerp));
-						break;
-					default:
-						break;
-					}
-				}
+					break;
+				case ACTIVE:
+					animation_play(&player->attack_animation);
+					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+					bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30, rotation + 90, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2);
+					break;
+				case RECOVERY:
+					animation_play(&player->recover_animation);
+					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+					bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation, math_ease_in_out_cubic(player->attack_animation.animation_lerp));
+					break;
 				default:
 					break;
 				}
+			}
+			default:
+				break;
 			}
 				CP_Vector bat_position = math_rotation_matrix(50, 0, bat_lerp_rotation);
 
