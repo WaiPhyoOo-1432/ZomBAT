@@ -37,7 +37,7 @@ typedef struct {
 } PowerUp;
 
 //Invensotry slots
-#define MAX_POWERUP_SLOTS 8 //8 for now
+#define MAX_POWERUP_SLOTS 3
 
 typedef struct {
     int      occupied;

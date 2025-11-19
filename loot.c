@@ -267,16 +267,9 @@ void loot_enemy_drop(LootPool* lp, CP_Vector base_pos)
 
     if (kind_roll < 20.0f) {
         //POWERUP DROP PROBABILITY
-        // Weights:
-        //      Further Knockback : 50
-        //      Arms Never Tired  : 35
-        //      Invincible        : 10
-        //      One Hit Wonder    : 5
-        //
-        // Total = 100
-        float w_fk = 50.0f;
-        float w_arms = 35.0f;
-        float w_inv = 10.0f;
+        float w_fk = 60.0f;
+        float w_arms = 30.0f;
+        float w_inv = 5.0f;
         float w_ohw = 5.0f;
         float total = w_fk + w_arms + w_inv + w_ohw; // 100
 
@@ -292,7 +285,7 @@ void loot_enemy_drop(LootPool* lp, CP_Vector base_pos)
         }
         else if (r < w_fk + w_arms + w_inv) {
             // Invincible (10%)
-            loot_spawn(lp, PU_INVINCIBLE, 5.0f, drop_pos);
+            loot_spawn(lp, PU_INVINCIBLE, 7.0f, drop_pos);
         }
         else {
             // One Hit Wonder (5%)
@@ -301,20 +294,20 @@ void loot_enemy_drop(LootPool* lp, CP_Vector base_pos)
     }
     else if (kind_roll < 50.0f) {
         //CONSUMABLE DROP PROBABILITY
-        // 50/50 between Medpack & Damage Pill
         float r = CP_Random_RangeFloat(0.0f, 100.0f);
+        //80% medpack, 5% H20, 5% Pills, 10% extra medpack
 
-        if (r < 40.0f) {
+        if (r < 80.0f) {
             loot_spawn_consumable(lp, CON_MEDPACK, drop_pos);
         }
-        else if (r < 80.0f) {
-            loot_spawn_consumable(lp, CON_DAMAGE_PILL, drop_pos);
-        }
-        else if (r < 90.0f) {
+        else if (r < 85.0f) {
             loot_spawn_consumable(lp, CON_WATER_BOTTLE, drop_pos);
         }
+        else if (r < 90.0f) {
+            loot_spawn_consumable(lp, CON_DAMAGE_PILL, drop_pos);
+        }
         else {
-            // small extra MEDPACK chance
+            //extra MEDPACK chance
             loot_spawn_consumable(lp, CON_MEDPACK, drop_pos);
         }
     }

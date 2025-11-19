@@ -16,9 +16,28 @@
 #include "combo.h"
 #include "chests.h"
 
-// ---------------- GLOBALS (tutorial-only) ----------------
+#include <stdio.h>
+#include <string.h>
 
-#define TUT_A3_NUM_ORBS 4
+//FOR RESPAWNING ORBS
+typedef struct TutOrbSlot {
+    PowerUpType type;
+    CP_Vector   pos;            // fixed position on the wood
+    float       respawn_timer;  // >0 = counting down to respawn
+    int         loot_index;     // index into tut_loot.items, -1 if none
+} TutOrbSlot;
+
+typedef struct TutConsSlot {
+    ConsumableType type;
+    CP_Vector      pos;
+    float       respawn_timer;  // >0 = counting down to respawn
+    int            loot_index;   // index into tut_loot.items, -1 if none
+} TutConsSlot;
+
+// ---------------- GLOBALS (tutorial-only) ----------------
+static char g_tut_messages[TUT_DONE + 1][TUT_MAX_MSG_LEN];
+
+static void tut_load_messages(const char* filename);
 
 static int  g_tut_paused = 0;
 static int  g_tut_leave = 0;
@@ -58,49 +77,8 @@ static Entity    tut_collidables[MAXGRID_I * MAXGRID_J * 2];
 static int       tut_r_grid_with_collision[MAXGRID_I * MAXGRID_J];
 static CP_Vector tut_grid_sprite_layer[MAXGRID_I * MAXGRID_J];
 
-// ---------------- TUTORIAL STAGES ----------------
-
-typedef enum TutorialStage {
-    // AREA 1 – Basic Controls
-    TUT_A1_MOVE = 0,
-    TUT_A1_DASH,
-    TUT_A1_LIGHT,
-    TUT_A1_HEAVY,
-    TUT_A1_CHARGED,
-
-    // AREA 2 – Zombies & Knockback
-    TUT_A2_KNOCKBACK_LAUNCH,     // hit zombie to send it flying
-    TUT_A2_KILL_ONE,             // kill that zombie
-    TUT_A2_HIT_ENEMIES_TOGETHER, // launched zombie bumps another
-    TUT_A2_FRENZY_KILLS,         // get enough kills to unlock frenzy
-    TUT_A2_FRENZY_Q,             // press Q to activate
-    TUT_A2_FRENZY_WAVE,          // NEW: kill 5 zombies while in Frenzy
-
-    // AREA 3 – Powerups
-    TUT_A3_PICKUP_POWERUP,       // walk over orb (we simulate with auto-give)
-    TUT_A3_USE_SLOT,             // X/C/V
-    TUT_A3_STACK_AND_E,          // E to activate all
-    TUT_A3_DAMAGE_KILLS,         // kill some enemies with dmg buff
-    TUT_A3_INFO_HOVER,           // explain reading slots (SPACE to continue)
-
-    // AREA 4 – Consumables
-    TUT_A4_PICKUP_CONSUMABLE,    // walk over
-    TUT_A4_OPEN_CHEST,           // open a chest (SPACE to continue if we can’t detect)
-    TUT_A4_USE_CONSUMABLE,       // 1/2/3/4
-    TUT_A4_INFO_HOVER,           // explain hover (SPACE to continue)
-
-    TUT_DONE
-} TutorialStage;
-
-//FOR RESPAWNING ORBS
-typedef struct TutOrbSlot {
-    PowerUpType type;
-    CP_Vector   pos;            // fixed position on the wood
-    float       respawn_timer;  // >0 = counting down to respawn
-    int         loot_index;     // index into tut_loot.items, -1 if none
-} TutOrbSlot;
-
 static TutOrbSlot g_tut_orb_slots[TUT_A3_NUM_ORBS];
+static TutConsSlot g_tut_cons_slots[TUT_A4_NUM_CONS];   // NEW
 
 static TutorialStage g_tut_stage = TUT_A1_MOVE;
 static CP_Vector     g_tut_last_pos;
@@ -113,6 +91,7 @@ static int  tut_stage_kill_baseline = 0;   // kill counter at stage start
 static int  tut_charged_seen = 0;
 static int  tut_pair_spawned = 0;
 static int  tut_a3_first_zombie_spawned = 0; //For A3
+static float tut_a3_enemy_respawn_timer = 0.0f;   // for A3 DAMAGE_KILLS
 
 // forward decls
 static void tut_render(void);
@@ -123,11 +102,24 @@ static void tut_update_stage(void);
 
 //helpers
 static void tut_teleport_to_area(int area_index);
+static void tut_start_transition_to_area(int area_index);
 static void tut_spawn_single_enemy_at(float offset_x, float offset_y);
-static int tut_count_alive_enemies(void);
+static int  tut_count_alive_enemies(void);
 static void tut_get_area_tile_bounds(int area_index, int* imin, int* imax, int* jmin, int* jmax);
 static void tut_spawn_area3_powerup_orbs(void);
 static void tut_update_area3_orb_respawns(float dt);
+static void tut_update_area4_consumable_respawns(float dt); // NEW
+static void tut_spawn_area4_consumables(void);
+static void tut_spawn_area4_chests(void); // NEW
+
+static void tut_spawn_enemies_in_area(int area_index, int count);
+static void tut_spawn_two_enemies_together_in_area(int area_index);
+
+static void tut_restart_current_stage(void);
+static void tut_jump_prev_area(void);
+static void tut_jump_next_area(void);
+
+static void tut_clear_enemies_and_score(void);
 
 // --------------------------------------------------
 // INIT
@@ -138,6 +130,8 @@ void tutorial_init(void)
     CP_Sound_StopGroup(CP_SOUND_GROUP_1);
     music_play(0);
 
+    tut_load_messages("Levels/tutorial_texts.txt");
+
     tut_zombie_launched = 0;
     tut_enemies_bumped = 0;
     tut_frenzy_unlocked = 0;
@@ -145,13 +139,13 @@ void tutorial_init(void)
     tut_charged_seen = 0;
     tut_pair_spawned = 0;
     tut_frenzy_wave_spawned = 0;
-
-    memset(tut_enemyArr, 0, sizeof(tut_enemyArr));
-    memset(tut_prev_alive, 0, sizeof(tut_prev_alive));
-    tut_kill_count = 0;
+    tut_a3_enemy_respawn_timer = 0.0f;
 
     tut_timer = timer_init(0.0f, 99999.0f);
     tut_leave_timer = timer_init(0.0f, 1.0f);
+
+    // 🔹 use the helper instead of repeating code
+    tut_clear_enemies_and_score();
 
     // NOTE: pass &tut_collidables (pointer to the whole array)
     int total_size = load_level("map_tutorial",
@@ -159,8 +153,7 @@ void tutorial_init(void)
         tut_grid_collision,
         tut_r_grid_with_collision,
         tut_grid_sprite_layer);
-
-    (void)total_size; // suppress unused warning if you don't use it
+    (void)total_size;
 
     camera_init();
 
@@ -177,19 +170,30 @@ void tutorial_init(void)
     powerup_slots_init(&g_pl1.inv);
     consumable_inv_init(&g_pl1.bag);
 
-    // Tutorial-local score / combo / loot / chests
-    score_init(&tut_score);
-    combo_init(&tut_combo, 7.0f);  // 7 sec window per combo
+    // loot / chests
     loot_init(&tut_loot);
     chest_init(&tut_chests);
 
-    //RESPAWN ORBS
+    // ORB SLOTS (Area 3)
     for (int i = 0; i < TUT_A3_NUM_ORBS; ++i) {
         g_tut_orb_slots[i].type = PU_NONE;
         g_tut_orb_slots[i].pos = CP_Vector_Set(0.0f, 0.0f);
         g_tut_orb_slots[i].respawn_timer = 0.0f;
         g_tut_orb_slots[i].loot_index = -1;
     }
+
+    // CONSUMABLE SLOTS (Area 4) – simple init
+    for (int i = 0; i < TUT_A4_NUM_CONS; ++i) {
+        g_tut_cons_slots[i].type = CON_NONE;
+        g_tut_cons_slots[i].pos = CP_Vector_Set(0.0f, 0.0f);
+        g_tut_cons_slots[i].respawn_timer = 0.0f;
+        g_tut_cons_slots[i].loot_index = -1;
+    }
+
+    // Initialise loot spawns
+    tut_spawn_area3_powerup_orbs();
+    tut_spawn_area4_consumables();
+    tut_spawn_area4_chests();
 
     g_tut_stage = TUT_A1_MOVE;
     g_tut_last_pos = g_pl1.player_body.pos;
@@ -202,6 +206,7 @@ void tutorial_init(void)
     g_tut_transition_t = 0.0f;
     g_tut_pending_area = -1;
 }
+
 
 // Activate powerups from slots in the tutorial.
 // For simplicity we just activate any non-frenzy powerups and
@@ -272,7 +277,7 @@ void tutorial_update(void)
     }
 
     // ---------------- INPUTS for tutorial ----------------
-    /*
+    
     if (CP_Input_KeyTriggered(KEY_R)) {
         tut_restart_current_stage();
     }
@@ -282,7 +287,7 @@ void tutorial_update(void)
     if (CP_Input_KeyTriggered(KEY_N)) {
         tut_jump_next_area();
     }
-    */
+    
     // NOTE: For Frenzy, the tutorial already has special logic in TUT_A2_FRENZY_Q
     // that uses tut_frenzy_unlocked + player_activate_powerup.
     // So we DON'T duplicate the Q handler here to avoid double-activating it.
@@ -343,6 +348,15 @@ void tutorial_update(void)
         g_tut_stage == TUT_A3_INFO_HOVER) {
 
         tut_update_area3_orb_respawns(dt);
+    }
+
+    // Area 4: keep consumables respawning
+    if (g_tut_stage == TUT_A4_PICKUP_CONSUMABLE ||
+        g_tut_stage == TUT_A4_OPEN_CHEST ||
+        g_tut_stage == TUT_A4_USE_CONSUMABLE ||
+        g_tut_stage == TUT_A4_INFO_HOVER) {
+
+        tut_update_area4_consumable_respawns(dt);
     }
 
 
@@ -511,6 +525,181 @@ void tutorial_exit(void)
 // INTERNAL HELPERS
 // --------------------------------------------------
 
+static void tut_clear_enemies_and_score(void)
+{
+    memset(tut_enemyArr, 0, sizeof(tut_enemyArr));
+    memset(tut_prev_alive, 0, sizeof(tut_prev_alive));
+    tut_kill_count = 0;
+
+    combo_init(&tut_combo, 7.0f);
+    score_init(&tut_score);
+}
+
+static void tut_restart_current_stage(void)
+{
+    // Clear enemies + combo + score
+    tut_clear_enemies_and_score();
+
+    // Reset extra tutorial flags
+    tut_zombie_launched = 0;
+    tut_enemies_bumped = 0;
+    tut_frenzy_unlocked = 0;
+    tut_stage_kill_baseline = 0;
+    tut_pair_spawned = 0;
+    tut_a3_first_zombie_spawned = 0;
+    tut_a3_enemy_respawn_timer = 0.0f;
+
+    // Decide what "restart" means based on current stage
+    switch (g_tut_stage) {
+        // -------- AREA 1: reset to start of controls --------
+    case TUT_A1_MOVE:
+    case TUT_A1_DASH:
+    case TUT_A1_LIGHT:
+    case TUT_A1_HEAVY:
+    case TUT_A1_CHARGED:
+        tut_teleport_to_area(0);
+        g_tut_stage = TUT_A1_MOVE;
+        break;
+
+        // -------- AREA 2: special handling for the key exercises --------
+    case TUT_A2_KNOCKBACK_LAUNCH:
+        tut_teleport_to_area(1);
+        g_tut_stage = TUT_A2_KNOCKBACK_LAUNCH;
+        g_tut_enemy_spawned = 0;    // will cause the single zombie to spawn again
+        break;
+
+    case TUT_A2_KILL_ONE:
+        tut_teleport_to_area(1);
+        g_tut_stage = TUT_A2_KILL_ONE;
+        // spawn one zombie in the Area 2 region
+        tut_spawn_enemies_in_area(1, 1);
+        break;
+
+    case TUT_A2_HIT_ENEMIES_TOGETHER:
+        tut_teleport_to_area(1);
+        g_tut_stage = TUT_A2_HIT_ENEMIES_TOGETHER;
+        tut_enemies_bumped = 0;
+        tut_pair_spawned = 0;
+        tut_spawn_two_enemies_together_in_area(1);
+        break;
+
+    case TUT_A2_FRENZY_KILLS:
+    case TUT_A2_FRENZY_Q:
+    case TUT_A2_FRENZY_WAVE:
+        tut_teleport_to_area(1);
+        g_tut_stage = TUT_A2_FRENZY_KILLS;
+        tut_stage_kill_baseline = tut_kill_count;
+        // first zombie for building combo
+        tut_spawn_enemies_in_area(1, 1);
+        break;
+
+        // -------- AREA 3: reset to start of the powerup section --------
+    case TUT_A3_PICKUP_POWERUP:
+    case TUT_A3_USE_SLOT:
+    case TUT_A3_STACK_AND_E:
+    case TUT_A3_DAMAGE_KILLS:
+    case TUT_A3_INFO_HOVER:
+        tut_teleport_to_area(2);
+        g_tut_stage = TUT_A3_PICKUP_POWERUP;
+        break;
+
+        // -------- AREA 4: reset to start of consumables --------
+    case TUT_A4_PICKUP_CONSUMABLE:
+    case TUT_A4_OPEN_CHEST:
+    case TUT_A4_USE_CONSUMABLE:
+    case TUT_A4_INFO_HOVER:
+    case TUT_DONE:
+    default:
+        tut_teleport_to_area(3);
+        g_tut_stage = TUT_A4_PICKUP_CONSUMABLE;
+        break;
+    }
+}
+
+static int tut_get_area_index_from_stage(TutorialStage s)
+{
+    if (s <= TUT_A1_CHARGED)            return 0; // Area 1
+    if (s <= TUT_A2_FRENZY_WAVE)        return 1; // Area 2
+    if (s <= TUT_A3_INFO_HOVER)         return 2; // Area 3
+    return 3;                                   // Area 4 / DONE
+}
+
+static void tut_jump_prev_area(void)
+{
+    int area = tut_get_area_index_from_stage(g_tut_stage);
+
+    if (area == 0) {
+        // Already at first area, nothing to do
+        return;
+    }
+
+    // Move to previous area
+    int target = area - 1;
+
+    // Clear enemies etc.
+    tut_clear_enemies_and_score();
+
+
+    switch (target) {
+    case 0: // go to Area 1 start
+        tut_start_transition_to_area(0);
+        g_tut_stage = TUT_A1_MOVE;
+        break;
+
+    case 1: // go to Area 2 start
+        tut_start_transition_to_area(1);
+        g_tut_stage = TUT_A2_KNOCKBACK_LAUNCH;
+        g_tut_enemy_spawned = 0;
+        break;
+
+    case 2: // go to Area 3 start
+        tut_start_transition_to_area(2);
+        g_tut_stage = TUT_A3_PICKUP_POWERUP;
+        break;
+
+    default:
+        break;
+    }
+}
+
+static void tut_jump_next_area(void)
+{
+    int area = tut_get_area_index_from_stage(g_tut_stage);
+
+    if (area >= 3) {
+        // Already at last area / done
+        return;
+    }
+
+    int target = area + 1;
+
+    tut_clear_enemies_and_score();
+
+    switch (target) {
+    case 1:
+        tut_start_transition_to_area(1);
+        g_tut_stage = TUT_A2_KNOCKBACK_LAUNCH;
+        g_tut_enemy_spawned = 0;
+        break;
+
+    case 2:
+        tut_start_transition_to_area(2);
+        g_tut_stage = TUT_A3_PICKUP_POWERUP;
+        break;
+
+    case 3:
+        tut_start_transition_to_area(3);
+        g_tut_stage = TUT_A4_PICKUP_CONSUMABLE;
+        break;
+
+    default:
+        break;
+    }
+}
+
+
+
+
 static int tut_count_alive_enemies(void)
 {
     int count = 0;
@@ -561,6 +750,12 @@ static void tut_get_area_tile_bounds(int area_index,
 // Tweak the offsets (in tiles) if they are a bit off visually.
 static void tut_spawn_area3_powerup_orbs(void)
 {
+    // Centre tile of Area 3 (bottom-left quadrant)
+    const int center_i = 48;  // row (Y)
+    const int center_j = 16;  // column (X)
+    const float center_x = (center_j + 0.5f) * GRID_WIDTH;
+    const float center_y = (center_i + 0.5f) * GRID_HEIGHT;
+
     const float base_dx_tiles = 5.0f;
     const float base_dy_tiles = 5.0f;
 
@@ -582,13 +777,12 @@ static void tut_spawn_area3_powerup_orbs(void)
     };
 
     for (int i = 0; i < TUT_A3_NUM_ORBS; ++i) {
-        float world_x = g_tut_last_pos.x + tile_offsets[i][0] * GRID_WIDTH;
-        float world_y = g_tut_last_pos.y + tile_offsets[i][1] * GRID_HEIGHT;
+        float world_x = center_x + tile_offsets[i][0] * GRID_WIDTH;
+        float world_y = center_y + tile_offsets[i][1] * GRID_HEIGHT;
 
         CP_Vector pos = CP_Vector_Set(world_x, world_y);
         int idx = loot_spawn(&tut_loot, orb_types[i], 5.0f, pos);
 
-        // Fill orb slot info for respawn
         g_tut_orb_slots[i].type = orb_types[i];
         g_tut_orb_slots[i].pos = pos;
         g_tut_orb_slots[i].respawn_timer = 0.0f;
@@ -599,6 +793,93 @@ static void tut_spawn_area3_powerup_orbs(void)
         }
     }
 }
+
+// Spawn 3 consumables around the centre platform in Area 4 (Q4).
+// We reuse the "diamond" layout from Area 3 but without top-left.
+static void tut_spawn_area4_consumables(void)
+{
+    // Centre tile of Area 4 (bottom-right quadrant)
+    const int center_i = 48;  // row (Y)
+    const int center_j = 48;  // column (X)
+    const float center_x = (center_j + 0.5f) * GRID_WIDTH;
+    const float center_y = (center_i + 0.5f) * GRID_HEIGHT;
+
+    const float base_dx_tiles = 5.0f;
+    const float base_dy_tiles = 5.0f;
+
+    const float diag_dx_tiles = base_dx_tiles + 1.0f;  // 6 tiles
+    const float diag_dy_tiles = base_dy_tiles + 1.0f;  // 6 tiles
+
+    // No top-left, only top-right, bottom-left, bottom-right
+    const float tile_offsets[TUT_A4_NUM_CONS][2] = {
+        {  diag_dx_tiles, -diag_dy_tiles }, // top-right
+        { -diag_dx_tiles,  diag_dy_tiles }, // bottom-left
+        {  diag_dx_tiles,  diag_dy_tiles }, // bottom-right
+    };
+
+    const ConsumableType cons_types[TUT_A4_NUM_CONS] = {
+        CON_WATER_BOTTLE,
+        CON_MEDPACK,
+        CON_DAMAGE_PILL
+    };
+
+    for (int i = 0; i < TUT_A4_NUM_CONS; ++i) {
+        float world_x = center_x + tile_offsets[i][0] * GRID_WIDTH;
+        float world_y = center_y + tile_offsets[i][1] * GRID_HEIGHT;
+
+        CP_Vector pos = CP_Vector_Set(world_x, world_y);
+        int idx = loot_spawn_consumable(&tut_loot, cons_types[i], pos);
+
+        g_tut_cons_slots[i].type = cons_types[i];
+        g_tut_cons_slots[i].pos = pos;
+        g_tut_cons_slots[i].respawn_timer = 0.0f;
+        g_tut_cons_slots[i].loot_index = idx;
+
+        if (idx >= 0) {
+            // Never despawn on timer in the tutorial
+            tut_loot.items[idx].max_time = -1.0f;
+        }
+    }
+}
+
+static void tut_spawn_area4_chests(void)
+{
+    // Same centre as Area 4 consumables
+    const int center_i = 48;  // row (Y)
+    const int center_j = 48;  // column (X)
+    const float center_x = (center_j + 0.5f) * GRID_WIDTH;
+    const float center_y = (center_i + 0.5f) * GRID_HEIGHT;
+
+    const float base_dx_tiles = 5.0f;
+    const float base_dy_tiles = 5.0f;
+
+    const float diag_dx_tiles = base_dx_tiles + 1.0f;  // 6 tiles
+    const float diag_dy_tiles = base_dy_tiles + 1.0f;  // 6 tiles
+
+    // "0" position: the missing top-left consumable
+    float cons0_x = center_x + (-diag_dx_tiles) * GRID_WIDTH;
+    float cons0_y = center_y + (-diag_dy_tiles) * GRID_HEIGHT;
+
+    // Chests around that "0" in a 3x3 pattern:
+    // [x] [ ] [x]
+    // [ ] [0] [ ]
+    // [x] [ ] [x]
+    const float chest_offsets[4][2] = {
+        { -GRID_WIDTH, -GRID_HEIGHT }, // top-left of 0
+        { +GRID_WIDTH, -GRID_HEIGHT }, // top-right of 0
+        { -GRID_WIDTH, +GRID_HEIGHT }, // bottom-left of 0
+        { +GRID_WIDTH, +GRID_HEIGHT }  // bottom-right of 0
+    };
+
+    for (int i = 0; i < 4; ++i) {
+        float x = cons0_x + chest_offsets[i][0];
+        float y = cons0_y + chest_offsets[i][1];
+
+        CP_Vector pos = CP_Vector_Set(x, y);
+        chest_spawn(&tut_chests, pos);
+    }
+}
+
 
 static void tut_update_area3_orb_respawns(float dt)
 {
@@ -638,6 +919,44 @@ static void tut_update_area3_orb_respawns(float dt)
     }
 }
 
+static void tut_update_area4_consumable_respawns(float dt)
+{
+    for (int i = 0; i < TUT_A4_NUM_CONS; ++i) {
+        TutConsSlot* slot = &g_tut_cons_slots[i];
+
+        if (slot->loot_index >= 0) {
+            // There is a consumable in this slot, check if it got picked up
+            Loot* L = &tut_loot.items[slot->loot_index];
+
+            if (!L->alive) {
+                // picked up -> clear and start respawn timer
+                slot->loot_index = -1;
+                slot->respawn_timer = 3.0f;   // 3s until respawn
+            }
+        }
+        else {
+            // No consumable currently, count down respawn timer
+            if (slot->respawn_timer > 0.0f) {
+                slot->respawn_timer -= dt;
+
+                if (slot->respawn_timer <= 0.0f) {
+                    // Try to respawn the same type at the same position
+                    int idx = loot_spawn_consumable(&tut_loot, slot->type, slot->pos);
+                    if (idx >= 0) {
+                        tut_loot.items[idx].max_time = -1.0f;  // never timer-despawn
+                        slot->loot_index = idx;
+                        slot->respawn_timer = 0.0f;
+                    }
+                    else {
+                        // loot pool full, retry a bit later
+                        slot->respawn_timer = 0.2f;
+                    }
+                }
+            }
+        }
+    }
+}
+
 static void tut_spawn_single_enemy_at(float offset_x, float offset_y)
 {
     // --- HARD LIMIT: only 1 zombie alive in the tutorial ---
@@ -668,76 +987,9 @@ static void tut_spawn_single_enemy_at(float offset_x, float offset_y)
     }
 }
 
-// Spawn exactly ONE zombie inside a given area index (0–3),
-// with fixed tutorial HP = 3. Only spawns if no enemy alive.
-static void tut_spawn_enemy_in_area(int area_index)
-{
-    if (tut_count_alive_enemies() >= 1)
-        return;
-
-    int imin, imax, jmin, jmax;
-    tut_get_area_tile_bounds(area_index, &imin, &imax, &jmin, &jmax);
-
-    int tile_i, tile_j;
-
-    if (area_index == 1) {
-        // ----- AREA 2 (Q2): circular-ish region around the quadrant centre -----
-        int center_i = (imin + imax) / 2;  // rows
-        int center_j = (jmin + jmax) / 2;  // cols
-
-        int radius_tiles = 5;  // how "tight" you want it
-
-        imin = center_i - radius_tiles;
-        imax = center_i + radius_tiles;
-        jmin = center_j - radius_tiles;
-        jmax = center_j + radius_tiles;
-
-        // Clamp to valid grid range [0, 63]
-        if (imin < 0)  imin = 0;
-        if (imax > 63) imax = 63;
-        if (jmin < 0)  jmin = 0;
-        if (jmax > 63) jmax = 63;
-
-        tile_i = CP_Random_RangeInt(imin, imax + 1);
-        tile_j = CP_Random_RangeInt(jmin, jmax + 1);
-    }
-    else if (area_index == 2) {
-        // ----- AREA 3 (Q3): small left room -----
-        // Z spot: (i=48, j=10); room vertical span: i = 44..52, j = 10
-        // For a single spawn we can keep it random in that vertical strip:
-        tile_j = 10;
-        tile_i = 48;
-    }
-    else {
-        // Default: anywhere in that quadrant
-        tile_i = CP_Random_RangeInt(imin, imax + 1);
-        tile_j = CP_Random_RangeInt(jmin, jmax + 1);
-    }
-
-    // Convert tile (i,j) -> world-space centre
-    float cx = (tile_j + 0.5f) * GRID_WIDTH;
-    float cy = (tile_i + 0.5f) * GRID_HEIGHT;
-
-    for (int i = 0; i < MAX_ENEMIES; ++i) {
-        Enemy* e = &tut_enemyArr[i];
-        if (!e->is_alive) {
-            e->enemy_type = ET_ZOMBIE;
-            enemy_init(e,
-                i,
-                CIRCLE,
-                CP_Vector_Set(cx, cy),
-                150.0f,   // movement stats like normal zombie
-                200.0f,
-                60.0f,
-                3.0f);    // fixed HP for tutorial
-            break;
-        }
-    }
-}
-
-
-
-static void tut_spawn_n_enemies_in_area(int area_index, int count)
+// Spawn `count` zombies inside the given area index (0–3).
+// Uses tighter bounds for Area 2 and the left-room strip for Area 3.
+static void tut_spawn_enemies_in_area(int area_index, int count)
 {
     if (count <= 0)
         return;
@@ -745,8 +997,10 @@ static void tut_spawn_n_enemies_in_area(int area_index, int count)
     int imin, imax, jmin, jmax;
     tut_get_area_tile_bounds(area_index, &imin, &imax, &jmin, &jmax);
 
+    // -----------------------
+    // AREA 2 (Q2)
+    // -----------------------
     if (area_index == 1) {
-        // ----- AREA 2 (Q2): tighten around centre -----
         int center_i = (imin + imax) / 2;
         int center_j = (jmin + jmax) / 2;
         int radius_tiles = 5;
@@ -756,34 +1010,44 @@ static void tut_spawn_n_enemies_in_area(int area_index, int count)
         jmin = center_j - radius_tiles;
         jmax = center_j + radius_tiles;
 
-        if (imin < 0)  imin = 0;
+        // Clamp
+        if (imin < 0) imin = 0;
         if (imax > 63) imax = 63;
-        if (jmin < 0)  jmin = 0;
+        if (jmin < 0) jmin = 0;
         if (jmax > 63) jmax = 63;
-    }
-    else if (area_index == 2) {
-        // ----- AREA 3 (Q3): left room strip -----
-        imin = 44;   // rows
-        imax = 52;
-        jmin = 10;   // single column
-        jmax = 10;
     }
 
     int spawned = 0;
 
-    for (int n = 0; n < count; ++n) {
-        if (spawned >= count)
-            break;
+    while (spawned < count)
+    {
+        int tile_i, tile_j;
 
-        int tile_i = CP_Random_RangeInt(imin, imax + 1);
-        int tile_j = CP_Random_RangeInt(jmin, jmax + 1);
+        // -----------------------
+        // AREA 3 (Q3)
+        // -----------------------
+        if (area_index == 2)
+        {
+            // ALWAYS spawn here:
+            tile_i = 48;
+            tile_j = 10;
+        }
+        else
+        {
+            // Default behavior (Area 2, Area 1, Area 4)
+            tile_i = CP_Random_RangeInt(imin, imax + 1);
+            tile_j = CP_Random_RangeInt(jmin, jmax + 1);
+        }
 
         float cx = (tile_j + 0.5f) * GRID_WIDTH;
         float cy = (tile_i + 0.5f) * GRID_HEIGHT;
 
-        for (int i = 0; i < MAX_ENEMIES; ++i) {
+        // place zombie
+        for (int i = 0; i < MAX_ENEMIES; ++i)
+        {
             Enemy* e = &tut_enemyArr[i];
-            if (!e->is_alive) {
+            if (!e->is_alive)
+            {
                 e->enemy_type = ET_ZOMBIE;
                 enemy_init(e,
                     i,
@@ -956,7 +1220,6 @@ static void tut_update_stage(void)
             // FINISHED AREA 1 -> go to AREA 2 (quadrant 2)
             tut_zombie_launched = 0;
             tut_kill_count = 0;
-            // OLD: tut_teleport_to_area(1);
             tut_start_transition_to_area(1);   // NEW: fade transition
             g_tut_stage = TUT_A2_KNOCKBACK_LAUNCH;
         }
@@ -1017,7 +1280,7 @@ static void tut_update_stage(void)
             // keep exactly 0 or 1 zombie alive: spawn only if none are alive
             if (tut_count_alive_enemies() == 0) {
                 // Area 2 is quadrant index 1
-                tut_spawn_enemy_in_area(1);
+                tut_spawn_enemies_in_area(1, 1);
             }
         }
         break;
@@ -1043,7 +1306,7 @@ static void tut_update_stage(void)
         // 1) Spawn the wave ONCE when we first enter this stage
         if (!tut_frenzy_wave_spawned) {
             // Area 2 = index 1; spawn 5 zombies in that tightened area
-            tut_spawn_n_enemies_in_area(1, 5);
+            tut_spawn_enemies_in_area(1, 5);
             tut_frenzy_wave_spawned = 1;
         }
 
@@ -1068,15 +1331,8 @@ static void tut_update_stage(void)
 
                         // ---------------- AREA 3 : POWERUPS ----------------
     case TUT_A3_PICKUP_POWERUP: {
-        static int orbs_spawned = 0;
-
-        if (!orbs_spawned) {
-            tut_spawn_area3_powerup_orbs();
-            orbs_spawned = 1;
-        }
-
         float dist = CP_Vector_Distance(g_pl1.player_body.pos, g_tut_last_pos);
-        if (dist > 150.0f) {
+        if (dist > 480.0f) {
             g_tut_stage = TUT_A3_USE_SLOT;
         }
         break;
@@ -1098,7 +1354,7 @@ static void tut_update_stage(void)
     case TUT_A3_STACK_AND_E: {
         if (!tut_a3_first_zombie_spawned) {
             // Area 3 (index 2) – will use the left-room rules
-            tut_spawn_enemy_in_area(2);
+            tut_spawn_enemies_in_area(2, 1);
             tut_a3_first_zombie_spawned = 1;
         }
 
@@ -1117,9 +1373,24 @@ static void tut_update_stage(void)
             g_tut_stage = TUT_A3_INFO_HOVER;
         }
         else {
-            // keep at most 1 alive at a time, always in Q3 left room
-            if (tut_count_alive_enemies() == 0) {
-                tut_spawn_enemy_in_area(2);
+            int alive = tut_count_alive_enemies();
+
+            // If no enemies are alive, start / run the respawn timer
+            if (alive == 0) {
+                // If timer is not already counting, start it
+                if (tut_a3_enemy_respawn_timer <= 0.0f) {
+                    tut_a3_enemy_respawn_timer = 0.6f;   // delay before next spawn
+                }
+            }
+
+            // Count down the timer if it's active
+            if (tut_a3_enemy_respawn_timer > 0.0f) {
+                tut_a3_enemy_respawn_timer -= CP_System_GetDt();
+                if (tut_a3_enemy_respawn_timer <= 0.0f) {
+                    // Time to spawn the next zombie in Area 3 (Q3 left room)
+                    tut_spawn_enemies_in_area(2, 1);
+                    tut_a3_enemy_respawn_timer = 0.0f;
+                }
             }
         }
         break;
@@ -1129,47 +1400,56 @@ static void tut_update_stage(void)
         if (CP_Input_KeyTriggered(KEY_SPACE)) {
             // FINISHED AREA 3 -> go to AREA 4 (quadrant 4)
             g_tut_stage = TUT_A4_PICKUP_CONSUMABLE;
-            // OLD: tut_teleport_to_area(3);
-            tut_start_transition_to_area(3);    // NEW
+            tut_start_transition_to_area(3);
         }
         break;
     }
 
                           // ---------------- AREA 4 : CONSUMABLES ----------------
     case TUT_A4_PICKUP_CONSUMABLE: {
-        static int given = 0;
-        if (!given) {
-            player_add_consumable(&g_pl1, CON_WATER_BOTTLE);
-            player_add_consumable(&g_pl1, CON_MEDPACK);
-            player_add_consumable(&g_pl1, CON_DAMAGE_PILL);
-            given = 1;
-        }
+        // Consumables now exist as loot in Area 4.
+        // Player walks over them to pick them up.
         float dist = CP_Vector_Distance(g_pl1.player_body.pos, g_tut_last_pos);
-        if (dist > 150.0f) {
-            g_tut_stage = TUT_A4_OPEN_CHEST;
-        }
-        break;
-    }
 
-    case TUT_A4_OPEN_CHEST: {
-        // Later you can hook actual chest-open detection here.
-        if (CP_Input_KeyTriggered(KEY_SPACE)) {
-            g_tut_stage = TUT_A4_USE_CONSUMABLE;
+        // You can keep this simple distance check:
+        // "once they've moved away into the arena, assume they've picked at least one."
+        if (dist > 480.0f) {
+            g_tut_stage = TUT_A4_USE_CONSUMABLE; // NEXT: teach using 1–4
         }
         break;
     }
 
     case TUT_A4_USE_CONSUMABLE: {
+        // Wait until the player actually uses one consumable
         if (CP_Input_KeyTriggered(KEY_1) ||
             CP_Input_KeyTriggered(KEY_2) ||
             CP_Input_KeyTriggered(KEY_3) ||
             CP_Input_KeyTriggered(KEY_4)) {
-            g_tut_stage = TUT_A4_INFO_HOVER;
+
+            g_tut_stage = TUT_A4_OPEN_CHEST; // NEXT: chests
+        }
+        break;
+    }
+
+    case TUT_A4_OPEN_CHEST: {
+        // Progress when the player has successfully opened ANY chest
+        int any_opened = 0;
+        for (int i = 0; i < CHEST_MAX; ++i) {
+            Chest* C = &tut_chests.items[i];
+            if (C->alive && C->opened) {
+                any_opened = 1;
+                break;
+            }
+        }
+
+        if (any_opened) {
+            g_tut_stage = TUT_A4_INFO_HOVER; // NEXT: hover to read
         }
         break;
     }
 
     case TUT_A4_INFO_HOVER: {
+        // Just wait for them to acknowledge after reading descriptions
         if (CP_Input_KeyTriggered(KEY_SPACE)) {
             g_tut_stage = TUT_DONE;
         }
@@ -1259,80 +1539,8 @@ static void tut_render(void)
     // Tutorial message bar
     const char* msg = "";
 
-    switch (g_tut_stage) {
-        // Area 1
-    case TUT_A1_MOVE:
-        msg = "Use W A S D to move around.";
-        break;
-    case TUT_A1_DASH:
-        msg = "While moving, Hold SHIFT to DASH.";
-        break;
-    case TUT_A1_LIGHT:
-        msg = "Left Click for LIGHT ATTACK.";
-        break;
-    case TUT_A1_HEAVY:
-        msg = "Right Click for HEAVY ATTACK.";
-        break;
-    case TUT_A1_CHARGED:
-        msg = "Hold Left Click to CHARGE, then release for a CHARGED ATTACK.";
-        break;
-
-        // Area 2
-    case TUT_A2_KNOCKBACK_LAUNCH:
-        msg = "Hit the zombie to send it flying. (TIP: Right-Click = Fly Further)";
-        break;
-    case TUT_A2_KILL_ONE:
-        msg = "Now ELIMINATE the zombie.";
-        break;
-    case TUT_A2_HIT_ENEMIES_TOGETHER:
-        msg = "Launch one zombie into another to STUN them.";
-        break;
-    case TUT_A2_FRENZY_KILLS:
-        msg = "(DEFEAT ZOMBIES) Get a 6x combo to achieve FRENZY MODE.";
-        break;
-    case TUT_A2_FRENZY_Q:
-        msg = "Frenzy ready! Press Q to activate it.";
-        break;
-    case TUT_A2_FRENZY_WAVE:
-        msg = "FRENZY ACTIVATED! Use it to wipe out the horde effectively!";
-        break;
-
-        // Area 3
-    case TUT_A3_PICKUP_POWERUP:
-        msg = "Walk over powerup orbs to pick them up.";
-        break;
-    case TUT_A3_USE_SLOT:
-        msg = "Use X / C / V to activate powerups in your slots.";
-        break;
-    case TUT_A3_STACK_AND_E:
-        msg = "Powerups stack! Press E to activate ALL stored powerups at once.";
-        break;
-    case TUT_A3_DAMAGE_KILLS:
-        msg = "Use your boosted knockback/damage to defeat 4 zombies.";
-        break;
-    case TUT_A3_INFO_HOVER:
-        msg = "Hover the mouse over a powerup slot to read its description.\nPress SPACE to continue.";
-        break;
-
-        // Area 4
-    case TUT_A4_PICKUP_CONSUMABLE:
-        msg = "Walk towards consumables to pick them up.";
-        break;
-    case TUT_A4_OPEN_CHEST:
-        msg = "Open chests to get loot and powerups. (Press SPACE after you understand.)";
-        break;
-    case TUT_A4_USE_CONSUMABLE:
-        msg = "Use consumables with 1 / 2 / 3 / 4.";
-        break;
-    case TUT_A4_INFO_HOVER:
-        msg = "Hover over consumable slots to read what they do.\nPress SPACE to finish the tutorial.";
-        break;
-
-    case TUT_DONE:
-        msg = "Tutorial complete! Press ESC to return to the main menu.";
-        break;
-    default:
-        break;
+    if (g_tut_stage >= 0 && g_tut_stage <= TUT_DONE) {
+        msg = g_tut_messages[g_tut_stage];
     }
 
     // If we are currently in a fade / teleport, override the hint text
@@ -1385,4 +1593,44 @@ static void tut_render(void)
         CP_Settings_Fill(CP_Color_Create(0, 0, 0, (int)alpha));
         CP_Graphics_DrawRect(0.0f, 0.0f, w, h);
     }
+}
+
+static void tut_load_messages(const char* filename)
+{
+    // Default: clear all messages
+    for (int i = 0; i <= TUT_DONE; ++i) {
+        g_tut_messages[i][0] = '\0';
+    }
+
+    FILE* f = fopen(filename, "r");
+    if (!f) {
+        // Fallback: put something safe for a few key stages
+        strncpy_s(g_tut_messages[TUT_A1_MOVE],
+            TUT_MAX_MSG_LEN,
+            "Use W A S D to move around.",
+            _TRUNCATE);
+        g_tut_messages[TUT_A1_MOVE][TUT_MAX_MSG_LEN - 1] = '\0';
+        return;
+    }
+
+    char line[TUT_MAX_MSG_LEN];
+    int idx = 0;
+
+    while (idx <= TUT_DONE && fgets(line, sizeof(line), f)) {
+        // skip empty lines
+        if (line[0] == '\n' || line[0] == '\r')
+            continue;
+
+        // strip newline(s)
+        size_t len = strlen(line);
+        while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
+            line[--len] = '\0';
+        }
+
+        strncpy_s(g_tut_messages[idx], TUT_MAX_MSG_LEN, line, _TRUNCATE);
+        g_tut_messages[idx][TUT_MAX_MSG_LEN - 1] = '\0';
+        ++idx;
+    }
+
+    fclose(f);
 }
