@@ -15,7 +15,7 @@
 #include "ui.h"
 #include "combo.h"
 #include "chests.h"
-
+#include "particle.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -35,6 +35,12 @@ typedef struct TutConsSlot {
 } TutConsSlot;
 
 // ---------------- GLOBALS (tutorial-only) ----------------
+
+// PARTICLES (tutorial only)
+static ParticleSystem tut_blood_effect;
+static ParticleSystem tut_rain_effect;
+static ParticleSystem tut_rain_puddle_effect;
+
 static char g_tut_messages[TUT_DONE + 1][TUT_MAX_MSG_LEN];
 
 static void tut_load_messages(const char* filename);
@@ -120,6 +126,7 @@ static void tut_jump_prev_area(void);
 static void tut_jump_next_area(void);
 
 static void tut_clear_enemies_and_score(void);
+static void tut_effect_init(void);
 
 // --------------------------------------------------
 // INIT
@@ -144,7 +151,9 @@ void tutorial_init(void)
     tut_timer = timer_init(0.0f, 99999.0f);
     tut_leave_timer = timer_init(0.0f, 1.0f);
 
-    // 🔹 use the helper instead of repeating code
+    tut_effect_init();
+
+    //use the helper instead of repeating code
     tut_clear_enemies_and_score();
 
     // NOTE: pass &tut_collidables (pointer to the whole array)
@@ -381,7 +390,13 @@ void tutorial_update(void)
             int enemy_hit = HB_collision_check(&g_pl1.hitbox[hb], &e->body, &e->hurt_box, 0);
 
             if (enemy_hit) {
-                // (you can add blood particles here if you want later)
+                // BLOOD + HIT SFX (same as world.c)
+                tut_blood_effect.position.x = e->body.pos.x;
+                tut_blood_effect.position.y = e->body.pos.y;
+                particleSystem_spawn(&tut_blood_effect, 400, 0, 0);
+
+                sound_play_spam(1);
+                sound_play_spam(2);
 
                 // stop current motion + AI
                 e->body.acceleration = CP_Vector_Zero();
@@ -502,6 +517,12 @@ void tutorial_update(void)
     // stage progression (checks inputs + tut_kill_count, spawns enemy, etc.)
     tut_update_stage();
 
+    // ---------------- PARTICLES UPDATE ----------------
+    particleSystem_update(&tut_rain_puddle_effect);
+    particleSystem_update(&tut_blood_effect);
+    particleSystem_update(&g_pl1.player_effect);
+    particleSystem_update(&tut_rain_effect);
+
     // ---------------- RENDER ----------------
     tut_render();
 
@@ -533,6 +554,34 @@ static void tut_clear_enemies_and_score(void)
 
     combo_init(&tut_combo, 7.0f);
     score_init(&tut_score);
+}
+
+static void tut_effect_init(void)
+{
+    // Same settings as world_effect_init()
+    tut_blood_effect = particleSystem_initialized(
+        0, 0,
+        100, 100,
+        PARTICLE_BLOOD,
+        600,      // particle count
+        2, 2,     // particle sprite size
+        3.0f,     // overall scale
+        0.5f,     // alive time
+        1.0f      // spawn interval
+    );
+
+    // Player aura effect
+    g_pl1.player_effect = particleSystem_initialized(
+        g_pl1.player_body.pos.x,
+        g_pl1.player_body.pos.y,
+        100, 100,
+        PARTICLE_OUTWARD,
+        600,
+        2, 2,
+        20.0f,
+        0.5f,
+        0.2f
+    );
 }
 
 static void tut_restart_current_stage(void)
@@ -1491,18 +1540,40 @@ static void tut_render(void)
         &g_offset,
         FALSE);
 
-    if (tut_combo.count > 0) {
-        char buf[64];
-        sprintf_s(buf, sizeof(buf), "COMBO x%d (%.1fs)", tut_combo.count, tut_combo.time_left);
+    if (tut_combo.count > 0) 
+        {
+            char buf[64];
+            sprintf_s(buf, sizeof(buf), "COMBO x%d (%.1fs)", tut_combo.count, tut_combo.time_left);
+            CP_Settings_Fill(CP_Color_CreateHex(white));
+            CP_Settings_TextSize(CP_Math_LerpFloat(40, 60, easeInExpo((tut_combo.time_left / 3.5f))));
+            CP_Font_Set(g_font);
 
-        CP_Settings_Fill(CP_Color_CreateHex(black));
-        CP_Settings_TextSize(20);
+            // anchor
+            CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
+
+            CP_Font_DrawTextBox(buf, CP_System_GetWindowWidth() - 420, 100, 400);
+        }
+
+    // combo popup over player
+    if (tut_combo_popup_t > 0.0f && tut_combo_popup_value > 0 && g_pl1.is_alive)
+    {
+        float px = g_pl1.player_body.pos_on_screen.x;
+        float py = g_pl1.player_body.pos_on_screen.y;
+
+        float t = tut_combo_popup_t / COMBO_POPUP_DURATION; // 1 → 0 over time
+        float rise = 30.0f;                                 // how far it floats up
+        float y = py - 60.0f - (1.0f - t) * rise;
+        int alpha = (int)(255 * t);                         // fade out
+
+        char popup_buf[32];
+        sprintf_s(popup_buf, sizeof(popup_buf), "x%d", tut_combo_popup_value);
+
+        CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_BOTTOM);
+        CP_Settings_TextSize(24);
         CP_Font_Set(g_font);
+        CP_Settings_Fill(CP_Color_Create(255, 255, 0, alpha)); // yellow, fading
 
-        // anchor
-        CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
-
-        CP_Font_DrawTextBox(buf, 30, 300, 300);
+        CP_Font_DrawText(popup_buf, px, y);
     }
 
     // player + enemies
@@ -1517,8 +1588,16 @@ static void tut_render(void)
     }
 
     if (g_pl1.is_alive) {
+        // player aura (same as world.c)
+        g_pl1.player_effect.position.x = g_pl1.player_body.pos.x - g_pl1.player_body.diameter * 0.5f;
+        g_pl1.player_effect.position.y = g_pl1.player_body.pos.y - g_pl1.player_body.diameter * 0.5f;
+        particleSystem_render(&g_pl1.player_effect, g_offset.x, g_offset.y);
+
         player_render(&g_pl1);
     }
+
+    // blood splats on top of everything
+    particleSystem_render(&tut_blood_effect, g_offset.x, g_offset.y);
 
     ui_draw_frenzy_banner(
         tut_combo.frenzy_awarded,
@@ -1531,10 +1610,10 @@ static void tut_render(void)
     loot_render_all(&tut_loot, g_offset.x, g_offset.y);
 
     // basic HUD (reusing your UI)
-    ui_draw_powerup_slots(&g_pl1);
-    ui_draw_consumable_slots(&g_pl1);
     ui_draw_status_bar(&g_pl1);
     ui_draw_top_hud(&tut_score, &tut_timer, 0);
+    ui_draw_powerup_slots(&g_pl1);
+    ui_draw_consumable_slots(&g_pl1);
 
     // Tutorial message bar
     const char* msg = "";

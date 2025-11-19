@@ -348,7 +348,6 @@ void ui_draw_powerup_slots(const Player* pl)
         }
     }
 
-    // (tooltip code stays exactly as you already have it)
     if (hovered_slot >= 0) {
         const PowerUpSlot* hs = &pl->inv.slots[hovered_slot];
         const char* title = powerup_type_name(hs->item.type);
@@ -363,7 +362,7 @@ void ui_draw_powerup_slots(const Player* pl)
         float my = CP_Input_GetMouseY();
 
         const int   tip_w = 300;
-        const float tip_h = 200.0f;
+        const float tip_h = 180.0f;
         const float pad = 16.0f;
 
         float box_x = mx + 18.0f;
@@ -379,23 +378,13 @@ void ui_draw_powerup_slots(const Player* pl)
 
         CP_Settings_NoStroke();
         CP_Settings_Fill(CP_Color_Create(20, 20, 20, 230));
-        CP_Graphics_DrawRect(
-            box_x + tip_w * 0.5f,
-            box_y + tip_h * 0.5f,
-            tip_w + pad,
-            tip_h
-        );
+        CP_Graphics_DrawRect(box_x + tip_w * 0.5f, box_y + tip_h * 0.5f, tip_w + pad, tip_h);
 
         CP_Settings_Fill(CP_Color_Create(255, 215, 100, 255));
         CP_Settings_TextSize(20);
         CP_Font_Set(g_font);
         CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
-        CP_Font_DrawTextBox(
-            tip,
-            box_x + pad * 0.5f,
-            box_y + pad * 0.5f,
-            tip_w - pad
-        );
+        CP_Font_DrawTextBox(tip,box_x + pad * 0.5f,box_y + pad * 0.5f,tip_w - pad);
     }
 }
 
@@ -418,6 +407,10 @@ void ui_draw_consumable_slots(const Player* pl)
     CP_Settings_RectMode(CP_POSITION_CENTER);
     CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
     CP_Font_Set(g_font);
+
+    int hovered_index = -1;
+    float hovered_x = 0.0f;
+    const ConsumableSlot* hovered_slot = NULL;
 
     for (int i = 0; i < slots; ++i) {
         float x = cx0 + i * (cslot_w + cgap);
@@ -448,6 +441,72 @@ void ui_draw_consumable_slots(const Player* pl)
             CP_Settings_Fill(CP_Color_CreateHex(0xFFFFAA));
             CP_Settings_TextSize(14);
             CP_Font_DrawText(txt, x, cy);
+        }
+
+        // --- hover detection ---
+        if (has) {
+            float left = x - cslot_w * 0.5f;
+            float right = x + cslot_w * 0.5f;
+            float top = cy - cslot_h * 0.5f;
+            float bottom = cy + cslot_h * 0.5f;
+
+            float mx = CP_Input_GetMouseX();
+            float my = CP_Input_GetMouseY();
+
+            if (mx >= left && mx <= right && my >= top && my <= bottom) {
+                hovered_index = i;
+                hovered_x = x;
+                hovered_slot = s;
+            }
+        }
+    }
+
+    // ---------- tooltip ----------
+    if (hovered_index >= 0 && hovered_slot) {
+        const char* desc = consumable_desc(hovered_slot->type);
+        if (desc && desc[0]) {
+
+            // MATCH POWER-UP TOOLTIP SIZE
+            const int   tip_w = 300;
+            const float tip_h = 140.0f;
+            const float pad = 16.0f;
+
+            // try to place above + to the RIGHT of the hovered slot
+            float box_x = hovered_x + cslot_w * 0.5f + 18.0f;
+            float box_y = cy - cslot_h * 0.5f - tip_h - 10.0f;
+
+            // if it goes off the right side, flip to LEFT side
+            if (box_x + tip_w + pad > w) {
+                box_x = hovered_x - cslot_w * 0.5f - tip_w - 18.0f;
+            }
+
+            // clamp vertically so it doesn’t go off top
+            if (box_y < pad) {
+                box_y = pad;
+            }
+
+            // draw panel
+            CP_Settings_NoStroke();
+            CP_Settings_Fill(CP_Color_Create(20, 20, 20, 230));
+            CP_Graphics_DrawRect(
+                box_x + tip_w * 0.5f,
+                box_y + tip_h * 0.5f,
+                tip_w + pad,
+                tip_h
+            );
+
+            // BIGGER, MATCHING TEXT
+            CP_Settings_Fill(CP_Color_Create(255, 215, 100, 255));
+            CP_Settings_TextSize(20);                 // <-- same as powerups
+            CP_Font_Set(g_font);
+            CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
+
+            CP_Font_DrawTextBox(
+                desc,
+                box_x + pad * 0.5f,
+                box_y + pad * 0.5f,
+                tip_w - pad
+            );
         }
     }
 }

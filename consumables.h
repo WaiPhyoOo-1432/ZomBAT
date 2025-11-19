@@ -32,5 +32,6 @@ void player_add_consumable(struct Player* p, ConsumableType t);
 void player_use_consumable(struct Player* p, ConsumableType t);
 
 const char* consumable_short_name(ConsumableType t);
+const char* consumable_desc(ConsumableType t);
 
 #endif // !CONSUMABLES_HEADER
