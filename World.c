@@ -16,6 +16,9 @@
 #include "chests.h"
 #include "ui.h"
 
+//DEV MODE (F3 Toggle for now)
+static int dev_mode = 0; //OFF at first
+
 // PAUSE CHECK
 
 ParticleSystem blood_effect;
@@ -185,35 +188,8 @@ void particle_manager_spawn()
 void player_control() {
 	// INPUTS
 
-	// Config Keys
-
-	if (CP_Input_KeyTriggered(KEY_F2))
-	{
-		g_ai_status = !g_ai_status;
-	}
-	if (CP_Input_KeyTriggered(KEY_F1))
-	{
-		g_isDebug = !g_isDebug;
-	}
-	if (CP_Input_KeyDown(KEY_EQUAL))
-	{
-		respawn();
-	}
-	if (CP_Input_KeyDown(KEY_BACKSLASH))
-	{
-		// spawnEnemy(&enemyArr,enArrsize);
-		spawnEnemy();
-	}
-	if (CP_Input_KeyDown(KEY_M))
-	{
-		timer_reset(&g_shake_timer);
-	}
-	if (CP_Input_KeyTriggered(KEY_BACKSPACE))
-	{
-		g_ai_status = !g_ai_status;
-	}
-
-	// Consumables config
+	//MAIN GAMEPLAY
+	// Consumables HotKeys
 	if (CP_Input_KeyTriggered(KEY_1))
 		player_use_consumable_slot(&g_pl1, 0);
 	if (CP_Input_KeyTriggered(KEY_2))
@@ -223,90 +199,6 @@ void player_control() {
 	if (CP_Input_KeyTriggered(KEY_4))
 		player_use_consumable_slot(&g_pl1, 3);
 
-	// Power-up Config
-	if (CP_Input_KeyTriggered(KEY_5))
-	{
-		player_activate_powerup(&g_pl1, PU_ONE_HIT_WONDER, 5.0f);
-	}
-	if (CP_Input_KeyTriggered(KEY_6))
-	{
-		player_activate_powerup(&g_pl1, PU_ARMS_NEVER_TIRED, 5.0f);
-	}
-	if (CP_Input_KeyTriggered(KEY_7))
-	{
-		player_activate_powerup(&g_pl1, PU_FURTHER_KNOCKBACK, 5.0f);
-	}
-	if (CP_Input_KeyTriggered(KEY_8))
-	{
-		player_activate_powerup(&g_pl1, PU_INVINCIBLE, 5.0f);
-	}
-	if (CP_Input_KeyTriggered(KEY_9))
-	{
-		player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f); // exclusive
-	}
-	// Config add Consumables to Slot
-	if (CP_Input_KeyTriggered(KEY_SEMICOLON))
-	{
-		player_add_consumable(&g_pl1, CON_MEDPACK);
-	}
-
-	if (CP_Input_KeyTriggered(KEY_APOSTROPHE))
-	{
-		player_add_consumable(&g_pl1, CON_DAMAGE_PILL);
-	}
-
-	// Config to Add Powerups into slot
-	if (CP_Input_KeyTriggered(KEY_H))
-	{
-		powerup_grant_unactivated(&g_pl1.inv, PU_ARMS_NEVER_TIRED, 5.0f);
-	}
-
-	if (CP_Input_KeyTriggered(KEY_J))
-	{
-		powerup_grant_unactivated(&g_pl1.inv, PU_ONE_HIT_WONDER, 5.0f);
-	}
-
-	if (CP_Input_KeyTriggered(KEY_K))
-	{
-		powerup_grant_unactivated(&g_pl1.inv, PU_FURTHER_KNOCKBACK, 5.0f);
-	}
-
-	if (CP_Input_KeyTriggered(KEY_L))
-	{
-		powerup_grant_unactivated(&g_pl1.inv, PU_INVINCIBLE, 5.0f);
-	}
-
-	// config spawn powerup at cursor
-	if (CP_Input_KeyTriggered(KEY_R))
-	{
-		loot_spawn_at_cursor_world(&g_loot, PU_ONE_HIT_WONDER, 5.0f, g_offset.x, g_offset.y);
-	}
-	if (CP_Input_KeyTriggered(KEY_T))
-	{
-		loot_spawn_at_cursor_world(&g_loot, PU_ARMS_NEVER_TIRED, 6.0f, g_offset.x, g_offset.y);
-	}
-	if (CP_Input_KeyTriggered(KEY_Y))
-	{
-		loot_spawn_at_cursor_world(&g_loot, PU_FURTHER_KNOCKBACK, 5.0f, g_offset.x, g_offset.y);
-	}
-	if (CP_Input_KeyTriggered(KEY_U))
-	{
-		loot_spawn_at_cursor_world(&g_loot, PU_INVINCIBLE, 5.0f, g_offset.x, g_offset.y);
-	}
-
-	// config spawn consumable at cursor
-	if (CP_Input_KeyTriggered(KEY_I))
-	{
-		loot_spawn_consumable_at_cursor_world(&g_loot, CON_MEDPACK, g_offset.x, g_offset.y);
-	}
-	if (CP_Input_KeyTriggered(KEY_O))
-	{
-		loot_spawn_consumable_at_cursor_world(&g_loot, CON_DAMAGE_PILL, g_offset.x, g_offset.y);
-	}
-	if (CP_Input_KeyTriggered(KEY_P))
-	{
-		loot_spawn_consumable_at_cursor_world(&g_loot, CON_WATER_BOTTLE, g_offset.x, g_offset.y);
-	}
 	// Slot Hotkeys
 	if (CP_Input_KeyTriggered(KEY_X))
 		player_activate_slot(&g_pl1, 0);
@@ -333,6 +225,127 @@ void player_control() {
 		{
 			player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f);
 			score_on_frenzy(&g_score); //+400 on score
+		}
+	}
+
+	if (CP_Input_KeyTriggered(KEY_F3))
+	{
+		dev_mode = !dev_mode;
+	}
+
+	//DEV MODE keys
+	if (dev_mode) {   // or: if (dev_mode == 1)
+		// Config Keys
+
+		if (CP_Input_KeyTriggered(KEY_F2))
+		{
+			g_ai_status = !g_ai_status;
+		}
+		if (CP_Input_KeyTriggered(KEY_F1))
+		{
+			g_isDebug = !g_isDebug;
+		}
+		if (CP_Input_KeyDown(KEY_EQUAL))
+		{
+			respawn();
+		}
+		if (CP_Input_KeyDown(KEY_BACKSLASH))
+		{
+			spawnEnemy();
+		}
+		if (CP_Input_KeyDown(KEY_M))
+		{
+			timer_reset(&g_shake_timer);
+		}
+		if (CP_Input_KeyTriggered(KEY_BACKSPACE))
+		{
+			g_ai_status = !g_ai_status;
+		}
+
+		// Power-up Config
+		if (CP_Input_KeyTriggered(KEY_5))
+		{
+			player_activate_powerup(&g_pl1, PU_ONE_HIT_WONDER, 5.0f);
+		}
+		if (CP_Input_KeyTriggered(KEY_6))
+		{
+			player_activate_powerup(&g_pl1, PU_ARMS_NEVER_TIRED, 5.0f);
+		}
+		if (CP_Input_KeyTriggered(KEY_7))
+		{
+			player_activate_powerup(&g_pl1, PU_FURTHER_KNOCKBACK, 5.0f);
+		}
+		if (CP_Input_KeyTriggered(KEY_8))
+		{
+			player_activate_powerup(&g_pl1, PU_INVINCIBLE, 5.0f);
+		}
+		if (CP_Input_KeyTriggered(KEY_9))
+		{
+			player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f); // exclusive
+		}
+
+		// Config add Consumables to Slot
+		if (CP_Input_KeyTriggered(KEY_SEMICOLON))
+		{
+			player_add_consumable(&g_pl1, CON_MEDPACK);
+		}
+
+		if (CP_Input_KeyTriggered(KEY_APOSTROPHE))
+		{
+			player_add_consumable(&g_pl1, CON_DAMAGE_PILL);
+		}
+
+		// Config to Add Powerups into slot
+		if (CP_Input_KeyTriggered(KEY_H))
+		{
+			powerup_grant_unactivated(&g_pl1.inv, PU_ARMS_NEVER_TIRED, 5.0f);
+		}
+
+		if (CP_Input_KeyTriggered(KEY_J))
+		{
+			powerup_grant_unactivated(&g_pl1.inv, PU_ONE_HIT_WONDER, 5.0f);
+		}
+
+		if (CP_Input_KeyTriggered(KEY_K))
+		{
+			powerup_grant_unactivated(&g_pl1.inv, PU_FURTHER_KNOCKBACK, 5.0f);
+		}
+
+		if (CP_Input_KeyTriggered(KEY_L))
+		{
+			powerup_grant_unactivated(&g_pl1.inv, PU_INVINCIBLE, 5.0f);
+		}
+
+		// config spawn powerup at cursor
+		if (CP_Input_KeyTriggered(KEY_R))
+		{
+			loot_spawn_at_cursor_world(&g_loot, PU_ONE_HIT_WONDER, 5.0f, g_offset.x, g_offset.y);
+		}
+		if (CP_Input_KeyTriggered(KEY_T))
+		{
+			loot_spawn_at_cursor_world(&g_loot, PU_ARMS_NEVER_TIRED, 6.0f, g_offset.x, g_offset.y);
+		}
+		if (CP_Input_KeyTriggered(KEY_Y))
+		{
+			loot_spawn_at_cursor_world(&g_loot, PU_FURTHER_KNOCKBACK, 5.0f, g_offset.x, g_offset.y);
+		}
+		if (CP_Input_KeyTriggered(KEY_U))
+		{
+			loot_spawn_at_cursor_world(&g_loot, PU_INVINCIBLE, 5.0f, g_offset.x, g_offset.y);
+		}
+
+		// config spawn consumable at cursor
+		if (CP_Input_KeyTriggered(KEY_I))
+		{
+			loot_spawn_consumable_at_cursor_world(&g_loot, CON_MEDPACK, g_offset.x, g_offset.y);
+		}
+		if (CP_Input_KeyTriggered(KEY_O))
+		{
+			loot_spawn_consumable_at_cursor_world(&g_loot, CON_DAMAGE_PILL, g_offset.x, g_offset.y);
+		}
+		if (CP_Input_KeyTriggered(KEY_P))
+		{
+			loot_spawn_consumable_at_cursor_world(&g_loot, CON_WATER_BOTTLE, g_offset.x, g_offset.y);
 		}
 	}
 }
@@ -528,10 +541,11 @@ void world_update()
 		render();
 
 		ui_draw_pause_menu(lerp,
-						   &g_paused,
-						   &g_show_controls,
-						   &g_leave,
-						   &leave_timer);
+			&g_paused,
+			&g_show_controls,
+			&g_leave,
+			&leave_timer,
+			dev_mode);
 
 		return; // don’t update game while paused
 	}
@@ -621,21 +635,20 @@ void ui_onscreen()
 		CP_Font_DrawText(popup_buf, px, y);
 	}
 
-	// DEV MODE TAG --REMOVE ON FINAL BUILD--
-	const float dev_x = CP_System_GetWindowWidth() * 0.5f;
-	const float dev_y = 4.0f; // slightly from top
+	if (dev_mode) {
+		const float dev_x = CP_System_GetWindowWidth() * 0.5f;
+		const float dev_y = 4.0f;
 
-	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
-	CP_Settings_TextSize(50);
-	CP_Font_Set(g_font);
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
+		CP_Settings_TextSize(50);
+		CP_Font_Set(g_font);
 
-	// soft shadow
-	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 60));
-	CP_Font_DrawText("DEV MODE - BETA TEST PRESS F1 FOR DEBUG", dev_x + 2, dev_y + 2);
+		CP_Settings_Fill(CP_Color_Create(0, 0, 0, 60));
+		CP_Font_DrawText("DEV MODE - BETA TEST PRESS F1 FOR DEBUG", dev_x + 2, dev_y + 2);
 
-	// main text (low opacity light yellow)
-	CP_Settings_Fill(CP_Color_Create(255, 240, 140, 120));
-	CP_Font_DrawText("DEV MODE - BETA TEST PRESS F1 FOR DEBUG", dev_x, dev_y);
+		CP_Settings_Fill(CP_Color_Create(255, 240, 140, 120));
+		CP_Font_DrawText("DEV MODE - BETA TEST PRESS F1 FOR DEBUG", dev_x, dev_y);
+	}
 
 	// QUICK INTRO IN START OF GAME
 	const float intro_duration = 12.0f;

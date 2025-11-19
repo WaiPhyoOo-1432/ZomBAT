@@ -634,7 +634,8 @@ void ui_draw_pause_menu(float lerp,
     int* paused,
     int* show_ctrls,
     int* leave,
-    Timer* leave_tmr)
+    Timer* leave_tmr,
+    int dev_mode)
 {
     float w = CP_System_GetWindowWidth();
     float h = CP_System_GetWindowHeight();
@@ -736,53 +737,79 @@ void ui_draw_pause_menu(float lerp,
 
         CP_Font_DrawTextBox(text_left, text_x_left, text_y, panel_w - 52.0f);
 
-        // RIGHT PANEL (Config; Cheats)
-        CP_Settings_NoFill();
-        CP_Graphics_DrawRect(cx_right, cy + 60.0f, panel_w, panel_h + 140.0f);
+        // RIGHT PANEL (Config; Cheats) only when dev_mode is on
+        if (dev_mode) {
+            CP_Settings_NoFill();
+            CP_Graphics_DrawRect(cx_right, cy + 60.0f, panel_w, panel_h + 140.0f);
 
-        CP_Settings_Fill(CP_Color_Create(10, 10, 10, 220));
-        CP_Graphics_DrawRect(cx_right, cy + 60.0f, panel_w, panel_h + 140.0f);
+            CP_Settings_Fill(CP_Color_Create(10, 10, 10, 220));
+            CP_Graphics_DrawRect(cx_right, cy + 60.0f, panel_w, panel_h + 140.0f);
 
-        CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
-        CP_Settings_TextSize(22);
-        CP_Settings_Fill(CP_Color_Create(255, 255, 255, 240));
-        CP_Font_Set(g_font);
+            CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
+            CP_Settings_TextSize(22);
+            CP_Settings_Fill(CP_Color_Create(255, 255, 255, 240));
+            CP_Font_Set(g_font);
 
-        float text_x_right = cx_right - panel_w * 0.5f + 26.0f;
+            float text_x_right = cx_right - panel_w * 0.5f + 26.0f;
 
-        const char* text_right =
-            "CONFIG / DEV - POWERUPS\n"
-            "  5      - Force activate ONE HIT WONDER\n"
-            "  6      - Force activate ARMS NEVER TIRED\n"
-            "  7      - Force activate FURTHER KNOCKBACK\n"
-            "  8      - Force activate INVINCIBLE\n"
-            "  9      - Force activate FRENZY\n"
-            "\n"
-            "  H      - Add ARMS NEVER TIRED to inventory\n"
-            "  J      - Add ONE HIT WONDER to inventory\n"
-            "  K      - Add FURTHER KNOCKBACK to inventory\n"
-            "  L      - Add INVINCIBLE to inventory\n"
-            "\n"
-            "  R      - Spawn ONE HIT WONDER orb at cursor\n"
-            "  T      - Spawn ARMS NEVER TIRED orb at cursor\n"
-            "  Y      - Spawn FURTHER KNOCKBACK orb at cursor\n"
-            "  U      - Spawn INVINCIBLE orb at cursor\n"
-            "\n"
-            "CONFIG / DEV - CONSUMABLES\n"
-            "  I      - Spawn MEDPACK on ground at cursor\n"
-            "  O      - Spawn DAMAGE PILL on ground at cursor\n"
-            "  ;      - Add MEDPACK to bag\n"
-            "  '      - Add DAMAGE PILL to bag\n"
-            "\n"
-            "DEBUG / SYSTEM\n"
-            "  ESC    - Pause / Resume\n"
-            "  F1     - Toggle debug overlay\n"
-            "  F2     - Toggle global enemy AI on/off\n"
-            "  =      - Respawn player\n"
-            "  M      - Trigger camera shake\n"
-            "  \\     - Force spawn enemies\n";
+            const char* text_right =
+                "CONFIG / DEV - POWERUPS\n"
+                "  5      - Force activate ONE HIT WONDER\n"
+                "  6      - Force activate ARMS NEVER TIRED\n"
+                "  7      - Force activate FURTHER KNOCKBACK\n"
+                "  8      - Force activate INVINCIBLE\n"
+                "  9      - Force activate FRENZY\n"
+                "\n"
+                "  H      - Add ARMS NEVER TIRED to inventory\n"
+                "  J      - Add ONE HIT WONDER to inventory\n"
+                "  K      - Add FURTHER KNOCKBACK to inventory\n"
+                "  L      - Add INVINCIBLE to inventory\n"
+                "\n"
+                "  R      - Spawn ONE HIT WONDER orb at cursor\n"
+                "  T      - Spawn ARMS NEVER TIRED orb at cursor\n"
+                "  Y      - Spawn FURTHER KNOCKBACK orb at cursor\n"
+                "  U      - Spawn INVINCIBLE orb at cursor\n"
+                "\n"
+                "CONFIG / DEV - CONSUMABLES\n"
+                "  I      - Spawn MEDPACK on ground at cursor\n"
+                "  O      - Spawn DAMAGE PILL on ground at cursor\n"
+                "  ;      - Add MEDPACK to bag\n"
+                "  '      - Add DAMAGE PILL to bag\n"
+                "\n"
+                "DEBUG / SYSTEM\n"
+                "  ESC    - Pause / Resume\n"
+                "  F1     - Toggle debug overlay\n"
+                "  F2     - Toggle global enemy AI on/off\n"
+                "  =      - Respawn player\n"
+                "  M      - Trigger camera shake\n"
+                "  \\     - Force spawn enemies\n";
 
-        CP_Font_DrawTextBox(text_right, text_x_right, text_y, panel_w - 52.0f);
+            CP_Font_DrawTextBox(text_right, text_x_right, text_y, panel_w - 52.0f);
+        }
+        else {
+            // Optional: small hint box instead of full dev cheats panel
+            CP_Settings_NoFill();
+            CP_Graphics_DrawRect(cx_right, cy - 200.0f, panel_w, panel_h * 0.4f);
+
+            CP_Settings_Fill(CP_Color_Create(10, 10, 10, 220));
+            CP_Graphics_DrawRect(cx_right, cy - 200.0f, panel_w, panel_h * 0.4f);
+
+            CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
+            CP_Settings_TextSize(22);
+            CP_Settings_Fill(CP_Color_Create(255, 255, 255, 240));
+            CP_Font_Set(g_font);
+
+            float text_x_right = cx_right - panel_w * 0.5f + 26.0f;
+            const char* text_right_locked =
+                "DEV CONTROLS LOCKED\n"
+                "\n"
+                "Enable DEV MODE to view:\n"
+                "  - Spawn/debug shortcuts\n"
+                "  - Powerup cheats\n"
+                "  - Testing tools\n";
+
+            CP_Font_DrawTextBox(text_right_locked, text_x_right, text_y, panel_w - 52.0f);
+        }
     }
 }
 

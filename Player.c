@@ -18,6 +18,8 @@ int atk_charged = 0;
 int is_charging = 0;
 float charge_time = 0.8f;
 float cur_charge_time = 0.0f;
+int click_spent_this_press = 0;   // prevents double-attack on same LMB hold
+
 int getCharged() {
 	return atk_charged;
 }
@@ -305,7 +307,7 @@ void player_init(Player* player, enum EntityShape shape, CP_Vector pos, float ma
 	player->can_dash = 1;
 	player->is_dashing = 0;
 
-	//Stamina for Dash
+	//Stamina
 	player->stamina_max = 40.0f;
 	player->stamina = player->stamina_max;
 	player->stamina_regen_rate = 6.0f;  // 20 stamina per second
@@ -620,61 +622,120 @@ void player_render(Player* player) {
 //this was modified by Zejin, I removed your hardcoded light and heavy atks.
 void attack(Player* player) {
 
-	//check left click
-	int mouse_LMB_down = CP_Input_MouseDown(MOUSE_BUTTON_1);
-	int mouse_released = mouse_LMB_was_down && !mouse_LMB_down;
-	//if not charged and greater than charge time flag the attak charged
-	if (!atk_charged && cur_charge_time >= charge_time && mouse_LMB_down) {
-		atk_charged = 1;
-		cur_charge_time = 0.0f;
-	}
-	else if(!atk_charged && cur_charge_time < charge_time && mouse_LMB_down){
-		cur_charge_time += CP_System_GetDt();
+	// check left click
+	int   mouse_LMB_down = CP_Input_MouseDown(MOUSE_BUTTON_1);
+	int   mouse_released = mouse_LMB_was_down && !mouse_LMB_down;
+	float dt = CP_System_GetDt();
+
+	//how fast charging consumes stamina
+	const float charge_stamina_drain = 30.0f;  //30 stamina/s
+
+	//Charging Logic
+	if (mouse_LMB_down && !click_spent_this_press) {  //dont attack if already auto-attacking
+		
 		is_charging = 1;
-	}
-	if (atk_charged && mouse_released) {
-		atk_charged = 0;
-		player->can_attack = 0;
-		//light_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
-		for (int hb = 0; hb < 3; ++hb) {
-			player->player_body.state = ATTACKING;
-			float baseForce = 1500.0f;
-			float F = baseForce * player->mod_knockback_mult;
-			hitbox_initialize(&player->hitbox[hb], &player->player_body, CP_Vector_Set(90, 90), 0.0f, 0.3f, 0.2f, F ,HT_CA);
-			// apply power-up–modified damage
-			player->hitbox[hb].damage = (player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
+
+		//drain stamina continuously while holding LMB
+		player->stamina -= charge_stamina_drain * dt;
+		if (player->stamina < 0.0f) player->stamina = 0.0f;
+
+		// if stamina hit zero while holding -> auto light attack
+		if (player->stamina <= 0.0f) {
+			// fail the charge atk
+			is_charging = 0;
+			cur_charge_time = 0.0f;
+			atk_charged = 0;
+
+			// auto light attack
+			player->can_attack = 0;
+			for (int hb = 0; hb < 3; ++hb) {
+				player->player_body.state = ATTACKING;
+				float baseForce = 400.0f;
+				float F = baseForce * player->mod_knockback_mult;
+				hitbox_initialize(&player->hitbox[hb], &player->player_body,
+					CP_Vector_Set(50, 50),
+					0.5f, 0.3f, 0.2f, F, HT_LA);
+				// still apply modded damage (if there is)
+				player->hitbox[hb].damage =
+					(player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
+			}
+
+			//mark as used to stop auto attacking again
+			click_spent_this_press = 1;
+		}
+		else {
+			// still have stamina = keep building charge time
+			if (cur_charge_time < charge_time) {
+				cur_charge_time += dt;
+				if (cur_charge_time >= charge_time) {
+					cur_charge_time = charge_time;
+					atk_charged = 1;    //fully charged
+				}
+			}
 		}
 	}
-	else if (mouse_released) {
+
+	// RELEASE LOGIC
+	if (mouse_released && !click_spent_this_press) {
+		// charged vs light based on charge flag & remaining stamina
+		if (atk_charged && player->stamina > 0.0f) {
+			// CHARGED ATTACK
+			player->can_attack = 0;
+			for (int hb = 0; hb < 3; ++hb) {
+				player->player_body.state = ATTACKING;
+				float baseForce = 1500.0f;
+				float F = baseForce * player->mod_knockback_mult;
+				hitbox_initialize(&player->hitbox[hb], &player->player_body,
+					CP_Vector_Set(90, 90),
+					0.0f, 0.3f, 0.2f, F, HT_CA);
+				// charged attack = heavier damage (use heavy base)
+				player->hitbox[hb].damage =
+					(player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;
+			}
+		}
+		else {
+			// normal light atk (failed stamina or charge time)
+			player->can_attack = 0;
+			for (int hb = 0; hb < 3; ++hb) {
+				player->player_body.state = ATTACKING;
+				float baseForce = 400.0f;
+				float F = baseForce * player->mod_knockback_mult;
+				hitbox_initialize(&player->hitbox[hb], &player->player_body,
+					CP_Vector_Set(50, 50),
+					0.5f, 0.3f, 0.2f, F, HT_LA);
+				player->hitbox[hb].damage =
+					(player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
+			}
+		}
+
+		// reset charge state
 		cur_charge_time = 0.0f;
 		atk_charged = 0;
 		is_charging = 0;
-		player->can_attack = 0;
-		//light_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
-		for (int hb = 0; hb < 3; ++hb) {
-			player->player_body.state = ATTACKING;
-			float baseForce = 400.0f;
-			float F = baseForce * player->mod_knockback_mult;
-			hitbox_initialize(&player->hitbox[hb], &player->player_body, CP_Vector_Set(50, 50), 0.5f, 0.3f, 0.2f, F,HT_LA);
-			// apply power-up–modified damage
-			player->hitbox[hb].damage = (player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
-		}
 	}
-	else if(CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
+	// RIGHT-CLICK HEAVY ATTACK
+	else if (CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
 		player->can_attack = 0;
 		for (int hb = 0; hb < 3; ++hb) {
-			//heavy_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
 			player->player_body.state = ATTACKING;
 			float baseForce = 800.0f;
 			float F = baseForce * player->mod_knockback_mult;
-			hitbox_initialize(&player->hitbox[hb], &player->player_body, CP_Vector_Set(60, 60), 0.5f, 0.3f, 0.2f, F,HT_HA);
-			// apply power-up–modified damage
-			player->hitbox[hb].damage = (player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;
+			hitbox_initialize(&player->hitbox[hb], &player->player_body,
+				CP_Vector_Set(60, 60),
+				0.5f, 0.3f, 0.2f, F, HT_HA);
+			player->hitbox[hb].damage =
+				(player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 		}
 	}
 
 	mouse_LMB_was_down = mouse_LMB_down;
+
+	// when LMB is fully released, allow next press to attack again
+	if (!mouse_LMB_down) {
+		click_spent_this_press = 0;
+	}
 }
+
 
 void dash(Player* player) {
 	//only start dash if=enough stamina
