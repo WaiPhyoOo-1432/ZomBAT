@@ -284,7 +284,7 @@ void ui_draw_powerup_slots(const Player* pl)
         int   act = occ ? s->item.active : 0;
         float tleft = occ ? s->item.time_left : 0.0f;
 
-        CP_Color col = CP_Color_CreateHex(0xDDDDDD);
+        CP_Color col = CP_Color_Create(10, 50,100, 255 );
         if (occ && !act) col = CP_Color_CreateHex(0xBBBBBB);
         if (occ && act)  col = CP_Color_CreateHex(0x88EE88);
 
@@ -816,8 +816,8 @@ void ui_draw_debug_overlay(const Player* pl,
     CP_Font_DrawTextBox(player_grid, 30, 10, 300);
 
     char buffer[80] = { 0 };
-    sprintf_s(buffer, sizeof(buffer), "Charged: %d Current ChargeTime: %.2f Current HitboxTime: %.2f",
-       getCharged(), getChargedTime(), pl->hitbox[0].current_time);
+    sprintf_s(buffer, sizeof(buffer), "Charging: %d Charged: %d Current ChargeTime: %.2f Current HitboxTime: %.2f",
+       getCharging(), getCharged(), getChargedTime(), pl->hitbox[0].current_time);
     CP_Font_DrawTextBox(buffer, 80, 30, 300);
 
     char dt[50] = { 0 };

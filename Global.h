@@ -34,6 +34,9 @@ extern CP_BOOL g_alpha_flag;
 extern int g_alpha;
 extern float g_exit_timer;
 
+extern Timer g_hit_timer;
+extern CP_BOOL g_hit_bool;
+
 extern struct Player g_pl1;
 
 //camera

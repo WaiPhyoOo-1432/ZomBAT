@@ -43,7 +43,7 @@ void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, flo
 
 	enemy->hit_box = hitbox_create();	//create hitbox not initialized yet
 
-	static_hitbox_initialize(&enemy->hit_box,&enemy->body,10.0f);
+	static_hitbox_initialize(&enemy->hit_box,&enemy->body,10.0f,HT_STATIC);
 
 	enemy->hurt_box = hurtbox_create();	//create hurtbox not initialized yet
 	

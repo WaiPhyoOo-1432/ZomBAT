@@ -9,9 +9,6 @@
 #include "util.h"
 
 
-
-//cubic bezier function with 4 choking points to control velocity curve.
-
 //initialize each individual particles
 Particle static particle_init(float position_x, float position_y, float width, float height, float alive_time, enum ParticleState STATE, int size){
 	Particle pp;
@@ -106,7 +103,7 @@ void static particle_render_static(Particle* pp, CP_Color color, int offset_x, i
 
 void static particle_sprite_render(Particle* pp, int offset_x, int offset_y) {
 	float lerp_size = CP_Math_LerpFloat(pp->size /2, pp->size * 4, pp->lerp);
-	CP_Image_DrawAdvanced(*pp->sprite, pp->position.x, pp->position.y, pp->scale.x * pp->size * lerp_size, pp->scale.y * pp->size* lerp_size, pp->alpha, 0);
+	CP_Image_DrawAdvanced(*pp->sprite, pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x /** pp->size */* lerp_size, pp->scale.y * /*pp->size**/ lerp_size, pp->alpha, 0);
 }
 
 
@@ -228,10 +225,11 @@ void particleSystem_render(ParticleSystem* ps, int offset_x, int offset_y) {
 				particle_render_circle(&ps->particles_array[i], CP_Color_Create(255, 255, 255, ps->particles_array[i].alpha), offset_x, offset_y );
 				break;
 			case PARTICLE_OUTWARD:
-				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 0, 0, ps->particles_array[i].alpha), offset_x, offset_y);
+				particle_sprite_render(&ps->particles_array[i], /*CP_Color_Create(255, 0, 0, ps->particles_array[i].alpha),*/ offset_x, offset_y);
 				break;
 			case PARTICLE_BLOOD:
-				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 0, 0, 255), offset_x, offset_y);
+				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 0, 0, ps->particles_array[i].alpha), offset_x, offset_y);
+				//particle_sprite_render(&ps->particles_array[i], offset_x, offset_y);
 				break;
 
 		}

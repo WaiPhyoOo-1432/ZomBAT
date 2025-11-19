@@ -16,7 +16,6 @@
 #include "chests.h"
 #include "ui.h"
 
-Timer leave_timer;
 Leaderboard leaderboard;
 int leaderboard_total_count;
 // PAUSE CHECK
@@ -47,6 +46,7 @@ float p_maxSpeed = 300.0f, p_speedIncrease = 400.0f, p_drag = 10.0f, p_HP = 15.0
 float e_HP = 2.0f;
 
 // level
+Timer leave_timer;
 Timer Global_Timer;
 Timer Level_Timer;
 Timer Spawn_Timer;
@@ -103,12 +103,13 @@ void world_time_init()
 	Level_Timer = timer_init(0.0f, 3600.0f); // initialize the timer to be 1 hour
 	Spawn_Timer = timer_init(0.0f, 10.0f);
 	leave_timer = timer_init(0.0f, 1.0f);
+	g_hit_timer = timer_init(0.2f, 0.2f);
 }
 
 void world_effect_init()
 {
 
-	blood_effect = particleSystem_initialized(0, 0, 100, 100, PARTICLE_BLOOD, 600, 2, 2, 3, 1, 1);
+	blood_effect = particleSystem_initialized(0, 0, 100, 100, PARTICLE_BLOOD, 600, 2, 2, 3, 0.5, 1);
 	rain_effect = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1, 20, 1, 1, 0.5);
 	rain_puddle_effect = particleSystem_initialized(-200, 0, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
 	g_pl1.player_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 50, 50, PARTICLE_OUTWARD, 600, 2, 2, 20, 0.5, 0.2);
@@ -120,6 +121,8 @@ void world_init()
 	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
 	music_play(1);
 	g_Level = 1;
+
+	g_hit_bool = FALSE;
 
 	memset(g_enemy_prev_alive, 0, sizeof(g_enemy_prev_alive));
 	world_effect_init();
@@ -178,202 +181,171 @@ void particle_manager_spawn()
 	//
 }
 
-void world_update()
-{
-
-	if (g_leave == 1)
-	{
-		lerp = (leave_timer.max_time - leave_timer.current_time) / leave_timer.max_time;
-	}
-	else
-	{
-		lerp = leave_timer.current_time / leave_timer.max_time;
-	}
+void player_control() {
+	// INPUTS
 
 	// Config Keys
-	if (CP_Input_KeyTriggered(KEY_ESCAPE))
+
+	if (CP_Input_KeyTriggered(KEY_F2))
 	{
-		g_paused = !g_paused;
+		g_ai_status = !g_ai_status;
+	}
+	if (CP_Input_KeyTriggered(KEY_F1))
+	{
+		g_isDebug = !g_isDebug;
+	}
+	if (CP_Input_KeyDown(KEY_EQUAL))
+	{
+		respawn();
+	}
+	if (CP_Input_KeyDown(KEY_BACKSLASH))
+	{
+		// spawnEnemy(&enemyArr,enArrsize);
+		spawnEnemy();
+	}
+	if (CP_Input_KeyDown(KEY_M))
+	{
+		timer_reset(&g_shake_timer);
+	}
+	if (CP_Input_KeyTriggered(KEY_BACKSPACE))
+	{
+		g_ai_status = !g_ai_status;
 	}
 
-	// PAUSE - Zejin
-	if (g_paused)
+	// Consumables config
+	if (CP_Input_KeyTriggered(KEY_1))
+		player_use_consumable_slot(&g_pl1, 0);
+	if (CP_Input_KeyTriggered(KEY_2))
+		player_use_consumable_slot(&g_pl1, 1);
+	if (CP_Input_KeyTriggered(KEY_3))
+		player_use_consumable_slot(&g_pl1, 2);
+	if (CP_Input_KeyTriggered(KEY_4))
+		player_use_consumable_slot(&g_pl1, 3);
+
+	// Power-up Config
+	if (CP_Input_KeyTriggered(KEY_5))
 	{
-		CP_Settings_Tint(CP_Color_Create(0, 0, 0, 0));
-		// draw current frame behind overlay (no simulation)
-		render();
-
-		ui_draw_pause_menu(lerp,
-						   &g_paused,
-						   &g_show_controls,
-						   &g_leave,
-						   &leave_timer);
-
-		return; // don’t update game while paused
+		player_activate_powerup(&g_pl1, PU_ONE_HIT_WONDER, 5.0f);
+	}
+	if (CP_Input_KeyTriggered(KEY_6))
+	{
+		player_activate_powerup(&g_pl1, PU_ARMS_NEVER_TIRED, 5.0f);
+	}
+	if (CP_Input_KeyTriggered(KEY_7))
+	{
+		player_activate_powerup(&g_pl1, PU_FURTHER_KNOCKBACK, 5.0f);
+	}
+	if (CP_Input_KeyTriggered(KEY_8))
+	{
+		player_activate_powerup(&g_pl1, PU_INVINCIBLE, 5.0f);
+	}
+	if (CP_Input_KeyTriggered(KEY_9))
+	{
+		player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f); // exclusive
+	}
+	// Config add Consumables to Slot
+	if (CP_Input_KeyTriggered(KEY_SEMICOLON))
+	{
+		player_add_consumable(&g_pl1, CON_MEDPACK);
 	}
 
-	CP_Graphics_ClearBackground(CP_Color_CreateHex(white));
-	particle_manager_spawn();
-	if (g_pl1.is_alive)
+	if (CP_Input_KeyTriggered(KEY_APOSTROPHE))
 	{
+		player_add_consumable(&g_pl1, CON_DAMAGE_PILL);
+	}
+
+	// Config to Add Powerups into slot
+	if (CP_Input_KeyTriggered(KEY_H))
+	{
+		powerup_grant_unactivated(&g_pl1.inv, PU_ARMS_NEVER_TIRED, 5.0f);
+	}
+
+	if (CP_Input_KeyTriggered(KEY_J))
+	{
+		powerup_grant_unactivated(&g_pl1.inv, PU_ONE_HIT_WONDER, 5.0f);
+	}
+
+	if (CP_Input_KeyTriggered(KEY_K))
+	{
+		powerup_grant_unactivated(&g_pl1.inv, PU_FURTHER_KNOCKBACK, 5.0f);
+	}
+
+	if (CP_Input_KeyTriggered(KEY_L))
+	{
+		powerup_grant_unactivated(&g_pl1.inv, PU_INVINCIBLE, 5.0f);
+	}
+
+	// config spawn powerup at cursor
+	if (CP_Input_KeyTriggered(KEY_R))
+	{
+		loot_spawn_at_cursor_world(&g_loot, PU_ONE_HIT_WONDER, 5.0f, g_offset.x, g_offset.y);
+	}
+	if (CP_Input_KeyTriggered(KEY_T))
+	{
+		loot_spawn_at_cursor_world(&g_loot, PU_ARMS_NEVER_TIRED, 6.0f, g_offset.x, g_offset.y);
+	}
+	if (CP_Input_KeyTriggered(KEY_Y))
+	{
+		loot_spawn_at_cursor_world(&g_loot, PU_FURTHER_KNOCKBACK, 5.0f, g_offset.x, g_offset.y);
+	}
+	if (CP_Input_KeyTriggered(KEY_U))
+	{
+		loot_spawn_at_cursor_world(&g_loot, PU_INVINCIBLE, 5.0f, g_offset.x, g_offset.y);
+	}
+
+	// config spawn consumable at cursor
+	if (CP_Input_KeyTriggered(KEY_I))
+	{
+		loot_spawn_consumable_at_cursor_world(&g_loot, CON_MEDPACK, g_offset.x, g_offset.y);
+	}
+	if (CP_Input_KeyTriggered(KEY_O))
+	{
+		loot_spawn_consumable_at_cursor_world(&g_loot, CON_DAMAGE_PILL, g_offset.x, g_offset.y);
+	}
+	if (CP_Input_KeyTriggered(KEY_P))
+	{
+		loot_spawn_consumable_at_cursor_world(&g_loot, CON_WATER_BOTTLE, g_offset.x, g_offset.y);
+	}
+	// Slot Hotkeys
+	if (CP_Input_KeyTriggered(KEY_X))
+		player_activate_slot(&g_pl1, 0);
+	if (CP_Input_KeyTriggered(KEY_C))
+		player_activate_slot(&g_pl1, 1);
+	if (CP_Input_KeyTriggered(KEY_V))
+		player_activate_slot(&g_pl1, 2);
+
+	// Activate all Powerups with E
+	if (CP_Input_KeyTriggered(KEY_E))
+	{
+		int n = powerup_activate_all_non_frenzy(&g_pl1.inv);
+		if (n > 0)
+		{
+			score_add(&g_score, n * 20);
+		}
+		player_recompute_mods(&g_pl1);
+	}
+
+	// Activate Frenzy
+	if (CP_Input_KeyTriggered(KEY_Q))
+	{
+		if (g_combo.frenzy_awarded)
+		{
+			player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f);
+			score_on_frenzy(&g_score); //+400 on score
+			vo_play(CP_Random_RangeInt(9, 11));
+		}
+	}
+}
+void world_physic_update() {
+	if (g_pl1.is_alive && g_hit_bool == FALSE)
+	{
+		timer_update(&Global_Timer);
+		camera_update(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, MAXGRID_J * GRID_WIDTH, MAXGRID_I * GRID_HEIGHT);
+		player_control();
 		difficulty_update();
 		spawn_update();
-		timer_update(&Global_Timer);
 
-		// INPUTS
-
-		if (CP_Input_KeyTriggered(KEY_F2))
-		{
-			g_ai_status = !g_ai_status;
-		}
-		if (CP_Input_KeyTriggered(KEY_F1))
-		{
-			g_isDebug = !g_isDebug;
-		}
-		if (CP_Input_KeyDown(KEY_EQUAL))
-		{
-			respawn();
-		}
-		if (CP_Input_KeyDown(KEY_BACKSLASH))
-		{
-			// spawnEnemy(&enemyArr,enArrsize);
-			spawnEnemy();
-		}
-		if (CP_Input_KeyDown(KEY_M))
-		{
-			timer_reset(&g_shake_timer);
-		}
-		if (CP_Input_KeyTriggered(KEY_BACKSPACE))
-		{
-			g_ai_status = !g_ai_status;
-		}
-
-		// Consumables config
-		if (CP_Input_KeyTriggered(KEY_1))
-			player_use_consumable_slot(&g_pl1, 0);
-		if (CP_Input_KeyTriggered(KEY_2))
-			player_use_consumable_slot(&g_pl1, 1);
-		if (CP_Input_KeyTriggered(KEY_3))
-			player_use_consumable_slot(&g_pl1, 2);
-		if (CP_Input_KeyTriggered(KEY_4))
-			player_use_consumable_slot(&g_pl1, 3);
-
-		// Power-up Config
-		if (CP_Input_KeyTriggered(KEY_5))
-		{
-			player_activate_powerup(&g_pl1, PU_ONE_HIT_WONDER, 5.0f);
-		}
-		if (CP_Input_KeyTriggered(KEY_6))
-		{
-			player_activate_powerup(&g_pl1, PU_ARMS_NEVER_TIRED, 5.0f);
-		}
-		if (CP_Input_KeyTriggered(KEY_7))
-		{
-			player_activate_powerup(&g_pl1, PU_FURTHER_KNOCKBACK, 5.0f);
-		}
-		if (CP_Input_KeyTriggered(KEY_8))
-		{
-			player_activate_powerup(&g_pl1, PU_INVINCIBLE, 5.0f);
-		}
-		if (CP_Input_KeyTriggered(KEY_9))
-		{
-			player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f); // exclusive
-		}
-		// Config add Consumables to Slot
-		if (CP_Input_KeyTriggered(KEY_SEMICOLON))
-		{
-			player_add_consumable(&g_pl1, CON_MEDPACK);
-		}
-
-		if (CP_Input_KeyTriggered(KEY_APOSTROPHE))
-		{
-			player_add_consumable(&g_pl1, CON_DAMAGE_PILL);
-		}
-
-		// Config to Add Powerups into slot
-		if (CP_Input_KeyTriggered(KEY_H))
-		{
-			powerup_grant_unactivated(&g_pl1.inv, PU_ARMS_NEVER_TIRED, 5.0f);
-		}
-
-		if (CP_Input_KeyTriggered(KEY_J))
-		{
-			powerup_grant_unactivated(&g_pl1.inv, PU_ONE_HIT_WONDER, 5.0f);
-		}
-
-		if (CP_Input_KeyTriggered(KEY_K))
-		{
-			powerup_grant_unactivated(&g_pl1.inv, PU_FURTHER_KNOCKBACK, 5.0f);
-		}
-
-		if (CP_Input_KeyTriggered(KEY_L))
-		{
-			powerup_grant_unactivated(&g_pl1.inv, PU_INVINCIBLE, 5.0f);
-		}
-
-		// config spawn powerup at cursor
-		if (CP_Input_KeyTriggered(KEY_R))
-		{
-			loot_spawn_at_cursor_world(&g_loot, PU_ONE_HIT_WONDER, 5.0f, g_offset.x, g_offset.y);
-		}
-		if (CP_Input_KeyTriggered(KEY_T))
-		{
-			loot_spawn_at_cursor_world(&g_loot, PU_ARMS_NEVER_TIRED, 6.0f, g_offset.x, g_offset.y);
-		}
-		if (CP_Input_KeyTriggered(KEY_Y))
-		{
-			loot_spawn_at_cursor_world(&g_loot, PU_FURTHER_KNOCKBACK, 5.0f, g_offset.x, g_offset.y);
-		}
-		if (CP_Input_KeyTriggered(KEY_U))
-		{
-			loot_spawn_at_cursor_world(&g_loot, PU_INVINCIBLE, 5.0f, g_offset.x, g_offset.y);
-		}
-
-		// config spawn consumable at cursor
-		if (CP_Input_KeyTriggered(KEY_I))
-		{
-			loot_spawn_consumable_at_cursor_world(&g_loot, CON_MEDPACK, g_offset.x, g_offset.y);
-		}
-		if (CP_Input_KeyTriggered(KEY_O))
-		{
-			loot_spawn_consumable_at_cursor_world(&g_loot, CON_DAMAGE_PILL, g_offset.x, g_offset.y);
-		}
-		if (CP_Input_KeyTriggered(KEY_P))
-		{
-			loot_spawn_consumable_at_cursor_world(&g_loot, CON_WATER_BOTTLE, g_offset.x, g_offset.y);
-		}
-		// Slot Hotkeys
-		if (CP_Input_KeyTriggered(KEY_X))
-			player_activate_slot(&g_pl1, 0);
-		if (CP_Input_KeyTriggered(KEY_C))
-			player_activate_slot(&g_pl1, 1);
-		if (CP_Input_KeyTriggered(KEY_V))
-			player_activate_slot(&g_pl1, 2);
-
-		// Activate all Powerups with E
-		if (CP_Input_KeyTriggered(KEY_E))
-		{
-			int n = powerup_activate_all_non_frenzy(&g_pl1.inv);
-			if (n > 0)
-			{
-				score_add(&g_score, n * 20);
-			}
-			player_recompute_mods(&g_pl1);
-		}
-
-		// Activate Frenzy
-		if (CP_Input_KeyTriggered(KEY_Q))
-		{
-			if (g_combo.frenzy_awarded)
-			{
-				player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f);
-				score_on_frenzy(&g_score); //+400 on score
-				vo_play(CP_Random_RangeInt(9, 11));
-			}
-		}
-
-		if (g_leave == 0 && timer_update(&leave_timer))
-			;
+		if (g_leave == 0 && timer_update(&leave_timer));
 
 		// update player
 		player_update(&g_pl1);
@@ -439,7 +411,7 @@ void world_update()
 
 					// impulse (how far youre sending em' flying)
 					CP_Vector impulse = CP_Vector_Set(dir.x * g_pl1.hitbox[hb].force * kb,
-													  dir.y * g_pl1.hitbox[hb].force * kb);
+						dir.y * g_pl1.hitbox[hb].force * kb);
 
 					if (!enemyArr[i].body.is_static)
 					{
@@ -521,18 +493,56 @@ void world_update()
 		}
 
 		particleSystem_update(&rain_puddle_effect);
-		particleSystem_update(&g_pl1.player_effect);
 		particleSystem_update(&blood_effect);
-		particleSystem_update(&rain_effect);
 
 		// render
-		render();
 	}
-	else if (!g_pl1.is_alive)
+		particleSystem_update(&g_pl1.player_effect);
+		particleSystem_update(&rain_effect);
+}
+
+void world_update()
+{
+	if (g_leave == 1)
 	{
-		// draw the current frame behind the overlay (no simulation)
+		lerp = (leave_timer.max_time - leave_timer.current_time) / leave_timer.max_time;
+	}
+	else
+	{
+		lerp = leave_timer.current_time / leave_timer.max_time;
+	}
+
+	if (CP_Input_KeyTriggered(KEY_ESCAPE))
+	{
+		g_paused = !g_paused;
+	}
+
+	// PAUSE - Zejin
+	if (g_paused)
+	{
+		CP_Settings_Tint(CP_Color_Create(0, 0, 0, 0));
+		// draw current frame behind overlay (no simulation)
 		render();
 
+		ui_draw_pause_menu(lerp,
+						   &g_paused,
+						   &g_show_controls,
+						   &g_leave,
+						   &leave_timer);
+
+		return; // don’t update game while paused
+	}
+
+	
+	particle_manager_spawn();
+	world_physic_update();
+	if (!timer_update(&g_hit_timer)) {
+		g_hit_bool = FALSE;
+	}
+;
+	render();
+	if (!g_pl1.is_alive)
+	{
 		ui_draw_gameover(lerp,
 						 &Global_Timer,
 						 &g_score,
@@ -540,8 +550,6 @@ void world_update()
 						 &g_leave,
 						 &leave_timer, leaderboard_total_count);
 
-		// stop here so no timers/AI/physics update while gameover
-		return;
 	}
 }
 void world_exit()
@@ -579,7 +587,7 @@ void ui_onscreen()
 		char buf[64];
 		sprintf_s(buf, sizeof(buf), "COMBO x%d (%.1fs)", g_combo.count, g_combo.time_left);
 
-		CP_Settings_Fill(CP_Color_CreateHex(black));
+		CP_Settings_Fill(CP_Color_CreateHex(white));
 		CP_Settings_TextSize(20);
 		CP_Font_Set(g_font);
 
@@ -693,9 +701,8 @@ void ui_onscreen()
 
 void render()
 {
-
+	CP_Graphics_ClearBackground(CP_Color_CreateHex(black));
 	CP_Settings_Tint(CP_Color_Create(0, 0, CP_Math_LerpInt(0, 100, lerp), CP_Math_LerpInt(255, 150, lerp)));
-	camera_update(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, MAXGRID_J * GRID_WIDTH, MAXGRID_I * GRID_HEIGHT);
 	tile_grid_render(&grid_sprite_layer, g_tilemap_map, 32, 32, 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_offset, FALSE);
 
 	guide_render(500, 700, 32, 32, g_offset.x, g_offset.y);
