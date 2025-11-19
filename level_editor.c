@@ -10,7 +10,11 @@
 #include "tilemap.h"
 #include <math.h>
 #include "global.h"
+#include "ui.h"
 #include "menu.h"
+
+int is_saving = 0;
+Inputbox ipbox;
 
 enum LE_MODES level_editor_mode;
 struct Grid grid;
@@ -41,6 +45,7 @@ float padding = 1.0f;
 
 
 int level_save(char const *filename,int collision_layer[][MAXGRID_J],Entity* collision_array, CP_Vector* grid_sprite_layer) {
+
 	char const folder[10] = "Levels";
 	//if folder exists _mkdir returns -1
 	int success_ = _mkdir(folder);
@@ -120,11 +125,10 @@ void grid_update() {
 	int current_grid_i = grid_find_i(grid_start_position.y, grid_max_i, grid_height, CP_Input_GetMouseY() - editor_offset.y);
 	int current_grid_j = grid_find_j(grid_start_position.x, grid_max_j, grid_width, CP_Input_GetMouseX() - editor_offset.x);
 
-	if (CP_Input_KeyTriggered(KEY_0)) {
-		int s_error = level_save("map",grid_collision_layer, &collidables, &grid_sprite_layer);
-		if (s_error < 0) {
-			fprintf(stderr,"Error opening file!!");
-		}
+	if (CP_Input_KeyDown(KEY_LEFT_ALT) && CP_Input_KeyTriggered(KEY_S)) {
+		is_saving = 1;
+		inputbox_rect_init(&ipbox,g_font, (float)CP_System_GetWindowWidth() * 0.5f,
+			(float)CP_System_GetWindowHeight() * 0.5f,250,100,20,10,1,white);
 	}
 
 	if (editor_place_flag == TRUE && CP_Input_MouseDown(MOUSE_BUTTON_LEFT)) {
@@ -344,6 +348,8 @@ void render_collisions() {
 }
 
 void level_editor_init() {
+	inputbox_destroy(&ipbox);
+
 	grid_start_position = CP_Vector_Set(0.0f, 0.0f);
 	editor_index_offset = CP_Vector_Set(0.0f, 0.0f);
 
@@ -407,23 +413,55 @@ void level_editor_init() {
 	}
 }
 void level_editor_update() {
-	CP_Graphics_ClearBackground(CP_Color_CreateHex(yellow));
-	//check if the mouse is on grid
-	if (on_grid(grid_start_position.x, grid_start_position.y
-		,grid.total_width, grid.total_height, 
-		CP_Input_GetMouseX(), CP_Input_GetMouseY())) {
-		is_on_grid = 1;
+	if (!is_saving) {
+		CP_Graphics_ClearBackground(CP_Color_CreateHex(yellow));
+		//check if the mouse is on grid
+		if (on_grid(grid_start_position.x, grid_start_position.y
+			, grid.total_width, grid.total_height,
+			CP_Input_GetMouseX(), CP_Input_GetMouseY())) {
+			is_on_grid = 1;
+		}
+		else {
+			is_on_grid = 0;
+		}
+		if (CP_Input_KeyTriggered(KEY_F1)) { in_debug = !in_debug; }
+		if (CP_Input_KeyTriggered(KEY_ESCAPE)) { CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit); }
+		offset_update();
+		grid_update();
+		grid_render();
+		render_collisions();
+		editor_menu(2, 12, &editor_index_offset);
 	}
-	else {
-		is_on_grid = 0;
+	else if (is_saving) {
+		CP_Graphics_ClearBackground(CP_Color_CreateHex(grey));
+
+		inputbox_update(&ipbox);
+		if (ipbox.activated && CP_Input_KeyTriggered(KEY_ENTER)) {
+			int s_error = level_save(ipbox.text, grid_collision_layer, &collidables, &grid_sprite_layer);
+			if (s_error < 0) {
+				return;
+			}
+			is_saving = 0;
+		}
+
+		inputbox_render(&ipbox);
+
+		char SaveText[50] = { 0 };
+		sprintf_s(SaveText, sizeof(SaveText),
+			"Saving in progress");
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER,CP_TEXT_ALIGN_V_TOP);
+		CP_Settings_TextSize(80);
+		CP_Font_DrawText(SaveText, (float)CP_System_GetWindowWidth() * 0.5f, 
+			(float)CP_System_GetWindowHeight() * 0.15f);
+
+		char EnterText[50] = { 0 };
+		sprintf_s(EnterText, sizeof(EnterText),
+			"Enter map name and press enter to save");
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
+		CP_Settings_TextSize(80);
+		CP_Font_DrawText(EnterText, (float)CP_System_GetWindowWidth() * 0.5f,
+			(float)CP_System_GetWindowHeight() * 0.8f);
 	}
-	if(CP_Input_KeyTriggered(KEY_F1)) { in_debug = !in_debug; }
-	if (CP_Input_KeyTriggered(KEY_ESCAPE)) { CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);}
-	offset_update();
-	grid_update();
-	grid_render();
-	render_collisions();
-	editor_menu(2, 12, &editor_index_offset);
 }
 void level_editor_exit() {
 
