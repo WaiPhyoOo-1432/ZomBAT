@@ -31,6 +31,7 @@ int find_surrounding_tiles(float ex, float ey, int layer[][MAXGRID_J], int* fina
 void lerp_update(float* lerp, int amount, CP_BOOL increment);
 float math_absolute(float num);
 float math_ease_out_elastic(float x);
+float easeInExpo(float x);
 float math_ease_in_out_cubic(float x);
 float degree2radian(float degree);
 CP_Vector math_rotation_matrix(int x, int y, float angle);

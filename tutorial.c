@@ -136,7 +136,7 @@ static void tut_update_area3_orb_respawns(float dt);
 void tutorial_init(void)
 {
     CP_Sound_StopGroup(CP_SOUND_GROUP_1);
-    music_play(1);
+    music_play(0);
 
     tut_zombie_launched = 0;
     tut_enemies_bumped = 0;

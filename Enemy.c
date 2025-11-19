@@ -6,6 +6,7 @@
 #include "tilemap.h"
 #include "player.h"
 #include "Global.h"
+#include "audio.h"
 
 void run_AI(Enemy* enemy, Enemy* enemyArray);
 //Collision

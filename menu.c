@@ -252,7 +252,6 @@ void menu_start() {
 	particles2 = particleSystem_initialized(0, 0, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
 	menu_init();
 	audio_init();
-	music_play(0);
 	ambience_play(0, TRUE);
 }
 

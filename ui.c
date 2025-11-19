@@ -259,12 +259,12 @@ void ui_draw_powerup_slots(const Player* pl)
     const float h = CP_System_GetWindowHeight();
 
     const int   slots_to_show = 3;
-    const float slot_size = 70.0f;
-    const float gap = 10.0f;
+    const float slot_size = 100.0f;
+    const float gap = 20.0f;
 
     const float total_h = slots_to_show * slot_size + (slots_to_show - 1) * gap;
     const float start_y = (h - total_h) * 0.5f + slot_size * 0.5f;
-    const float x = 80.0f;   // left margin
+    const float x = 100.0f;   // left margin
 
     CP_Font_Set(g_font);
     CP_Settings_Stroke(CP_Color_CreateHex(0x222222));
@@ -289,10 +289,12 @@ void ui_draw_powerup_slots(const Player* pl)
         if (occ && act)  col = CP_Color_CreateHex(0x88EE88);
 
         // --- slot box ---
+        CP_Settings_Fill(CP_Color_Create(0, 0, 0, 180));
+        CP_Graphics_DrawRectAdvanced(x, y + 5, slot_size, slot_size, 0 ,5);
         CP_Settings_Fill(col);
-        CP_Graphics_DrawRect(x, y, slot_size, slot_size);
+        CP_Graphics_DrawRectAdvanced(x, y, slot_size, slot_size, 0 ,5);
         CP_Settings_NoFill();
-        CP_Graphics_DrawRect(x, y, slot_size, slot_size);
+        CP_Graphics_DrawRectAdvanced(x, y, slot_size, slot_size, 0 ,5);
 
         //hotkey label on the LEFT side (with shadow, larger, crisp) ---
         CP_Settings_TextSize(24);     // bigger & readable
@@ -314,7 +316,7 @@ void ui_draw_powerup_slots(const Player* pl)
         const char* name_str = (occ ? powerup_type_name(s->item.type) : "Empty");
         if (!name_str || !name_str[0]) name_str = "Empty";
 
-        CP_Settings_Fill(CP_Color_CreateHex(black));
+        CP_Settings_Fill(CP_Color_CreateHex(white));
         CP_Settings_TextSize(14);
         CP_Font_Set(g_font);
         CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
@@ -405,13 +407,13 @@ void ui_draw_consumable_slots(const Player* pl)
     const float h = CP_System_GetWindowHeight();
 
     const int   slots = MAX_CONSUMABLE_SLOTS;
-    const float cslot_w = 60.0f;
-    const float cslot_h = 60.0f;
-    const float cgap = 10.0f;
+    const float cslot_w = 80.0f;
+    const float cslot_h = 80.0f;
+    const float cgap = 20.0f;
 
     float total_w = slots * cslot_w + (slots - 1) * cgap;
     float cx0 = (w - total_w) * 0.5f + cslot_w * 0.5f;
-    float cy = h - 40.0f;
+    float cy = h - 50.0f;
 
     CP_Settings_RectMode(CP_POSITION_CENTER);
     CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
@@ -423,17 +425,20 @@ void ui_draw_consumable_slots(const Player* pl)
         const ConsumableSlot* s = &pl->bag.slots[i];
         int has = (s->type != CON_NONE && s->count > 0);
 
+        CP_Settings_NoStroke();
+        CP_Settings_Fill(CP_Color_Create(0, 0, 0, 180));
+        CP_Graphics_DrawRectAdvanced(x, cy + 5, cslot_w, cslot_h , 0, 5);
         CP_Settings_NoFill();
         CP_Settings_Stroke(CP_Color_CreateHex(0xFFFFFF));
         CP_Settings_StrokeWeight(2.0f);
-        CP_Graphics_DrawRect(x, cy, cslot_w, cslot_h);
+        CP_Graphics_DrawRectAdvanced(x, cy, cslot_w, cslot_h, 0, 5);
 
 
 
         if (has) {
-            CP_Settings_Fill(CP_Color_CreateHex(0x222222));
+            CP_Settings_Fill(CP_Color_Create(20,50,100,255));
             CP_Settings_NoStroke();
-            CP_Graphics_DrawRect(x, cy, cslot_w - 6.0f, cslot_h - 6.0f);
+            CP_Graphics_DrawRectAdvanced(x, cy, cslot_w - 6.0f, cslot_h - 6.0f, 0, 5);
 
             const char* label = consumable_short_name(s->type);
 
@@ -455,52 +460,92 @@ void ui_draw_status_bar(const Player* pl)
     const float h = CP_System_GetWindowHeight();
 
     const float cslot_h = 60.0f;
-    float status_y = h - 40.0f - (cslot_h * 0.5f) - 18.0f;
+    float status_y = h - 60.0f - (cslot_h * 0.5f) - 18.0f;
     float status_x = w * 0.5f;
 
     //STAMINA BAR
     // guard against divide-by-zero
     float max_stam = (pl->stamina_max > 0.0f) ? pl->stamina_max : 1.0f;
-    float frac = pl->stamina / max_stam;
-    if (frac < 0.0f) frac = 0.0f;
-    if (frac > 1.0f) frac = 1.0f;
+    float stam_frac = pl->stamina / max_stam;
+    if (stam_frac < 0.0f) stam_frac = 0.0f;
+    if (stam_frac > 1.0f) stam_frac = 1.0f;
 
-    float bar_w = 260.0f;
-    float bar_h = 14.0f;
-    float bar_y = status_y - 22.0f;          // slightly above the text
+    float stam_bar_w = 260.0f;
+    float stam_bar_h = 14.0f;
+    float stam_bar_y = status_y - 30.0f;          // slightly above the text
 
     CP_Settings_RectMode(CP_POSITION_CORNER);
 
-    float bar_x = status_x - bar_w * 0.5f;
-    float bar_y_top = bar_y - bar_h * 0.5f;
+    float stam_bar_x = status_x - stam_bar_w * 0.5f;
+    float stam_bar_y_top = stam_bar_y - stam_bar_h * 0.5f;
 
     // background / border
     CP_Settings_Fill(CP_Color_Create(20, 20, 20, 220));
     CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
     CP_Settings_StrokeWeight(2.0f);
-    CP_Graphics_DrawRect(bar_x, bar_y_top, bar_w, bar_h);
+    CP_Graphics_DrawRect(stam_bar_x, stam_bar_y_top, stam_bar_w, stam_bar_h);
 
     // empty bar
     CP_Settings_NoStroke();
     CP_Settings_Fill(CP_Color_Create(60, 60, 60, 255));
-    CP_Graphics_DrawRect(bar_x + 2.0f, bar_y_top + 2.0f,
-        bar_w - 4.0f, bar_h - 4.0f);
+    CP_Graphics_DrawRect(stam_bar_x + 2.0f, stam_bar_y_top + 2.0f,
+        stam_bar_w - 4.0f, stam_bar_h - 4.0f);
 
     // filled stamina (left-to-right)
-    float fill_w = (bar_w - 4.0f) * frac;
+    float stam_fill_w = (stam_bar_w - 4.0f) * stam_frac;
     CP_Settings_Fill(CP_Color_Create(100, 220, 255, 255)); // cyan-ish
-    CP_Graphics_DrawRect(bar_x + 2.0f, bar_y_top + 2.0f,
-        fill_w, bar_h - 4.0f);
+    CP_Graphics_DrawRect(stam_bar_x + 2.0f, stam_bar_y_top + 2.0f,
+        stam_fill_w, stam_bar_h - 4.0f);
+
+    ////small label on top
+    //CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_BOTTOM);
+    //CP_Settings_TextSize(14);
+    //CP_Font_Set(g_font);
+    //CP_Settings_Fill(CP_Color_Create(255, 255, 255, 200));
+    //CP_Font_DrawText("STAMINA", status_x, stam_bar_y_top - 2.0f);
+
+    
+
+    // HP & DMG
+    float max_health = (pl->hurtbox.curHP > 0.0f) ? pl->hurtbox.maxHP : 1.0f;
+    float health_frac = pl->hurtbox.curHP / max_health;
+    if (health_frac < 0.0f) health_frac = 0.0f;
+    if (health_frac > 1.0f) health_frac = 1.0f;
+
+    float health_bar_w = 260.0f;
+    float health_bar_h = 14.0f;
+    float health_bar_y = status_y - 5.0f;          // slightly above the text
+    
+    CP_Settings_RectMode(CP_POSITION_CORNER);
+
+    float health_bar_x = status_x - health_bar_w * 0.5f;
+    float health_bar_y_top = health_bar_y - health_bar_h * 0.5f;
+
+    // background / border
+    CP_Settings_Fill(CP_Color_Create(20, 20, 20, 220));
+    CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
+    CP_Settings_StrokeWeight(2.0f);
+    CP_Graphics_DrawRect(health_bar_x, health_bar_y_top, health_bar_w, health_bar_h);
+
+    // empty bar
+    CP_Settings_NoStroke();
+    CP_Settings_Fill(CP_Color_Create(60, 60, 60, 255));
+    CP_Graphics_DrawRect(health_bar_x + 2.0f, health_bar_y_top + 2.0f,
+        health_bar_w - 4.0f, health_bar_h - 4.0f);
+
+    // filled health (left-to-right)
+    float health_fill_w = (health_bar_w - 4.0f) * health_frac;
+    CP_Settings_Fill(CP_Color_Create(255, 100, 50, 255)); 
+    CP_Graphics_DrawRect(health_bar_x + 2.0f, health_bar_y_top + 2.0f,
+        health_fill_w, health_bar_h - 4.0f);
 
     //small label on top
-    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_BOTTOM);
+   /* CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_BOTTOM);
     CP_Settings_TextSize(14);
     CP_Font_Set(g_font);
     CP_Settings_Fill(CP_Color_Create(255, 255, 255, 200));
-    CP_Font_DrawText("STAMINA", status_x, bar_y_top - 2.0f);
-
-    // HP & DMG
-    char status[64];
+    CP_Font_DrawText("HEALTH", status_x, stam_bar_y_top - 2.0f);*/
+   /* char status[64];
     sprintf_s(status, sizeof(status),
         "HP: %d/%d   DMG: %.1f",
         (int)pl->hurtbox.curHP,
@@ -509,15 +554,15 @@ void ui_draw_status_bar(const Player* pl)
 
     CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
     CP_Settings_TextSize(20);
-    CP_Font_Set(g_font);
+    CP_Font_Set(g_font);*/
 
-    // shadow
-    CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
-    CP_Font_DrawText(status, status_x + 2.0f, status_y + 2.0f);
+    //// shadow
+    //CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+    //CP_Font_DrawText(status, status_x + 2.0f, status_y + 2.0f);
 
-    // main text
-    CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
-    CP_Font_DrawText(status, status_x, status_y);
+    //// main text
+    //CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
+    //CP_Font_DrawText(status, status_x, status_y);
 
     //RESTORE GLOBAL SETTINGS
     CP_Settings_RectMode(CP_POSITION_CENTER);
@@ -765,9 +810,9 @@ void ui_draw_frenzy_banner(int frenzy_awarded,
 
     const float w = CP_System_GetWindowWidth();
     const float x = w * 0.5f;
-    const float y = 18.0f;
+    const float y = CP_System_GetWindowHeight() - 250.0f;
 
-    CP_Settings_TextSize(28);
+    CP_Settings_TextSize(40);
     CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
     CP_Font_Set(g_font);
 

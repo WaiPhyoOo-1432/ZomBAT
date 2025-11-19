@@ -1,5 +1,6 @@
 #include "consumables.h"
 #include "player.h"
+#include "audio.h"
 
 //Basic inventory helpers
 void consumable_inv_init(ConsumableInv* bag)
@@ -26,7 +27,7 @@ static void consumable_consume_slot(ConsumableSlot* s)
 void player_add_consumable(struct Player* p, ConsumableType t)
 {
     if (!p || t == CON_NONE) return;
-
+    sound_play_spam(11);
     //Try to stack onto existing slot
     for (int i = 0; i < MAX_CONSUMABLE_SLOTS; ++i) {
         ConsumableSlot* s = &p->bag.slots[i];

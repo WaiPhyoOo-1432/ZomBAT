@@ -94,8 +94,9 @@ int HB_collision_check(HitBox* hib, Entity* victimBody, HurtBox* hub, int scenar
 		{
 		case 0: {
 			//zombie is hit
-			sound_play_spam(1);	//play bat hit sound
-			sound_play_spam(2);	
+			//play bat hit sound
+
+
 			if (hib->type == HT_CA) {
 				g_hit_bool = TRUE;
 				timer_reset(&g_hit_timer);
@@ -110,6 +111,7 @@ int HB_collision_check(HitBox* hib, Entity* victimBody, HurtBox* hub, int scenar
 			is_Hit_HUB(hub, hib);
 			sound_play_spam(5);
 			vo_play_spam(CP_Random_RangeInt(0, 2));
+			sound_play_spam(CP_Random_RangeInt(8, 9));
 			break;
 		}
 		default:
