@@ -15,6 +15,7 @@ Timer invul_effect;
 //Power-up helpers (Zej; sorry for sudden large blocks of code)
 int mouse_LMB_was_down = 0;
 int atk_charged = 0;
+int is_charging = 0;
 float charge_time = 0.8f;
 float cur_charge_time = 0.0f;
 int getCharged() {
@@ -22,6 +23,9 @@ int getCharged() {
 }
 float getChargedTime() {
 	return cur_charge_time;
+}
+int getCharging() {
+	return is_charging;
 }
 
 void player_init_powerups(Player* p) {
@@ -520,6 +524,14 @@ void player_render(Player* player) {
 				}
 			}
 			else if (player->hitbox->type == HT_CA) {
+			//if is charging rotate the bat  TUAN PLEASEW HELP
+			if (is_charging) {
+				bat_lerp_rotation = rotation - 30;
+			}
+
+			switch (player->hitbox[0].type)
+			{
+			case HT_LA: {
 				switch (player->hitbox[0].state) {
 				case STARTUP:
 					animation_play(&player->attack_animation);
@@ -540,9 +552,49 @@ void player_render(Player* player) {
 					break;
 				}
 			}
-			CP_Vector bat_position = math_rotation_matrix(50, 0, bat_lerp_rotation);
+			case HT_HA: {
+				switch (player->hitbox[0].state) {
+				case STARTUP:
+					bat_lerp_rotation = rotation - 30;
+					break;
+				case ACTIVE:
+					animation_play(&player->attack_animation);
+					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+					bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30, rotation + 90, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2);
+					break;
+				case RECOVERY:
+					animation_play(&player->recover_animation);
+					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+					bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation, math_ease_in_out_cubic(player->attack_animation.animation_lerp));
+					break;
+				default:
+					break;
+				}
+			}
+			case HT_CA: {
+				switch (player->hitbox[0].state) {
+				case STARTUP:
+					bat_lerp_rotation = rotation - 30;
+					break;
+				case ACTIVE:
+					animation_play(&player->attack_animation);
+					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+					bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30, rotation + 90, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2);
+					break;
+				case RECOVERY:
+					animation_play(&player->recover_animation);
+					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+					bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation, math_ease_in_out_cubic(player->attack_animation.animation_lerp));
+					break;
+				default:
+					break;
+				}
+			}
+			default:
+				break;
+			}
 
-			
+			CP_Vector bat_position = math_rotation_matrix(50, 0, bat_lerp_rotation);
 
 			sprite_draw(g_bat, bat_position.x + playerX, bat_position.y + playerY, 64, 64, 0, 0, 1, 1, 2, FALSE, bat_lerp_rotation);
 			if (player->hurtbox.can_be_hit == 0) {
@@ -598,6 +650,7 @@ void attack(Player* player) {
 	}
 	else if(!atk_charged && cur_charge_time < charge_time && mouse_LMB_down){
 		cur_charge_time += CP_System_GetDt();
+		is_charging = 1;
 	}
 	if (atk_charged && mouse_released) {
 		atk_charged = 0;
@@ -615,6 +668,7 @@ void attack(Player* player) {
 	else if (mouse_released) {
 		cur_charge_time = 0.0f;
 		atk_charged = 0;
+		is_charging = 0;
 		player->can_attack = 0;
 		//light_attack(&player->hitbox, &player->player_body, player->mod_knockback_mult);
 		for (int hb = 0; hb < 3; ++hb) {
