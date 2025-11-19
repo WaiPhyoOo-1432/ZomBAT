@@ -3,6 +3,7 @@
 #define MENU_HEADER
 
 #include "cprocessing.h"
+#include "score.h"
 #include "timer.h"
 
 
@@ -19,6 +20,8 @@ typedef struct Button {
 extern CP_BOOL g_option_menu;
 extern CP_BOOL g_load_level_menu;
 extern CP_BOOL g_leaderboard_menu;
+
+Leaderboard leaderboard;	// cannot make it global as max leaderboard is defined in global
 
 void alpha_update(int* alpha, CP_BOOL alpha_up);
 void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, int alpha, CP_BOOL shadow);

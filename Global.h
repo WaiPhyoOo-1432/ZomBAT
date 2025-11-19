@@ -59,4 +59,6 @@ extern CP_Image g_tilemap_keyboard;
 
 extern int g_ai_status;
 extern int g_Level;
+
+extern int g_leaderboard_total_count;
 #endif // !GLOBAL_HEADER

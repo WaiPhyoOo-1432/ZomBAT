@@ -16,8 +16,6 @@
 #include "chests.h"
 #include "ui.h"
 
-Leaderboard leaderboard;
-int leaderboard_total_count;
 // PAUSE CHECK
 
 ParticleSystem blood_effect;
@@ -121,7 +119,6 @@ void world_effect_init()
 
 void world_init()
 {
-	leaderboard_total_count = load_scoreboard(&leaderboard);
 	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
 	music_play(1);
 	g_Level = 1;
@@ -554,7 +551,7 @@ void world_update()
 						 &g_score,
 						 &g_restart,
 						 &g_leave,
-						 &leave_timer, leaderboard_total_count);
+						 &leave_timer, g_leaderboard_total_count);
 
 	}
 }

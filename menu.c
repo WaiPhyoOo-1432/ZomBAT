@@ -210,6 +210,7 @@ void button_init(Button *button,CP_Vector position, CP_Vector scale) {
 
 void menu_init(void)
 {
+	g_leaderboard_total_count = load_scoreboard(&leaderboard);
 	CP_Random_Seed(1);
 	lightning_timer = timer_init(0,2);
 	lightning_timer2 = timer_init(0,2.2);

@@ -32,6 +32,8 @@ CP_Image g_tilemap_keyboard;
 
 int g_ai_status;
 int g_Level;
+
+int g_leaderboard_total_count;
 //player
 struct Player g_pl1;
 

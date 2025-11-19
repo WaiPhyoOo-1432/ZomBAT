@@ -24,8 +24,10 @@ void leaderboard_update() {
 
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
 	CP_Settings_TextSize(80);
+	CP_Font_Set(g_font_ross);
+	CP_Settings_Fill(CP_Color_CreateHex(white));
 	CP_Font_DrawText("Leaderboard", (float)CP_System_GetWindowWidth() * 0.5f,
-		(float)CP_System_GetWindowHeight() * 0.15f);
+		(float)CP_System_GetWindowHeight() * 0.05f);
 
 	timer_update(&leaderboard_return_button.timer);
 	rect_button_draw(&leaderboard_return_button, g_mouse_position, leaderboard_return, "RETURN", g_alpha, TRUE);
