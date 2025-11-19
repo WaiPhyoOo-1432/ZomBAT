@@ -593,7 +593,7 @@ void player_render(Player* player) {
 				default:
 					break;
 				}
-
+			}
 				CP_Vector bat_position = math_rotation_matrix(50, 0, bat_lerp_rotation);
 
 				sprite_draw(g_bat, bat_position.x + playerX, bat_position.y + playerY, 64, 64, 0, 0, 1, 1, 2, FALSE, bat_lerp_rotation);
@@ -615,7 +615,7 @@ void player_render(Player* player) {
 				//sprite_draw(g_fx_circle, playerX, playerY, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
 
 				break;
-			}
+			
 		case RECTANGLE:
 		{
 			CP_Settings_Fill(CP_Color_CreateHex(white));
