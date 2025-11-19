@@ -8,6 +8,7 @@
 
 //intersect between shapes
 int point2circle_intersect(float pointX, float pointY, float circleX, float circleY, float diameter);
+int point2rect_intersect(float rx,float ry,float w,float h, float px,float py);
 int rect2rect_intersect(float r1X, float r1Y, float r1W, float r1H, float r2X, float r2Y, float r2W, float r2H);
 int circle2circle_intersect(float c1X, float c1Y, float c1D, float c2X, float c2Y, float c2D);
 int rect2circle_intersect(float rX, float rY, float rW, float rH, float cX, float cY, float cD);

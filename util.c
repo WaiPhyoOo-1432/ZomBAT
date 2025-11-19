@@ -19,8 +19,17 @@ int point2circle_intersect(float pointX, float pointY, float circleX, float circ
 	float dy = pointY - circleY;
 	float distanceSquared = (dx * dx + dy * dy);
 
-	if (distanceSquared < radius * radius) return 1;
-	else return 0;
+	return (distanceSquared < radius * radius)? 1 : 0;
+}
+
+int point2rect_intersect(float rx, float ry, float w, float h, float px, float py) {
+	float minX = rx - w * 0.5f;
+	float maxX = rx + w * 0.5f;
+
+	float minY = ry - h * 0.5f;
+	float maxY = ry + h * 0.5f;
+	
+	return(minX <= px && px <= maxX && minY <= py && py <= maxY) ? 1 : 0;
 }
 
 int rect2rect_intersect(float r1X, float r1Y, float r1W, float r1H, float r2X, float r2Y, float r2W, float r2H) {
@@ -34,12 +43,7 @@ int rect2rect_intersect(float r1X, float r1Y, float r1W, float r1H, float r2X, f
 	float r2_minY = r2Y - r2H * 0.5f;
 	float r2_maxY = r2Y + r2H * 0.5f;
 
-	if (r1_minX < r2_maxX && r1_maxX > r2_minX &&
-		r1_minY < r2_maxY && r1_maxY > r2_minY)
-	{
-		return 1;
-	}
-	else return 0;
+	return (r1_minX < r2_maxX && r1_maxX > r2_minX && r1_minY < r2_maxY && r1_maxY > r2_minY)? 1 : 0;
 }
 
 int circle2circle_intersect(float c1X, float c1Y, float c1D, float c2X, float c2Y, float c2D) {
@@ -51,8 +55,7 @@ int circle2circle_intersect(float c1X, float c1Y, float c1D, float c2X, float c2
 	float dy = c1Y - c2Y;
 	float distanceSquared = dx * dx + dy * dy;
 
-	if (distanceSquared <= radii * radii) return 1;
-	else return 0;
+	return (distanceSquared <= radii * radii)? 1 : 0;
 }
 
 int rect2circle_intersect(float rX, float rY, float rW, float rH, float cX, float cY, float cD) {
@@ -66,8 +69,7 @@ int rect2circle_intersect(float rX, float rY, float rW, float rH, float cX, floa
 	float nearestY = CP_Math_ClampFloat(cY, minY, maxY);
 
 	//if nearest point intersect with circle then it is intersecting.
-	if (point2circle_intersect(nearestX, nearestY, cX, cY, cD)) return 1;
-	else return 0;
+	return (point2circle_intersect(nearestX, nearestY, cX, cY, cD))? 1 : 0;
 }
 
 int is_area_hovered(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y)
@@ -78,12 +80,7 @@ int is_area_hovered(float area_center_x, float area_center_y, float area_width, 
 }
 
 int is_slider_clicked(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y) {
-	if (click_x <= right_x && click_x >= left_x && click_y <= right_y && click_y >= left_y) {
-		return 1;
-	}
-	else {
-		return 0;
-	}
+	return (click_x <= right_x && click_x >= left_x && click_y <= right_y && click_y >= left_y)? 1 : 0;
 }
 
 float sliderDrag_return(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y)
