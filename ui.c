@@ -11,6 +11,7 @@
 #include <math.h>           // for fmodf
 #include "world.h" 
 #include "collision.h"      // for on_grid, grid_find_i, grid_find_j (same header world.c uses)
+#include "tilemap.h"
 
 
 
@@ -796,4 +797,18 @@ void ui_draw_debug_overlay(const Player* pl,
         (pl->frenzy_active ? "ACTIVATED" : "OFF"),
         pl->frenzy_time_left);
     CP_Font_DrawTextBox(frenz, 30, 300, 300);
+}
+
+void ui_draw_text(float position_x, float position_y, float size, const char* text, float alpha, CP_BOOL shadow) {
+    CP_Font_Set(g_font);
+    CP_Settings_TextSize(size);
+
+
+    if (shadow == TRUE) {
+    CP_Settings_Fill(CP_Color_Create(0, 0, 0, alpha));
+    CP_Font_DrawText(text, position_x + 5, position_y + 5);
+    }
+
+    CP_Settings_Fill(CP_Color_Create(255, 255, 255, alpha));
+    CP_Font_DrawText(text, position_x, position_y);
 }

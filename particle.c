@@ -172,7 +172,7 @@ void particleSystem_spawn(ParticleSystem* ps, int amount, float offset_x, float 
 			{
 				p1 = CP_Vector_Set(1, 0.5);
 				p2 = CP_Vector_Set(-1, -0.5);
-				p3 = CP_Vector_Set(1, 0);
+				p3 = CP_Vector_Set(0, 0);
 
 				ps->particles_array[i].velocity = math_cubic_bezier(ps->particles_array[i].lerp, ps->particles_array[i].velocity, p1, p2, p3);
 				

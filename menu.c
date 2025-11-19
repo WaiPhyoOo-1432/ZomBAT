@@ -8,6 +8,7 @@
 #include "particle.h"
 #include "level_editor.h"
 #include "Global.h"
+#include "ui.h"
 #include "util.h"
 
 CP_Vector menu_background[64][64];
@@ -59,19 +60,6 @@ void menu_exit(void)
 {
 	g_alpha = 255;
 	g_alpha_flag = FALSE;
-}
-
-void draw_text(float position_x, float position_y, float size, const char* text, float alpha) {
-	CP_Font_Set(g_font);
-	CP_Settings_TextSize(size);
-
-
-
-	CP_Settings_Fill(CP_Color_Create(0, 0, 0, alpha));
-	CP_Font_DrawText(text, position_x + 5, position_y + 5);
-
-	CP_Settings_Fill(CP_Color_Create(255, 255, 255, alpha));
-	CP_Font_DrawText(text, position_x, position_y);
 }
 
 
@@ -299,7 +287,7 @@ void menu_update(void)
 	}
 	else {
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-		draw_text(window_size.x / 4 - 20, window_size.y / 4, 200, "ZomBAT", g_alpha);
+		ui_draw_text(window_size.x / 4 - 20, window_size.y / 4, 200, "ZomBAT", g_alpha, TRUE );
 
 		rect_button_draw(&start_button, g_mouse_position, menu_state_world, "START", g_alpha, TRUE);
 		rect_button_draw(&option_button, g_mouse_position, menu_state_option, "OPTION", g_alpha, TRUE);
@@ -308,8 +296,8 @@ void menu_update(void)
 		rect_button_draw(&editor_button, g_mouse_position, menu_state_editor, "EDITOR", g_alpha, TRUE);
 
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
-		draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 120, 40, "Made by", g_alpha);
-		draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 70, 50, "ILCHICKEN", g_alpha);
+		ui_draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 120, 40, "Made by", g_alpha, TRUE);
+		ui_draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 70, 50, "ILCHICKEN", g_alpha, TRUE);
 	}
 
 

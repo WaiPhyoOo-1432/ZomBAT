@@ -112,7 +112,7 @@ void world_effect_init() {
 	blood_effect = particleSystem_initialized(0, 0, 100, 100, PARTICLE_BLOOD, 600, 2, 2, 3, 1, 1);
 	rain_effect = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1, 20, 1, 1, 0.5);
 	rain_puddle_effect = particleSystem_initialized(-200, 0, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
-	g_pl1.player_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100, 100, PARTICLE_OUTWARD, 600, 5, 10, 20, 0.5, 0.2);
+	g_pl1.player_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 50, 50, PARTICLE_OUTWARD, 600, 2, 2, 20, 0.5, 0.2);
 }
 
 void world_init() {
@@ -196,6 +196,7 @@ void world_update() {
 
 	// PAUSE - Zejin
 	if (g_paused) {
+		CP_Settings_Tint(CP_Color_Create(0,0,0,0));
 		// draw current frame behind overlay (no simulation)
 		render();
 
@@ -493,11 +494,28 @@ void world_exit() {
 
 //=====================================================
 
+void guide_render(float pos_x, float pos_y, float width, float height, float offset_x, float offset_y) {
+	CP_Settings_ImageMode(CP_POSITION_CORNER);
+	sprite_draw(g_tilemap_keyboard, pos_x + offset_x, pos_y + offset_y, width, height, 2, 7, 16, 16, 2, FALSE, 0);
+	sprite_draw(g_tilemap_keyboard, pos_x + offset_x, pos_y + offset_y + 50, width, height, 4, 9, 16, 16, 2, FALSE, 0);
+	sprite_draw(g_tilemap_keyboard, pos_x + offset_x - 50, pos_y + offset_y + 50, width, height, 14, 5, 16, 16, 2, FALSE, 0);
+	sprite_draw(g_tilemap_keyboard, pos_x + offset_x + 50, pos_y + offset_y + 50, width, height, 10, 6, 16, 16, 2, FALSE, 0);
+	
+
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
+	ui_draw_text(pos_x + offset_x + 16, pos_y + offset_y - 64, 50, "MOVEMENT", 255, FALSE);
+}
+
 void render() {
 
 	CP_Settings_Tint(CP_Color_Create(0, 0, CP_Math_LerpInt(0, 100, lerp), CP_Math_LerpInt(255, 150, lerp)));
 	camera_update(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, MAXGRID_J * GRID_WIDTH, MAXGRID_I * GRID_HEIGHT);
 	tile_grid_render(&grid_sprite_layer, g_tilemap_map, 32, 32, 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_offset, FALSE);
+	
+	guide_render(500, 700, 32,32, g_offset.x, g_offset.y);
+
+	CP_Settings_ImageMode(CP_POSITION_CENTER);
+
 	if (g_isDebug) {
 		render_grid();
 	}
@@ -644,8 +662,8 @@ void render() {
 
 	//player always on top and rendering player
 	if (g_pl1.is_alive) {
-		g_pl1.player_effect.position.x = g_pl1.player_body.pos.x - g_pl1.player_body.diameter * 1.2;
-		g_pl1.player_effect.position.y = g_pl1.player_body.pos.y - g_pl1.player_body.diameter;
+		g_pl1.player_effect.position.x = g_pl1.player_body.pos.x - g_pl1.player_body.diameter/2;
+		g_pl1.player_effect.position.y = g_pl1.player_body.pos.y - g_pl1.player_body.diameter/2;
 		particleSystem_render(&g_pl1.player_effect, g_offset.x, g_offset.y);
 		player_render(&g_pl1);
 	}
@@ -653,6 +671,7 @@ void render() {
 	particleSystem_render(&blood_effect, g_offset.x, g_offset.y);
 	particleSystem_render(&rain_effect, g_offset.x, g_offset.y);
 
+	CP_Settings_Tint(CP_Color_Create(0,0,0,0));
 	ui_draw_powerup_slots(&g_pl1);
 	ui_draw_consumable_slots(&g_pl1);
 	ui_draw_status_bar(&g_pl1);

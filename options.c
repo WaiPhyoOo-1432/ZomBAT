@@ -5,6 +5,7 @@
 #include "audio.h"
 #include "util.h"
 #include "Global.h"
+#include "ui.h"
 
 Button returning_button;
 
