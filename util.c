@@ -217,6 +217,11 @@ float math_ease_in_out_cubic(float x) {
 	return x < 0.5 ? (4 * x * x * x) : (1 - pow(-2 * x + 2, 3) / 2);
 }
 
+float easeInExpo(float x){
+return x ==  0 ? 0 : pow(2, 10 * x - 10);
+
+}
+
 float degree2radian(float degree) {
 	const float pi = 3.14159265358979323846;
 	return pi / 180 * degree;
@@ -238,6 +243,7 @@ CP_Vector math_cubic_bezier(float t, CP_Vector p0, CP_Vector p1, CP_Vector p2, C
 
 	return vector;
 }
+
 
 int load_scoreboard(Leaderboard* leaderboard) {
 	FILE* scoreboard = NULL;

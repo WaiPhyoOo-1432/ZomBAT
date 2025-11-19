@@ -90,6 +90,7 @@ void light_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult);
 //Power-up helpers (Zejin; Used in player.c)
 void player_init_powerups(Player* p);
 void player_activate_powerup(Player* p, PowerUpType t, float duration_sec);
+void player_activate_slot(struct Player* p, int slot);
 void player_powerups_tick(Player* p, float dt);
 void player_recompute_mods(Player* p);
 

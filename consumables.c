@@ -1,5 +1,6 @@
 #include "consumables.h"
 #include "player.h"
+#include "audio.h"
 
 //Basic inventory helpers
 void consumable_inv_init(ConsumableInv* bag)
@@ -26,11 +27,11 @@ static void consumable_consume_slot(ConsumableSlot* s)
 void player_add_consumable(struct Player* p, ConsumableType t)
 {
     if (!p || t == CON_NONE) return;
-
+    sound_play_spam(11);
     //Try to stack onto existing slot
     for (int i = 0; i < MAX_CONSUMABLE_SLOTS; ++i) {
         ConsumableSlot* s = &p->bag.slots[i];
-        if (s->type == t && s->count < 99) {
+        if (s->type == t && s->count < 3) {
             s->count++;
             return;
         }
@@ -64,8 +65,8 @@ void player_use_consumable(struct Player* p, ConsumableType t)
 
     switch (t) {
     case CON_MEDPACK:
-        // heal 3 HP, clamp to max HP
-        p->hurtbox.curHP += 3.0f;
+        // heal 1 HP, clamp to max HP
+        p->hurtbox.curHP += 1.0f;
         if (p->hurtbox.curHP > p->hurtbox.maxHP)
             p->hurtbox.curHP = p->hurtbox.maxHP;
         break;

@@ -34,7 +34,7 @@ void tilesheet_init() {
 	g_bat = CP_Image_Load("Assets/sprite/bat.png");
 	g_zombie = CP_Image_Load("Assets/sprite/zombie/zoimbie1_hold.png");
 	g_fx_circle = CP_Image_Load("Assets/sprite/circle_05.png");
-	g_tilemap_player_hit = sprite_update(CP_Image_Load("Assets/sprite/hitman/hitman1_hold1.png"), CP_Color_Create(255,255,255,255));
+	g_tilemap_player_hit = sprite_update(CP_Image_Load("Assets/sprite/hitman/hitman1_hold1.png"), CP_Color_Create(0,0,0,150));
 	g_tilemap_cursor = CP_Image_Load("Assets/sprite/cursor.png");
 	g_tilemap_keyboard = CP_Image_Load("Assets/sprite/keyboard.png");
 }
@@ -58,9 +58,11 @@ CP_Image sprite_update(CP_Image sprite, CP_Color color) {
 	for (int i = 0; i < arraySize; i++) {
 		if (colorArray != NULL) {
 			if (colorArray[i].a != 0) {
-				colorArray[i].g = color.g;
-				colorArray[i].b = color.b;
-				colorArray[i].r = color.r;
+				colorArray[i].g += color.g;
+				colorArray[i].b += color.b;
+				colorArray[i].r += color.r;
+				colorArray[i].a = color.a;
+
 			}
 
 		}

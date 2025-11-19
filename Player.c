@@ -11,6 +11,7 @@
 #include "consumables.h"
 #include "particle.h"
 
+Timer invul_effect;
 //Power-up helpers (Zej; sorry for sudden large blocks of code)
 int mouse_LMB_was_down = 0;
 int atk_charged = 0;
@@ -64,6 +65,7 @@ static void player_start_frenzy(struct Player* p, float duration_sec) {
 	p->frenzy_active = 1;
 	p->frenzy_duration = duration_sec;
 	p->frenzy_time_left = duration_sec;
+	vo_play(CP_Random_RangeInt(9, 11));
 
 	p->player_body.cur_maxSpeed = p->player_body.initial_max_speed * 2.0f;	//set the max speed to twice the speed
 	p->player_body.accel = p->player_body.initial_accel * 2.0f;				//set the accel to twice the initial value
@@ -78,9 +80,9 @@ void player_activate_powerup(Player* p, PowerUpType t, float duration_sec) {
 	// Frenzy is a state — not an inventory item
 	if (t == PU_FRENZY_MODE) {
 		player_start_frenzy(p, duration_sec);
+		sound_play_spam(14);
 		return;
 	}
-
 	// Regular slot-based powerups
 	PowerUp pu = powerup_default();
 	switch (t) {
@@ -217,6 +219,7 @@ void player_activate_slot(struct Player* p, int slot) {
 	// Activate only if inactive
 	s->item.active = 1;
 	s->item.time_left = s->item.duration;
+	sound_play_spam(12);
 
 	//scoreboard +20
 	score_on_powerup_activation(&g_score);
@@ -272,6 +275,8 @@ void player_init(Player* player, enum EntityShape shape, CP_Vector pos, float ma
 
 	player->attack_animation = animation_init(0.5, 0, FALSE);
 	player->recover_animation = animation_init(1, 0, FALSE);
+
+	invul_effect = timer_init(0.2f, 0.2f);
 
 	// Preserve any pre-seeded inventory (e.g., from world_init)
 	PowerUpSlots saved_inv = player->inv;
@@ -487,21 +492,38 @@ void player_render(Player* player) {
 		{
 			player_anim_update(player);
 
+			CP_Settings_Tint(CP_Color_Create(0, 0, 0, 0));
 			CP_Settings_RectMode(CP_POSITION_CENTER);
 
 			float rotation = angle_cal_return(playerX, playerY, playerX + 1, playerY, CP_Input_GetMouseX(), CP_Input_GetMouseY());
 
 
-			if (player->hurtbox.can_be_hit == 0) {
-				sprite_draw(g_tilemap_player_hit, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
-			}
-			else {
-				sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
-			}
+			
+
 			CP_Settings_RectMode(CP_POSITION_CORNER);
 
 			float bat_lerp_rotation = rotation;
 
+			if (player->hitbox->type == HT_LA) {
+				switch (player->hitbox[0].state) {
+					case STARTUP:
+						bat_lerp_rotation = rotation - 30;
+						break;
+					case ACTIVE:
+						animation_play(&player->attack_animation);
+						player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+						bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30, rotation + 90, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2);
+						break;
+					case RECOVERY:
+						animation_play(&player->recover_animation);
+						player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+						bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation,math_ease_in_out_cubic(player->attack_animation.animation_lerp));
+						break;
+					default:
+						break;
+				}
+			}
+			else if (player->hitbox->type == HT_CA) {
 			//if is charging rotate the bat  TUAN PLEASEW HELP
 			if (is_charging) {
 				bat_lerp_rotation = rotation - 30;
@@ -512,7 +534,9 @@ void player_render(Player* player) {
 			case HT_LA: {
 				switch (player->hitbox[0].state) {
 				case STARTUP:
-					bat_lerp_rotation = rotation - 30;
+					animation_play(&player->attack_animation);
+					player->attack_animation.animation_lerp = cur_charge_time/ charge_time;
+					bat_lerp_rotation = CP_Math_LerpFloat(rotation, rotation - 30, math_ease_in_out_cubic(player->attack_animation.animation_lerp) - 0.2);
 					break;
 				case ACTIVE:
 					animation_play(&player->attack_animation);
@@ -573,7 +597,21 @@ void player_render(Player* player) {
 			CP_Vector bat_position = math_rotation_matrix(50, 0, bat_lerp_rotation);
 
 			sprite_draw(g_bat, bat_position.x + playerX, bat_position.y + playerY, 64, 64, 0, 0, 1, 1, 2, FALSE, bat_lerp_rotation);
+			if (player->hurtbox.can_be_hit == 0) {
+				if (!timer_update(&invul_effect)) {
+					timer_reset(&invul_effect);
+				}
+				if (invul_effect.current_time <= invul_effect.max_time / 2) {
+					sprite_draw(g_tilemap_player_hit, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
+				}
+				else {
+					sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
+				}
+			}
+			else {
+				sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
 
+			}
 			//sprite_draw(g_fx_circle, playerX, playerY, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
 
 			break;
@@ -691,6 +729,7 @@ void dash(Player* player) {
 	player->player_body.velocity = CP_Vector_Zero();
 	player->player_body.velocity = CP_Vector_Set(direction.x * 500.0f, direction.y * 500.0f);
 	player->player_body.cur_maxSpeed = 500.0f;
+	sound_play_spam(15);
 }
 //
 //void heavy_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult) {

@@ -112,7 +112,7 @@ void world_effect_init()
 	blood_effect = particleSystem_initialized(0, 0, 100, 100, PARTICLE_BLOOD, 600, 2, 2, 3, 0.5, 1);
 	rain_effect = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1, 20, 1, 1, 0.5);
 	rain_puddle_effect = particleSystem_initialized(-200, 0, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
-	g_pl1.player_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 50, 50, PARTICLE_OUTWARD, 600, 2, 2, 20, 0.5, 0.2);
+	g_pl1.player_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100, 100, PARTICLE_OUTWARD, 600, 2, 2, 20, 0.5, 0.2);
 }
 
 void world_init()
@@ -332,7 +332,6 @@ void player_control() {
 		{
 			player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f);
 			score_on_frenzy(&g_score); //+400 on score
-			vo_play(CP_Random_RangeInt(9, 11));
 		}
 	}
 }
@@ -392,6 +391,8 @@ void world_physic_update() {
 					blood_effect.position.y = enemyArr[i].body.pos.y;
 
 					particleSystem_spawn(&blood_effect, 400, 0, 0);
+					sound_play_spam(1);
+					sound_play_spam(2);
 
 					enemyArr[i].body.acceleration = CP_Vector_Zero();
 					enemyArr[i].body.velocity = CP_Vector_Zero();
@@ -445,6 +446,7 @@ void world_physic_update() {
 					{
 						// if one of the entity is launched then do dynamic collision else normal static
 						enemy_collision_check(&enemyArr[i], &enemyArr[j], 1);
+
 					}
 					else
 					{
@@ -586,15 +588,14 @@ void ui_onscreen()
 	{
 		char buf[64];
 		sprintf_s(buf, sizeof(buf), "COMBO x%d (%.1fs)", g_combo.count, g_combo.time_left);
-
 		CP_Settings_Fill(CP_Color_CreateHex(white));
-		CP_Settings_TextSize(20);
+		CP_Settings_TextSize(CP_Math_LerpFloat(40, 60, easeInExpo((g_combo.time_left / 3.5f))));
 		CP_Font_Set(g_font);
 
 		// anchor
-		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
+		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
 
-		CP_Font_DrawTextBox(buf, 30, 300, 300);
+		CP_Font_DrawTextBox(buf, CP_System_GetWindowWidth() - 420, 100, 400);
 	}
 
 	// combo popup
@@ -717,6 +718,8 @@ void render()
 
 	particleSystem_render(&rain_puddle_effect, g_offset.x, g_offset.y);
 
+	chest_render_all(&g_chests, g_offset.x, g_offset.y);
+	loot_render_all(&g_loot, g_offset.x, g_offset.y);
 	// render alive enemies
 	for (int i = 0; i < enArrsize; ++i)
 	{
@@ -736,8 +739,6 @@ void render()
 		}
 	}
 
-	chest_render_all(&g_chests, g_offset.x, g_offset.y);
-	loot_render_all(&g_loot, g_offset.x, g_offset.y);
 
 	// player always on top and rendering player
 	if (g_pl1.is_alive)
@@ -747,13 +748,16 @@ void render()
 		particleSystem_render(&g_pl1.player_effect, g_offset.x, g_offset.y);
 		player_render(&g_pl1);
 	}
-
+	CP_Settings_Tint(CP_Color_Create(0, 0, CP_Math_LerpInt(0, 100, lerp), CP_Math_LerpInt(255, 150, lerp)));
 	particleSystem_render(&blood_effect, g_offset.x, g_offset.y);
 	particleSystem_render(&rain_effect, g_offset.x, g_offset.y);
 
 	CP_Settings_Tint(CP_Color_Create(0, 0, 0, 0));
 
 	ui_onscreen();
+	CP_Settings_Fill(CP_Color_Create(0,0,0,100));
+	CP_Settings_NoStroke();
+	CP_Graphics_DrawRectAdvanced(CP_System_GetWindowWidth()/2, CP_System_GetWindowHeight() - 50, CP_System_GetWindowWidth()/3, CP_System_GetWindowHeight()/6 + 70, 0, 45);
 	ui_draw_powerup_slots(&g_pl1);
 	ui_draw_consumable_slots(&g_pl1);
 	ui_draw_status_bar(&g_pl1);

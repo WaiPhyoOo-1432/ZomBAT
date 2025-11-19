@@ -12,7 +12,7 @@
 #define SFX_COUNT 3
 #define AMBIENCE_COUNT 1
 
-SoundObject g_SFX[10];
+SoundObject g_SFX[20];
 SoundObject g_music[10];
 SoundObject g_ambience[10];
 SoundObject g_voice_over[12];
@@ -65,6 +65,19 @@ void load_sfx() {
 	g_SFX[4] = soundobject_init("Assets/sfx/click.wav");
 	g_SFX[5] = soundobject_init("Assets/sfx/body_hit.wav");
 	g_SFX[6] = soundobject_init("Assets/sfx/body_hit3.wav");
+	g_SFX[7] = soundobject_init("Assets/sfx/body_hit4.wav");
+
+
+	g_SFX[8] = soundobject_init("Assets/sfx/zombie_attack.wav");
+	g_SFX[9] = soundobject_init("Assets/sfx/zombie_attack1.wav");
+
+	g_SFX[10] = soundobject_init("Assets/sfx/player_collect.wav");
+	g_SFX[11] = soundobject_init("Assets/sfx/player_collect1.wav");
+
+	g_SFX[12] = soundobject_init("Assets/sfx/player_ability1.wav");
+	g_SFX[13] = soundobject_init("Assets/sfx/player_ability2.wav");
+	g_SFX[14] = soundobject_init("Assets/sfx/player_ability3.wav");
+	g_SFX[15] = soundobject_init("Assets/sfx/player_dash.wav");
 
 }
 
