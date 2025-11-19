@@ -9,6 +9,7 @@
 #include "anim.h"
 #include "hb.h"
 #include "consumables.h"
+#include "particle.h"
 
 //Power-up helpers (Zej; sorry for sudden large blocks of code)
 int mouse_LMB_was_down = 0;
@@ -141,6 +142,7 @@ void player_recompute_mods(Player* p) {
 		p->mod_dmg_add += 10.0f;
 		p->mod_dmg_mult *= 1.0f;
 		p->mod_atkcd_mult *= 0.2f;   // 1.0s to 0.2s
+		particleSystem_spawn(&g_pl1.player_effect,400, 0,0);
 	}
 	else {
 		//combine all active NON-EXCLUSIVE slots
@@ -153,6 +155,7 @@ void player_recompute_mods(Player* p) {
 			p->mod_dmg_mult *= it->mods.dmg_mult;
 			p->mod_atkcd_mult *= it->mods.atk_cd_mult;
 			p->mod_knockback_mult *= it->mods.knockback_mult;
+
 
 			if (it->type == PU_INVINCIBLE) {
 				p->invincible = 1;
@@ -471,6 +474,7 @@ int player_update(Player* player) {
 
 void player_render(Player* player) {
 	if (player->is_alive) {
+
 		float playerX = player->player_body.pos_on_screen.x;
 		float playerY = player->player_body.pos_on_screen.y;
 		switch (player->player_body.shapeType)
@@ -496,7 +500,6 @@ void player_render(Player* player) {
 			switch (player->hitbox[0].state) {
 				case STARTUP:
 					bat_lerp_rotation = rotation - 30;
-
 					break;
 				case ACTIVE:
 					animation_play(&player->attack_animation);
@@ -511,7 +514,7 @@ void player_render(Player* player) {
 				default:
 					break;
 			}
-			CP_Vector bat_position = math_rotation_matrix(45, 0, bat_lerp_rotation);
+			CP_Vector bat_position = math_rotation_matrix(50, 0, bat_lerp_rotation);
 
 			
 

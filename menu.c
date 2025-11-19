@@ -2,14 +2,18 @@
 #include "world.h"
 #include <math.h>
 #include "menu.h"
+#include "ui.h"
 #include "audio.h"
 #include "options.h"
 #include "tilemap.h"
 #include "particle.h"
 #include "level_editor.h"
 #include "Global.h"
+#include "ui.h"
 #include "util.h"
 #include "tutorial.h"
+
+Inputbox inputbox[10];
 
 CP_Vector menu_background[64][64];
 CP_Vector menu_foreground[64][64];
@@ -33,6 +37,15 @@ Timer lightning_duration_timer;
 Timer lightning_timer2;
 
 CP_BOOL g_option_menu;
+
+void initialize_inputboxes(Inputbox* inputbox, int count) {
+	for (int i = 0; i < count; ++i) {
+		if (!inputbox[i].is_active) {
+			inputbox_rect_init(&inputbox[i],g_font,(float)CP_Input_GetMouseX(),(float)CP_Input_GetMouseY(),100.0f,100.0f,10,256,1,blue);
+			break;
+		}
+	}
+}
 
 void alpha_update(int* alpha, CP_BOOL alpha_up) {
 	if (alpha_up == TRUE) {
@@ -60,19 +73,6 @@ void menu_exit(void)
 {
 	g_alpha = 255;
 	g_alpha_flag = FALSE;
-}
-
-void draw_text(float position_x, float position_y, float size, const char* text, float alpha) {
-	CP_Font_Set(g_font);
-	CP_Settings_TextSize(size);
-
-
-
-	CP_Settings_Fill(CP_Color_Create(0, 0, 0, alpha));
-	CP_Font_DrawText(text, position_x + 5, position_y + 5);
-
-	CP_Settings_Fill(CP_Color_Create(255, 255, 255, alpha));
-	CP_Font_DrawText(text, position_x, position_y);
 }
 
 
@@ -248,7 +248,7 @@ void effects_thunder() {
 void menu_start() {
 	tilesheet_init();
 	g_font = CP_Font_Load("Assets/PixelAE_Regular.ttf");
-	particles = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth(), 20, PARTICLE_FALLING, 400, 1, 20, 3, 4, 0.5);
+	particles = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1, 20, 3, 4, 0.5);
 	particles2 = particleSystem_initialized(0, 0, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
 	menu_init();
 	audio_init();
@@ -260,9 +260,11 @@ void menu_update(void)
 
 {
 
+	if (CP_Input_KeyTriggered(KEY_ENTER)) {
+		initialize_inputboxes(inputbox,10);
+	}
+
 	effects_thunder();
-
-
 	CP_Settings_ResetMatrix();
 	g_mouse_position = CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY());
 	
@@ -303,7 +305,7 @@ void menu_update(void)
 	}
 	else {
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-		draw_text(window_size.x / 4 - 20, window_size.y / 4, 200, "ZomBAT", g_alpha);
+		ui_draw_text(window_size.x / 4 - 20, window_size.y / 4, 200, "ZomBAT", g_alpha, TRUE );
 
 		rect_button_draw(&start_button, g_mouse_position, menu_state_world, "START", g_alpha, TRUE);
 		rect_button_draw(&option_button, g_mouse_position, menu_state_option, "OPTION", g_alpha, TRUE);
@@ -312,10 +314,18 @@ void menu_update(void)
 		rect_button_draw(&editor_button, g_mouse_position, menu_state_editor, "EDITOR", g_alpha, TRUE);
 
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
-		draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 120, 40, "Made by", g_alpha);
-		draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 70, 50, "ILCHICKEN", g_alpha);
+		ui_draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 120, 40, "Made by", g_alpha, TRUE);
+		ui_draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 70, 50, "ILCHICKEN", g_alpha, TRUE);
 	}
 
+
+	//render inputboxes
+	for (int i = 0; i < 10; ++i) {
+		if (inputbox[i].is_active) {
+			inputbox_update(&inputbox[i]);
+			inputbox_render(&inputbox[i]);
+		}
+	}
 
 	audio_update();
 

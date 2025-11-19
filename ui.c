@@ -11,8 +11,114 @@
 #include <math.h>           // for fmodf
 #include "world.h" 
 #include "collision.h"      // for on_grid, grid_find_i, grid_find_j (same header world.c uses)
+#include "tilemap.h"
 
+//Inputbox
+void inputbox_rect_init(Inputbox* inputbox, CP_Font font, float x, float y,
+    float width, float height,float text_size, int text_count ,int has_stroke, int color) {
+    inputbox->text[0] = '\0';   //initialize the text as null terminator 
+    inputbox->text_count = text_count;
+    inputbox->is_active = 1;
+    inputbox->activated = 0;
+    inputbox->font = font;
+    inputbox->x = x;
+    inputbox->y = y;
+    inputbox->w = width;
+    inputbox->h = height;
+    inputbox->inicolor = color;
+    inputbox->has_stroke = has_stroke;
+}
 
+void inputbox_update(Inputbox* inputbox) {
+    
+    int lmb_mouse_clicked = CP_Input_MouseTriggered(MOUSE_BUTTON_1);
+    int rmb_mouse_clicked = CP_Input_MouseTriggered(MOUSE_BUTTON_2);
+    int intersect = point2rect_intersect(inputbox->x,inputbox->y,inputbox->w,inputbox->h,
+                    CP_Input_GetMouseX(),CP_Input_GetMouseY());
+    if (!inputbox->activated  && intersect && lmb_mouse_clicked) { inputbox->activated = 1; }  //set the become activated flag
+    if (intersect && rmb_mouse_clicked) inputbox_destroy(inputbox);
+    if (inputbox->activated && CP_Input_KeyTriggered(KEY_ESCAPE)) {inputbox->activated = 0;}
+
+    if (inputbox->activated) {
+        inputbox_update_text(inputbox);
+    }
+
+    inputbox->curcolor = (inputbox->activated) ? green : inputbox->inicolor;
+}
+
+void inputbox_render(Inputbox* inputbox) {
+    if (inputbox->is_active) {
+        float padding_w = inputbox->w * 0.1f;
+        float padding_h = inputbox->h * 0.1f;
+        CP_Settings_Fill(CP_Color_CreateHex(inputbox->curcolor));
+        if(inputbox->has_stroke)CP_Settings_Stroke(CP_Color_CreateHex(black));
+        CP_Settings_RectMode(CP_POSITION_CENTER);
+        CP_Graphics_DrawRect(inputbox->x,inputbox->y,inputbox->w,inputbox->h);
+
+        CP_Settings_Fill(CP_Color_CreateHex(black));
+        CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT,CP_TEXT_ALIGN_V_TOP);
+        CP_Settings_TextSize((inputbox->w + inputbox->h) * 0.08f);
+        CP_Font_DrawText(inputbox->text, inputbox->x - inputbox->w * 0.5f + padding_w, inputbox->y - inputbox->h * 0.5f + padding_h);
+
+        CP_Settings_Fill(CP_Color_CreateHex(red));
+        CP_Graphics_DrawPoint(inputbox->x - inputbox->w * 0.5f + padding_w, inputbox->y - inputbox->h * 0.5f + padding_h);
+    }
+}
+
+void inputbox_destroy(Inputbox* inputbox) {
+    inputbox->is_active = NULL;
+    inputbox->activated = NULL;
+    inputbox->text_count = 0;
+    memset(inputbox->text, 0, sizeof(inputbox->text));
+    inputbox->font = NULL;
+    inputbox->x = 0.0f;
+    inputbox->y = 0.0f;
+    inputbox->w = 0.0f;
+    inputbox->h = 0.0f;
+    inputbox->curcolor = 0;
+    inputbox->inicolor = 0;
+    inputbox->has_stroke = 0;
+}
+
+void inputbox_update_text(Inputbox* inputbox) {
+    int shift_held = CP_Input_KeyDown(KEY_LEFT_SHIFT);
+    int pressed = 0;
+    CP_KEY pressed_key;
+    int char_value;
+
+    //from '0' to '~'
+    for (int i = 33; i < 127; ++i) {
+        if (CP_Input_KeyTriggered(KEY_SPACE)) {
+            pressed_key = KEY_SPACE;
+            pressed = 1;
+            break;
+        }
+        if (CP_Input_KeyTriggered(KEY_BACKSPACE)) {
+            pressed_key = KEY_BACKSPACE;
+            pressed = 1;
+            break;
+        }
+        if (CP_Input_KeyTriggered((CP_KEY)i)) { 
+            pressed_key = (CP_KEY)i; 
+            pressed = 1;
+        }
+    }
+    int len = strlen(inputbox->text);
+    if (pressed && len < 255) {
+        //find the int value of pressed key
+        char_value = (int)pressed_key;
+        if (pressed_key == KEY_BACKSPACE) {
+            inputbox->text[len - 1] = '\0'; //to make the strlen work
+            return;
+        }
+        else if(char_value >= (int)'A' && char_value <= (int)'Z') {
+            char_value = (!shift_held) ? char_value + (int)'a' - (int)'A' : char_value;   
+        }
+        inputbox->text[len] = (char)char_value;
+        inputbox->text[len + 1] = '\0'; //to make the strlen work
+    }
+    
+}
 
 //HP bar (steven ur code)
 void init_HP_BAR(HP_BAR* hp_bar, float x, float y, float w, float h) {
@@ -581,7 +687,7 @@ void ui_draw_gameover(float lerp,
     const Score* score,
     int* restart,
     int* leave,
-    Timer* leave_tmr)
+    Timer* leave_tmr,int leaderboard_count)
 {
     float w = CP_System_GetWindowWidth();
     float h = CP_System_GetWindowHeight();
@@ -628,10 +734,12 @@ void ui_draw_gameover(float lerp,
     }
 
     if (*restart == 1 && !timer_update(leave_tmr)) {
+        save_scoreboard(&leaderboard, leaderboard_count, global_timer->current_time, g_score.points);
         *restart = 0;
         CP_Engine_SetNextGameStateForced(world_init, world_update, world_exit);
     }
     if (*leave == 1 && !timer_update(leave_tmr)) {
+        save_scoreboard(&leaderboard,leaderboard_count,global_timer->current_time,g_score.points);
         *leave = 0;
         CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
     }
@@ -794,4 +902,18 @@ void ui_draw_debug_overlay(const Player* pl,
         (pl->frenzy_active ? "ACTIVATED" : "OFF"),
         pl->frenzy_time_left);
     CP_Font_DrawTextBox(frenz, 30, 300, 300);
+}
+
+void ui_draw_text(float position_x, float position_y, float size, const char* text, float alpha, CP_BOOL shadow) {
+    CP_Font_Set(g_font);
+    CP_Settings_TextSize(size);
+
+
+    if (shadow == TRUE) {
+    CP_Settings_Fill(CP_Color_Create(0, 0, 0, alpha));
+    CP_Font_DrawText(text, position_x + 5, position_y + 5);
+    }
+
+    CP_Settings_Fill(CP_Color_Create(255, 255, 255, alpha));
+    CP_Font_DrawText(text, position_x, position_y);
 }

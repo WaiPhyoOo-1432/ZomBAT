@@ -68,11 +68,12 @@ void static particle_update(Particle* pp) {
 
 		break;
 	case PARTICLE_OUTWARD:
-		pp->position.y += pp->velocity.x;
-		pp->position.x += pp->velocity.y;
+
+		pp->position.y += pp->velocity.x * 10;
+		pp->position.x += pp->velocity.y * 10;
 		
-		pp->velocity.x = pp->velocity.x > 0 ? pp->velocity.x - dt * 2 : pp->velocity.x < 0 ? pp->velocity.x + dt * 2 : 0;
-		pp->velocity.y = pp->velocity.y > 0 ? pp->velocity.y - dt * 2 : pp->velocity.y < 0 ? pp->velocity.y + dt * 2 : 0;
+	/*	pp->velocity.x = pp->velocity.x > 0 ? pp->velocity.x - dt * 2 : pp->velocity.x < 0 ? pp->velocity.x + dt * 2 : 0;
+		pp->velocity.y = pp->velocity.y > 0 ? pp->velocity.y - dt * 2 : pp->velocity.y < 0 ? pp->velocity.y + dt * 2 : 0;*/
 		break;
 	case PARTICLE_BLOOD:
 		pp->position.y += pp->velocity.x * 10;
@@ -91,7 +92,7 @@ void static particle_render_circle(Particle* pp, CP_Color color, int offset_x, i
 	CP_Settings_StrokeWeight(lerp_size);
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 	CP_Settings_Fill(CP_Color_Create(0,0,0,0));
-	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x * lerp_size, pp->scale.y * lerp_size, 0, 100);
+	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x * pp->size * lerp_size, pp->scale.y * pp->size * lerp_size, 0, 100);
 }
 
 void static particle_render_static(Particle* pp, CP_Color color, int offset_x, int offset_y) {
@@ -99,13 +100,13 @@ void static particle_render_static(Particle* pp, CP_Color color, int offset_x, i
 	CP_Settings_NoStroke();
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 	CP_Settings_Fill(color);
-	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x + pp->lerp, pp->scale.y + pp->lerp , 0, 100);
+	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x * pp->size + pp->lerp, pp->scale.y * pp->size + pp->lerp , 0, 100);
 }
 
 
 void static particle_sprite_render(Particle* pp, int offset_x, int offset_y) {
 	float lerp_size = CP_Math_LerpFloat(pp->size /2, pp->size * 4, pp->lerp);
-	CP_Image_DrawAdvanced(*pp->sprite, pp->position.x, pp->position.y, pp->scale.x * lerp_size, pp->scale.y * lerp_size, pp->alpha, 0);
+	CP_Image_DrawAdvanced(*pp->sprite, pp->position.x, pp->position.y, pp->scale.x * pp->size * lerp_size, pp->scale.y * pp->size* lerp_size, pp->alpha, 0);
 }
 
 
@@ -129,13 +130,15 @@ ParticleSystem particleSystem_initialized(float position_x, float position_y, fl
 	ps.particle_counts = particle_counts;
 	//generate all particles in DEAD state
 	for (int i = 0; i < ps.particle_counts; i++) {
-		float pX = CP_Random_RangeFloat(position_x, width);
-		float pY = CP_Random_RangeFloat(position_y, height);
+		float pX = CP_Random_RangeFloat(position_x, position_x + width);
+		float pY = CP_Random_RangeFloat(position_y, position_y + height);
 
 		float s = CP_Random_RangeFloat(1, scale);
 		float random_time = CP_Random_RangeFloat(alive_time * 0.5, alive_time);
 
-		ps.particles_array[i] = particle_init(pX, pY, p_width, p_height, random_time, STATE, s);
+		int a = CP_Random_GetBool() ? STATE : PARTICLE_DEAD;
+
+		ps.particles_array[i] = particle_init(pX, pY, p_width, p_height, random_time, a, s);
 	}
 
 
@@ -144,21 +147,18 @@ ParticleSystem particleSystem_initialized(float position_x, float position_y, fl
 
 //spawn particles by switch them to different state and reset the alive timer
 void particleSystem_spawn(ParticleSystem* ps, int amount, float offset_x, float offset_y) {
-
-	float x;
-	float y;
-	x = CP_Input_GetMouseX();
-	y = CP_Input_GetMouseY();
-
+	CP_Vector p1;
+	CP_Vector p2;
+	CP_Vector p3;
 	for (int i = 0; i < amount && i < ps->particle_counts; i++) {
 		if (ps->particles_array[i].state == PARTICLE_DEAD) {
 			//spawn them back alive
-			//if (CP_Random_GetBool() == TRUE) {
+			if (CP_Random_GetBool() == TRUE) {
 				ps->particles_array[i].position.x = CP_Random_RangeFloat(ps->position.x - offset_x, ps->position.x - offset_x + ps->scale.x);
 				ps->particles_array[i].position.y = CP_Random_RangeFloat(ps->position.y - offset_y, ps->position.y - offset_y + ps->scale.y);
 				ps->particles_array[i].state = ps->state;
 				timer_reset(&ps->particles_array[i].alive_timer);
-			//}
+			}
 		}
 
 		switch (ps->particles_array[i].state) {
@@ -170,13 +170,12 @@ void particleSystem_spawn(ParticleSystem* ps, int amount, float offset_x, float 
 				break;
 			case PARTICLE_OUTWARD:
 			{
+				p1 = CP_Vector_Set(1, 0.5);
+				p2 = CP_Vector_Set(-1, -0.5);
+				p3 = CP_Vector_Set(0, 0);
 
-				if (ps->particles_array[i].position.x >= (x - 100) && ps->particles_array[i].position.x <= (x + 100) &&
-					ps->particles_array[i].position.y >= (y - 100) && ps->particles_array[i].position.y <= (y + 100)) 
-				{
-					ps->particles_array[i].velocity.x = CP_Math_ClampFloat(x - ps->particles_array[i].position.x, -1 , 1);
-					ps->particles_array[i].velocity.y = CP_Math_ClampFloat(y - ps->particles_array[i].position.y, -1 , 1);
-				}
+				ps->particles_array[i].velocity = math_cubic_bezier(ps->particles_array[i].lerp, ps->particles_array[i].velocity, p1, p2, p3);
+				
 				break;
 			}
 			case PARTICLE_BLOOD:
@@ -229,7 +228,7 @@ void particleSystem_render(ParticleSystem* ps, int offset_x, int offset_y) {
 				particle_render_circle(&ps->particles_array[i], CP_Color_Create(255, 255, 255, ps->particles_array[i].alpha), offset_x, offset_y );
 				break;
 			case PARTICLE_OUTWARD:
-				particle_sprite_render(&ps->particles_array[i], offset_x, offset_y);
+				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 0, 0, ps->particles_array[i].alpha), offset_x, offset_y);
 				break;
 			case PARTICLE_BLOOD:
 				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 0, 0, 255), offset_x, offset_y);

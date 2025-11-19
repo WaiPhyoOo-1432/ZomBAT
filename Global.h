@@ -22,7 +22,7 @@
 #define MAX_VELOCITY 2000
 #define MAX_ENEMIES 30
 
-#define MAX_SCOREBOARD 20
+#define MAX_LEADERBOARD 20
 //global variable
 
 extern CP_Font g_font;
@@ -50,6 +50,7 @@ extern CP_Image g_zombie;
 extern CP_Image g_fx_circle;
 extern CP_Image g_tilemap_cursor;
 extern CP_Image g_tilemap_player_hit;
+extern CP_Image g_tilemap_keyboard;
 
 extern int g_ai_status;
 extern int g_Level;

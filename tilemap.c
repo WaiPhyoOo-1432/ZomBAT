@@ -36,6 +36,7 @@ void tilesheet_init() {
 	g_fx_circle = sprite_update(CP_Image_Load("Assets/sprite/circle_01.png"), CP_Color_Create(200,50,200,255));
 	g_tilemap_player_hit = sprite_update(CP_Image_Load("Assets/sprite/hitman/hitman1_hold1.png"), CP_Color_Create(255,255,255,255));
 	g_tilemap_cursor = CP_Image_Load("Assets/sprite/cursor.png");
+	g_tilemap_keyboard = CP_Image_Load("Assets/sprite/keyboard.png");
 }
 
 //initialize the sprite details

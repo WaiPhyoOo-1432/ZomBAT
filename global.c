@@ -2,7 +2,6 @@
 #include "timer.h"
 #include "player.h"
 
-
 CP_Vector g_mouse_position;
 int g_alpha = 255;
 CP_BOOL g_alpha_flag;
@@ -23,6 +22,7 @@ CP_Image g_zombie;
 CP_Image g_fx_circle;
 CP_Image g_tilemap_cursor;
 CP_Image g_tilemap_player_hit;
+CP_Image g_tilemap_keyboard;
 
 int g_ai_status;
 int g_Level;
