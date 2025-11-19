@@ -97,7 +97,6 @@ void player_recompute_mods(Player* p);
 //Consumable helpers
 void player_use_consumable_slot(struct Player* p, int slot);
 
-
 int getCharged();
 float getChargedTime();
 int getCharging();

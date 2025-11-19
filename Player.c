@@ -1,4 +1,5 @@
 ﻿#include "player.h"
+#include "World.h"
 #include "cprocessing.h"
 #include "camera.h"
 #include "audio.h"
@@ -374,6 +375,7 @@ int player_update(Player* player) {
 		if (!player->hurtbox.is_active) {
 			player->is_alive = 0;
 			player_destroy(player);
+			trigger_gameover();
 			return 0;
 		}
 

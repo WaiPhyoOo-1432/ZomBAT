@@ -261,6 +261,9 @@ void player_control() {
 		{
 			g_ai_status = !g_ai_status;
 		}
+		if (CP_Input_KeyTriggered(KEY_0)) {
+			g_pl1.hurtbox.curHP = 0;
+		}
 
 		// Power-up Config
 		if (CP_Input_KeyTriggered(KEY_5))
@@ -528,7 +531,7 @@ void world_update()
 		lerp = leave_timer.current_time / leave_timer.max_time;
 	}
 
-	if (CP_Input_KeyTriggered(KEY_ESCAPE))
+	if (g_pl1.is_alive && CP_Input_KeyTriggered(KEY_ESCAPE))
 	{
 		g_paused = !g_paused;
 	}
@@ -1054,4 +1057,8 @@ void difficulty_update()
 			);
 		}
 	}
+}
+
+void trigger_gameover() {
+	inputbox_rect_init(&inputbox_gameover, g_font_ross, (float)CP_System_GetWindowWidth() * 0.5f, (float)CP_System_GetWindowHeight() * 0.7f, 80.0f, 30.0f, 20.0f, 8, 1, blue);
 }

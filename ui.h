@@ -12,6 +12,7 @@ typedef struct Inputbox {
     CP_Font font;
     char text[256];
     int text_count;
+    float text_size;
     float x, y, w, h;
     int curcolor,inicolor;
     int has_stroke;
@@ -33,6 +34,8 @@ void destroy_HP_BAR(HP_BAR* hp_bar);
 typedef struct Player Player;
 typedef struct Score  Score;
 typedef struct Timer  Timer;
+
+Inputbox inputbox_gameover;
 
 // Simple clickable button helper (now NON-static, implemented in ui.c)
 int ui_button(float x, float y, float w, float h, const char* label);

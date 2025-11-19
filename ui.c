@@ -1,5 +1,6 @@
 #include "cprocessing.h"
 #include <stdio.h>
+#include <math.h>           // for fmodf
 #include "ui.h"
 #include "Global.h"         // g_offset, g_font
 #include "player.h"         // Player, PowerUpSlot, ConsumableSlot
@@ -8,7 +9,6 @@
 #include "menu.h"           // menu_init/menu_update/menu_exit
 #include "powerups.h"       // powerup_type_name, powerup_type_desc
 #include "consumables.h"    // consumable_short_name
-#include <math.h>           // for fmodf
 #include "world.h" 
 #include "collision.h"      // for on_grid, grid_find_i, grid_find_j (same header world.c uses)
 #include "tilemap.h"
@@ -17,7 +17,7 @@
 void inputbox_rect_init(Inputbox* inputbox, CP_Font font, float x, float y,
     float width, float height,float text_size, int text_count ,int has_stroke, int color) {
     inputbox->text[0] = '\0';   //initialize the text as null terminator 
-    inputbox->text_count = text_count;
+    inputbox->text_count = (text_count > 255) ? 255 : text_count; // 255 as max is 256 and must leave room for '\0'
     inputbox->is_active = 1;
     inputbox->activated = 0;
     inputbox->font = font;
@@ -27,6 +27,7 @@ void inputbox_rect_init(Inputbox* inputbox, CP_Font font, float x, float y,
     inputbox->h = height;
     inputbox->inicolor = color;
     inputbox->has_stroke = has_stroke;
+    inputbox->text_size = text_size;
 }
 
 void inputbox_update(Inputbox* inputbox) {
@@ -38,7 +39,6 @@ void inputbox_update(Inputbox* inputbox) {
     if (!inputbox->activated  && intersect && lmb_mouse_clicked) { inputbox->activated = 1; }  //set the become activated flag
     if (intersect && rmb_mouse_clicked) inputbox_destroy(inputbox);
     if (inputbox->activated && CP_Input_KeyTriggered(KEY_ESCAPE)) {inputbox->activated = 0;}
-
     if (inputbox->activated) {
         inputbox_update_text(inputbox);
     }
@@ -57,7 +57,8 @@ void inputbox_render(Inputbox* inputbox) {
 
         CP_Settings_Fill(CP_Color_CreateHex(black));
         CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT,CP_TEXT_ALIGN_V_TOP);
-        CP_Settings_TextSize((inputbox->w + inputbox->h) * 0.08f);
+        //CP_Settings_TextSize((inputbox->w + inputbox->h) * 0.08f);
+        CP_Settings_TextSize(inputbox->text_size);
         CP_Font_DrawText(inputbox->text, inputbox->x - inputbox->w * 0.5f + padding_w, inputbox->y - inputbox->h * 0.5f + padding_h);
 
         CP_Settings_Fill(CP_Color_CreateHex(red));
@@ -78,6 +79,7 @@ void inputbox_destroy(Inputbox* inputbox) {
     inputbox->curcolor = 0;
     inputbox->inicolor = 0;
     inputbox->has_stroke = 0;
+    inputbox->text_size = 0;
 }
 
 void inputbox_update_text(Inputbox* inputbox) {
@@ -86,16 +88,18 @@ void inputbox_update_text(Inputbox* inputbox) {
     CP_KEY pressed_key;
     int char_value;
 
+    int len = strlen(inputbox->text);
+
     //from '0' to '~'
     for (int i = 33; i < 127; ++i) {
+        //space is not within the range therfore special exception
         if (CP_Input_KeyTriggered(KEY_SPACE)) {
             pressed_key = KEY_SPACE;
             pressed = 1;
             break;
         }
         if (CP_Input_KeyTriggered(KEY_BACKSPACE)) {
-            pressed_key = KEY_BACKSPACE;
-            pressed = 1;
+            if(len > 0) { inputbox->text[len - 1] = '\0'; }//to make the strlen work 
             break;
         }
         if (CP_Input_KeyTriggered((CP_KEY)i)) { 
@@ -103,15 +107,10 @@ void inputbox_update_text(Inputbox* inputbox) {
             pressed = 1;
         }
     }
-    int len = strlen(inputbox->text);
-    if (pressed && len < 255) {
+    if (pressed && len < inputbox->text_count) {
         //find the int value of pressed key
         char_value = (int)pressed_key;
-        if (pressed_key == KEY_BACKSPACE) {
-            inputbox->text[len - 1] = '\0'; //to make the strlen work
-            return;
-        }
-        else if(char_value >= (int)'A' && char_value <= (int)'Z') {
+        if(char_value >= (int)'A' && char_value <= (int)'Z') {
             char_value = (!shift_held) ? char_value + (int)'a' - (int)'A' : char_value;   
         }
         inputbox->text[len] = (char)char_value;
@@ -812,7 +811,6 @@ void ui_draw_pause_menu(float lerp,
         }
     }
 }
-
 void ui_draw_gameover(float lerp,
     const Timer* global_timer,
     const Score* score,
@@ -856,24 +854,36 @@ void ui_draw_gameover(float lerp,
     float by2 = h * 0.5f + 50.0f;   // Main Menu
 
     if (ui_button(cx - bw * 0.5f, by1 - bh * 0.5f, bw, bh, "Respawn")) {
-        timer_reset(leave_tmr);
-        *restart = 1;
+        if (inputbox_gameover.activated) {
+            timer_reset(leave_tmr);
+            *restart = 1;
+        }
     }
     if (ui_button(cx - bw * 0.5f, by2 - bh * 0.5f, bw, bh, "Main Menu")) {
-        timer_reset(leave_tmr);
-        *leave = 1;
+        if (inputbox_gameover.activated) {
+            timer_reset(leave_tmr);
+            *leave = 1;
+        }
     }
-
     if (*restart == 1 && !timer_update(leave_tmr)) {
-        save_scoreboard(&leaderboard, leaderboard_count, "Random" , global_timer->current_time, g_score.points);
+        if (inputbox_gameover.text[0] == '\0') { sprintf_s(inputbox_gameover.text, sizeof(inputbox_gameover.text), "Random"); }
+        save_scoreboard(&leaderboard, leaderboard_count, inputbox_gameover.text, global_timer->current_time, g_score.points);
         *restart = 0;
         CP_Engine_SetNextGameStateForced(world_init, world_update, world_exit);
     }
-    if (*leave == 1 && !timer_update(leave_tmr)) {
-        save_scoreboard(&leaderboard,leaderboard_count,"Random", global_timer->current_time,g_score.points);
+    else if (*leave == 1 && !timer_update(leave_tmr)) {
+        if (inputbox_gameover.text[0] == '\0') { sprintf_s(inputbox_gameover.text, sizeof(inputbox_gameover.text), "Random"); }
+        save_scoreboard(&leaderboard,leaderboard_count, inputbox_gameover.text, global_timer->current_time,g_score.points);
         *leave = 0;
         CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
     }
+
+    CP_Settings_TextSize(25.0f);
+    CP_Font_Set(g_font_ross);
+    CP_Font_DrawText("Enter name", w * 0.5f, h * 0.65f);
+
+    inputbox_update(&inputbox_gameover);
+    inputbox_render(&inputbox_gameover);
 }
 
 void ui_draw_frenzy_banner(int frenzy_awarded,
