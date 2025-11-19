@@ -22,7 +22,7 @@
 #define MAX_VELOCITY 2000
 #define MAX_ENEMIES 30
 
-#define MAX_LEADERBOARD 20
+#define MAX_LEADERBOARD 8
 //global variable
 
 extern CP_Font g_font;
@@ -61,4 +61,5 @@ extern int g_ai_status;
 extern int g_Level;
 
 extern int g_leaderboard_total_count;
+
 #endif // !GLOBAL_HEADER

@@ -443,23 +443,20 @@ void level_editor_update() {
 			}
 			is_saving = 0;
 		}
-
+		if (CP_Input_KeyTriggered(KEY_ESCAPE)) {
+			is_saving = 0;
+		}
 		inputbox_render(&ipbox);
 
-		char SaveText[50] = { 0 };
-		sprintf_s(SaveText, sizeof(SaveText),
-			"Saving in progress");
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER,CP_TEXT_ALIGN_V_TOP);
 		CP_Settings_TextSize(80);
-		CP_Font_DrawText(SaveText, (float)CP_System_GetWindowWidth() * 0.5f, 
+		CP_Font_Set(g_font_ross);
+		CP_Font_DrawText("Saving in progress", (float)CP_System_GetWindowWidth() * 0.5f,
 			(float)CP_System_GetWindowHeight() * 0.15f);
 
-		char EnterText[50] = { 0 };
-		sprintf_s(EnterText, sizeof(EnterText),
-			"Enter map name and press enter to save");
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
 		CP_Settings_TextSize(80);
-		CP_Font_DrawText(EnterText, (float)CP_System_GetWindowWidth() * 0.5f,
+		CP_Font_DrawText("Enter map name and press enter to save", (float)CP_System_GetWindowWidth() * 0.5f,
 			(float)CP_System_GetWindowHeight() * 0.8f);
 	}
 }

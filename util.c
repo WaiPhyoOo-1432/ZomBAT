@@ -267,7 +267,8 @@ int load_scoreboard(Leaderboard* leaderboard) {
 	return count;
 }
 
-int save_scoreboard(Leaderboard* leaderboard,int count,float curTime,int curScore) {
+int save_scoreboard(Leaderboard* leaderboard, int count
+	, char const* name, float curTime, int curScore) {
 	FILE* scoreboard = NULL;
 	if (count >= MAX_LEADERBOARD) {
 		fopen_s(&scoreboard, "scoreboard.txt", "w");
@@ -283,7 +284,7 @@ int save_scoreboard(Leaderboard* leaderboard,int count,float curTime,int curScor
 			fprintf(scoreboard, "%s,%.2f,%d\n", leaderboard->name[i], leaderboard->time[i], leaderboard->points[i]);
 		}
 	}
-	fprintf(scoreboard, "%s,%.2f,%d\n", "CurPlayer", curTime, curScore);
+	fprintf(scoreboard, "%s,%.2f,%d\n", name, curTime, curScore);
 	fclose(scoreboard);
 	return 1;
 }

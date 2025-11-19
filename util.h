@@ -39,5 +39,6 @@ CP_Vector math_cubic_bezier(float t, CP_Vector p0, CP_Vector p1, CP_Vector p2, C
 
 
 int load_scoreboard(Leaderboard* leaderboard);
-int save_scoreboard(Leaderboard* leaderboard, int count, float curTime, int curScore);
+int save_scoreboard(Leaderboard* leaderboard, int count
+	, char const* name, float curTime, int curScore);
 #endif // !UTIL_HEADER
