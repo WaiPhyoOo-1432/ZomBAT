@@ -19,6 +19,8 @@ CP_BOOL g_hit_bool;
 
 //assets
 CP_Font g_font;
+CP_Font g_font_ross;
+CP_Font g_font_bold;
 CP_Image g_tilemap_map;
 CP_Image g_tilemap_player;
 CP_Image g_bat;
