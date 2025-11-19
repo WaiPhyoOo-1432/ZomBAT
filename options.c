@@ -95,7 +95,7 @@ void options_return(void) {
 }
 
 void options_init(void) {
-	CP_Vector window_size = CP_Vector_Set(CP_System_GetWindowWidth(), CP_System_GetWindowHeight());
+	CP_Vector window_size = CP_Vector_Set((float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight());
 	g_alpha_flag = TRUE;
 
 	float slider_width = 5 * window_size.x / 8;

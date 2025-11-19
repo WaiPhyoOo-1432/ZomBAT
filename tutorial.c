@@ -1597,13 +1597,14 @@ static void tut_render(void)
 
 static void tut_load_messages(const char* filename)
 {
-    // Default: clear all messages
     for (int i = 0; i <= TUT_DONE; ++i) {
         g_tut_messages[i][0] = '\0';
     }
 
-    FILE* f = fopen(filename, "r");
-    if (!f) {
+    FILE* f = NULL;
+    errno_t err = fopen_s(&f, filename, "r");  // ✅ note the &f
+
+    if (err != 0 || !f) {
         // Fallback: put something safe for a few key stages
         strncpy_s(g_tut_messages[TUT_A1_MOVE],
             TUT_MAX_MSG_LEN,
@@ -1617,11 +1618,9 @@ static void tut_load_messages(const char* filename)
     int idx = 0;
 
     while (idx <= TUT_DONE && fgets(line, sizeof(line), f)) {
-        // skip empty lines
         if (line[0] == '\n' || line[0] == '\r')
             continue;
 
-        // strip newline(s)
         size_t len = strlen(line);
         while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
             line[--len] = '\0';
