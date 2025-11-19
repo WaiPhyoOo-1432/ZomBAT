@@ -22,7 +22,9 @@
     <ClInclude Include="entity.h" />
     <ClInclude Include="global.h" />
     <ClInclude Include="hb.h" />
+    <ClInclude Include="leaderboard.h" />
     <ClInclude Include="level_editor.h" />
+    <ClInclude Include="load_level.h" />
     <ClInclude Include="loot.h" />
     <ClInclude Include="menu.h" />
     <ClInclude Include="options.h" />
@@ -50,7 +52,9 @@
     <ClCompile Include="entity.c" />
     <ClCompile Include="global.c" />
     <ClCompile Include="hb.c" />
+    <ClCompile Include="leaderboard.c" />
     <ClCompile Include="level_editor.c" />
+    <ClCompile Include="load_level.c" />
     <ClCompile Include="loot.c" />
     <ClCompile Include="main.c" />
     <ClCompile Include="menu.c" />

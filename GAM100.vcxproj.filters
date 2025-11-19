@@ -93,6 +93,12 @@
     <ClInclude Include="tutorial.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="load_level.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="leaderboard.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="enemy.c">
@@ -174,6 +180,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="tutorial.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="load_level.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="leaderboard.c">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

@@ -26,6 +26,8 @@
 //global variable
 
 extern CP_Font g_font;
+extern CP_Font g_font_bold;
+extern CP_Font g_font_ross;
 extern CP_Vector g_mouse_position;
 extern CP_BOOL g_alpha_flag;
 

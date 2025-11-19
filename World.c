@@ -51,6 +51,8 @@ Timer Global_Timer;
 Timer Level_Timer;
 Timer Spawn_Timer;
 Timer leave_timer;
+Timer world_thunder_timer;
+Timer world_thunder_duration_timer;
 
 void spawn_update();
 void difficulty_update();
@@ -104,6 +106,8 @@ void world_time_init()
 	Spawn_Timer = timer_init(0.0f, 10.0f);
 	leave_timer = timer_init(0.0f, 1.0f);
 	g_hit_timer = timer_init(0.2f, 0.2f);
+	world_thunder_timer = timer_init(0, 2);
+	world_thunder_duration_timer = timer_init(1, 1);
 }
 
 void world_effect_init()
@@ -703,7 +707,25 @@ void ui_onscreen()
 void render()
 {
 	CP_Graphics_ClearBackground(CP_Color_CreateHex(black));
-	CP_Settings_Tint(CP_Color_Create(0, 0, CP_Math_LerpInt(0, 100, lerp), CP_Math_LerpInt(255, 150, lerp)));
+	if (CP_Random_RangeInt(0, 250) == 100) {
+		timer_reset(&world_thunder_duration_timer);
+	}
+
+	float a = CP_Math_LerpFloat(150, 255, (world_thunder_duration_timer.max_time - world_thunder_duration_timer.current_time) / world_thunder_duration_timer.max_time);
+	float b = CP_Math_LerpFloat(0, 255, (world_thunder_duration_timer.max_time - world_thunder_duration_timer.current_time) / world_thunder_duration_timer.max_time);
+	float c = CP_Math_LerpFloat(100, 255, (world_thunder_duration_timer.max_time - world_thunder_duration_timer.current_time) / world_thunder_duration_timer.max_time);
+
+	if (timer_update(&world_thunder_duration_timer)) {
+		CP_Settings_Tint(CP_Color_Create(b, b, c, a));
+		timer_reset(&world_thunder_timer);
+		ambience_play(2, FALSE);
+
+	}
+	else {
+		ambience_reset(2);
+		CP_Settings_Tint(CP_Color_Create(0, 0, 100, 150));
+	}
+	//CP_Settings_Tint(CP_Color_Create(0, 0, CP_Math_LerpInt(0, 100, lerp), CP_Math_LerpInt(255, 150, lerp)));
 	tile_grid_render(&grid_sprite_layer, g_tilemap_map, 32, 32, 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_offset, FALSE);
 
 	guide_render(500, 700, 32, 32, g_offset.x, g_offset.y);
