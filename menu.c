@@ -5,6 +5,8 @@
 #include "ui.h"
 #include "audio.h"
 #include "options.h"
+#include "load_level.h"
+#include "leaderboard.h"
 #include "tilemap.h"
 #include "particle.h"
 #include "level_editor.h"
@@ -38,6 +40,7 @@ Timer lightning_timer2;
 
 CP_BOOL g_option_menu;
 CP_BOOL g_load_level_menu;
+CP_BOOL g_leaderboard_menu;
 
 void initialize_inputboxes(Inputbox* inputbox, int count) {
 	for (int i = 0; i < count; ++i) {
@@ -103,7 +106,12 @@ void menu_state_editor(void) {
 }
 //loadlevel option here
 void menu_state_loadlevel(void) {
+	load_level_init();
 	g_load_level_menu = TRUE;
+}
+void menu_state_leaderboard(void) {
+	leaderboard_init();
+	g_leaderboard_menu = TRUE;
 }
 
 //draw a rectangle and check if its being clicked
@@ -309,8 +317,11 @@ void menu_update(void)
 	if (g_option_menu) {
 		options_update();
 	}
-	else if () {
-		
+	else if (g_load_level_menu) {
+		load_level_update();
+	}
+	else if (g_leaderboard_menu) {
+		leaderboard_update();
 	}
 	else {
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
@@ -320,7 +331,7 @@ void menu_update(void)
 		rect_button_draw(&option_button, g_mouse_position, menu_state_option, "OPTION", g_alpha, TRUE);
 		rect_button_draw(&exit_button, g_mouse_position, menu_quit, "EXIT", g_alpha, TRUE);
 		rect_button_draw(&editor_button, g_mouse_position, menu_state_editor, "EDITOR", g_alpha, TRUE);
-		rect_button_draw(&loadlevel_button, g_mouse_position, menu_state_loadlevel, "Load Level", g_alpha, TRUE);
+		rect_button_draw(&loadlevel_button, g_mouse_position, menu_state_leaderboard, "Leaderboard", g_alpha, TRUE);
 
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
 		ui_draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 120, 40, "Made by", g_alpha, TRUE);

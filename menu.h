@@ -17,6 +17,8 @@ typedef struct Button {
 }Button;
 
 extern CP_BOOL g_option_menu;
+extern CP_BOOL g_load_level_menu;
+extern CP_BOOL g_leaderboard_menu;
 
 void alpha_update(int* alpha, CP_BOOL alpha_up);
 void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, int alpha, CP_BOOL shadow);
