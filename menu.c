@@ -223,7 +223,7 @@ void menu_init(void)
 
 }
 
-void effects_thunder() {
+void effects_thunder(void) {
 	if (CP_Random_RangeInt(0, 250) == 100) {
 		timer_reset(&lightning_duration_timer);
 	}
@@ -248,7 +248,7 @@ void effects_thunder() {
 void menu_start() {
 	tilesheet_init();
 	g_font = CP_Font_Load("Assets/PixelAE_Regular.ttf");
-	particles = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1, 20, 3, 4, 0.5);
+	particles = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1, 20, 1, 4, 0.5);
 	particles2 = particleSystem_initialized(0, 0, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
 	menu_init();
 	audio_init();
