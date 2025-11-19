@@ -498,9 +498,31 @@ void player_render(Player* player) {
 
 			float bat_lerp_rotation = rotation;
 
-			switch (player->hitbox[0].state) {
+			if (player->hitbox->type == HT_LA) {
+				switch (player->hitbox[0].state) {
+					case STARTUP:
+						bat_lerp_rotation = rotation - 30;
+						break;
+					case ACTIVE:
+						animation_play(&player->attack_animation);
+						player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+						bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30, rotation + 90, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2);
+						break;
+					case RECOVERY:
+						animation_play(&player->recover_animation);
+						player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+						bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation,math_ease_in_out_cubic(player->attack_animation.animation_lerp));
+						break;
+					default:
+						break;
+				}
+			}
+			else if (player->hitbox->type == HT_CA) {
+				switch (player->hitbox[0].state) {
 				case STARTUP:
-					bat_lerp_rotation = rotation - 30;
+					animation_play(&player->attack_animation);
+					player->attack_animation.animation_lerp = cur_charge_time/ charge_time;
+					bat_lerp_rotation = CP_Math_LerpFloat(rotation, rotation - 30, math_ease_in_out_cubic(player->attack_animation.animation_lerp) - 0.2);
 					break;
 				case ACTIVE:
 					animation_play(&player->attack_animation);
@@ -510,10 +532,11 @@ void player_render(Player* player) {
 				case RECOVERY:
 					animation_play(&player->recover_animation);
 					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
-					bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation,math_ease_in_out_cubic(player->attack_animation.animation_lerp));
+					bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation, math_ease_in_out_cubic(player->attack_animation.animation_lerp));
 					break;
 				default:
 					break;
+				}
 			}
 			CP_Vector bat_position = math_rotation_matrix(50, 0, bat_lerp_rotation);
 
