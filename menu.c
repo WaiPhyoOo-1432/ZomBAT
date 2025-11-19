@@ -9,6 +9,7 @@
 #include "level_editor.h"
 #include "Global.h"
 #include "util.h"
+#include "tutorial.h"
 
 CP_Vector menu_background[64][64];
 CP_Vector menu_foreground[64][64];
@@ -85,6 +86,9 @@ void menu_quit(void) {
 
 void menu_state_world(void) {
 	CP_Engine_SetNextGameState(world_init, world_update, world_exit);
+	// when player clicks "Tutorial"
+	//CP_Engine_SetNextGameState(tutorial_init, tutorial_update, tutorial_exit);
+
 }
 
 void menu_state_option(void) {

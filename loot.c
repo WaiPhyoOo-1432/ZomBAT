@@ -18,6 +18,7 @@ void loot_init(LootPool* lp) {
         L->pos = CP_Vector_Set(0.0f, 0.0f);
         L->radius = LOOT_VIS_RADIUS;
         L->t = 0.0f;
+        L->max_time = 6.5f;   // default lifetime for normal drops
     }
 }
 
@@ -37,6 +38,7 @@ int loot_spawn(LootPool* lp, PowerUpType t, float duration, CP_Vector pos) {
             L->pos = pos;
             L->radius = LOOT_VIS_RADIUS;
             L->t = 0.0f;
+            L->max_time = 6.5f;   // normal lifetime
             return i;
         }
     }
@@ -58,6 +60,7 @@ int loot_spawn_consumable(LootPool* lp, ConsumableType ct, CP_Vector pos) {
             L->pos = pos;
             L->radius = LOOT_VIS_RADIUS;
             L->t = 0.0f;
+            L->max_time = 6.5f;   // normal powerup lifetime
             return i;
         }
     }
@@ -90,8 +93,8 @@ void loot_update_all(LootPool* lp, float dt, struct Player* p)
 
         L->t += dt;
 
-        // AUTO DESPAWN AFTER 6.5s
-        if (L->t > 6.5f) {
+        // AUTO DESPAWN only if max_time > 0
+        if (L->max_time > 0.0f && L->t > L->max_time) {
             L->alive = 0;
             continue;
         }

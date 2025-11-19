@@ -21,6 +21,7 @@ typedef struct Loot {
     CP_Vector   pos;
     float       radius;         // pickup radius
     float       t;              // local timer
+    float       max_time;       // <0 = never despawn, >0 = lifetime in seconds
 } Loot;
 
 #define LOOT_MAX          64
