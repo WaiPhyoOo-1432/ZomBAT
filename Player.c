@@ -487,6 +487,7 @@ void player_render(Player* player) {
 
 			float rotation = angle_cal_return(playerX, playerY, playerX + 1, playerY, CP_Input_GetMouseX(), CP_Input_GetMouseY());
 
+
 			if (player->hurtbox.can_be_hit == 0) {
 				sprite_draw(g_tilemap_player_hit, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
 			}
@@ -520,7 +521,7 @@ void player_render(Player* player) {
 
 			sprite_draw(g_bat, bat_position.x + playerX, bat_position.y + playerY, 64, 64, 0, 0, 1, 1, 2, FALSE, bat_lerp_rotation);
 
-
+			//sprite_draw(g_fx_circle, playerX, playerY, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
 
 			break;
 		}

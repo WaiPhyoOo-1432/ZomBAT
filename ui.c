@@ -284,7 +284,7 @@ void ui_draw_powerup_slots(const Player* pl)
         int   act = occ ? s->item.active : 0;
         float tleft = occ ? s->item.time_left : 0.0f;
 
-        CP_Color col = CP_Color_CreateHex(0xDDDDDD);
+        CP_Color col = CP_Color_Create(10, 50,100, 255 );
         if (occ && !act) col = CP_Color_CreateHex(0xBBBBBB);
         if (occ && act)  col = CP_Color_CreateHex(0x88EE88);
 

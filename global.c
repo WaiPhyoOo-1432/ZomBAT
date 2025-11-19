@@ -13,6 +13,10 @@ float g_exit_timer;
 CP_Vector g_offset;
 Timer g_shake_timer;
 
+//freeze frame
+Timer g_hit_timer;
+CP_BOOL g_hit_bool;
+
 //assets
 CP_Font g_font;
 CP_Image g_tilemap_map;
