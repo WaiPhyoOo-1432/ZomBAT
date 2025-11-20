@@ -39,10 +39,13 @@ void tilesheet_init() {
 	g_tilemap_player_hit = sprite_update(CP_Image_Load("Assets/sprite/hitman/hitman1_hold1.png"), CP_Color_Create(0,0,0,150));
 	g_tilemap_cursor = CP_Image_Load("Assets/sprite/cursor.png");
 	g_tilemap_keyboard = CP_Image_Load("Assets/sprite/keyboard.png");
+	//powerups
 	g_fk = CP_Image_Load("Assets/sprite/powerups/further_knockback.png");
 	g_inv = CP_Image_Load("Assets/sprite/powerups/Invincible.png");
 	g_os = CP_Image_Load("Assets/sprite/powerups/1_hit_wonder.png");
-	
+	//items
+	g_med	= CP_Image_Load("Assets/sprite/items/med.png");
+	g_pills = CP_Image_Load("Assets/sprite/items/pills.png");
 }
 
 //initialize the sprite details

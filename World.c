@@ -1086,5 +1086,5 @@ void difficulty_update()
 }
 //tuan twan
 void trigger_gameover() {
-	inputbox_rect_init(&inputbox_gameover, g_font_ross, (float)CP_System_GetWindowWidth() * 0.5f, (float)CP_System_GetWindowHeight() * 0.7f, 80.0f, 30.0f, 20.0f, 8, 1, blue);
+	inputbox_rect_init(&inputbox_gameover, g_font_ross, (float)CP_System_GetWindowWidth() * 0.5f, (float)CP_System_GetWindowHeight() * 0.7f, 100.0f, 30.0f, 20.0f, 8, 1, blue);
 }
