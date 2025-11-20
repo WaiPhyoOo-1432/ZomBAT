@@ -33,6 +33,9 @@ CP_Image g_fx_circle;
 CP_Image g_tilemap_cursor;
 CP_Image g_tilemap_player_hit;
 CP_Image g_tilemap_keyboard;
+CP_Image g_os;
+CP_Image g_inv;
+CP_Image g_fk;
 //=========================
 int g_ai_status;
 int g_Level;

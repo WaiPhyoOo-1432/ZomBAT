@@ -5,7 +5,7 @@
 #include "cprocessing.h"
 #include "timer.h"
 
-enum ParticleState { PARTICLE_DEAD, PARTICLE_IDLE, PARTICLE_FLOATING, PARTICLE_FALLING, PARTICLE_OUTWARD, PARTICLE_BLOOD };
+enum ParticleState { PARTICLE_DEAD, PARTICLE_IDLE, PARTICLE_FLOATING, PARTICLE_FALLING, PARTICLE_FRENZY, PARTICLE_BLOOD, PARTICLE_POWER };
 
 typedef struct Particle {
 	//the shape of the particles

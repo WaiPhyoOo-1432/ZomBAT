@@ -311,9 +311,26 @@ void ui_draw_powerup_slots(const Player* pl)
         CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
         CP_Font_DrawText(hotkeys[i], key_x, key_y);
 
+
         // --- name text inside the slot ---
-        const char* name_str = (occ ? powerup_type_name(s->item.type) : "Empty");
-        if (!name_str || !name_str[0]) name_str = "Empty";
+        const char* name_str = (occ ? powerup_type_name(s->item.type) : "EMPTY");
+        if (!name_str || !name_str[0]) name_str = "X";
+        if (occ) {
+            switch (s->item.type) {
+            case PU_ONE_HIT_WONDER:
+                sprite_draw(g_os, x, y, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
+                break;
+            case PU_FURTHER_KNOCKBACK:
+                sprite_draw(g_fk, x, y, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
+                break;
+            case PU_INVINCIBLE:
+                sprite_draw(g_inv, x, y, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
+                break;
+            case PU_ARMS_NEVER_TIRED:
+                sprite_draw(g_fx_circle, x, y, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
+                break;
+            }
+        }
 
         CP_Settings_Fill(CP_Color_CreateHex(white));
         CP_Settings_TextSize(14);
@@ -326,13 +343,16 @@ void ui_draw_powerup_slots(const Player* pl)
             : y - slot_size / 2.0f + (slot_size / 2.0f) - 5.0f;
         int box_w = (int)slot_size;
 
-        CP_Font_DrawTextBox(name_str, box_x, box_y, box_w);
+        //CP_Font_DrawTextBox(name_str, box_x, box_y, box_w);
 
         if (occ && act) {
             char buf[32];
+            CP_Settings_Fill(CP_Color_Create(0, 0, 0, 100));
+            CP_Graphics_DrawRectAdvanced(x, y, slot_size, slot_size, 0, 5);
             sprintf_s(buf, sizeof(buf), "%.1fs", tleft);
-            CP_Settings_TextSize(12);
-            CP_Font_DrawTextBox(buf, box_x, box_y + 32.0f, box_w);
+            CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+            CP_Settings_TextSize(40);
+            CP_Font_DrawTextBox(buf, box_x, box_y, box_w);
         }
 
         float left = x - slot_size * 0.5f;
@@ -821,6 +841,7 @@ void ui_draw_gameover(float lerp,
     float w = CP_System_GetWindowWidth();
     float h = CP_System_GetWindowHeight();
 
+   
     //tint
     CP_Settings_Tint(CP_Color_Create(0, 0, 0, CP_Math_LerpInt(255, 50, lerp)));
 

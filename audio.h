@@ -36,6 +36,7 @@ void vo_reset(int index);
 
 void music_exit(int index, float lerping);
 void music_play(int index);
+void music_reset(int index);
 
 void audio_init();
 void audio_update();

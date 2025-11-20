@@ -219,6 +219,8 @@ void menu_init(void)
 	g_alpha = 0;
 	g_alpha_flag = TRUE;
 
+	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
+
 
 
 	background_menu_init();
@@ -303,7 +305,11 @@ void menu_update(void)
 	timer_update(&exit_button.timer);
 	timer_update(&leaderboard_button.timer);
 
+	float a = CP_Math_LerpFloat(150, 255, (lightning_duration_timer.max_time - lightning_duration_timer.current_time) / lightning_duration_timer.max_time);
+	float b = CP_Math_LerpFloat(0, 255, (lightning_duration_timer.max_time - lightning_duration_timer.current_time) / lightning_duration_timer.max_time);
+	float c = CP_Math_LerpFloat(100, 255, (lightning_duration_timer.max_time - lightning_duration_timer.current_time) / lightning_duration_timer.max_time);
 
+	CP_Settings_Tint(CP_Color_Create(b, b, c, a));
 	particleSystem_render(&particles, 0, 0);
 	particleSystem_render(&particles2, menu_offset.x, menu_offset.y);
 

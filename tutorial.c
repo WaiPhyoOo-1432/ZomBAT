@@ -522,7 +522,7 @@ void tutorial_update(void)
     // ---------------- PARTICLES UPDATE ----------------
     particleSystem_update(&tut_rain_puddle_effect);
     particleSystem_update(&tut_blood_effect);
-    particleSystem_update(&g_pl1.player_effect);
+    particleSystem_update(&g_pl1.player_frenzy_effect);
     particleSystem_update(&tut_rain_effect);
 
     // ---------------- RENDER ----------------
@@ -573,11 +573,11 @@ static void tut_effect_init(void)
     );
 
     // Player aura effect
-    g_pl1.player_effect = particleSystem_initialized(
+    g_pl1.player_frenzy_effect = particleSystem_initialized(
         g_pl1.player_body.pos.x,
         g_pl1.player_body.pos.y,
         100, 100,
-        PARTICLE_OUTWARD,
+        PARTICLE_FRENZY,
         600,
         2, 2,
         20.0f,
@@ -1593,9 +1593,9 @@ static void tut_render(void)
 
     if (g_pl1.is_alive) {
         // player aura (same as world.c)
-        g_pl1.player_effect.position.x = g_pl1.player_body.pos.x - g_pl1.player_body.diameter * 0.5f;
-        g_pl1.player_effect.position.y = g_pl1.player_body.pos.y - g_pl1.player_body.diameter * 0.5f;
-        particleSystem_render(&g_pl1.player_effect, g_offset.x, g_offset.y);
+        g_pl1.player_frenzy_effect.position.x = g_pl1.player_body.pos.x - g_pl1.player_body.diameter * 0.5f;
+        g_pl1.player_frenzy_effect.position.y = g_pl1.player_body.pos.y - g_pl1.player_body.diameter * 0.5f;
+        particleSystem_render(&g_pl1.player_frenzy_effect, g_offset.x, g_offset.y);
 
         player_render(&g_pl1);
     }
