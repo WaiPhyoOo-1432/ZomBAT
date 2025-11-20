@@ -20,6 +20,7 @@ typedef struct Button {
 extern CP_BOOL g_option_menu;
 extern CP_BOOL g_load_level_menu;
 extern CP_BOOL g_leaderboard_menu;
+extern CP_BOOL g_play_menu;
 
 Leaderboard leaderboard;	// cannot make it global as max leaderboard is defined in global
 

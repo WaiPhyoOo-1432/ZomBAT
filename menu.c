@@ -14,6 +14,7 @@
 #include "ui.h"
 #include "util.h"
 #include "tutorial.h"
+#include "play.h"
 
 Inputbox inputbox[10];
 
@@ -26,8 +27,6 @@ ParticleSystem particles2;
 Button start_button = { 0 };
 Button option_button = { 0 };
 Button exit_button = { 0 };
-Button editor_button = { 0 };
-Button loadlevel_button = { 0 };
 
 //declare window size
 CP_Vector window_size;
@@ -39,6 +38,7 @@ Timer lightning_duration_timer;
 Timer lightning_timer2;
 
 CP_BOOL g_option_menu;
+CP_BOOL g_play_menu;
 CP_BOOL g_load_level_menu;
 CP_BOOL g_leaderboard_menu;
 
@@ -90,11 +90,10 @@ void menu_quit(void) {
 	CP_Engine_Terminate();
 }
 
-void menu_state_world(void) {
-	CP_Engine_SetNextGameState(world_init, world_update, world_exit);
-	// when player clicks "Tutorial"
-	//CP_Engine_SetNextGameState(tutorial_init, tutorial_update, tutorial_exit);
 
+void menu_state_play(void) {
+	play_init();
+	g_play_menu = TRUE;
 }
 
 void menu_state_option(void) {
@@ -103,18 +102,6 @@ void menu_state_option(void) {
 
 }
 
-void menu_state_editor(void) {
-	CP_Engine_SetNextGameState(level_editor_init, level_editor_update, level_editor_exit);
-}
-//loadlevel option here
-void menu_state_loadlevel(void) {
-	load_level_init();
-	g_load_level_menu = TRUE;
-}
-void menu_state_leaderboard(void) {
-	leaderboard_init();
-	g_leaderboard_menu = TRUE;
-}
 
 //draw a rectangle and check if its being clicked
 void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, int alpha, CP_BOOL shadow) {
@@ -221,6 +208,7 @@ void menu_init(void)
 	window_size = CP_Vector_Set((float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight());
 	g_exit_timer = 0;
 	g_option_menu = FALSE;
+	g_play_menu = FALSE;
 	g_alpha = 0;
 	g_alpha_flag = TRUE;
 
@@ -230,13 +218,11 @@ void menu_init(void)
 	//twan if u want to fix the position
 	button_init(&start_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 - 20), CP_Vector_Set(window_size.x / 5, window_size.y / 7));
 
-	button_init(&editor_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 130 - 20), CP_Vector_Set(window_size.x / 5, window_size.y / 16));
 
-	button_init(&option_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 230 - 20), CP_Vector_Set(window_size.x / 5, window_size.y / 16));
+	button_init(&option_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 150), CP_Vector_Set(window_size.x /5, window_size.y / 7));
 
-	button_init(&loadlevel_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 330 - 20), CP_Vector_Set(window_size.x / 5, window_size.y / 16));
 
-	button_init(&exit_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 430 - 20), CP_Vector_Set(window_size.x / 5, window_size.y / 16));
+	button_init(&exit_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 320), CP_Vector_Set(window_size.x / 5, window_size.y / 7));
 
 }
 
@@ -309,8 +295,6 @@ void menu_update(void)
 
 	timer_update(&start_button.timer);
 	timer_update(&option_button.timer);
-	timer_update(&editor_button.timer);
-	timer_update(&loadlevel_button.timer);
 	timer_update(&exit_button.timer);
 
 
@@ -318,8 +302,10 @@ void menu_update(void)
 	particleSystem_render(&particles2, menu_offset.x, menu_offset.y);
 
 	CP_Settings_Tint(CP_Color_Create(0, 0, 0, 50));
-
-	if (g_option_menu) {
+	if (g_play_menu) {
+		play_update();
+	}
+	else if (g_option_menu) {
 		options_update();
 	}
 	else if (g_load_level_menu) {
@@ -332,11 +318,9 @@ void menu_update(void)
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
 		ui_draw_text(window_size.x / 4 - 20, window_size.y / 4, 200, "ZomBAT", g_alpha, TRUE );
 
-		rect_button_draw(&start_button, g_mouse_position, menu_state_world, "START", g_alpha, TRUE);
+		rect_button_draw(&start_button, g_mouse_position, menu_state_play, "START", g_alpha, TRUE);
 		rect_button_draw(&option_button, g_mouse_position, menu_state_option, "OPTION", g_alpha, TRUE);
 		rect_button_draw(&exit_button, g_mouse_position, menu_quit, "EXIT", g_alpha, TRUE);
-		rect_button_draw(&editor_button, g_mouse_position, menu_state_editor, "EDITOR", g_alpha, TRUE);
-		rect_button_draw(&loadlevel_button, g_mouse_position, menu_state_leaderboard, "Leaderboard", g_alpha, TRUE);
 
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
 		ui_draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 120, 40, "Made by", g_alpha, TRUE);

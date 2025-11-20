@@ -99,6 +99,9 @@
     <ClInclude Include="leaderboard.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="play.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="enemy.c">
@@ -186,6 +189,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="leaderboard.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="play.c">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

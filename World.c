@@ -750,7 +750,6 @@ void render()
 		render_grid();
 	}
 
-
 	particleSystem_render(&rain_puddle_effect, g_offset.x, g_offset.y);
 
 	chest_render_all(&g_chests, g_offset.x, g_offset.y);
@@ -761,6 +760,7 @@ void render()
 		if (enemyArr[i].is_alive)
 		{
 			enemy_render(&enemyArr[i]);
+
 		}
 		if (g_isDebug)
 		{

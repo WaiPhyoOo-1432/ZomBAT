@@ -7,7 +7,7 @@
 #include "Global.h"
 #include "ui.h"
 
-Button returning_button;
+Button returning_menu_button;
 
 Slider music_slider;
 Slider sfx_slider;
@@ -97,19 +97,19 @@ void options_return(void) {
 void options_init(void) {
 	CP_Vector window_size = CP_Vector_Set((float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight());
 	g_alpha_flag = TRUE;
+	g_exit_timer = 0;
 
 	float slider_width = 5 * window_size.x / 8;
 	float slider_height = window_size.y / 20;
 	float slider_origin_x = window_size.x / 6 - window_size.x / 12;
 	float slider_origin_y = window_size.y / 6;
-	g_exit_timer = 0;
 
 	
 	music_slider = slider_init(g_au.music.volume, 1, slider_origin_x, slider_origin_y, slider_width, slider_height);
 	sfx_slider = slider_init(g_au.sfx.volume, 1, slider_origin_x, slider_origin_y + 150, slider_width, slider_height);
 	ambience_slider = slider_init(g_au.ambience.volume, 1, slider_origin_x, slider_origin_y + 300, slider_width, slider_height);
 
-	button_init(&returning_button, CP_Vector_Set(window_size.x / 6, window_size.y / 2 + 300), CP_Vector_Set(window_size.x / 6, window_size.y / 8));
+	button_init(&returning_menu_button, CP_Vector_Set(window_size.x / 6, window_size.y / 2 + 300), CP_Vector_Set(window_size.x / 6, window_size.y / 8));
 
 	//set position, width and height for exit button
 	/*returning.position = CP_Vector_Set(window_size.x / 6, window_size.y / 2 + 300);
@@ -121,8 +121,8 @@ void options_init(void) {
 }
 
 void options_update(void) {
-	timer_update(&returning_button.timer);
-	rect_button_draw(&returning_button, g_mouse_position, options_return, "RETURN", g_alpha, TRUE);
+	timer_update(&returning_menu_button.timer);
+	rect_button_draw(&returning_menu_button, g_mouse_position, options_return, "RETURN", g_alpha, TRUE);
 
 
 	slider_render(&music_slider, &g_au.music , "Music", g_alpha);

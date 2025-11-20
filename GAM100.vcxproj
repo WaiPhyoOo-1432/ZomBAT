@@ -29,6 +29,7 @@
     <ClInclude Include="menu.h" />
     <ClInclude Include="options.h" />
     <ClInclude Include="particle.h" />
+    <ClInclude Include="play.h" />
     <ClInclude Include="player.h" />
     <ClInclude Include="powerups.h" />
     <ClInclude Include="score.h" />
@@ -60,6 +61,7 @@
     <ClCompile Include="menu.c" />
     <ClCompile Include="options.c" />
     <ClCompile Include="particle.c" />
+    <ClCompile Include="play.c" />
     <ClCompile Include="player.c" />
     <ClCompile Include="powerups.c" />
     <ClCompile Include="score.c" />
