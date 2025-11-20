@@ -35,7 +35,8 @@ typedef struct Player {
     AnimationPlayer recover_animation;
 
     //particle
-    ParticleSystem player_effect;
+    ParticleSystem player_frenzy_effect;
+    ParticleSystem player_powerup_effect;
 
     //Zejin's Additions
     //Base stats

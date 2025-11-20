@@ -64,13 +64,19 @@ void static particle_update(Particle* pp) {
 		pp->position = math_cubic_bezier(pp->lerp, pp->position, p1, p2, p3);
 
 		break;
-	case PARTICLE_OUTWARD:
+	case PARTICLE_FRENZY:
 
 		pp->position.y += pp->velocity.x * 10;
 		pp->position.x += pp->velocity.y * 10;
 		
 	/*	pp->velocity.x = pp->velocity.x > 0 ? pp->velocity.x - dt * 2 : pp->velocity.x < 0 ? pp->velocity.x + dt * 2 : 0;
 		pp->velocity.y = pp->velocity.y > 0 ? pp->velocity.y - dt * 2 : pp->velocity.y < 0 ? pp->velocity.y + dt * 2 : 0;*/
+		break;
+	case PARTICLE_POWER:
+
+		pp->position.y += pp->velocity.x * 10;
+		pp->position.x += pp->velocity.y * 10;
+
 		break;
 	case PARTICLE_BLOOD:
 		pp->position.y += pp->velocity.x * 10;
@@ -179,7 +185,17 @@ void particleSystem_spawn(ParticleSystem* ps, int amount, float offset_x, float 
 				break;
 			case PARTICLE_FLOATING:
 				break;
-			case PARTICLE_OUTWARD:
+			case PARTICLE_FRENZY:
+			{
+				p1 = CP_Vector_Set(1, 0.5);
+				p2 = CP_Vector_Set(-1, -0.5);
+				p3 = CP_Vector_Set(0, 0);
+
+				ps->particles_array[i].velocity = math_cubic_bezier(ps->particles_array[i].lerp, ps->particles_array[i].velocity, p1, p2, p3);
+				
+				break;
+			}
+			case PARTICLE_POWER:
 			{
 				p1 = CP_Vector_Set(1, 0.5);
 				p2 = CP_Vector_Set(-1, -0.5);
@@ -238,9 +254,12 @@ void particleSystem_render(ParticleSystem* ps, int offset_x, int offset_y) {
 
 				particle_render_circle(&ps->particles_array[i], CP_Color_Create(255, 255, 255, ps->particles_array[i].alpha), offset_x, offset_y, FALSE);
 				break;
-			case PARTICLE_OUTWARD:
+			case PARTICLE_FRENZY:
 				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 0, 0, ps->particles_array[i].alpha), offset_x, offset_y, FALSE, TRUE);
 				//particle_sprite_render(&ps->particles_array[i], /*CP_Color_Create(255, 0, 0, ps->particles_array[i].alpha),*/ offset_x, offset_y);
+				break;
+			case PARTICLE_POWER:
+				particle_render_static(&ps->particles_array[i], CP_Color_Create(0, 255, 0, ps->particles_array[i].alpha), offset_x, offset_y, FALSE, TRUE);
 				break;
 			case PARTICLE_BLOOD:
 				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 0, 0, 255), offset_x, offset_y, FALSE, FALSE);

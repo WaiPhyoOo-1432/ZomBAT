@@ -347,9 +347,12 @@ void ui_draw_powerup_slots(const Player* pl)
 
         if (occ && act) {
             char buf[32];
+            CP_Settings_Fill(CP_Color_Create(0, 0, 0, 100));
+            CP_Graphics_DrawRectAdvanced(x, y, slot_size, slot_size, 0, 5);
             sprintf_s(buf, sizeof(buf), "%.1fs", tleft);
-            CP_Settings_TextSize(12);
-            CP_Font_DrawTextBox(buf, box_x, box_y + 32.0f, box_w);
+            CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
+            CP_Settings_TextSize(40);
+            CP_Font_DrawTextBox(buf, box_x, box_y, box_w);
         }
 
         float left = x - slot_size * 0.5f;

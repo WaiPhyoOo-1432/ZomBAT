@@ -151,7 +151,7 @@ void player_recompute_mods(Player* p) {
 		p->mod_dmg_add += 10.0f;
 		p->mod_dmg_mult *= 1.0f;
 		p->mod_atkcd_mult *= 0.2f;   // 1.0s to 0.2s
-		particleSystem_spawn(&g_pl1.player_effect,400, 0,0);
+		particleSystem_spawn(&p->player_frenzy_effect,400, 0,0);
 	}
 	else {
 		//combine all active NON-EXCLUSIVE slots
@@ -164,6 +164,7 @@ void player_recompute_mods(Player* p) {
 			p->mod_dmg_mult *= it->mods.dmg_mult;
 			p->mod_atkcd_mult *= it->mods.atk_cd_mult;
 			p->mod_knockback_mult *= it->mods.knockback_mult;
+			particleSystem_spawn(&p->player_powerup_effect, 200, 0, 0);
 
 
 			if (it->type == PU_INVINCIBLE) {

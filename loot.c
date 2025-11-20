@@ -104,7 +104,7 @@ void loot_update_all(LootPool* lp, float dt, struct Player* p)
 
         float r = LOOT_PICK_RADIUS;
         if (dist2(L->pos, p->player_body.pos) <= r * r) {
-
+            sound_play_spam(11);
             if (L->kind == LOOT_KIND_POWERUP) {
                 PowerUpType t = L->type;
                 float dur = L->duration;

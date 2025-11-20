@@ -119,7 +119,8 @@ void world_effect_init()
 	blood_effect = particleSystem_initialized(0, 0, 100, 100, PARTICLE_BLOOD, 600, 2, 2, 2, 1, 1);
 	rain_effect = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1, 20, 1, 1, 0.5);
 	rain_puddle_effect = particleSystem_initialized(-200, 0, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
-	g_pl1.player_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100, 100, PARTICLE_OUTWARD, 600, 2, 2, 20, 0.5, 0.2);
+	g_pl1.player_frenzy_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100, 100, PARTICLE_FRENZY, 600, 2, 2, 20, 0.5, 0.2);
+	g_pl1.player_powerup_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100, 100, PARTICLE_POWER, 400, 2, 2, 10, 1, 0.2);
 }
 
 void world_init()
@@ -521,7 +522,8 @@ void world_physic_update() {
 
 		// render
 	}
-		particleSystem_update(&g_pl1.player_effect);
+		particleSystem_update(&g_pl1.player_frenzy_effect);
+		particleSystem_update(&g_pl1.player_powerup_effect);
 		particleSystem_update(&rain_effect);
 }
 
@@ -789,10 +791,13 @@ void render()
 	// player always on top and rendering player
 	if (g_pl1.is_alive)
 	{
-		g_pl1.player_effect.position.x = g_pl1.player_body.pos.x - g_pl1.player_body.diameter / 2;
-		g_pl1.player_effect.position.y = g_pl1.player_body.pos.y - g_pl1.player_body.diameter / 2;
-		particleSystem_render(&g_pl1.player_effect, g_offset.x, g_offset.y);
+		g_pl1.player_frenzy_effect.position.x = g_pl1.player_body.pos.x - g_pl1.player_body.diameter / 2;
+		g_pl1.player_frenzy_effect.position.y = g_pl1.player_body.pos.y - g_pl1.player_body.diameter / 2;
+		g_pl1.player_powerup_effect.position.x = g_pl1.player_body.pos.x - g_pl1.player_body.diameter / 2;
+		g_pl1.player_powerup_effect.position.y = g_pl1.player_body.pos.y - g_pl1.player_body.diameter / 2;
+		particleSystem_render(&g_pl1.player_frenzy_effect, g_offset.x, g_offset.y);
 		player_render(&g_pl1);
+		particleSystem_render(&g_pl1.player_powerup_effect, g_offset.x, g_offset.y);
 	}
 	particleSystem_render(&blood_effect, g_offset.x, g_offset.y);
 	CP_Settings_Tint(CP_Color_Create(b, b, c, a));
