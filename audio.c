@@ -6,13 +6,14 @@
 /*CP_SOUND_GROUP_1 - Music
 * CP_SOUND_GROUP_2 - SFX
 * CP_SOUND_GROUP_3 - Ambience
+* CP_SOUND_GROUP_4 - SPECIAL
 
 */
 
 #define SFX_COUNT 3
 #define AMBIENCE_COUNT 1
 
-SoundObject g_SFX[20];
+SoundObject g_SFX[25];
 SoundObject g_music[10];
 SoundObject g_ambience[10];
 SoundObject g_voice_over[12];
@@ -82,6 +83,10 @@ void load_sfx() {
 	g_SFX[16] = soundobject_init("Assets/sfx/player_charge.wav");
 	g_SFX[17] = soundobject_init("Assets/sfx/player_charge1.wav");
 
+
+	g_SFX[18] = soundobject_init("Assets/sfx/chest.wav");
+	g_SFX[19] = soundobject_init("Assets/sfx/consumable.wav");
+
 }
 
 void load_amb() {
@@ -134,6 +139,13 @@ void music_reset(int index) {
 void sound_play_spam(int index) {
 	float random = CP_Random_RangeFloat(0.8, 1.2);
 	CP_Sound_PlayAdvanced(g_SFX[index].sound, g_au.sfx.volume, random, g_au.sfx.looping, g_au.sfx.group);
+}
+
+void special_play(int index) {
+	if (g_SFX[index].playing == FALSE) {
+		g_SFX[index].playing = TRUE;
+		CP_Sound_PlayAdvanced(g_SFX[index].sound, g_au.sfx.volume, g_au.sfx.pitch, g_au.sfx.looping, CP_SOUND_GROUP_4);
+	}
 }
 
 void vo_play_spam(int index) {

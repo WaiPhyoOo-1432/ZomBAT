@@ -37,6 +37,7 @@ typedef struct Player {
     //particle
     ParticleSystem player_frenzy_effect;
     ParticleSystem player_powerup_effect;
+    ParticleSystem player_consume_effect;
 
     //Zejin's Additions
     //Base stats

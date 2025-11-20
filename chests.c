@@ -4,6 +4,7 @@
 #include "consumables.h"
 #include "loot.h"
 #include "player.h"       // g_pl1
+#include "audio.h"
 
 static float dist2(CP_Vector a, CP_Vector b) {
     float dx = a.x - b.x, dy = a.y - b.y;
@@ -128,12 +129,14 @@ void chest_update_all(ChestPool* cp, float dt, LootPool* loot) {
             // holding F?
             if (CP_Input_KeyDown(KEY_F)) {
                 C->open_timer += dt;
+                sound_play(18);
                 if (C->open_timer >= C->open_time_needed) {
                     chest_open(C, loot);
                 }
             }
             else {
                 C->open_timer = 0.0f;
+                sound_reset(18);
             }
         }
         else {
@@ -145,9 +148,9 @@ void chest_update_all(ChestPool* cp, float dt, LootPool* loot) {
 void chest_render_all(const ChestPool* cp, float ox, float oy) {
     if (!cp) return;
 
-    CP_Settings_RectMode(CP_POSITION_CENTER);
 
     for (int i = 0; i < CHEST_MAX; ++i) {
+        CP_Settings_RectMode(CP_POSITION_CENTER);
         const Chest* C = &cp->items[i];
         if (!C->alive) continue;
 
@@ -170,6 +173,7 @@ void chest_render_all(const ChestPool* cp, float ox, float oy) {
         float h = 45.0f;  // was 30
         CP_Graphics_DrawRect(sx, sy, w, h);
 
+
         // lid line
         CP_Settings_StrokeWeight(2.0f);
         CP_Graphics_DrawLine(sx - w * 0.5f, sy - h * 0.1f,
@@ -181,57 +185,69 @@ void chest_render_all(const ChestPool* cp, float ox, float oy) {
             if (dist2(C->pos, g_pl1.player_body.pos) <= r * r) {
 
                 // where the "F" key icon sits
-                float fx = sx;
-                float fy = sy - h * 1.0f;   // a bit above chest
+                float fx = sx - 50;
+                float fy = sy - h * 2.0f;   // a bit above chest
 
                 // progress 0..1
                 float t = C->open_timer / C->open_time_needed;
                 if (t < 0.0f) t = 0.0f;
                 if (t > 1.0f) t = 1.0f;
 
+                CP_Settings_RectMode(CP_POSITION_CORNER);
+                CP_Settings_Fill(CP_Color_Create(255,255,255,255));
+                CP_Graphics_DrawRect(fx, fy + 40, 100, 10);
+
+
+                CP_Settings_Fill(CP_Color_Create(50, 255, 0, 255));
+                CP_Graphics_DrawRect(fx, fy + 40, 100 * t , 10);
+
+
                 // --- draw key circle bg ---
                 float key_r = 18.0f;
 
                 CP_Settings_NoStroke();
                 CP_Settings_Fill(CP_Color_Create(0, 0, 0, 180));
-                CP_Graphics_DrawCircle(fx, fy, key_r + 6.0f);   // outer soft shadow
+                CP_Graphics_DrawCircle(sx, fy, key_r + 6.0f);   // outer soft shadow
 
                 CP_Settings_Fill(CP_Color_Create(40, 40, 40, 230));
-                CP_Graphics_DrawCircle(fx, fy, key_r);          // key background
+                CP_Graphics_DrawCircle(sx, fy, key_r);          // key background
 
                 // "F" letter
-                CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+               /* CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
                 CP_Settings_TextSize(20);
                 CP_Font_Set(g_font);
-                CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
-                CP_Font_DrawText("F", fx, fy);
+                CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));*/
+                //CP_Font_DrawText("F", fx, fy);
+                sprite_draw(g_tilemap_keyboard, sx, fy, 64, 64, 9 , 6, 16, 16, 1, FALSE, 0);
 
-                // --- circular progress ring around the key ---
-                float outer_r = key_r + 4.0f;
-                float inner_r = key_r - 4.0f;
 
-                CP_Settings_Stroke(CP_Color_Create(255, 255, 255, 60));
-                CP_Settings_StrokeWeight(3.0f);
 
-                // faint full ring background
-                CP_Settings_NoFill();
-                CP_Graphics_DrawCircle(fx, fy, outer_r);
+                //// --- circular progress ring around the key ---
+                //float outer_r = key_r + 4.0f;
+                //float inner_r = key_r - 4.0f;
 
-                // --- circular progress halo around the key ---
-                float outer_r_base = key_r + 4.0f;   // min radius of halo
-                float outer_r_max = key_r + 10.0f;  // max radius when full
-                float halo_r = outer_r_base + (outer_r_max - outer_r_base) * t;
+                //CP_Settings_Stroke(CP_Color_Create(255, 255, 255, 60));
+                //CP_Settings_StrokeWeight(3.0f);
+
+                //// faint full ring background
+                //CP_Settings_NoFill();
+                //CP_Graphics_DrawCircle(fx, fy, outer_r);
+
+                //// --- circular progress halo around the key ---
+                //float outer_r_base = key_r + 4.0f;   // min radius of halo
+                //float outer_r_max = key_r + 10.0f;  // max radius when full
+                //float halo_r = outer_r_base + (outer_r_max - outer_r_base) * t;
 
                 // faint background ring
-                CP_Settings_NoFill();
+            /*    CP_Settings_NoFill();
                 CP_Settings_Stroke(CP_Color_Create(255, 255, 255, 60));
                 CP_Settings_StrokeWeight(3.0f);
-                CP_Graphics_DrawCircle(fx, fy, outer_r_max);
+                CP_Graphics_DrawCircle(fx, fy, outer_r_max);*/
 
                 // gold progress halo
-                CP_Settings_Stroke(CP_Color_Create(255, 220, 80, 255));
+               /* CP_Settings_Stroke(CP_Color_Create(255, 220, 80, 255));
                 CP_Settings_StrokeWeight(4.0f);
-                CP_Graphics_DrawCircle(fx, fy, halo_r);
+                CP_Graphics_DrawCircle(fx, fy, halo_r);*/
             }
         }
     }

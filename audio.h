@@ -28,6 +28,7 @@ void ambience_reset(int index);
 
 void sound_play_spam(int index);
 void sound_play(int index);
+void special_play(int index);
 void sound_reset(int index);
 
 void vo_play_spam(int index);
