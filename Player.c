@@ -487,6 +487,7 @@ int player_update(Player* player) {
 
 void player_render(Player* player) {
 	if (player->is_alive) {
+		CP_Settings_NoTint();
 
 		float playerX = player->player_body.pos_on_screen.x;
 		float playerY = player->player_body.pos_on_screen.y;
@@ -496,7 +497,6 @@ void player_render(Player* player) {
 		{
 			player_anim_update(player);
 
-			CP_Settings_Tint(CP_Color_Create(0, 0, 0, 0));
 			CP_Settings_RectMode(CP_POSITION_CENTER);
 
 			float rotation = angle_cal_return(playerX, playerY, playerX + 1, playerY, CP_Input_GetMouseX(), CP_Input_GetMouseY());
@@ -641,7 +641,7 @@ void attack(Player* player) {
 
 			// auto light attack
 			player->can_attack = 0;
-			for (int hb = 0; hb < 3; ++hb) {
+			for (int hb = 0; hb < 1; ++hb) {
 				player->player_body.state = ATTACKING;
 				float baseForce = 400.0f;
 				float F = baseForce * player->mod_knockback_mult;
@@ -674,7 +674,7 @@ void attack(Player* player) {
 		if (atk_charged && player->stamina > 0.0f) {
 			// CHARGED ATTACK
 			player->can_attack = 0;
-			for (int hb = 0; hb < 3; ++hb) {
+			for (int hb = 0; hb < 1; ++hb) {
 				player->player_body.state = ATTACKING;
 				float baseForce = 1500.0f;
 				float F = baseForce * player->mod_knockback_mult;
@@ -689,12 +689,12 @@ void attack(Player* player) {
 		else {
 			// normal light atk (failed stamina or charge time)
 			player->can_attack = 0;
-			for (int hb = 0; hb < 3; ++hb) {
+			for (int hb = 0; hb < 1; ++hb) {
 				player->player_body.state = ATTACKING;
 				float baseForce = 400.0f;
 				float F = baseForce * player->mod_knockback_mult;
 				hitbox_initialize(&player->hitbox[hb], &player->player_body,
-					CP_Vector_Set(50, 50),
+					CP_Vector_Set(100, 100),
 					0.5f, 0.3f, 0.2f, F, HT_LA);
 				player->hitbox[hb].damage =
 					(player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
@@ -709,12 +709,12 @@ void attack(Player* player) {
 	// RIGHT-CLICK HEAVY ATTACK
 	else if (CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
 		player->can_attack = 0;
-		for (int hb = 0; hb < 3; ++hb) {
+		for (int hb = 0; hb < 1; ++hb) {
 			player->player_body.state = ATTACKING;
 			float baseForce = 800.0f;
 			float F = baseForce * player->mod_knockback_mult;
 			hitbox_initialize(&player->hitbox[hb], &player->player_body,
-				CP_Vector_Set(60, 60),
+				CP_Vector_Set(120, 60),
 				0.5f, 0.3f, 0.2f, F, HT_HA);
 			player->hitbox[hb].damage =
 				(player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;

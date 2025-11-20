@@ -54,6 +54,7 @@ Timer Spawn_Timer;
 Timer leave_timer;
 Timer world_thunder_timer;
 Timer world_thunder_duration_timer;
+Timer death_timer;
 
 void spawn_update();
 void difficulty_update();
@@ -109,12 +110,13 @@ void world_time_init()
 	g_hit_timer = timer_init(0.1f, 0.1f);
 	world_thunder_timer = timer_init(0, 2);
 	world_thunder_duration_timer = timer_init(1, 1);
+	death_timer = timer_init(0.0f, 0.5f);
 }
 
 void world_effect_init()
 {
 
-	blood_effect = particleSystem_initialized(0, 0, 100, 100, PARTICLE_BLOOD, 600, 2, 2, 3, 0.5, 1);
+	blood_effect = particleSystem_initialized(0, 0, 100, 100, PARTICLE_BLOOD, 600, 2, 2, 2, 1, 1);
 	rain_effect = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1, 20, 1, 1, 0.5);
 	rain_puddle_effect = particleSystem_initialized(-200, 0, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
 	g_pl1.player_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100, 100, PARTICLE_OUTWARD, 600, 2, 2, 20, 0.5, 0.2);
@@ -123,6 +125,9 @@ void world_effect_init()
 void world_init()
 {
 	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
+	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_1, g_au.music.volume);
+	music_reset(1);
+	music_reset(2);
 	music_play(1);
 	g_Level = 1;
 
@@ -522,7 +527,7 @@ void world_physic_update() {
 
 void world_update()
 {
-	if (g_leave == 1)
+	if (g_leave == 1 || g_restart == 1 )
 	{
 		lerp = (leave_timer.max_time - leave_timer.current_time) / leave_timer.max_time;
 	}
@@ -562,13 +567,20 @@ void world_update()
 	render();
 	if (!g_pl1.is_alive)
 	{
+		if (timer_update(&death_timer)) {
+			CP_Sound_StopGroup(CP_SOUND_GROUP_1);
+			if (death_timer.current_time >= death_timer.max_time) {
+			music_play(2);
+			}
+		}
 		ui_draw_gameover(lerp,
 						 &Global_Timer,
 						 &g_score,
 						 &g_restart,
 						 &g_leave,
 						 &leave_timer, g_leaderboard_total_count);
-
+		CP_Sound_SetGroupVolume(CP_SOUND_GROUP_1 ,CP_Math_LerpFloat(0 , CP_Sound_GetGroupVolume(CP_SOUND_GROUP_1),
+			g_leave == 1 ? (leave_timer.max_time - leave_timer.current_time) / leave_timer.max_time : 1));
 	}
 }
 void world_exit()
@@ -782,8 +794,8 @@ void render()
 		particleSystem_render(&g_pl1.player_effect, g_offset.x, g_offset.y);
 		player_render(&g_pl1);
 	}
-	CP_Settings_Tint(CP_Color_Create(0, 0, CP_Math_LerpInt(0, 100, lerp), CP_Math_LerpInt(255, 150, lerp)));
 	particleSystem_render(&blood_effect, g_offset.x, g_offset.y);
+	CP_Settings_Tint(CP_Color_Create(b, b, c, a));
 	particleSystem_render(&rain_effect, g_offset.x, g_offset.y);
 
 	CP_Settings_Tint(CP_Color_Create(0, 0, 0, 0));

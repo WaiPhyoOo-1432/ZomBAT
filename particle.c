@@ -83,8 +83,11 @@ void static particle_update(Particle* pp) {
 }
 
 //render individual particles
-void static particle_render_circle(Particle* pp, CP_Color color, int offset_x, int offset_y) {
+void static particle_render_circle(Particle* pp, CP_Color color, int offset_x, int offset_y, CP_BOOL tint) {
 	float lerp_size = CP_Math_LerpFloat(pp->size / 2, pp->size * 2, pp->lerp);
+	if (tint == FALSE) {
+		CP_Settings_NoTint();
+	}
 	CP_Settings_Stroke(color);
 	CP_Settings_StrokeWeight(lerp_size);
 	CP_Settings_RectMode(CP_POSITION_CENTER);
@@ -92,16 +95,27 @@ void static particle_render_circle(Particle* pp, CP_Color color, int offset_x, i
 	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x * pp->size * lerp_size, pp->scale.y * pp->size * lerp_size, 0, 100);
 }
 
-void static particle_render_static(Particle* pp, CP_Color color, int offset_x, int offset_y) {
+void static particle_render_static(Particle* pp, CP_Color color, int offset_x, int offset_y, CP_BOOL tint, CP_BOOL color_lerp) {
 	float lerp_size = CP_Math_LerpFloat(pp->size / 2, pp->size * 2, pp->lerp);
+	if (tint == FALSE) {
+		CP_Settings_NoTint();
+	}
 	CP_Settings_NoStroke();
 	CP_Settings_RectMode(CP_POSITION_CENTER);
-	CP_Settings_Fill(color);
+	if (color_lerp == TRUE) {
+		CP_Settings_Fill(CP_Color_Lerp(CP_Color_Create(0,0,255,pp->lerp), color, pp->lerp));
+	}
+	else {
+		CP_Settings_Fill(color);
+	}
 	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x * pp->size + pp->lerp, pp->scale.y * pp->size + pp->lerp , 0, 100);
 }
 
 
-void static particle_sprite_render(Particle* pp, int offset_x, int offset_y) {
+void static particle_sprite_render(Particle* pp, int offset_x, int offset_y, CP_BOOL tint) {
+	if (tint == FALSE) {
+		CP_Settings_NoTint();
+	}
 	float lerp_size = CP_Math_LerpFloat(pp->size /2, pp->size * 4, pp->lerp);
 	CP_Image_DrawAdvanced(*pp->sprite, pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x /** pp->size */* lerp_size, pp->scale.y * /*pp->size**/ lerp_size, pp->alpha, 0);
 }
@@ -215,20 +229,21 @@ void particleSystem_render(ParticleSystem* ps, int offset_x, int offset_y) {
 				//particle_render(&ps->particles_array[i], CP_Color_Create(255, 182, 192, ps->particles_array[i].alpha), offset_x, offset_y);
 				break;
 			case PARTICLE_IDLE:
-				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 255, 255, ps->particles_array[i].alpha), offset_x, offset_y);
+				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 255, 255, ps->particles_array[i].alpha), offset_x, offset_y, TRUE, FALSE);
 				break;
 			case PARTICLE_FALLING:
-				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 255, 255, 255), offset_x, offset_y);
+				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 255, 255, 255), offset_x, offset_y, TRUE, FALSE);
 				break;
 			case PARTICLE_FLOATING:
 
-				particle_render_circle(&ps->particles_array[i], CP_Color_Create(255, 255, 255, ps->particles_array[i].alpha), offset_x, offset_y );
+				particle_render_circle(&ps->particles_array[i], CP_Color_Create(255, 255, 255, ps->particles_array[i].alpha), offset_x, offset_y, FALSE);
 				break;
 			case PARTICLE_OUTWARD:
-				particle_sprite_render(&ps->particles_array[i], /*CP_Color_Create(255, 0, 0, ps->particles_array[i].alpha),*/ offset_x, offset_y);
+				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 0, 0, ps->particles_array[i].alpha), offset_x, offset_y, FALSE, TRUE);
+				//particle_sprite_render(&ps->particles_array[i], /*CP_Color_Create(255, 0, 0, ps->particles_array[i].alpha),*/ offset_x, offset_y);
 				break;
 			case PARTICLE_BLOOD:
-				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 0, 0, ps->particles_array[i].alpha), offset_x, offset_y);
+				particle_render_static(&ps->particles_array[i], CP_Color_Create(255, 0, 0, 255), offset_x, offset_y, FALSE, FALSE);
 				//particle_sprite_render(&ps->particles_array[i], offset_x, offset_y);
 				break;
 

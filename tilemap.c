@@ -39,6 +39,10 @@ void tilesheet_init() {
 	g_tilemap_player_hit = sprite_update(CP_Image_Load("Assets/sprite/hitman/hitman1_hold1.png"), CP_Color_Create(0,0,0,150));
 	g_tilemap_cursor = CP_Image_Load("Assets/sprite/cursor.png");
 	g_tilemap_keyboard = CP_Image_Load("Assets/sprite/keyboard.png");
+	g_fk = CP_Image_Load("Assets/sprite/powerups/further_knockback.png");
+	g_inv = CP_Image_Load("Assets/sprite/powerups/Invincible.png");
+	g_os = CP_Image_Load("Assets/sprite/powerups/1_hit_wonder.png");
+	
 }
 
 //initialize the sprite details
@@ -74,7 +78,7 @@ CP_Image sprite_update(CP_Image sprite, CP_Color color) {
 	return re_sprite;
 }
 
-void sprite_draw(CP_Image tilemap, float position_x, float position_y, float width, float height, int index_row, int index_collumn, int row, int collumn, int scale, CP_BOOL flip, float rotation) {
+void sprite_draw(CP_Image tilemap, float position_x, float position_y, float width, float height, int index_row, int index_collumn, int row, int collumn, float scale, CP_BOOL flip, float rotation) {
 	int tm_width = CP_Image_GetWidth(tilemap);
 	int tm_height = CP_Image_GetHeight(tilemap);
 

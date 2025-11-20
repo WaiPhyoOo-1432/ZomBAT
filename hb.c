@@ -87,13 +87,16 @@ void hitbox_update(HitBox* targetHiB, Entity* attackerBod,float degree_offset, f
 		targetHiB->body.pos = CP_Vector_Set(X, Y);
 		targetHiB->body.pos_on_screen = CP_Vector_Set(X + g_offset.x, Y + g_offset.y);
 
-		if (targetHiB->state == STARTUP && targetHiB->current_time == 0 && trigger == FALSE) {
-			trigger = TRUE;
-			vo_play_spam(CP_Random_RangeInt(3, 8));
 
+		if (targetHiB->state == ACTIVE) {
+			if (trigger == FALSE) {
+				vo_play_spam(CP_Random_RangeInt(3, 8));
+			}
+			trigger = TRUE;
+			
 		}
 
-		else if (targetHiB->state == STARTUP && targetHiB->current_time > targetHiB->startup_time) {
+		if (targetHiB->state == STARTUP && targetHiB->current_time > targetHiB->startup_time) {
 			targetHiB->state = ACTIVE;
 			sound_play_spam(0);
 		}

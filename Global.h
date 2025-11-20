@@ -58,6 +58,9 @@ extern CP_Image g_fx_circle;
 extern CP_Image g_tilemap_cursor;
 extern CP_Image g_tilemap_player_hit;
 extern CP_Image g_tilemap_keyboard;
+extern CP_Image g_os;
+extern CP_Image g_inv;
+extern CP_Image g_fk;
 
 extern int g_ai_status;
 extern int g_Level;

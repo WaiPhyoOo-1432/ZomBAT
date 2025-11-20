@@ -31,6 +31,7 @@ SoundObject soundobject_init(const char* filepath) {
 void load_music() {
 	g_music[0] = soundobject_init("Assets/music/distill.wav");
 	g_music[1] = soundobject_init("Assets/music/zombat.wav");
+	g_music[2] = soundobject_init("Assets/music/die.wav");
 }
 
 void load_vo() {
@@ -117,13 +118,20 @@ void audio_init() {
 
 
 void music_play(int index) {
-	g_music[index].playing = TRUE;
-	CP_Sound_PlayAdvanced(g_music[index].sound, g_au.music.volume, g_au.music.pitch, g_au.music.looping, g_au.music.group);
+	if (g_music[index].playing == FALSE) {
+		g_music[index].playing = TRUE;
+		CP_Sound_PlayAdvanced(g_music[index].sound, g_au.music.volume, g_au.music.pitch, g_au.music.looping, g_au.music.group);
+
+	}
+}
+
+void music_reset(int index) {
+	g_music[index].playing = FALSE;
 }
 
 void sound_play_spam(int index) {
 	float random = CP_Random_RangeFloat(0.8, 1.2);
-	CP_Sound_PlayAdvanced(g_SFX[index].sound, g_au.sfx.volume - 0.5, random, g_au.sfx.looping, g_au.sfx.group);
+	CP_Sound_PlayAdvanced(g_SFX[index].sound, g_au.sfx.volume, random, g_au.sfx.looping, g_au.sfx.group);
 }
 
 void vo_play_spam(int index) {
@@ -145,7 +153,7 @@ void vo_reset(int index) {
 void sound_play(int index) {
 	if (g_SFX[index].playing == FALSE) {
 		g_SFX[index].playing = TRUE;
-		CP_Sound_PlayAdvanced(g_SFX[index].sound, g_au.sfx.volume - 0.5, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
+		CP_Sound_PlayAdvanced(g_SFX[index].sound, g_au.sfx.volume, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
 	}
 }
 
