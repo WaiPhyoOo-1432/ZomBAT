@@ -43,6 +43,7 @@ void tilesheet_init() {
 	g_fk = CP_Image_Load("Assets/sprite/powerups/further_knockback.png");
 	g_inv = CP_Image_Load("Assets/sprite/powerups/Invincible.png");
 	g_os = CP_Image_Load("Assets/sprite/powerups/1_hit_wonder.png");
+	g_arm = CP_Image_Load("Assets/sprite/powerups/arm.png");
 	//items
 	g_med	= CP_Image_Load("Assets/sprite/items/med.png");
 	g_pills = CP_Image_Load("Assets/sprite/items/pills.png");

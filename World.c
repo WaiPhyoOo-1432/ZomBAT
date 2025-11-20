@@ -809,10 +809,10 @@ void render()
 	//CP_Settings_Fill(CP_Color_Create(0,0,0,100));
 	//CP_Settings_NoStroke();
 	//CP_Graphics_DrawRectAdvanced(CP_System_GetWindowWidth()/2, CP_System_GetWindowHeight() - 50, CP_System_GetWindowWidth()/3, CP_System_GetWindowHeight()/6 + 70, 0, 45);
+	ui_draw_top_hud(&g_score, &Level_Timer, g_Level);
+	ui_draw_status_bar(&g_pl1);
 	ui_draw_powerup_slots(&g_pl1);
 	ui_draw_consumable_slots(&g_pl1);
-	ui_draw_status_bar(&g_pl1);
-	ui_draw_top_hud(&g_score, &Level_Timer, g_Level);
 
 	if (g_isDebug)
 	{

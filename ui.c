@@ -327,7 +327,7 @@ void ui_draw_powerup_slots(const Player* pl)
                 sprite_draw(g_inv, x, y, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
                 break;
             case PU_ARMS_NEVER_TIRED:
-                sprite_draw(g_fx_circle, x, y, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
+                sprite_draw(g_arm, x, y, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
                 break;
             }
         }
@@ -459,8 +459,21 @@ void ui_draw_consumable_slots(const Player* pl)
 
             CP_Settings_Fill(CP_Color_CreateHex(0xFFFFAA));
             CP_Settings_TextSize(14);
-            CP_Font_DrawText(txt, x, cy);
-        }
+            //CP_Font_DrawText(txt, x, cy);
+            switch (s->type) {
+                case CON_MEDPACK:
+                    sprite_draw(g_med, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
+                    break;
+                case CON_DAMAGE_PILL:
+                    sprite_draw(g_pills, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
+                    break;
+                case CON_WATER_BOTTLE:
+                    sprite_draw(g_fx_circle, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
+                    break;
+
+            }
+        } 
+   
 
         // --- hover detection ---
         if (has) {

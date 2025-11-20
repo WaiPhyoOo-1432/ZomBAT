@@ -104,7 +104,6 @@ void loot_update_all(LootPool* lp, float dt, struct Player* p)
 
         float r = LOOT_PICK_RADIUS;
         if (dist2(L->pos, p->player_body.pos) <= r * r) {
-            sound_play_spam(11);
             if (L->kind == LOOT_KIND_POWERUP) {
                 PowerUpType t = L->type;
                 float dur = L->duration;
@@ -119,11 +118,13 @@ void loot_update_all(LootPool* lp, float dt, struct Player* p)
                     if (p->inv.slots[k].occupied) ++after;
 
                 if (after > before) {
+                    sound_play_spam(11);
                     L->alive = 0;
                 }
                 // inventory full → leave on ground
             }
             else if (L->kind == LOOT_KIND_CONSUMABLE) {
+                sound_play_spam(11);
                 player_add_consumable(p, L->ctype);
                 L->alive = 0;          // now ignored next frame
             }
