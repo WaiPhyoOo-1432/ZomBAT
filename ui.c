@@ -854,26 +854,26 @@ void ui_draw_gameover(float lerp,
     float by2 = h * 0.5f + 50.0f;   // Main Menu
 
     if (ui_button(cx - bw * 0.5f, by1 - bh * 0.5f, bw, bh, "Respawn")) {
-        if (inputbox_gameover.activated) {
-            timer_reset(leave_tmr);
-            *restart = 1;
-        }
+        timer_reset(leave_tmr);
+        *restart = 1;
     }
     if (ui_button(cx - bw * 0.5f, by2 - bh * 0.5f, bw, bh, "Main Menu")) {
-        if (inputbox_gameover.activated) {
-            timer_reset(leave_tmr);
-            *leave = 1;
-        }
+        timer_reset(leave_tmr);
+        *leave = 1;
     }
     if (*restart == 1 && !timer_update(leave_tmr)) {
-        if (inputbox_gameover.text[0] == '\0') { sprintf_s(inputbox_gameover.text, sizeof(inputbox_gameover.text), "Random"); }
-        save_scoreboard(&leaderboard, leaderboard_count, inputbox_gameover.text, global_timer->current_time, g_score.points);
+        if (inputbox_gameover.activated) {
+            if (inputbox_gameover.text[0] == '\0') { sprintf_s(inputbox_gameover.text, sizeof(inputbox_gameover.text), "Random"); }
+            save_scoreboard(&leaderboard, leaderboard_count, inputbox_gameover.text, global_timer->current_time, g_score.points);
+        }
         *restart = 0;
         CP_Engine_SetNextGameStateForced(world_init, world_update, world_exit);
     }
     else if (*leave == 1 && !timer_update(leave_tmr)) {
-        if (inputbox_gameover.text[0] == '\0') { sprintf_s(inputbox_gameover.text, sizeof(inputbox_gameover.text), "Random"); }
-        save_scoreboard(&leaderboard,leaderboard_count, inputbox_gameover.text, global_timer->current_time,g_score.points);
+        if (inputbox_gameover.activated) {
+            if (inputbox_gameover.text[0] == '\0') { sprintf_s(inputbox_gameover.text, sizeof(inputbox_gameover.text), "Random"); }
+            save_scoreboard(&leaderboard, leaderboard_count, inputbox_gameover.text, global_timer->current_time, g_score.points);
+        }
         *leave = 0;
         CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
     }
