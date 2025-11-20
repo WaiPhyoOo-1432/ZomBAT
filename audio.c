@@ -79,6 +79,8 @@ void load_sfx() {
 	g_SFX[13] = soundobject_init("Assets/sfx/player_ability2.wav");
 	g_SFX[14] = soundobject_init("Assets/sfx/player_ability3.wav");
 	g_SFX[15] = soundobject_init("Assets/sfx/player_dash.wav");
+	g_SFX[16] = soundobject_init("Assets/sfx/player_charge.wav");
+	g_SFX[17] = soundobject_init("Assets/sfx/player_charge1.wav");
 
 }
 

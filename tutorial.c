@@ -135,6 +135,7 @@ static void tut_effect_init(void);
 void tutorial_init(void)
 {
     CP_Sound_StopGroup(CP_SOUND_GROUP_1);
+    CP_Sound_StopGroup(CP_SOUND_GROUP_3);
     music_play(0); 
 
     tut_load_messages("Assets/texts/tutorial_texts.txt");

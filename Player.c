@@ -504,80 +504,42 @@ void player_render(Player* player) {
 
 
 
-
 			CP_Settings_RectMode(CP_POSITION_CORNER);
 
 			float bat_lerp_rotation = rotation;
 
 			//if is charging rotate the bat  TUAN PLEASEW HELP
-			if (is_charging) {
+				if (is_charging) {
 				bat_lerp_rotation = rotation - 30;
-			}
-
-			switch (player->hitbox[0].type)
-			{
-			case HT_LA: {
-				switch (player->hitbox[0].state) {
-				case STARTUP:
-					animation_play(&player->attack_animation);
-					player->attack_animation.animation_lerp = cur_charge_time / charge_time;
-					bat_lerp_rotation = CP_Math_LerpFloat(rotation, rotation - 30, math_ease_in_out_cubic(player->attack_animation.animation_lerp) - 0.2);
-					break;
-				case ACTIVE:
-					animation_play(&player->attack_animation);
-					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
-					bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30, rotation + 90, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2);
-					break;
-				case RECOVERY:
-					animation_play(&player->recover_animation);
-					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
-					bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation, math_ease_in_out_cubic(player->attack_animation.animation_lerp));
-					break;
-				default:
-					break;
+				if (cur_charge_time > 0.3) {
+					particleSystem_spawn(&player->player_frenzy_effect, 400, 0, 0);
+					playerX += CP_Random_RangeFloat(-1, 1) * 5;
+					playerY += CP_Random_RangeFloat(-1, 1) * 5;
+					sound_play(16);
 				}
-			}
-			case HT_HA: {
-				switch (player->hitbox[0].state) {
-				case STARTUP:
-					bat_lerp_rotation = rotation - 30;
-					break;
-				case ACTIVE:
-					animation_play(&player->attack_animation);
-					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
-					bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30, rotation + 90, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2);
-					break;
-				case RECOVERY:
-					animation_play(&player->recover_animation);
-					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
-					bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation, math_ease_in_out_cubic(player->attack_animation.animation_lerp));
-					break;
-				default:
-					break;
 				}
-			}
-			case HT_CA: {
-				switch (player->hitbox[0].state) {
-				case STARTUP:
-					bat_lerp_rotation = rotation - 30;
-					break;
-				case ACTIVE:
-					animation_play(&player->attack_animation);
-					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
-					bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30, rotation + 90, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2);
-					break;
-				case RECOVERY:
-					animation_play(&player->recover_animation);
-					player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
-					bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation, math_ease_in_out_cubic(player->attack_animation.animation_lerp));
-					break;
-				default:
-					break;
+				else {
+					switch (player->hitbox[0].state) {
+					case STARTUP:
+						bat_lerp_rotation = rotation - 30;
+						sound_reset(16);
+						CP_Sound_StopGroup(CP_SOUND_GROUP_2);
+						break;
+					case ACTIVE:
+						animation_play(&player->attack_animation);
+						player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+						bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30, rotation + 90, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2);
+						break;
+					case RECOVERY:
+						animation_play(&player->recover_animation);
+						player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
+						bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation, math_ease_in_out_cubic(player->attack_animation.animation_lerp));
+						break;
+					default:
+						break;
+					}
+					
 				}
-			}
-			default:
-				break;
-			}
 				CP_Vector bat_position = math_rotation_matrix(50, 0, bat_lerp_rotation);
 				CP_Image bat_stat = (atk_charged) ? g_bat_charged: g_bat;
 				sprite_draw(bat_stat, bat_position.x + playerX, bat_position.y + playerY, 64, 64, 0, 0, 1, 1, 2, FALSE, bat_lerp_rotation);
@@ -664,6 +626,7 @@ void attack(Player* player) {
 				if (cur_charge_time >= charge_time) {
 					cur_charge_time = charge_time;
 					atk_charged = 1;    //fully charged
+					sound_play_spam(17);
 				}
 			}
 		}
@@ -696,7 +659,7 @@ void attack(Player* player) {
 				float F = baseForce * player->mod_knockback_mult;
 				hitbox_initialize(&player->hitbox[hb], &player->player_body,
 					CP_Vector_Set(100, 100),
-					0.5f, 0.3f, 0.2f, F, HT_LA);
+					0.2f, 0.3f, 0.2f, F, HT_LA);
 				player->hitbox[hb].damage =
 					(player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 			}

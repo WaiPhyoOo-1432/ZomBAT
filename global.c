@@ -36,6 +36,7 @@ CP_Image g_tilemap_keyboard;
 CP_Image g_os;
 CP_Image g_inv;
 CP_Image g_fk;
+CP_Image g_arm;
 CP_Image g_med;
 CP_Image g_pills;
 //=========================

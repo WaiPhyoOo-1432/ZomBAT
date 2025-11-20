@@ -220,6 +220,9 @@ void menu_init(void)
 	g_alpha_flag = TRUE;
 
 	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
+	CP_Sound_StopGroup(CP_SOUND_GROUP_3);
+	ambience_reset(0);
+	ambience_play(0, TRUE);
 
 
 
@@ -262,9 +265,8 @@ void menu_start() {
 	g_font_ross = CP_Font_Load("Assets/ROSSTEN.ttf");
 	particles = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1, 20, 3, 4, 0.5);
 	particles2 = particleSystem_initialized(0, 0, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
-	menu_init();
 	audio_init();
-	ambience_play(0, TRUE);
+	menu_init();
 }
 
 void menu_update(void)
