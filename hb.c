@@ -98,7 +98,7 @@ void hitbox_update(HitBox* targetHiB, Entity* attackerBod,float degree_offset, f
 
 		if (targetHiB->state == STARTUP && targetHiB->current_time > targetHiB->startup_time) {
 			targetHiB->state = ACTIVE;
-			sound_play_spam(0);
+			
 		}
 		else if (targetHiB->state == ACTIVE && targetHiB->current_time > targetHiB->startup_time + targetHiB->active_time) {
 			targetHiB->state = RECOVERY;
