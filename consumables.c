@@ -1,6 +1,7 @@
 #include "consumables.h"
 #include "player.h"
 #include "audio.h"
+#include "particle.h"
 
 //Basic inventory helpers
 void consumable_inv_init(ConsumableInv* bag)
@@ -61,6 +62,7 @@ void player_use_consumable(struct Player* p, ConsumableType t)
         }
     }
     if (!slot) return; // none to use
+    sound_play_spam(19);
 
     switch (t) {
     case CON_MEDPACK:

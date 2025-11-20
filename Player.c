@@ -242,6 +242,7 @@ void player_use_consumable_slot(Player* p, int slot) {
     // Slot empty or no more items
     if (s->type == CON_NONE || s->count <= 0) return;
 
+	particleSystem_spawn(&p->player_consume_effect, 400, 0, 0);
     switch (s->type) {
     case CON_MEDPACK:
 		player_use_consumable(&g_pl1, CON_MEDPACK);
@@ -515,15 +516,13 @@ void player_render(Player* player) {
 					particleSystem_spawn(&player->player_frenzy_effect, 400, 0, 0);
 					playerX += CP_Random_RangeFloat(-1, 1) * 5;
 					playerY += CP_Random_RangeFloat(-1, 1) * 5;
-					sound_play(16);
+					special_play(16);
 				}
 				}
 				else {
 					switch (player->hitbox[0].state) {
 					case STARTUP:
 						bat_lerp_rotation = rotation - 30;
-						sound_reset(16);
-						CP_Sound_StopGroup(CP_SOUND_GROUP_2);
 						break;
 					case ACTIVE:
 						animation_play(&player->attack_animation);
@@ -532,6 +531,8 @@ void player_render(Player* player) {
 						break;
 					case RECOVERY:
 						animation_play(&player->recover_animation);
+						sound_reset(16);
+						CP_Sound_StopGroup(CP_SOUND_GROUP_4);
 						player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
 						bat_lerp_rotation = CP_Math_LerpFloat(rotation + 90, rotation, math_ease_in_out_cubic(player->attack_animation.animation_lerp));
 						break;

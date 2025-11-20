@@ -121,6 +121,7 @@ void world_effect_init()
 	rain_puddle_effect = particleSystem_initialized(-200, 0, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
 	g_pl1.player_frenzy_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100, 100, PARTICLE_FRENZY, 600, 2, 2, 20, 0.5, 0.2);
 	g_pl1.player_powerup_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100, 100, PARTICLE_POWER, 400, 2, 2, 10, 1, 0.2);
+	g_pl1.player_consume_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100, 100, PARTICLE_CONSUME, 400, 2, 2, 5, 1, 0.2);
 }
 
 void world_init()
@@ -414,7 +415,7 @@ void world_physic_update() {
 					blood_effect.position.y = enemyArr[i].body.pos.y;
 
 					particleSystem_spawn(&blood_effect, 400, 0, 0);
-					sound_play_spam(1);
+					//sound_play_spam(1);
 					sound_play_spam(2);
 
 					enemyArr[i].body.acceleration = CP_Vector_Zero();
@@ -524,6 +525,7 @@ void world_physic_update() {
 	}
 		particleSystem_update(&g_pl1.player_frenzy_effect);
 		particleSystem_update(&g_pl1.player_powerup_effect);
+		particleSystem_update(&g_pl1.player_consume_effect);
 		particleSystem_update(&rain_effect);
 }
 
@@ -594,17 +596,6 @@ void world_exit()
 
 //=====================================================
 
-void guide_render(float pos_x, float pos_y, float width, float height, float offset_x, float offset_y)
-{
-	CP_Settings_ImageMode(CP_POSITION_CORNER);
-	sprite_draw(g_tilemap_keyboard, pos_x + offset_x, pos_y + offset_y, width, height, 2, 7, 16, 16, 2, FALSE, 0);
-	sprite_draw(g_tilemap_keyboard, pos_x + offset_x, pos_y + offset_y + 50, width, height, 4, 9, 16, 16, 2, FALSE, 0);
-	sprite_draw(g_tilemap_keyboard, pos_x + offset_x - 50, pos_y + offset_y + 50, width, height, 14, 5, 16, 16, 2, FALSE, 0);
-	sprite_draw(g_tilemap_keyboard, pos_x + offset_x + 50, pos_y + offset_y + 50, width, height, 10, 6, 16, 16, 2, FALSE, 0);
-
-	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
-	ui_draw_text(pos_x + offset_x + 16, pos_y + offset_y - 64, 50, "MOVEMENT", 255, FALSE);
-}
 
 void ui_onscreen()
 {
@@ -754,8 +745,6 @@ void render()
 	//CP_Settings_Tint(CP_Color_Create(0, 0, CP_Math_LerpInt(0, 100, lerp), CP_Math_LerpInt(255, 150, lerp)));
 	tile_grid_render(&grid_sprite_layer, g_tilemap_map, 32, 32, 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_offset, FALSE);
 
-	guide_render(500, 700, 32, 32, g_offset.x, g_offset.y);
-
 	CP_Settings_ImageMode(CP_POSITION_CENTER);
 
 	if (g_isDebug)
@@ -795,9 +784,12 @@ void render()
 		g_pl1.player_frenzy_effect.position.y = g_pl1.player_body.pos.y - g_pl1.player_body.diameter / 2;
 		g_pl1.player_powerup_effect.position.x = g_pl1.player_body.pos.x - g_pl1.player_body.diameter / 2;
 		g_pl1.player_powerup_effect.position.y = g_pl1.player_body.pos.y - g_pl1.player_body.diameter / 2;
+		g_pl1.player_consume_effect.position.x = g_pl1.player_body.pos.x - g_pl1.player_body.diameter / 2;
+		g_pl1.player_consume_effect.position.y = g_pl1.player_body.pos.y - g_pl1.player_body.diameter / 2;
 		particleSystem_render(&g_pl1.player_frenzy_effect, g_offset.x, g_offset.y);
 		player_render(&g_pl1);
 		particleSystem_render(&g_pl1.player_powerup_effect, g_offset.x, g_offset.y);
+		particleSystem_render(&g_pl1.player_consume_effect, g_offset.x, g_offset.y);
 	}
 	particleSystem_render(&blood_effect, g_offset.x, g_offset.y);
 	CP_Settings_Tint(CP_Color_Create(b, b, c, a));
