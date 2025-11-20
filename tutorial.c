@@ -601,19 +601,17 @@ static void tut_restart_current_stage(void)
     tut_a3_first_zombie_spawned = 0;
     tut_a3_enemy_respawn_timer = 0.0f;
 
-    // Decide what "restart" means based on current stage
     switch (g_tut_stage) {
-        // -------- AREA 1: reset to start of controls --------
+
     case TUT_A1_MOVE:
     case TUT_A1_DASH:
     case TUT_A1_LIGHT:
     case TUT_A1_HEAVY:
     case TUT_A1_CHARGED:
         tut_teleport_to_area(0);
-        g_tut_stage = TUT_A1_MOVE;
+        g_tut_stage = g_tut_stage;
         break;
 
-        // -------- AREA 2: special handling for the key exercises --------
     case TUT_A2_KNOCKBACK_LAUNCH:
         tut_teleport_to_area(1);
         g_tut_stage = TUT_A2_KNOCKBACK_LAUNCH;
@@ -644,17 +642,15 @@ static void tut_restart_current_stage(void)
         tut_spawn_enemies_in_area(1, 1);
         break;
 
-        // -------- AREA 3: reset to start of the powerup section --------
     case TUT_A3_PICKUP_POWERUP:
     case TUT_A3_USE_SLOT:
     case TUT_A3_STACK_AND_E:
     case TUT_A3_DAMAGE_KILLS:
     case TUT_A3_INFO_HOVER:
         tut_teleport_to_area(2);
-        g_tut_stage = TUT_A3_PICKUP_POWERUP;
+        g_tut_stage = g_tut_stage;
         break;
 
-        // -------- AREA 4: reset to start of consumables --------
     case TUT_A4_PICKUP_CONSUMABLE:
     case TUT_A4_OPEN_CHEST:
     case TUT_A4_USE_CONSUMABLE:
@@ -662,7 +658,7 @@ static void tut_restart_current_stage(void)
     case TUT_DONE:
     default:
         tut_teleport_to_area(3);
-        g_tut_stage = TUT_A4_PICKUP_CONSUMABLE;
+        g_tut_stage = g_tut_stage;
         break;
     }
 }
@@ -680,18 +676,16 @@ static void tut_jump_prev_area(void)
     int area = tut_get_area_index_from_stage(g_tut_stage);
 
     if (area == 0) {
-        // Already at first area, nothing to do
         return;
     }
 
-    // Move to previous area
-    int target = area - 1;
+    --area;
 
-    // Clear enemies etc.
+    //Clear
     tut_clear_enemies_and_score();
 
 
-    switch (target) {
+    switch (area) {
     case 0: // go to Area 1 start
         tut_start_transition_to_area(0);
         g_tut_stage = TUT_A1_MOVE;
@@ -718,15 +712,14 @@ static void tut_jump_next_area(void)
     int area = tut_get_area_index_from_stage(g_tut_stage);
 
     if (area >= 3) {
-        // Already at last area / done
         return;
     }
 
-    int target = area + 1;
+    ++area;
 
     tut_clear_enemies_and_score();
 
-    switch (target) {
+    switch (area) {
     case 1:
         tut_start_transition_to_area(1);
         g_tut_stage = TUT_A2_KNOCKBACK_LAUNCH;
