@@ -15,8 +15,6 @@ typedef struct Sprite {
 
 extern CP_Image g_tilemap_map;
 extern CP_Image g_tilemap_player;
-extern CP_Image g_bat;
-extern CP_Image g_zombie;
 extern CP_Image g_fx_circle;
 
 void tilesheet_init();

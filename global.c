@@ -17,19 +17,23 @@ Timer g_shake_timer;
 Timer g_hit_timer;
 CP_BOOL g_hit_bool;
 
-//assets
+//=========assets=========
+//==========font==========
 CP_Font g_font;
 CP_Font g_font_ross;
 CP_Font g_font_bold;
+//==========image=========
 CP_Image g_tilemap_map;
 CP_Image g_tilemap_player;
 CP_Image g_bat;
+CP_Image g_bat_charged;
 CP_Image g_zombie;
+CP_Image g_zombie_hair;
 CP_Image g_fx_circle;
 CP_Image g_tilemap_cursor;
 CP_Image g_tilemap_player_hit;
 CP_Image g_tilemap_keyboard;
-
+//=========================
 int g_ai_status;
 int g_Level;
 

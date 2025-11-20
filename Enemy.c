@@ -34,8 +34,26 @@ void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, flo
 	enemy->id = id;
 	float diameter = 50.0f;
 	float padding = 0.0f;	//hurtbox padding for actual body
+
 	// initialize the sprite to be used
-	sprite_init(&enemy->sprite, g_zombie, 0, 0, 35, 43);
+	switch (enemy->enemy_type)
+	{
+	case ET_ZOMBIE: {
+		CP_Image zombie_sprite = (CP_Random_GetBool()) ? g_zombie : g_zombie_hair;
+		sprite_init(&enemy->sprite, zombie_sprite, 0, 0, 35, 43);
+		break;
+	}
+	case ET_RUNNER: {
+		sprite_init(&enemy->sprite, g_zombie, 0, 0, 35, 43);
+		break;
+	}
+	case ET_HEAVY: {
+		sprite_init(&enemy->sprite, g_zombie, 0, 0, 35, 43);
+		break;
+	}
+	default:
+		break;
+	}
 
 	enemy->invul_time = 1.0f;
 
