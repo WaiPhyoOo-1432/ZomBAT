@@ -17,6 +17,9 @@
 #include "play.h"
 
 Inputbox inputbox[10];
+static char tips[8][512] = { 0 };
+
+int current_tip, rnd_font;
 
 CP_Vector menu_background[64][64];
 CP_Vector menu_foreground[64][64];
@@ -50,6 +53,26 @@ void initialize_inputboxes(Inputbox* inputbox, int count) {
 			break;
 		}
 	}
+}
+
+void tips_init(char tips[][512]) {
+	sprintf_s(tips[0], 512, "Use Charged, Heavy, or Knockback attacks to send zombies flying!\nNeed breathing room ? Smash zombies into each other to create space.");
+	sprintf_s(tips[1], 512, "Careful! When in Frenzy Mode, all current power-ups are paused.\nZombies get stronger each wave - consider taking some pills...\nStay hydrated! H2O improves your stamina.");
+	sprintf_s(tips[2], 512, "FRENZY MODO SAIKYO!!! When your combo hits 6x or higher, press 'Q' to activate.Power-ups can stack.\nPress 'E' to activate all your slots.Some power-ups work better on their own.\nChoose your activations wisely!");
+	sprintf_s(tips[3], 512, "Be careful! Some zombies are faster than they look.\nZombies are decayed organisms - they aren't smart.\nTake advantage of indoor spaces.\nPlanning to hide in a shelter all game ?\n Really ? ");
+	sprintf_s(tips[4], 512, "The Narrator is overworked. Please annoy him further. (He hates his job.)");
+	sprintf_s(tips[5], 512, "Chests have a higher chance of dropping better items. Open them when you can!");
+	sprintf_s(tips[6], 512, "Your trusty bat is your best friend.");
+	sprintf_s(tips[7], 512, "DASH to evade enemies.Don't forget to conserve your stamina!");
+	
+}
+
+draw_tips(char const *tip[][512], int index, int font) {
+	CP_Settings_Fill(CP_Color_CreateHex(white));
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER,CP_TEXT_ALIGN_V_MIDDLE);
+	CP_Font_Set((font)? g_font: g_font_bold);
+	CP_Settings_TextSize(20);
+	CP_Font_DrawTextBox(tips[index],(float)CP_System_GetWindowWidth() * 0.34f,(float)CP_System_GetWindowHeight() * 0.85f,800.0f);
 }
 
 void alpha_update(int* alpha, CP_BOOL alpha_up) {
@@ -204,7 +227,7 @@ void button_init(Button *button,CP_Vector position, CP_Vector scale) {
 void menu_init(void)
 {
 	g_leaderboard_total_count = load_scoreboard(&leaderboard);
-	CP_Random_Seed(1);
+	
 	lightning_timer = timer_init(0,2);
 	lightning_timer2 = timer_init(0,2.2);
 	lightning_duration_timer = timer_init(1,1);
@@ -219,10 +242,11 @@ void menu_init(void)
 	g_alpha = 0;
 	g_alpha_flag = TRUE;
 
+	current_tip = CP_Random_RangeInt(0, 7);
+	rnd_font = CP_Random_GetBool();
+
 	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
-
-
-
+	CP_Random_Seed(1);
 	background_menu_init();
 
 	//twan if u want to fix the position
@@ -256,6 +280,7 @@ void effects_thunder(void) {
 
 //to be used when game launch
 void menu_start() {
+	tips_init(tips);
 	tilesheet_init();
 	g_font = CP_Font_Load("Assets/PixelAE_Regular.ttf");
 	g_font_bold = CP_Font_Load("Assets/BoldPixels.ttf");
@@ -338,6 +363,8 @@ void menu_update(void)
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
 		ui_draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 120, 40, "Made by", g_alpha, TRUE);
 		ui_draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 70, 50, "ILCHICKEN", g_alpha, TRUE);
+
+		draw_tips(tips,current_tip,rnd_font);
 	}
 
 

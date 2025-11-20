@@ -18,6 +18,17 @@ typedef struct Inputbox {
     int has_stroke;
 }Inputbox;
 
+//typedef struct Textbox {
+//    float x, y;
+//    CP_Font font;
+//    char text[256];
+//    int text_color;
+//    float text_size;
+//}Textbox;
+//
+//void textbox_init(Textbox* textbox, CP_Font font, CP_Vector pos, float text_size, int color);
+//void textbox_render(Textbox* textbox);
+
 void inputbox_rect_init(Inputbox* inputbox, CP_Font font, float x, float y,
     float width, float height, float text_size, int text_count, int has_stroke, int color);
 void inputbox_update(Inputbox* inputbox);
