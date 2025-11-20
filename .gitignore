@@ -17,3 +17,4 @@ bin
 Debug
 Release
 Debug-x64
+/world.c
