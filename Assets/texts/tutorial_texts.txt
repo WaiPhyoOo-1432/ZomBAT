@@ -1,0 +1,21 @@
+Use W A S D to move around.
+While moving, Hold SHIFT to DASH.
+Left Click for LIGHT ATTACK.
+Right Click for HEAVY ATTACK.
+Hold Left Click to CHARGE, then release for a CHARGED ATTACK.
+Hit the zombie to send it flying, Your cursor directs them. (TIP: Right-Click or Charged ATK for better results)
+Now ELIMINATE the zombie.
+Launch one zombie into another to STUN them. Press 'R' to Reset.
+(DEFEAT ZOMBIES) Get a 6x combo to achieve FRENZY MODE.
+Frenzy ready! Press Q to activate it.
+FRENZY ACTIVATED! Use it to wipe out the horde effectively!
+Walk over powerup orbs to pick them up.
+Use X / C / V to activate powerups in your slots.
+Powerups stack! Press E to activate ALL stored powerups at once.
+Use your boosted knockback/damage to defeat 4 zombies.
+Hover the mouse over a powerup slot to read its description. Press SPACE to continue.
+Walk over consumables to pick them up.
+Hold F near a chest to open it. Chests drop powerups and consumables.
+Use consumables with 1 / 2 / 3 / 4.
+Hover over consumable slots to see what they do. Press SPACE to finish the tutorial.
+Tutorial complete! Press ESC to return to the main menu. PRESS 'B' to go to Previous Area OR 'N' to go to the Next Area.
