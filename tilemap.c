@@ -35,6 +35,7 @@ void tilesheet_init() {
 	g_bat_charged = CP_Image_Load("Assets/sprite/bat/bat_charged.png");
 	g_zombie = CP_Image_Load("Assets/sprite/zombie/zoimbie1_hold.png");
 	g_zombie_hair = CP_Image_Load("Assets/sprite/zombie/zoimbie1_hair_hold.png");
+	g_zombie_runner = CP_Image_Load("Assets/sprite/zombie/zoimbie1_runner_hold.png");
 	g_fx_circle = CP_Image_Load("Assets/sprite/circle_05.png");
 	g_tilemap_player_hit = sprite_update(CP_Image_Load("Assets/sprite/hitman/hitman1_hold1.png"), CP_Color_Create(0,0,0,150));
 	g_tilemap_cursor = CP_Image_Load("Assets/sprite/cursor.png");
@@ -136,5 +137,6 @@ void tile_free(void) {
 	CP_Image_Free(g_tilemap_player);
 	CP_Image_Free(g_zombie);
 	CP_Image_Free(g_zombie_hair);
+	CP_Image_Free(g_zombie_runner);
 	CP_Image_Free(g_fx_circle);
 }

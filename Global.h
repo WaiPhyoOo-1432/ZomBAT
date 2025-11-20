@@ -54,6 +54,7 @@ extern CP_Image g_bat;
 extern CP_Image g_bat_charged;
 extern CP_Image g_zombie;
 extern CP_Image g_zombie_hair;
+extern CP_Image g_zombie_runner;
 extern CP_Image g_fx_circle;
 extern CP_Image g_tilemap_cursor;
 extern CP_Image g_tilemap_player_hit;

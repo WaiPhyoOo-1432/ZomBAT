@@ -29,6 +29,7 @@ CP_Image g_bat;
 CP_Image g_bat_charged;
 CP_Image g_zombie;
 CP_Image g_zombie_hair;
+CP_Image g_zombie_runner;
 CP_Image g_fx_circle;
 CP_Image g_tilemap_cursor;
 CP_Image g_tilemap_player_hit;

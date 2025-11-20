@@ -44,7 +44,7 @@ void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, flo
 		break;
 	}
 	case ET_RUNNER: {
-		sprite_init(&enemy->sprite, g_zombie, 0, 0, 35, 43);
+		sprite_init(&enemy->sprite, g_zombie_runner, 0, 0, 35, 43);
 		break;
 	}
 	case ET_HEAVY: {
@@ -149,7 +149,7 @@ int enemy_update(Enemy* enemy, Enemy* enemyArray){
 	//update hurtbox
 	hurtbox_update(&enemy->hurt_box, enemy->body.pos);
 	
-	(&enemy->hit_box, &enemy->body,0.0f,0.0f);
+	hitbox_update(&enemy->hit_box, &enemy->body,0.0f,0.0f);
 
 	return enemy->is_alive;
 }
@@ -169,10 +169,8 @@ void enemy_render(Enemy* enemy) {
 				enemy->direction_faced.y = g_pl1.player_body.pos_on_screen.y;
 			CP_Random_RangeFloat(0, 1920) + g_offset.x;}
 			CP_Random_RangeFloat(0, 1080) + g_offset.y;//g_zombie, enemyX, enemyY, 0, 0, 1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, pX, pY)
-			if (!g_isDebug) { 
-				sprite_draw(enemy->sprite.spritesheet, enemyX, enemyY, enemy->sprite.size.x, enemy->sprite.size.y, enemy->sprite.index.x, enemy->sprite.index.y, 
-					1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, enemy->direction_faced.x, enemy->direction_faced.y));
-			}
+			sprite_draw(enemy->sprite.spritesheet, enemyX, enemyY, enemy->sprite.size.x, enemy->sprite.size.y, enemy->sprite.index.x, enemy->sprite.index.y,
+				1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, enemy->direction_faced.x, enemy->direction_faced.y));
 			render_HP_BAR(&enemy->hp_bar, enemy->hurt_box.curHP, enemy->hurt_box.maxHP);
 			break;
 		}
