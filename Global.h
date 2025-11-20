@@ -61,6 +61,8 @@ extern CP_Image g_tilemap_keyboard;
 extern CP_Image g_os;
 extern CP_Image g_inv;
 extern CP_Image g_fk;
+extern CP_Image g_med;
+extern CP_Image g_pills;
 
 extern int g_ai_status;
 extern int g_Level;
