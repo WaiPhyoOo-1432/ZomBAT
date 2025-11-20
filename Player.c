@@ -68,6 +68,7 @@ static void player_start_frenzy(struct Player* p, float duration_sec) {
 	p->frenzy_active = 1;
 	p->frenzy_duration = duration_sec;
 	p->frenzy_time_left = duration_sec;
+	sound_play_spam(14);
 	vo_play(CP_Random_RangeInt(9, 11));
 
 	p->player_body.cur_maxSpeed = p->player_body.initial_max_speed * 2.0f;	//set the max speed to twice the speed
@@ -83,7 +84,6 @@ void player_activate_powerup(Player* p, PowerUpType t, float duration_sec) {
 	// Frenzy is a state — not an inventory item
 	if (t == PU_FRENZY_MODE) {
 		player_start_frenzy(p, duration_sec);
-		sound_play_spam(14);
 		return;
 	}
 	// Regular slot-based powerups

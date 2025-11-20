@@ -416,6 +416,7 @@ void world_physic_update() {
 
 					particleSystem_spawn(&blood_effect, 400, 0, 0);
 					sound_play_spam(2);
+					
 
 					enemyArr[i].body.acceleration = CP_Vector_Zero();
 					enemyArr[i].body.velocity = CP_Vector_Zero();
