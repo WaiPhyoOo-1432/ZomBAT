@@ -13,6 +13,8 @@
 #include "collision.h"      // for on_grid, grid_find_i, grid_find_j (same header world.c uses)
 #include "tilemap.h"
 
+extern ScorePopup g_score_popups[SCORE_POPUP_MAX];
+
 //Inputbox
 void inputbox_rect_init(Inputbox* inputbox, CP_Font font, float x, float y,
     float width, float height,float text_size, int text_count ,int has_stroke, int color) {
@@ -1091,4 +1093,28 @@ void ui_draw_text(float position_x, float position_y, float size, const char* te
 
     CP_Settings_Fill(CP_Color_Create(255, 255, 255, alpha));
     CP_Font_DrawText(text, position_x, position_y);
+}
+
+void ui_draw_score_popups(void)
+{
+    for (int i = 0; i < SCORE_POPUP_MAX; ++i) {
+        if (g_score_popups[i].t <= 0.0f || g_score_popups[i].amount == 0)
+            continue;
+
+        float t = g_score_popups[i].t / SCORE_POPUP_DURATION;
+        float rise = 30.0f;
+        float x = g_score_popups[i].x;
+        float y = g_score_popups[i].y - 40.0f - (1.0f - t) * rise;
+        int alpha = (int)(255 * t);
+
+        char buf[32];
+        sprintf_s(buf, sizeof(buf), "%d", g_score_popups[i].amount);
+
+        CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_BOTTOM);
+        CP_Settings_TextSize(24);
+        CP_Font_Set(g_font);
+        CP_Settings_Fill(CP_Color_Create(255, 255, 0, alpha));
+
+        CP_Font_DrawText(buf, x, y);
+    }
 }

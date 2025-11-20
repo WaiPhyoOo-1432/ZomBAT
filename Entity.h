@@ -10,6 +10,7 @@ typedef enum EntityState { UNIN, IDLE, MOVING, ATTACKING, LAUNCHED ,DEAD, COLLID
 typedef struct Entity {
 	int is_active, is_static;
 	int is_moving;
+	int bump_chain_step;	//NEW
 	CP_Vector pos;
 	CP_Vector pos_on_screen;
 	CP_Vector area;	//if rectangle used

@@ -23,6 +23,7 @@ typedef struct{
 	int invul_time;
 	int is_collided;
 	float collided_timer;
+	int bump_scored;
 	EnemyState enemy_state;
 	EnemyType enemy_type;
 	CP_Vector direction_faced;
@@ -32,7 +33,7 @@ typedef struct{
 	Sprite sprite;
 	HP_BAR hp_bar;
 
-	//AI Logic (Zejin)
+	//AI Logic
 	int   alerted;           // 0 = blind, 1 = has target (chasing)
 	float detect_radius;     // start chasing if within this
 	float lose_radius;       // stop chasing only if beyond this (must be > detect)

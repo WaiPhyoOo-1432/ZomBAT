@@ -1,8 +1,7 @@
 #include "score.h"
+#include "cprocessing.h"
 
-#define BASE_KILL_POINTS            100
-#define POWERUP_ACTIVATION_POINTS    20
-#define FRENZY_BONUS_POINTS         400
+ScorePopup g_score_popups[SCORE_POPUP_MAX]; // global instance
 
 void score_init(Score* s) {
     if (!s) return;
@@ -29,4 +28,28 @@ void score_on_powerup_activation(Score* s) {
 void score_on_frenzy(Score* s) {
     if (!s) return;
     score_add(s, FRENZY_BONUS_POINTS);
+}
+
+void score_popup_spawn(float x, float y, int amount)
+{
+    for (int i = 0; i < SCORE_POPUP_MAX; ++i) {
+        if (g_score_popups[i].t <= 0.0f) {
+            g_score_popups[i].x = x;
+            g_score_popups[i].y = y;
+            g_score_popups[i].amount = amount;
+            g_score_popups[i].t = SCORE_POPUP_DURATION;
+            return;
+        }
+    }
+}
+
+void score_popup_update(float dt)
+{
+    for (int i = 0; i < SCORE_POPUP_MAX; ++i) {
+        if (g_score_popups[i].t > 0.0f) {
+            g_score_popups[i].t -= dt;
+            if (g_score_popups[i].t < 0.0f)
+                g_score_popups[i].t = 0.0f;
+        }
+    }
 }

@@ -220,7 +220,10 @@ void player_control() {
 		int n = powerup_activate_all_non_frenzy(&g_pl1.inv);
 		if (n > 0)
 		{
-			score_add(&g_score, n * 20);
+			int pts = n * 20;
+			score_add(&g_score, pts);
+
+			score_popup_spawn(g_pl1.player_body.pos_on_screen.x,g_pl1.player_body.pos_on_screen.y,pts);
 		}
 		player_recompute_mods(&g_pl1);
 	}
@@ -232,6 +235,7 @@ void player_control() {
 		{
 			player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f);
 			score_on_frenzy(&g_score); //+400 on score
+			score_popup_spawn(g_pl1.player_body.pos_on_screen.x,g_pl1.player_body.pos_on_screen.y,400);
 		}
 	}
 
@@ -376,6 +380,9 @@ void world_physic_update() {
 
 		float dt = CP_System_GetDt();
 
+		//score update
+		score_popup_update(dt);
+
 		// advance loot timers and handle auto-pickup
 		loot_update_all(&g_loot, dt, &g_pl1);
 
@@ -399,7 +406,7 @@ void world_physic_update() {
 			int enemy_on_grid = on_grid(grid_pos_X, grid_pos_Y, grid_total_width, grid_total_height, enemyArr[i].body.pos.x, enemyArr[i].body.pos.y);
 			if (!enemy_on_grid)
 			{
-				enemyArr[i].hurt_box.is_active = 0;
+				continue;	//Zejin
 			}
 
 			for (int hb = 0; hb < 3; ++hb)
@@ -445,6 +452,8 @@ void world_physic_update() {
 						enemyArr[i].body.state = LAUNCHED;
 						enemyArr[i].body.cur_co_drag = enemyArr[i].body.ini_co_drag * 0.02f;
 						enemyArr[i].body.launched_time = 0.001f;
+						enemyArr[i].bump_scored = 0;
+						enemyArr[i].body.bump_chain_step = 0;	//NEW
 					}
 
 					is_Hit_HUB(&enemyArr[i].hurt_box, &g_pl1.hitbox[hb]);
@@ -462,15 +471,50 @@ void world_physic_update() {
 			}
 
 			// check if the zombies collide
-			for (int j = i + 1 /*to compare 2 enemies*/; j < enArrsize; ++j)
+			for (int j = i + 1; j < enArrsize; ++j)
 			{
 				if (enemyArr[i].is_alive && enemyArr[j].is_alive)
 				{
 					if (enemyArr[i].body.state == LAUNCHED || enemyArr[j].body.state == LAUNCHED)
 					{
-						// if one of the entity is launched then do dynamic collision else normal static
-						enemy_collision_check(&enemyArr[i], &enemyArr[j], 1);
+						// --- remember flags BEFORE collision check ---
+						int was_coll_i = enemyArr[i].is_collided;
+						int was_coll_j = enemyArr[j].is_collided;
 
+						int hit = enemy_collision_check(&enemyArr[i], &enemyArr[j], 1);
+
+						if (hit)
+						{
+							int now_coll_i = enemyArr[i].is_collided;
+							int now_coll_j = enemyArr[j].is_collided;
+
+							// Only count if someone JUST became collided this call
+							int newly_bumped =
+								(now_coll_i && !was_coll_i) ||
+								(now_coll_j && !was_coll_j);
+
+							if (newly_bumped)
+							{
+								int step_i = enemyArr[i].body.bump_chain_step;
+								int step_j = enemyArr[j].body.bump_chain_step;
+
+								int prev_max = (step_i > step_j) ? step_i : step_j;
+								int step = prev_max + 1;    // 1, 2, 3, ...
+
+								int pts = 50 * step;
+								score_add(&g_score, pts);
+
+								float sx = (enemyArr[i].body.pos_on_screen.x +
+											enemyArr[j].body.pos_on_screen.x) * 0.5f;
+								float sy = (enemyArr[i].body.pos_on_screen.y +
+											enemyArr[j].body.pos_on_screen.y) * 0.5f;
+
+								score_popup_spawn(sx, sy, pts);
+
+								enemyArr[i].body.bump_chain_step = step;
+								enemyArr[j].body.bump_chain_step = step;
+							}
+						}
 					}
 					else
 					{
@@ -497,23 +541,35 @@ void world_physic_update() {
 				}
 			}
 
+			// --- store old alive state and position BEFORE update ---
+			uint8_t was_alive = (uint8_t)enemyArr[i].is_alive;
+			float death_x = enemyArr[i].body.pos.x;
+			float death_y = enemyArr[i].body.pos.y;
+
 			enemy_update(&enemyArr[i], &enemyArr);
-			// combo kill detection
-			if (g_enemy_prev_alive[i] && !enemyArr[i].is_alive)
+
+			// kill detection AFTER update, but using pre-destroy position
+			if (was_alive && !enemyArr[i].is_alive)
 			{
 				combo_on_kill(&g_combo);
 				score_on_kill(&g_score, g_combo.count);
 
-				// centralised drops logic
 				loot_enemy_drop(&g_loot, g_pl1.player_body.pos);
 
-				// popup duration
 				if (g_combo.count > 0)
 				{
 					g_combo_popup_value = g_combo.count;
 					g_combo_popup_t = COMBO_POPUP_DURATION;
 				}
+
+				int mult = (g_combo.count > 0) ? g_combo.count : 1;
+				int pts = BASE_KILL_POINTS * mult;
+
+				float sx = death_x + g_offset.x;
+				float sy = death_y + g_offset.y;
+				score_popup_spawn(sx, sy, pts);
 			}
+
 			// update the previous alive state
 			g_enemy_prev_alive[i] = (uint8_t)enemyArr[i].is_alive;
 		}
@@ -805,6 +861,7 @@ void render()
 	ui_draw_status_bar(&g_pl1);
 	ui_draw_powerup_slots(&g_pl1);
 	ui_draw_consumable_slots(&g_pl1);
+	ui_draw_score_popups();
 
 	if (g_isDebug)
 	{

@@ -228,6 +228,9 @@ void player_activate_slot(struct Player* p, int slot) {
 	//scoreboard +20
 	score_on_powerup_activation(&g_score);
 
+	// Popup at player
+	score_popup_spawn(p->player_body.pos_on_screen.x, p->player_body.pos_on_screen.y, 20);
+
 	// Update derived stats immediately
 	player_recompute_mods(p);
 }

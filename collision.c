@@ -43,6 +43,13 @@ int enemy_collision_check(Enemy* enemy1, Enemy* enemy2, int dynamic_col) {
 				enemy1->body.cur_co_drag = enemy1->body.ini_co_drag * 0.04f;
 				enemy1->ai_status = 0;
 				enemy1->is_collided = 1;
+
+				//Zejin
+				if (!enemy2->is_collided) {
+					enemy2->is_collided = 1;
+					enemy2->bump_scored = 0;    // just joined the bump chain
+				}
+
 				enemy1->body.is_moving = 0;
 			}
 			else;
@@ -51,6 +58,7 @@ int enemy_collision_check(Enemy* enemy1, Enemy* enemy2, int dynamic_col) {
 				enemy2->body.cur_co_drag = enemy2->body.ini_co_drag * 0.02f;
 				enemy2->ai_status = 0;
 				enemy2->is_collided = 1;
+				enemy2->bump_scored = 0;
 				enemy2->body.is_moving = 0;
 			}
 			else if (enemy2->is_collided && !enemy1->is_collided) {

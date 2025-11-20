@@ -86,7 +86,7 @@ void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, flo
 	}
 	enemy->last_HP = enemy->hurt_box.curHP;    //baseline for damage detection
 
-	//AI Logic (Zejin)
+	//AI Logic
 	enemy->ai_status = 1;
 	enemy->alerted = 0;
 	enemy->detect_radius = 3000.0f;   // tweak to taste
@@ -96,6 +96,9 @@ void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, flo
 
 	enemy->enemy_state = E_NORMAL;
 	enemy->is_collided = 0;
+
+	enemy->body.bump_chain_step = 0;
+	enemy->bump_scored = 0;		//NEW
 
 	init_HP_BAR(&enemy->hp_bar, 0.0f, 0.0f, enemy->body.diameter, 13.0f);
 
@@ -119,6 +122,9 @@ int enemy_update(Enemy* enemy, Enemy* enemyArray){
 			enemy->body.cur_co_drag = enemy->body.ini_co_drag;
 			enemy->is_collided = 0;
 			enemy->collided_timer = 0.0f;
+
+			// reset chain depth when collision phase ends
+			enemy->body.bump_chain_step = 0;
 		}
 	}
 

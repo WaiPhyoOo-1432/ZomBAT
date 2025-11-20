@@ -90,6 +90,8 @@ void ui_draw_frenzy_banner(int frenzy_awarded,
     int frenzy_active,
     float* blink_timer);
 
+void ui_draw_score_popups(void);
+
 void ui_draw_text(float position_x, float position_y, float size, const char* text, float alpha, CP_BOOL shadow);
 
 #endif // !UI_HEADER

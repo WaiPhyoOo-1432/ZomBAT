@@ -38,8 +38,6 @@ typedef struct TutConsSlot {
 
 // PARTICLES (tutorial only)
 static ParticleSystem tut_blood_effect;
-static ParticleSystem tut_rain_effect;
-static ParticleSystem tut_rain_puddle_effect;
 
 static char g_tut_messages[TUT_DONE + 1][TUT_MAX_MSG_LEN];
 
@@ -275,7 +273,8 @@ void tutorial_update(void)
     if (CP_Input_KeyTriggered(KEY_Q)) {
         if (tut_combo.frenzy_awarded) {
             player_activate_powerup(&g_pl1, PU_FRENZY, 10.0f);
-            score_on_frenzy(&tut_score); //+400 on score
+            score_on_frenzy(&tut_score); // +400 on score
+            score_popup_spawn(g_pl1.player_body.pos_on_screen.x,g_pl1.player_body.pos_on_screen.y,400);
         }
     }
 
@@ -283,7 +282,10 @@ void tutorial_update(void)
     if (CP_Input_KeyTriggered(KEY_E)) {
         int n = powerup_activate_all_non_frenzy(&g_pl1.inv);
         if (n > 0) {
-            score_add(&tut_score, n * 20);
+            int pts = n * 20;
+            score_add(&tut_score, pts);
+
+            score_popup_spawn(g_pl1.player_body.pos_on_screen.x,g_pl1.player_body.pos_on_screen.y,pts);
         }
         player_recompute_mods(&g_pl1);
     }
@@ -351,6 +353,8 @@ void tutorial_update(void)
         if (tut_combo_popup_t < 0.0f)
             tut_combo_popup_t = 0.0f;
     }
+
+    score_popup_update(dt);
 
     // Area 3: keep powerup orbs respawning
     if (g_tut_stage == TUT_A3_PICKUP_POWERUP ||
@@ -479,22 +483,35 @@ void tutorial_update(void)
         }
 
         // ---- 6) Enemy AI update ----
+        uint8_t was_alive = (uint8_t)e->is_alive;
+        float death_x = e->body.pos.x;
+        float death_y = e->body.pos.y;
+
         enemy_update(e, tut_enemyArr);
 
         // ---- 7) Kill detection for tutorial counters ----
-        if (tut_prev_alive[i] && !e->is_alive) {
+        if (was_alive && !e->is_alive) {
             tut_kill_count++;
 
             // Combo and score, same idea as world.c
             combo_on_kill(&tut_combo);
             score_on_kill(&tut_score, tut_combo.count);
 
-            // popup duration
+            // score popup for the kill (same style as world.c)
+            int mult = (tut_combo.count > 0) ? tut_combo.count : 1;
+            int pts = BASE_KILL_POINTS * mult;
+
+            float sx = death_x + g_offset.x;
+            float sy = death_y + g_offset.y;
+            score_popup_spawn(sx, sy, pts);
+
+            // popup duration for COMBO "xN"
             if (tut_combo.count > 0) {
                 tut_combo_popup_value = tut_combo.count;
                 tut_combo_popup_t = COMBO_POPUP_DURATION;
             }
         }
+
         tut_prev_alive[i] = (uint8_t)e->is_alive;
     }
 
@@ -507,12 +524,52 @@ void tutorial_update(void)
             Enemy* b = &tut_enemyArr[j];
             if (!b->is_alive) continue;
 
+            // if someone is flying, use dynamic collision
             int dynamic = (a->body.state == LAUNCHED || b->body.state == LAUNCHED) ? 1 : 0;
-            enemy_collision_check(a, b, dynamic);
 
-            if ((a->body.state == LAUNCHED && a->is_collided) ||
-                (b->body.state == LAUNCHED && b->is_collided)) {
-                tut_enemies_bumped = 1;
+            if (dynamic) {
+                // remember flags BEFORE collision check
+                int was_coll_a = a->is_collided;
+                int was_coll_b = b->is_collided;
+
+                int hit = enemy_collision_check(a, b, 1);
+
+                if (hit) {
+                    int now_coll_a = a->is_collided;
+                    int now_coll_b = b->is_collided;
+
+                    // Only count if someone JUST became collided this call
+                    int newly_bumped =
+                        (now_coll_a && !was_coll_a) ||
+                        (now_coll_b && !was_coll_b);
+
+                    if (newly_bumped) {
+                        int step_a = a->body.bump_chain_step;
+                        int step_b = b->body.bump_chain_step;
+
+                        int prev_max = (step_a > step_b) ? step_a : step_b;
+                        int step = prev_max + 1;      // 1, 2, 3, ...
+
+                        int pts = 50 * step;
+                        score_add(&tut_score, pts);
+
+                        float sx = (a->body.pos_on_screen.x +
+                            b->body.pos_on_screen.x) * 0.5f;
+                        float sy = (a->body.pos_on_screen.y +
+                            b->body.pos_on_screen.y) * 0.5f;
+                        score_popup_spawn(sx, sy, pts);
+
+                        a->body.bump_chain_step = step;
+                        b->body.bump_chain_step = step;
+
+                        // for stage progression
+                        tut_enemies_bumped = 1;
+                    }
+                }
+            }
+            else {
+                // normal “push” collision when nobody is launched
+                entity_collision_check(&a->body, &b->body, 0);
             }
         }
     }
@@ -521,10 +578,11 @@ void tutorial_update(void)
     tut_update_stage();
 
     // ---------------- PARTICLES UPDATE ----------------
-    particleSystem_update(&tut_rain_puddle_effect);
     particleSystem_update(&tut_blood_effect);
     particleSystem_update(&g_pl1.player_frenzy_effect);
-    particleSystem_update(&tut_rain_effect);
+    particleSystem_update(&g_pl1.player_powerup_effect);
+    particleSystem_update(&g_pl1.player_consume_effect);
+
 
     // ---------------- RENDER ----------------
     tut_render();
@@ -562,29 +620,12 @@ static void tut_clear_enemies_and_score(void)
 static void tut_effect_init(void)
 {
     // Same settings as world_effect_init()
-    tut_blood_effect = particleSystem_initialized(
-        0, 0,
-        100, 100,
-        PARTICLE_BLOOD,
-        600,      // particle count
-        2, 2,     // particle sprite size
-        3.0f,     // overall scale
-        0.5f,     // alive time
-        1.0f      // spawn interval
-    );
+    tut_blood_effect = particleSystem_initialized(0, 0,100, 100,PARTICLE_BLOOD,600,2, 2,3.0f,0.5f,1.0f);
 
     // Player aura effect
-    g_pl1.player_frenzy_effect = particleSystem_initialized(
-        g_pl1.player_body.pos.x,
-        g_pl1.player_body.pos.y,
-        100, 100,
-        PARTICLE_FRENZY,
-        600,
-        2, 2,
-        20.0f,
-        0.5f,
-        0.2f
-    );
+    g_pl1.player_frenzy_effect = particleSystem_initialized(g_pl1.player_body.pos.x,g_pl1.player_body.pos.y,100, 100,PARTICLE_FRENZY,600,2, 2,20.0f,0.5f,0.2f);
+    g_pl1.player_powerup_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100, 100, PARTICLE_POWER, 400, 2, 2, 10, 1, 0.2);
+    g_pl1.player_consume_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100, 100, PARTICLE_CONSUME, 400, 2, 2, 5, 1, 0.2);
 }
 
 static void tut_restart_current_stage(void)
@@ -1613,6 +1654,7 @@ static void tut_render(void)
     ui_draw_top_hud(&tut_score, &tut_timer, 0);
     ui_draw_powerup_slots(&g_pl1);
     ui_draw_consumable_slots(&g_pl1);
+    ui_draw_score_popups();
 
     // Tutorial message bar
     const char* msg = "";
