@@ -643,7 +643,7 @@ void attack(Player* player) {
 				float baseForce = 1500.0f;
 				float F = baseForce * player->mod_knockback_mult;
 				hitbox_initialize(&player->hitbox[hb], &player->player_body,
-					CP_Vector_Set(100.0f, 100.0f),
+					CP_Vector_Set(100.0f, 100),
 					0.0f, 0.3f, 0.2f, F, HT_CA);
 				// charged attack = heavier damage (use heavy base)
 				player->hitbox[hb].damage =
@@ -658,7 +658,7 @@ void attack(Player* player) {
 				float baseForce = 400.0f;
 				float F = baseForce * player->mod_knockback_mult;
 				hitbox_initialize(&player->hitbox[hb], &player->player_body,
-					CP_Vector_Set(90.0f, 90.0f),
+					CP_Vector_Set(100.0f, 100.0f),
 					0.2f, 0.3f, 0.2f, F, HT_LA);
 				player->hitbox[hb].damage =
 					(player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
