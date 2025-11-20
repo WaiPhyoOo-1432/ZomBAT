@@ -135,9 +135,9 @@ static void tut_effect_init(void);
 void tutorial_init(void)
 {
     CP_Sound_StopGroup(CP_SOUND_GROUP_1);
-    music_play(0);
+    music_play(0); 
 
-    tut_load_messages("Levels/tutorial_texts.txt");
+    tut_load_messages("Assets/texts/tutorial_texts.txt");
 
 
     tut_zombie_launched = 0;
@@ -359,6 +359,7 @@ void tutorial_update(void)
         g_tut_stage == TUT_A3_INFO_HOVER) {
 
         tut_update_area3_orb_respawns(dt);
+        g_ai_status = 0;
     }
 
     // Area 4: keep consumables respawning
@@ -479,7 +480,6 @@ void tutorial_update(void)
         // ---- 6) Enemy AI update ----
         enemy_update(e, tut_enemyArr);
 
-        // ---- 7) Kill detection for tutorial counters ----
         // ---- 7) Kill detection for tutorial counters ----
         if (tut_prev_alive[i] && !e->is_alive) {
             tut_kill_count++;
@@ -622,8 +622,7 @@ static void tut_restart_current_stage(void)
     case TUT_A2_KILL_ONE:
         tut_teleport_to_area(1);
         g_tut_stage = TUT_A2_KILL_ONE;
-        // spawn one zombie in the Area 2 region
-        tut_spawn_enemies_in_area(1, 1);
+        tut_spawn_enemies_in_area(1, 1); // spawn one zombie in A2
         break;
 
     case TUT_A2_HIT_ENEMIES_TOGETHER:
@@ -1294,6 +1293,7 @@ static void tut_update_stage(void)
 
     case TUT_A2_KILL_ONE: {
         if (tut_kill_count >= 1) {
+            g_ai_status = 0;
             g_tut_stage = TUT_A2_HIT_ENEMIES_TOGETHER;
             tut_enemies_bumped = 0;
             tut_pair_spawned = 0;  // reset so the pair is spawned once
@@ -1303,6 +1303,7 @@ static void tut_update_stage(void)
     }
 
     case TUT_A2_HIT_ENEMIES_TOGETHER: {
+        g_ai_status = 1;
         // Spawn 2 zombies once, close to each other in Area 2
         if (!tut_pair_spawned) {
             tut_spawn_two_enemies_together_in_area(1);  // Area 2 = index 1
