@@ -148,7 +148,8 @@ int enemy_update(Enemy* enemy, Enemy* enemyArray){
 	update_HP_BAR(&enemy->hp_bar, hp_bar_x, hp_bar_y);
 	//update hurtbox
 	hurtbox_update(&enemy->hurt_box, enemy->body.pos);
-	hitbox_update(&enemy->hit_box, &enemy->body,0.0f,0.0f);
+	
+	(&enemy->hit_box, &enemy->body,0.0f,0.0f);
 
 	return enemy->is_alive;
 }
