@@ -27,6 +27,7 @@ ParticleSystem particles2;
 Button start_button = { 0 };
 Button option_button = { 0 };
 Button exit_button = { 0 };
+Button leaderboard_button = { 0 };
 
 //declare window size
 CP_Vector window_size;
@@ -59,6 +60,11 @@ void alpha_update(int* alpha, CP_BOOL alpha_up) {
 		*alpha = CP_Math_ClampFloat(*alpha - (*alpha) * (1 - exp(-CP_System_GetDt() * 10)), 0, 255);
 
 	}
+}
+
+void menu_state_leaderboard(void) {
+	leaderboard_init();
+	g_leaderboard_menu = TRUE;
 }
 
 void background_menu_init() {
@@ -206,6 +212,7 @@ void menu_init(void)
 	menu_offset.x = 0;
 	menu_offset.y = 0;
 	window_size = CP_Vector_Set((float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight());
+
 	g_exit_timer = 0;
 	g_option_menu = FALSE;
 	g_play_menu = FALSE;
@@ -213,16 +220,14 @@ void menu_init(void)
 	g_alpha_flag = TRUE;
 
 
+
 	background_menu_init();
 
 	//twan if u want to fix the position
-	button_init(&start_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 - 20), CP_Vector_Set(window_size.x / 5, window_size.y / 7));
-
-
-	button_init(&option_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 150), CP_Vector_Set(window_size.x /5, window_size.y / 7));
-
-
-	button_init(&exit_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 320), CP_Vector_Set(window_size.x / 5, window_size.y / 7));
+	button_init(&start_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 - 40), CP_Vector_Set(window_size.x / 5, window_size.y / 9));
+	button_init(&leaderboard_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 80), CP_Vector_Set(window_size.x / 5, window_size.y / 9));
+	button_init(&option_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 200), CP_Vector_Set(window_size.x /5, window_size.y / 9));
+	button_init(&exit_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 320), CP_Vector_Set(window_size.x / 5, window_size.y / 9));
 
 }
 
@@ -296,6 +301,7 @@ void menu_update(void)
 	timer_update(&start_button.timer);
 	timer_update(&option_button.timer);
 	timer_update(&exit_button.timer);
+	timer_update(&leaderboard_button.timer);
 
 
 	particleSystem_render(&particles, 0, 0);
@@ -319,6 +325,7 @@ void menu_update(void)
 		ui_draw_text(window_size.x / 4 - 20, window_size.y / 4, 200, "ZomBAT", g_alpha, TRUE );
 
 		rect_button_draw(&start_button, g_mouse_position, menu_state_play, "START", g_alpha, TRUE);
+		rect_button_draw(&leaderboard_button, g_mouse_position, menu_state_leaderboard, "LEADERBOARD", g_alpha, TRUE);
 		rect_button_draw(&option_button, g_mouse_position, menu_state_option, "OPTION", g_alpha, TRUE);
 		rect_button_draw(&exit_button, g_mouse_position, menu_quit, "EXIT", g_alpha, TRUE);
 

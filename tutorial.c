@@ -139,6 +139,7 @@ void tutorial_init(void)
 
     tut_load_messages("Levels/tutorial_texts.txt");
 
+
     tut_zombie_launched = 0;
     tut_enemies_bumped = 0;
     tut_frenzy_unlocked = 0;
@@ -149,7 +150,7 @@ void tutorial_init(void)
     tut_a3_enemy_respawn_timer = 0.0f;
 
     tut_timer = timer_init(0.0f, 99999.0f);
-    tut_leave_timer = timer_init(0.0f, 1.0f);
+    tut_leave_timer = timer_init(1.0f, 1.0f);
 
     tut_effect_init();
 
@@ -228,6 +229,7 @@ void tutorial_init(void)
 
 void tutorial_update(void)
 {
+    CP_Graphics_ClearBackground(CP_Color_CreateHex(white));
     // basic pause toggle
     if (CP_Input_KeyTriggered(KEY_ESCAPE)) {
         g_tut_paused = !g_tut_paused;
@@ -253,7 +255,6 @@ void tutorial_update(void)
         return;
     }
 
-    CP_Graphics_ClearBackground(CP_Color_CreateHex(white));
 
     timer_update(&tut_timer);
 
@@ -1528,6 +1529,8 @@ static void tut_env_collision(void)
 
 static void tut_render(void)
 {
+
+    CP_Settings_Tint(CP_Color_Create(0,0,0,0));
     camera_update(g_pl1.player_body.pos.x,
         g_pl1.player_body.pos.y,
         MAXGRID_J * GRID_WIDTH,

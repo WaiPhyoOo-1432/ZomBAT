@@ -105,7 +105,7 @@ void world_time_init()
 	Global_Timer = timer_init(0.0f, 99999.0f);
 	Level_Timer = timer_init(0.0f, 3600.0f); // initialize the timer to be 1 hour
 	Spawn_Timer = timer_init(0.0f, 10.0f);
-	leave_timer = timer_init(0.0f, 1.0f);
+	leave_timer = timer_init(1.0f, 1.0f);
 	g_hit_timer = timer_init(0.2f, 0.2f);
 	world_thunder_timer = timer_init(0, 2);
 	world_thunder_duration_timer = timer_init(1, 1);
@@ -539,7 +539,6 @@ void world_update()
 	// PAUSE - Zejin
 	if (g_paused)
 	{
-		CP_Settings_Tint(CP_Color_Create(0, 0, 0, 0));
 		// draw current frame behind overlay (no simulation)
 		render();
 
