@@ -578,8 +578,8 @@ void player_render(Player* player) {
 				break;
 			}
 				CP_Vector bat_position = math_rotation_matrix(50, 0, bat_lerp_rotation);
-
-				sprite_draw(g_bat, bat_position.x + playerX, bat_position.y + playerY, 64, 64, 0, 0, 1, 1, 2, FALSE, bat_lerp_rotation);
+				CP_Image bat_stat = (atk_charged) ? g_bat_charged: g_bat;
+				sprite_draw(bat_stat, bat_position.x + playerX, bat_position.y + playerY, 64, 64, 0, 0, 1, 1, 2, FALSE, bat_lerp_rotation);
 				if (player->hurtbox.can_be_hit == 0) {
 					if (!timer_update(&invul_effect)) {
 						timer_reset(&invul_effect);
@@ -607,15 +607,6 @@ void player_render(Player* player) {
 		}
 		default:
 			break;
-		}
-
-		for (int hb = 0; hb < 3; ++hb) {
-			if (player->hitbox[hb].is_active && g_isDebug) {
-				CP_Settings_RectMode(CP_POSITION_CENTER);
-				CP_Settings_NoStroke();
-				CP_Settings_Fill(CP_Color_CreateHex(player->hitbox[hb].color));
-				CP_Graphics_DrawRect(player->hitbox[hb].body.pos_on_screen.x, player->hitbox[hb].body.pos_on_screen.y, player->hitbox[hb].body.area.x, player->hitbox[hb].body.area.y);
-			}
 		}
 		}
 	}

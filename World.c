@@ -804,6 +804,16 @@ void render()
 							  grid_pos_X, grid_pos_Y,
 							  grid_total_width, grid_total_height,
 							  g_ai_status);
+
+		for (int hb = 0; hb < 3; ++hb) {
+			if (g_pl1.hitbox[hb].is_active && g_isDebug) {
+				CP_Settings_RectMode(CP_POSITION_CENTER);
+				CP_Settings_NoStroke();
+				CP_Settings_Fill(CP_Color_CreateHex(g_pl1.hitbox[hb].color));
+				CP_Graphics_DrawRect(g_pl1.hitbox[hb].body.pos_on_screen.x, g_pl1.hitbox[hb].body.pos_on_screen.y, g_pl1.hitbox[hb].body.area.x, g_pl1.hitbox[hb].body.area.y);
+			}
+		}
+
 		for (int i = 0; i < enArrsize; ++i)
 		{
 			Enemy *e = &enemyArr[i];
