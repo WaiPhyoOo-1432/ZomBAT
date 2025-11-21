@@ -734,8 +734,8 @@ void ui_onscreen()
 	if (t < intro_duration)
 	{
 
-		float w = CP_System_GetWindowWidth();
-		float h = CP_System_GetWindowHeight();
+		float w = (float)CP_System_GetWindowWidth();
+		float h = (float)CP_System_GetWindowHeight();
 
 		// global fade: quick fade-in at start, fade-out in last 3s
 		float alpha_factor = 1.0f;
@@ -1084,10 +1084,10 @@ void render_grid()
 			CP_Settings_RectMode(CP_POSITION_CENTER);
 
 			// update and draw first rect
-			int x = collidables[_index_r1].pos_on_screen.x;
-			int y = collidables[_index_r1].pos_on_screen.y;
-			int w = collidables[_index_r1].area.x;
-			int h = collidables[_index_r1].area.y;
+			float x = collidables[_index_r1].pos_on_screen.x;
+			float y = collidables[_index_r1].pos_on_screen.y;
+			float w = collidables[_index_r1].area.x;
+			float h = collidables[_index_r1].area.y;
 			CP_Graphics_DrawRect(x + g_offset.x, y + g_offset.y, w, h);
 			// update and draw second rect
 			x = collidables[_index_r2].pos_on_screen.x;

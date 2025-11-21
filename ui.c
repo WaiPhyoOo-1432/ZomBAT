@@ -256,8 +256,8 @@ void ui_draw_top_hud(const Score* score, const Timer* level_timer, int level) {
 //POWER-UP SLOTS
 void ui_draw_powerup_slots(const Player* pl)
 {
-    const float w = CP_System_GetWindowWidth();
-    const float h = CP_System_GetWindowHeight();
+    const float w = (float)CP_System_GetWindowWidth();
+    const float h = (float)CP_System_GetWindowHeight();
 
     const int   slots_to_show = 3;
     const float slot_size = 100.0f;
@@ -389,8 +389,8 @@ void ui_draw_powerup_slots(const Player* pl)
         float box_x = mx + 18.0f;
         float box_y = my + 18.0f;
 
-        float scr_w = CP_System_GetWindowWidth();
-        float scr_h = CP_System_GetWindowHeight();
+        float scr_w = (float)CP_System_GetWindowWidth();
+        float scr_h = (float)CP_System_GetWindowHeight();
 
         if (box_x + tip_w + pad > scr_w) box_x = scr_w - tip_w - pad;
         if (box_x < pad)                 box_x = pad;
@@ -413,8 +413,8 @@ void ui_draw_powerup_slots(const Player* pl)
 
 void ui_draw_consumable_slots(const Player* pl)
 {
-    const float w = CP_System_GetWindowWidth();
-    const float h = CP_System_GetWindowHeight();
+    const float w = (float)CP_System_GetWindowWidth();
+    const float h = (float)CP_System_GetWindowHeight();
 
     const int   slots = MAX_CONSUMABLE_SLOTS;
     const float cslot_w = 80.0f;
@@ -549,8 +549,8 @@ void ui_draw_consumable_slots(const Player* pl)
 
 void ui_draw_status_bar(const Player* pl)
 {
-    const float w = CP_System_GetWindowWidth();
-    const float h = CP_System_GetWindowHeight();
+    const float w = (float)CP_System_GetWindowWidth();
+    const float h = (float)CP_System_GetWindowHeight();
 
     const float cslot_h = 60.0f;
     float status_y = h - 60.0f - (cslot_h * 0.5f) - 18.0f;
@@ -671,8 +671,8 @@ void ui_draw_pause_menu(float lerp,
     Timer* leave_tmr,
     int dev_mode)
 {
-    float w = CP_System_GetWindowWidth();
-    float h = CP_System_GetWindowHeight();
+    float w = (float)CP_System_GetWindowWidth();
+    float h = (float)CP_System_GetWindowHeight();
 
     CP_Settings_Tint(CP_Color_Create(0, 0, 0,
         CP_Math_LerpInt(255, 50, lerp)));
@@ -854,8 +854,8 @@ void ui_draw_gameover(float lerp,
     int* leave,
     Timer* leave_tmr,int leaderboard_count)
 {
-    float w = CP_System_GetWindowWidth();
-    float h = CP_System_GetWindowHeight();
+    float w = (float)CP_System_GetWindowWidth();
+    float h = (float)CP_System_GetWindowHeight();
 
    
     //tint
@@ -943,9 +943,9 @@ void ui_draw_frenzy_banner(int frenzy_awarded,
     int show = fmodf(*blink_timer, period) < half;
     if (!show) return;
 
-    const float w = CP_System_GetWindowWidth();
+    const float w = (float)CP_System_GetWindowWidth();
     const float x = w * 0.5f;
-    const float y = CP_System_GetWindowHeight() - 250.0f;
+    const float y = (float)CP_System_GetWindowHeight() - 250.0f;
 
     CP_Settings_TextSize(40);
     CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_TOP);
@@ -972,8 +972,8 @@ void ui_draw_frenzy_banner(int frenzy_awarded,
     }
 }
 
-char debug_text[11][250] = { 0 };
-CP_Vector debug_text_pos[11] = { 0 };
+char debug_text[12][250] = { 0 };
+CP_Vector debug_text_pos[12] = { 0 };
 
 init_debug_text() {
 
@@ -1070,17 +1070,18 @@ void ui_draw_debug_overlay(const Player* pl,
     //==================================================
 
     //=============text pos init=========================
-    debug_text_pos[0] = CP_Vector_Set(30.0f, 10);
-    debug_text_pos[1] = CP_Vector_Set(80.0f, 30);
-    debug_text_pos[2] = CP_Vector_Set(30.0f, 50);
-    debug_text_pos[3] = CP_Vector_Set(30.0f, 70);
-    debug_text_pos[4] = CP_Vector_Set(30.0f, 90);
-    debug_text_pos[5] = CP_Vector_Set(30.0f, 110);
-    debug_text_pos[6] = CP_Vector_Set(30.0f, 130);
-    debug_text_pos[7] = CP_Vector_Set(30.0f, 150);
-    debug_text_pos[8] = CP_Vector_Set(30.0f, 170);
-    debug_text_pos[9] = CP_Vector_Set(30.0f, 190); //powerup debug
-    debug_text_pos[10] = CP_Vector_Set(30.0f, 210); //frenzy
+    debug_text_pos[0] = CP_Vector_Set(30.0f,   10.0f);
+    debug_text_pos[1] = CP_Vector_Set(80.0f,   30.0f);
+    debug_text_pos[2] = CP_Vector_Set(30.0f,   50.0f);
+    debug_text_pos[3] = CP_Vector_Set(30.0f,   70.0f);
+    debug_text_pos[4] = CP_Vector_Set(30.0f,   90.0f);
+    debug_text_pos[5] = CP_Vector_Set(30.0f,  110.0f);
+    debug_text_pos[6] = CP_Vector_Set(30.0f,  130.0f);
+    debug_text_pos[7] = CP_Vector_Set(30.0f,  150.0f);
+    debug_text_pos[8] = CP_Vector_Set(30.0f,  170.0f);
+    debug_text_pos[9] = CP_Vector_Set(30.0f,  190.0f);  
+    debug_text_pos[10] = CP_Vector_Set(30.0f, 210.0f); //powerup debug
+    debug_text_pos[11] = CP_Vector_Set(30.0f, 230.0f); //frenzy
     //===================================================
 
     //=============text display=========================
@@ -1090,7 +1091,7 @@ void ui_draw_debug_overlay(const Player* pl,
     CP_Font_Set(g_font);
 
     //display debug text
-    for (int i = 0; i < 11; ++i) {
+    for (int i = 0; i < 12; ++i) {
         CP_Font_DrawTextBox(debug_text[i], debug_text_pos[i].x, debug_text_pos[i].y, 520);
     }
     //==================================================

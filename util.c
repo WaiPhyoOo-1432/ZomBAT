@@ -207,39 +207,40 @@ int find_surrounding_tiles(float ex, float ey, int layer[][MAXGRID_J], int* fina
 }
 
 float math_ease_out_elastic(float x) {
-	float c4 = (2 * PI) / 3;
+	double c4 = (2.0 * PI) / 3.0;
 
-	return x == 0 ? 0 : (x == 1 ? 1
-		: (pow(2, -10 * x) * sin((x * 10 - 0.75) * c4) + 1));
+	return (x == 0.0f) ? 0.0f : (x == 1.0f ? 1.0f: 
+		(float)(pow(2.0, -10.0 * (double)x) * sin(((double)x * 10.0 - 0.75) * c4) + 1.0) );
 }
 
 float math_ease_in_out_cubic(float x) {
-	return x < 0.5 ? (4 * x * x * x) : (1 - pow(-2 * x + 2, 3) / 2);
+	return (x < 0.5f) ? (4.0f * x * x * x) : (float)(1.0 - pow(-2.0 * (double)x + 2.0, 3.0) / 2.0);
 }
 
 float easeInExpo(float x){
-return x ==  0 ? 0 : pow(2, 10 * x - 10);
+return (x ==  0.0f) ? 0.0f : (float)pow(2.0, 10.0 * (double)x - 10.0);
 
 }
 
 float degree2radian(float degree) {
-	const float pi = 3.14159265358979323846;
-	return pi / 180 * degree;
+	const float pi = 3.14159265358979323846f;
+	return pi / 180.0f * degree;
 }
 
 CP_Vector math_rotation_matrix(int x, int y, float angle) {
-	double radian = PI / 180 * angle;
-	int new_x = x * cos(radian) - y * sin(radian);
-	int new_y = x * sin(radian) + y * cos(radian);
-	CP_Vector vector = CP_Vector_Set(new_x, new_y);
+	double radian = PI / 180.0 * (double)angle;
+	double new_x = (double)x * cos(radian) - y * sin(radian);
+	double new_y = (double)x * sin(radian) + y * cos(radian);
+	CP_Vector vector = CP_Vector_Set((float)new_x, (float)new_y);
 	return vector;
 }
 
 CP_Vector math_cubic_bezier(float t, CP_Vector p0, CP_Vector p1, CP_Vector p2, CP_Vector p3) {
 	CP_Vector vector;
+	double d_t = (double)t;
 
-	vector.x = powf(1 - t, 3) * p0.x + (3 * powf(1 - t, 2) * t * p1.x) + (3 * (1 - t) * powf(t, 2) * p2.x) + (powf(t, 3) * p3.x);
-	vector.y = powf(1 - t, 3) * p0.y + (3 * powf(1 - t, 2) * t * p1.y) + (3 * (1 - t) * powf(t, 2) * p2.y) + (powf(t, 3) * p3.y);
+	vector.x = (float)(powf(1.0 - d_t, 3.0) * (double)p0.x + (3.0 * powf(1.0 - d_t, 2.0) * d_t * (double)p1.x) + (3.0 * (1.0 - d_t) * powf(d_t, 2.0) * (double)p2.x) + (powf(d_t, 3.0) * (double)p3.x));
+	vector.y = (float)(powf(1.0 - d_t, 3.0) * (double)p0.y + (3.0 * powf(1.0 - d_t, 2.0) * d_t * (double)p1.y) + (3.0 * (1.0 - d_t) * powf(d_t, 2.0) * (double)p2.y) + (powf(d_t, 3.0) * (double)p3.y));
 
 	return vector;
 }
@@ -267,7 +268,7 @@ int load_scoreboard(Leaderboard* leaderboard) {
 		if (fscanf_s(scoreboard, "%255[^,],%f,%d\n", name, 256, &time, &points) < 3) {
 			break;
 		}
-		strcpy_s(leaderboard->name[i], 256, name);
+		strcpy_s(leaderboard->name[i], sizeof(leaderboard->name[i]), name);
 		leaderboard->time[i] = time;
 		leaderboard->points[i] = points;
 		++count;

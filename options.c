@@ -54,7 +54,7 @@ void slider_render(Slider* slider, SoundSetting* setting, const char* text, int 
 
 	slider_update(slider, setting);
 
-	int lerp = CP_Math_LerpFloat(200, 255, (slider->timer.max_time - slider->timer.current_time) / slider->timer.max_time);
+	int lerp = (int)CP_Math_LerpFloat(200.0f, 255.0f, (slider->timer.max_time - slider->timer.current_time) / slider->timer.max_time);
 
 	slider->current_bar.color = CP_Color_Create(255, 255, 255, alpha);
 	slider->max_bar.color = CP_Color_Create(0, 0, 0, alpha);

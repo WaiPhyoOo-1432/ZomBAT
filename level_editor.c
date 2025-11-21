@@ -200,7 +200,7 @@ void grid_update() {
 	}
 }
 
-void editor_pickable_tile(CP_Image tilemap, int position_x, int position_y, float width, float height, int index_row, int index_collumn, int row, int collumn, CP_Vector mouse_position) {
+void editor_pickable_tile(CP_Image tilemap, float position_x, float position_y, float width, float height, int index_row, int index_collumn, int row, int collumn, CP_Vector mouse_position) {
 	float w = width;
 	float h = height;
 	if (is_area_hovered(position_x + 20.0f, position_y + 20.0f, width + 10.0f, height + 10.0f, mouse_position.x, mouse_position.y)) {
@@ -235,11 +235,11 @@ void editor_menu(int row, int collumn, CP_Vector* index_offset) {
 	sprite_draw(g_tilemap_cursor, limit + padding, limit/2 - padding, 32, 32, 4, 13, 11, 20, 1, FALSE, 0);
 	page_change(index_offset,row,collumn, FALSE, CP_Vector_Set(limit + padding, 0), CP_Vector_Set(padding * 2,limit), mouse_position);
 
-	for (int i = index_offset->x; i < collumn + index_offset->x; i++) {
-		for (int j = index_offset->y; j < row + index_offset->y; j++) {
+	for (int i = (int)index_offset->x; i < collumn + index_offset->x; i++) {
+		for (int j = (int)index_offset->y; j < row + index_offset->y; j++) {
 			//int x = i * (64 + padding) + limit + padding * 4;
-			int x = (int)((screen.x - limit * 2.0f - padding * 4.0f) / collumn * ((float)i - index_offset->x)+limit + padding * 2.0f + 20.0f);
-			int y = (int)(((float)j - index_offset->y) * (64.0f + padding) + padding);
+			float x = (screen.x - limit * 2.0f - padding * 4.0f) / collumn * ((float)i - index_offset->x)+limit + padding * 2.0f + 20.0f;
+			float y = ((float)j - index_offset->y) * (64.0f + padding) + padding;
 			CP_Settings_Fill(CP_Color_Create(0,0,0,255));
 			editor_pickable_tile(g_tilemap_map, x, y, 64.0f, 64.0f, j, i, 20, 27, mouse_position);
 		}
@@ -277,8 +277,8 @@ void offset_update() {
 void grid_render() {
 	for (int i = 0; i < grid_max_i; ++i) {
 		for (int j = 0; j < grid_max_j; ++j) {
-			int current_x = j * grid_width + editor_offset.x;
-			int current_y = i * grid_height + editor_offset.y;
+			int current_x = (int)((float)j * grid_width + editor_offset.x);
+			int current_y = (int)((float)i * grid_height + editor_offset.y);
 			if (current_x + 128 >= 0 && current_x - 128 <= CP_System_GetWindowWidth() && current_y + 128 >= 0 && current_y - 128 <= CP_System_GetWindowHeight()) {
 				CP_Settings_Fill(CP_Color_CreateHex(grid_layer_colors[i * grid_max_i + j]));
 				CP_Settings_RectMode(CP_POSITION_CORNER);

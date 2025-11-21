@@ -14,16 +14,14 @@ float angle_cal_return(float origin_x, float origin_y, float end1_x , float end1
 	CP_Vector v1 = CP_Vector_Set(end1_x - origin_x, (end1_y - origin_y));
 	CP_Vector v2 = CP_Vector_Set(end2_x - origin_x, (end2_y - origin_y));
 
-	float x = (v1.x * v2.x + v1.y * v2.y) / (sqrt(square(v1.x) + square(-v1.y)) * (sqrt(square(v2.x) + square(v2.y))));
+	float x = (float)(((double)v1.x * (double)v2.x + (double)v1.y * (double)v2.y) / (sqrt((double)square(v1.x) + (double)square(-v1.y)) * (sqrt((double)square(v2.x) + (double)square(v2.y)))));
 
-	if (v2.y > 0) {
-		return acos(x) * 180 / PI;
+	if (v2.y > 0.0f) {
+		return (float)(acos(x) * 180.0 / PI);
 	}
 	else {
-		return 360 - (acos(x) * 180 / PI);
+		return (float)(360 - (acos(x) * 180.0 / PI));
 	}
-	
-
 }
 
 
@@ -84,14 +82,14 @@ CP_Image sprite_update(CP_Image sprite, CP_Color color) {
 }
 
 void sprite_draw(CP_Image tilemap, float position_x, float position_y, float width, float height, int index_row, int index_collumn, int row, int collumn, float scale, CP_BOOL flip, float rotation) {
-	int tm_width = CP_Image_GetWidth(tilemap);
-	int tm_height = CP_Image_GetHeight(tilemap);
+	float tm_width = (float)CP_Image_GetWidth(tilemap);
+	float tm_height = (float)CP_Image_GetHeight(tilemap);
 
-	float s0 = index_collumn * tm_width / collumn;
-	float t0 = index_row * tm_height / row;
+	float s0 = index_collumn * tm_width / (float)collumn;
+	float t0 = index_row * tm_height / (float)row;
 
-	float s1 = (index_collumn + 1) * tm_width / collumn;
-	float t1 = (index_row + 1) * tm_height / row;
+	float s1 = (float)(index_collumn + 1) * tm_width / (float)collumn;
+	float t1 = (float)(index_row + 1) * tm_height / (float)row;
 
 	CP_Settings_ImageFilterMode(CP_IMAGE_FILTER_NEAREST);
 	if (flip == FALSE) {
@@ -116,8 +114,8 @@ void tile_grid_render(CP_Vector const* arr, CP_Image tilemap, float position_x, 
 
 	for (int i = 0; i < size_row; i++) {
 		for (int j = 0; j < size_collumn; j++) {
-			int current_x = position_x + i * size_tile + offset->x;
-			int current_y = position_y + j * size_tile + offset->y;
+			int current_x = (int)(position_x + (float)i * (float)size_tile + offset->x);
+			int current_y = (int)(position_y + (float)j * (float)size_tile + offset->y);
 			if (current_x >= -128 && current_x  <= CP_System_GetWindowWidth() + 128 && current_y >= -128 && current_y <= CP_System_GetWindowHeight() + 128) {
 				CP_Settings_ImageMode(CP_POSITION_CENTER);
 				sprite_draw(tilemap, current_x, current_y, width, height, arr[j * MAXGRID_J + i].x, arr[j * MAXGRID_J + i].y, 20, 27, 1, FALSE, 0);
