@@ -453,6 +453,7 @@ int player_update(Player* player) {
 				player->player_body.is_moving = 0;
 			}
 			accel_move(&player->player_body, direction);
+			//vel_move(&player->player_body, direction);
 			//update body
 			entity_update(&player->player_body);
 			//update hurtbox
@@ -696,7 +697,7 @@ void attack(Player* player) {
 		is_charging = 0;
 	}
 	// RIGHT-CLICK HEAVY ATTACK
-	else if (CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
+	else if (!is_charging && CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
 		player->can_attack = 0;
 		for (int hb = 0; hb < 3; ++hb) {
 			player->player_body.state = ATTACKING;
