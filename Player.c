@@ -12,7 +12,9 @@
 #include "consumables.h"
 #include "particle.h"
 
+CP_BOOL vo_trigger = FALSE;
 Timer invul_effect;
+
 //Power-up helpers (Zej; sorry for sudden large blocks of code)
 int mouse_LMB_was_down = 0;
 int atk_charged = 0;
@@ -461,6 +463,18 @@ int player_update(Player* player) {
 				float range_offset = (hb == 0) ? 0.0f : 15.0f;
 				hitbox_update(&player->hitbox[hb], &player->player_body,player->hb_angleoffset[hb],range_offset);
 			}
+			//=============play_sound======================
+			if (player->hitbox[0].state == ACTIVE) {
+				if (vo_trigger == FALSE) {
+					vo_play_spam(CP_Random_RangeInt(3, 8));
+					sound_play_spam(0);
+				}
+				vo_trigger = TRUE;
+			}
+			else if (player->hitbox[0].state == RECOVERY) {
+				vo_trigger = FALSE;
+			}
+			//===============================================
 		}
 		case P_DASHING: {
 			if (!player->can_dash) {
@@ -608,7 +622,7 @@ void attack(Player* player) {
 
 			// auto light attack
 			player->can_attack = 0;
-			for (int hb = 0; hb < 1; ++hb) {
+			for (int hb = 0; hb < 3; ++hb) {
 				player->player_body.state = ATTACKING;
 				float baseForce = 400.0f;
 				float F = baseForce * player->mod_knockback_mult;
@@ -642,12 +656,12 @@ void attack(Player* player) {
 		if (atk_charged && player->stamina > 0.0f) {
 			// CHARGED ATTACK
 			player->can_attack = 0;
-			for (int hb = 0; hb < 1; ++hb) {
+			for (int hb = 0; hb < 3; ++hb) {
 				player->player_body.state = ATTACKING;
 				float baseForce = 1500.0f;
 				float F = baseForce * player->mod_knockback_mult;
 				hitbox_initialize(&player->hitbox[hb], &player->player_body,
-					CP_Vector_Set(100.0f, 100),
+					CP_Vector_Set(100.0f, 100.0f),
 					0.0f, 0.3f, 0.2f, F, HT_CA);
 				// charged attack = heavier damage (use heavy base)
 				player->hitbox[hb].damage =
@@ -657,12 +671,12 @@ void attack(Player* player) {
 		else {
 			// normal light atk (failed stamina or charge time)
 			player->can_attack = 0;
-			for (int hb = 0; hb < 1; ++hb) {
+			for (int hb = 0; hb < 3; ++hb) {
 				player->player_body.state = ATTACKING;
 				float baseForce = 400.0f;
 				float F = baseForce * player->mod_knockback_mult;
 				hitbox_initialize(&player->hitbox[hb], &player->player_body,
-					CP_Vector_Set(100.0f, 100.0f),
+					CP_Vector_Set(80.0f, 80.0f),
 					0.2f, 0.3f, 0.2f, F, HT_LA);
 				player->hitbox[hb].damage =
 					(player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
@@ -677,12 +691,12 @@ void attack(Player* player) {
 	// RIGHT-CLICK HEAVY ATTACK
 	else if (CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
 		player->can_attack = 0;
-		for (int hb = 0; hb < 1; ++hb) {
+		for (int hb = 0; hb < 3; ++hb) {
 			player->player_body.state = ATTACKING;
 			float baseForce = 800.0f;
 			float F = baseForce * player->mod_knockback_mult;
 			hitbox_initialize(&player->hitbox[hb], &player->player_body,
-				CP_Vector_Set(100.0f, 100.0f),
+				CP_Vector_Set(100.0f, 60.0f),
 				0.5f, 0.3f, 0.2f, F, HT_HA);
 			player->hitbox[hb].damage =
 				(player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;

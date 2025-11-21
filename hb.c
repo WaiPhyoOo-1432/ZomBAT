@@ -4,8 +4,6 @@
 #include "audio.h"
 #include <math.h>
 
-CP_BOOL trigger = FALSE;
-
 struct HitBox hitbox_create() {
 	struct HitBox newHitbox;
 	newHitbox.is_active = 0;
@@ -88,21 +86,11 @@ void hitbox_update(HitBox* targetHiB, Entity* attackerBod,float degree_offset, f
 		targetHiB->body.pos_on_screen = CP_Vector_Set(X + g_offset.x, Y + g_offset.y);
 
 
-		if (targetHiB->state == ACTIVE) {
-			if (trigger == FALSE) {
-				vo_play_spam(CP_Random_RangeInt(3, 8));
-			}
-			trigger = TRUE;
-			
-		}
-
 		if (targetHiB->state == STARTUP && targetHiB->current_time > targetHiB->startup_time) {
 			targetHiB->state = ACTIVE;
-			sound_play_spam(0);
 		}
 		else if (targetHiB->state == ACTIVE && targetHiB->current_time > targetHiB->startup_time + targetHiB->active_time) {
 			targetHiB->state = RECOVERY;
-			trigger = FALSE;
 		}
 		else;
 
