@@ -52,3 +52,4 @@ struct Player g_pl1;
 int g_isDebug;
 
 int g_start;
+int g_JP_combo;

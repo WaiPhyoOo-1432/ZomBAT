@@ -11,6 +11,7 @@
 #include "hb.h"
 #include "consumables.h"
 #include "particle.h"
+#include "Global.h"
 
 CP_BOOL vo_trigger = FALSE;
 Timer invul_effect;
@@ -70,7 +71,6 @@ static void player_start_frenzy(struct Player* p, float duration_sec) {
 	p->frenzy_active = 1;
 	p->frenzy_duration = duration_sec;
 	p->frenzy_time_left = duration_sec;
-	sound_play_spam(14);
 	vo_play(CP_Random_RangeInt(9, 11));
 
 	p->player_body.cur_maxSpeed = p->player_body.initial_max_speed * 2.0f;	//set the max speed to twice the speed
@@ -78,6 +78,13 @@ static void player_start_frenzy(struct Player* p, float duration_sec) {
 
 	// recompute immediately so HUD/attacks reflect it
 	player_recompute_mods(p);
+	//TUAN FRENZY CONDITION SAIKYOO RARE
+	if (!g_JP_combo) {
+		sound_play_spam(14); //Normal
+	}
+	else {
+		//SAIKYOOOOOOO!!!!
+	}
 }
 
 void player_activate_powerup(Player* p, PowerUpType t, float duration_sec) {

@@ -150,6 +150,13 @@ void world_init()
 
 	g_ai_status = 1;
 	g_isDebug = 0;
+	int probability = CP_Random_RangeInt(0, 10);
+	if (probability <= 9) {
+		g_JP_combo = 0;
+	}
+	else {
+		g_JP_combo = 1;
+	}
 
 
 	//random map gen
@@ -270,6 +277,10 @@ void player_control() {
 		if (CP_Input_KeyTriggered(KEY_F2))
 		{
 			g_ai_status = !g_ai_status;
+		}
+		if (CP_Input_KeyTriggered(KEY_Z))
+		{
+			g_JP_combo = !g_JP_combo;
 		}
 		if (CP_Input_KeyTriggered(KEY_F1))
 		{
@@ -599,6 +610,14 @@ void world_physic_update() {
 				float sx = death_x + g_offset.x;
 				float sy = death_y + g_offset.y;
 				score_popup_spawn(sx, sy, pts);
+
+				//TUAN AUDIOS PLEZ THANKS
+				if (g_combo.count % 6 == 0) {
+					//ALL RIGHT!
+				}
+				else if (g_combo.count % 4 == 0) {
+					//ONE MORE!
+				}
 			}
 
 			// update the previous alive state

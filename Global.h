@@ -71,5 +71,6 @@ extern int g_Level;
 
 extern int g_leaderboard_total_count;
 extern int g_start;
+extern int g_JP_combo;
 
 #endif // !GLOBAL_HEADER

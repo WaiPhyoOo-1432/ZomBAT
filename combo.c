@@ -2,6 +2,7 @@
 #include "powerups.h"
 #include "global.h"
 #include "score.h"
+#include "audio.h"
 
 void combo_init(ComboTracker* c, float window) {
     c->count = 0;
@@ -25,6 +26,23 @@ void combo_on_kill(ComboTracker* c) {
 
     c->time_left = (c->count == 6) ? 6.0f : c->window; //refresh link window
     c->decay_timer = 0.0f;      //stop decay while chaining combo
+
+    if (g_JP_combo) {
+        //TUAN COMBO AUDIOS
+        if (c->count == 2) {
+            //DOUBLE
+            //narrator_play_spam(3);
+        }
+        else if (c->count == 3) {
+            //TRIPLE
+        }
+        else if (c->count == 4) {
+            //QUATRA
+        }
+        else if (c->count == 5) {
+            //PENTA
+        }
+    }
 }
 
 void combo_update(ComboTracker* c, float dt, struct Player* p) {
