@@ -37,19 +37,25 @@ void load_music() {
 }
 
 void load_narrator() {
+
+	///GAME OVER
 	g_narrator[0] = soundobject_init("Assets/sfx/narrator/narrator_dialogue.wav");
-	g_narrator[1] = soundobject_init("Assets/sfx/narrator/narrator_dialogue1.wav");
-	g_narrator[2] = soundobject_init("Assets/sfx/narrator/narrator_dialogue2.wav");
-	g_narrator[3] = soundobject_init("Assets/sfx/narrator/narrator_dialogue3.wav");
-	g_narrator[4] = soundobject_init("Assets/sfx/narrator/narrator_dialogue4.wav");
+	g_narrator[1] = soundobject_init("Assets/sfx/narrator/narrator_dialogue4.wav");
+	g_narrator[2] = soundobject_init("Assets/sfx/narrator/narrator_dialogue11.wav");
+
+	//STARTUP CHECK
+	g_narrator[3] = soundobject_init("Assets/sfx/narrator/narrator_dialogue1.wav");
+	g_narrator[4] = soundobject_init("Assets/sfx/narrator/narrator_dialogue3.wav");
 	g_narrator[5] = soundobject_init("Assets/sfx/narrator/narrator_dialogue5.wav");
-	g_narrator[6] = soundobject_init("Assets/sfx/narrator/narrator_dialogue6.wav");
-	g_narrator[7] = soundobject_init("Assets/sfx/narrator/narrator_dialogue7.wav");
-	g_narrator[8] = soundobject_init("Assets/sfx/narrator/narrator_dialogue8.wav");
-	g_narrator[9] = soundobject_init("Assets/sfx/narrator/narrator_dialogue9.wav");
+	g_narrator[6] = soundobject_init("Assets/sfx/narrator/narrator_dialogue9.wav");
+
+	//RETURN CHECK
+	g_narrator[7] = soundobject_init("Assets/sfx/narrator/narrator_dialogue6.wav");
+	g_narrator[8] = soundobject_init("Assets/sfx/narrator/narrator_dialogue7.wav");
+	g_narrator[9] = soundobject_init("Assets/sfx/narrator/narrator_dialogue8.wav");
 	g_narrator[10] = soundobject_init("Assets/sfx/narrator/narrator_dialogue10.wav");
-	g_narrator[11] = soundobject_init("Assets/sfx/narrator/narrator_dialogue11.wav");
-	g_narrator[12] = soundobject_init("Assets/sfx/narrator/narrator_dialogue12.wav");
+
+	g_narrator[11] = soundobject_init("Assets/sfx/narrator/narrator_dialogue2.wav");
 }
 
 void load_vo() {

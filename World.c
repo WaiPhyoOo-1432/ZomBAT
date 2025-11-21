@@ -681,7 +681,8 @@ void world_update()
 			CP_Sound_StopGroup(CP_SOUND_GROUP_1);
 			if (death_timer.current_time >= death_timer.max_time) {
 			music_play(2);
-			narrator_play_spam(CP_Random_RangeInt(0, 12));
+			//GAME OVER
+			narrator_play_spam(CP_Random_RangeInt(0, 2));
 			}
 		}
 		ui_draw_gameover(lerp,
@@ -701,7 +702,7 @@ void world_exit()
 	memset(g_enemy_prev_alive, 0, sizeof(g_enemy_prev_alive));
 
 	//Tuan REUTRN MAIN MNEU
-	narrator_play_spam(CP_Random_RangeInt(0, 12));
+	narrator_play_spam(CP_Random_RangeInt(7, 10));
 }
 
 //=====================================================

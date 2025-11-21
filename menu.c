@@ -218,8 +218,8 @@ void menu_init(void)
 	ambience_play(0, TRUE);
 
 	if (!g_start) {
-		//Tuan STARTUP
-		narrator_play_spam(CP_Random_RangeInt(0, 12));
+		//STARTUP AUDIO
+		narrator_play_spam(CP_Random_RangeInt(3, 6));
 		g_start = 1;
 	}
 	background_menu_init();
