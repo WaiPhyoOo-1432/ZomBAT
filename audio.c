@@ -18,6 +18,7 @@ SoundObject g_music[10];
 SoundObject g_ambience[10];
 SoundObject g_voice_over[12];
 SoundObject g_zombie[10];
+SoundObject g_narrator[13];
 float lerping;
 
 AudioSetting g_au;
@@ -33,6 +34,22 @@ void load_music() {
 	g_music[0] = soundobject_init("Assets/music/distill.wav");
 	g_music[1] = soundobject_init("Assets/music/zombat.wav");
 	g_music[2] = soundobject_init("Assets/music/die.wav");
+}
+
+void load_narrator() {
+	g_narrator[0] = soundobject_init("Assets/sfx/narrator/narrator_dialogue.wav");
+	g_narrator[1] = soundobject_init("Assets/sfx/narrator/narrator_dialogue1.wav");
+	g_narrator[2] = soundobject_init("Assets/sfx/narrator/narrator_dialogue2.wav");
+	g_narrator[3] = soundobject_init("Assets/sfx/narrator/narrator_dialogue3.wav");
+	g_narrator[4] = soundobject_init("Assets/sfx/narrator/narrator_dialogue4.wav");
+	g_narrator[5] = soundobject_init("Assets/sfx/narrator/narrator_dialogue5.wav");
+	g_narrator[6] = soundobject_init("Assets/sfx/narrator/narrator_dialogue6.wav");
+	g_narrator[7] = soundobject_init("Assets/sfx/narrator/narrator_dialogue7.wav");
+	g_narrator[8] = soundobject_init("Assets/sfx/narrator/narrator_dialogue8.wav");
+	g_narrator[9] = soundobject_init("Assets/sfx/narrator/narrator_dialogue9.wav");
+	g_narrator[10] = soundobject_init("Assets/sfx/narrator/narrator_dialogue10.wav");
+	g_narrator[11] = soundobject_init("Assets/sfx/narrator/narrator_dialogue11.wav");
+	g_narrator[12] = soundobject_init("Assets/sfx/narrator/narrator_dialogue12.wav");
 }
 
 void load_vo() {
@@ -101,6 +118,7 @@ void audio_init() {
 	load_sfx();
 	load_vo();
 	load_zombie();
+	load_narrator();
 	int load_setting_success = load_audio_setting();
 	if (load_setting_success == -1) {
 		g_au.music.volume = 0.2f;
@@ -150,6 +168,10 @@ void special_play(int index) {
 
 void vo_play_spam(int index) {
 	CP_Sound_PlayAdvanced(g_voice_over[index].sound, g_au.sfx.volume, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
+}
+
+void narrator_play_spam(int index) {
+	CP_Sound_PlayAdvanced(g_narrator[index].sound, g_au.sfx.volume, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
 }
 
 void vo_play(int index) {

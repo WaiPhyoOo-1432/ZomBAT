@@ -213,12 +213,11 @@ void menu_init(void)
 
 
 	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
-	CP_Random_Seed(1);
 	CP_Sound_StopGroup(CP_SOUND_GROUP_3);
 	ambience_reset(0);
 	ambience_play(0, TRUE);
 
-
+	narrator_play_spam(CP_Random_RangeInt(0, 12));
 
 	background_menu_init();
 
@@ -261,6 +260,7 @@ void menu_start() {
 	particles2 = particleSystem_initialized(0, 0, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
 	audio_init();
 	menu_init();
+	CP_Random_Seed(1);
 }
 
 void menu_update(void)

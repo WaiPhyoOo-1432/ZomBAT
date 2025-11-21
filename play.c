@@ -36,7 +36,7 @@ void tips_init(char tips[][512]) {
 
 void draw_tips(char const* tip[][512], int index, int font, int alpha) {
 	float x = (float)CP_System_GetWindowWidth() /2;
-	float y = (float)CP_System_GetWindowHeight() / 2;
+	float y = (float)CP_System_GetWindowHeight() / 3;
 	float size = (float)CP_System_GetWindowWidth() / 4;
 
 
