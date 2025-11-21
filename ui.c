@@ -708,6 +708,7 @@ void ui_draw_pause_menu(float lerp,
         timer_reset(leave_tmr);
         *leave = 1;
         *show_ctrls = 0;
+        g_alpha_flag = TRUE;
     }
 
     if (*leave == 1 && !timer_update(leave_tmr)) {
@@ -892,10 +893,12 @@ void ui_draw_gameover(float lerp,
     if (ui_button(cx - bw * 0.5f, by1 - bh * 0.5f, bw, bh, "Respawn")) {
         timer_reset(leave_tmr);
         *restart = 1;
+        g_alpha_flag = TRUE;
     }
     if (ui_button(cx - bw * 0.5f, by2 - bh * 0.5f, bw, bh, "Main Menu")) {
         timer_reset(leave_tmr);
         *leave = 1;
+        g_alpha_flag = TRUE;
     }
     if (*restart == 1 && !timer_update(leave_tmr)) {
         if (inputbox_gameover.activated) {

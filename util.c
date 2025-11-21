@@ -244,6 +244,15 @@ CP_Vector math_cubic_bezier(float t, CP_Vector p0, CP_Vector p1, CP_Vector p2, C
 	return vector;
 }
 
+void alpha_update(int* alpha, CP_BOOL alpha_up, int speed_in, int speed_out) {
+	if (alpha_up == TRUE) {
+		*alpha = CP_Math_ClampFloat(*alpha + (255) * (1 - exp(-CP_System_GetDt() * speed_in)), 0, 255);
+	}
+	else {
+		*alpha = CP_Math_ClampFloat(*alpha - (*alpha) * (1 - exp(-CP_System_GetDt() * speed_out)), 0, 255);
+
+	}
+}
 
 int load_scoreboard(Leaderboard* leaderboard) {
 	FILE* scoreboard = NULL;

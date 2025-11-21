@@ -135,6 +135,8 @@ void world_init()
 
 	g_hit_bool = FALSE;
 
+	g_alpha_flag = FALSE;
+
 	memset(g_enemy_prev_alive, 0, sizeof(g_enemy_prev_alive));
 	world_effect_init();
 	world_time_init();
@@ -933,6 +935,10 @@ void render()
 			CP_Font_DrawTextBox(enemyStats, 900, (i * 20) + 50, 1000);
 		}
 	}
+		alpha_update(&g_alpha, g_alpha_flag, 2, 2);
+		CP_Settings_NoStroke();
+		CP_Settings_Fill(CP_Color_Create(0,0,0,g_alpha));
+		CP_Graphics_DrawRect(CP_System_GetWindowWidth()/2, CP_System_GetWindowHeight()/2, CP_System_GetWindowWidth(), CP_System_GetWindowHeight());
 }
 
 void respawn()
