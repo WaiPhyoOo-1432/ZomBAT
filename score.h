@@ -23,7 +23,7 @@ typedef struct ScorePopup {
 } ScorePopup;
 
 typedef struct Leaderboard {
-    char name[MAX_LEADERBOARD][255];
+    char name[MAX_LEADERBOARD][256];
     float time[MAX_LEADERBOARD];
     int points[MAX_LEADERBOARD];
 }Leaderboard;
