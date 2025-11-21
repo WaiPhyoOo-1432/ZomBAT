@@ -55,6 +55,7 @@ Timer leave_timer;
 Timer world_thunder_timer;
 Timer world_thunder_duration_timer;
 Timer death_timer;
+Timer narration_delay_timer;
 
 void spawn_update();
 void difficulty_update();
@@ -111,6 +112,7 @@ void world_time_init()
 	world_thunder_timer = timer_init(0, 2);
 	world_thunder_duration_timer = timer_init(1, 1);
 	death_timer = timer_init(0.0f, 0.5f);
+	narration_delay_timer = timer_init(0, 3.0f);
 }
 
 void world_effect_init()
@@ -396,6 +398,7 @@ void player_control() {
 void world_physic_update() {
 	if (g_pl1.is_alive && g_hit_bool == FALSE)
 	{
+		//timer_update(&narration_delay_timer);
 		timer_update(&Global_Timer);
 		camera_update(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, MAXGRID_J * GRID_WIDTH, MAXGRID_I * GRID_HEIGHT);
 		player_control();
@@ -649,6 +652,14 @@ void world_update()
 	if (g_pl1.is_alive && CP_Input_KeyTriggered(KEY_ESCAPE))
 	{
 		g_paused = !g_paused;
+	}
+
+	if (narration_delay_timer.current_time >= (narration_delay_timer.max_time * 0.5f)) {
+		if (!g_start) {
+			//STARTUP AUDIO
+			narrator_play_spam(CP_Random_RangeInt(3, 6));
+			g_start = 1;
+		}
 	}
 
 	// PAUSE - Zejin
@@ -1135,7 +1146,6 @@ void difficulty_update()
 		}
 	}
 }
-//tuan twan
 void trigger_gameover() {
 	inputbox_rect_init(&inputbox_gameover, g_font, (float)CP_System_GetWindowWidth() * 0.5f, (float)CP_System_GetWindowHeight() * 0.7f, 400.0f, 50.0f, 40.0f, 8, 1, blue);
 }

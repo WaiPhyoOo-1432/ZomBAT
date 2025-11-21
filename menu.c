@@ -199,7 +199,7 @@ void menu_init(void)
 
 	lightning_timer = timer_init(0.0f, 2.0f);
 	lightning_timer2 = timer_init(0.0f, 2.2f);
-	lightning_duration_timer = timer_init(1, 1);
+	lightning_duration_timer = timer_init(1.0f, 1.0f);
 	//get window size
 	menu_offset.x = 0;
 	menu_offset.y = 0;
@@ -216,15 +216,8 @@ void menu_init(void)
 	CP_Sound_StopGroup(CP_SOUND_GROUP_3);
 	ambience_reset(0);
 	ambience_play(0, TRUE);
-
-	if (!g_start) {
-		//STARTUP AUDIO
-		narrator_play_spam(CP_Random_RangeInt(3, 6));
-		g_start = 1;
-	}
 	background_menu_init();
 
-	//twan if u want to fix the position
 	button_init(&start_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 - 40), CP_Vector_Set(window_size.x / 5, window_size.y / 9));
 	button_init(&leaderboard_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 80), CP_Vector_Set(window_size.x / 5, window_size.y / 9));
 	button_init(&option_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 200), CP_Vector_Set(window_size.x /5, window_size.y / 9));
