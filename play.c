@@ -14,22 +14,29 @@ Button loadlevel_button = { 0 };
 Button tutorial_button = { 0 };
 Button world_button = { 0 };
 
-static char tips[12][512] = { 0 };
+static char tips[18][512] = { 0 };
 int current_tip, rnd_font;
 
 
 void tips_init(char tips[][512]) {
-	sprintf_s(tips[0], 512, "Use Charged, Heavy, or Knockback attacks to send zombies flying!\nNeed breathing room ? Smash zombies into each other to create space.");
-	sprintf_s(tips[1], 512, "Careful! When in Frenzy Mode, all current power-ups are paused.\nZombies get stronger each wave - consider taking some pills...\nStay hydrated! H2O improves your stamina.");
-	sprintf_s(tips[2], 512, "FRENZY MODO SAIKYO!!! When your combo hits 6x or higher, press 'Q' to activate.Power-ups can stack.\nPress 'E' to activate all your slots.Some power-ups work better on their own.\nChoose your activations wisely!");
-	sprintf_s(tips[3], 512, "Be careful! Some zombies are faster than they look.\nZombies are decayed organisms - they aren't smart.\nTake advantage of indoor spaces.\nPlanning to hide in a shelter all game ?\n Really ? ");
+	sprintf_s(tips[0], 512, "Use Charged, Heavy, or Knockback attacks to send zombies flying!");
+	sprintf_s(tips[1], 512, "Need breathing room ? Smash zombies into each other to create space.");
+	sprintf_s(tips[2], 512, "Careful! When in Frenzy Mode, all current power-ups are paused.");
+	sprintf_s(tips[0], 512, "Zombies get stronger each wave - consider taking some pills...");
+	sprintf_s(tips[0], 512, "Stay hydrated! H2O improves your stamina.");
+	sprintf_s(tips[2], 512, "FRENZY MODO SAIKYO!!!\nWhen your combo hits 6x or higher, press 'Q' to activate.");
+	sprintf_s(tips[0], 512, "Power - ups can stack.\nPress 'E' to activate all your slots."); 
+	sprintf_s(tips[0], 512, "Some power - ups work better on their own.\nChoose your activations wisely!");
+	sprintf_s(tips[3], 512, "Be careful! Some zombies are faster than they look.");
+	sprintf_s(tips[0], 512, "Zombies are decayed organisms - they aren't smart.\nTake advantage of indoor spaces.");
+	sprintf_s(tips[0], 512, "Planning to hide in a shelter all game ? \n Really ? ");
 	sprintf_s(tips[4], 512, "The Narrator is overworked. Please annoy him further. (He hates his job.)");
 	sprintf_s(tips[5], 512, "Chests have a higher chance of dropping better items. Open them when you can!");
 	sprintf_s(tips[6], 512, "Your trusty bat is your best friend.");
 	sprintf_s(tips[7], 512, "DASH to evade enemies.Don't forget to conserve your stamina!");
-	sprintf_s(tips[8], 512, "\"WHO THE HELL KEEP CHANGING MY FONT\" - god");
+	sprintf_s(tips[8], 512, "\"WHO THE HELL KEEP CHANGING MY FONT\" - God WITH CAPITAL G");
 	sprintf_s(tips[9], 512, "Note yourself! Reload is always faster than secondary... wait wrong line... wait wrong game");
-	sprintf_s(tips[10], 512, "Did you know? There is fast zombie that can easily be wooped by doing yadiyada too long i do not want to read this");
+	sprintf_s(tips[10], 512, "Did you know? There is a fast zombie that can easily be wooped by doing yadiyada too long i do not want to read this");
 	sprintf_s(tips[11], 512, "Tip! Ignore the previous tips");
 
 }
