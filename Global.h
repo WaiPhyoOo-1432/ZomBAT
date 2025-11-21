@@ -70,5 +70,6 @@ extern int g_ai_status;
 extern int g_Level;
 
 extern int g_leaderboard_total_count;
+extern int g_start;
 
 #endif // !GLOBAL_HEADER

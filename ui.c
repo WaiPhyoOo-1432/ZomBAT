@@ -854,6 +854,7 @@ void ui_draw_gameover(float lerp,
     int* leave,
     Timer* leave_tmr,int leaderboard_count)
 {
+
     float w = (float)CP_System_GetWindowWidth();
     float h = (float)CP_System_GetWindowHeight();
 

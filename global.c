@@ -50,3 +50,5 @@ struct Player g_pl1;
 
 //debug mode
 int g_isDebug;
+
+int g_start;
