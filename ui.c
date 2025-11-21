@@ -52,18 +52,18 @@ void inputbox_render(Inputbox* inputbox) {
     if (inputbox->is_active) {
         float padding_w = inputbox->w * 0.1f;
         float padding_h = inputbox->h * 0.1f;
-        CP_Settings_Fill(CP_Color_CreateHex(inputbox->curcolor));
-        if(inputbox->has_stroke)CP_Settings_Stroke(CP_Color_CreateHex(black));
+        CP_Settings_Fill(CP_Color_Create(0,0,0,200));
+        if(inputbox->has_stroke)CP_Settings_Stroke(CP_Color_CreateHex(white));
         CP_Settings_RectMode(CP_POSITION_CENTER);
-        CP_Graphics_DrawRect(inputbox->x,inputbox->y,inputbox->w,inputbox->h);
+        CP_Graphics_DrawRectAdvanced(inputbox->x,inputbox->y,inputbox->w,inputbox->h, 0 , 10);
 
-        CP_Settings_Fill(CP_Color_CreateHex(black));
+        CP_Settings_Fill(CP_Color_CreateHex(white));
         CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT,CP_TEXT_ALIGN_V_TOP);
         //CP_Settings_TextSize((inputbox->w + inputbox->h) * 0.08f);
         CP_Settings_TextSize(inputbox->text_size);
         CP_Font_DrawText(inputbox->text, inputbox->x - inputbox->w * 0.5f + padding_w, inputbox->y - inputbox->h * 0.5f + padding_h);
 
-        CP_Settings_Fill(CP_Color_CreateHex(red));
+        CP_Settings_Fill(CP_Color_Create(255,255,255,255));
         CP_Graphics_DrawPoint(inputbox->x - inputbox->w * 0.5f + padding_w, inputbox->y - inputbox->h * 0.5f + padding_h);
     }
 }
@@ -918,7 +918,7 @@ void ui_draw_gameover(float lerp,
     }
 
     CP_Settings_TextSize(25.0f);
-    CP_Font_Set(g_font_ross);
+    CP_Font_Set(g_font);
     CP_Font_DrawText("Enter name", w * 0.5f, h * 0.65f);
 
     inputbox_update(&inputbox_gameover);
