@@ -86,8 +86,8 @@ void player_destroy(Player* player);
 void attack(Player* player);
 void dash(Player* player);
 //player moves
-void heavy_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult);
-void light_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult);
+//void heavy_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult);
+//void light_attack(HitBox* AtkHitbox, Entity* attackerBod, float knockback_mult);
 
 //Power-up helpers (Zejin; Used in player.c)
 void player_init_powerups(Player* p);

@@ -84,13 +84,12 @@ void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, flo
 	default:
 		break;
 	}
-	enemy->last_HP = enemy->hurt_box.curHP;    //baseline for damage detection
 
 	//AI Logic
 	enemy->ai_status = 1;
 	enemy->alerted = 0;
-	enemy->detect_radius = 3000.0f;   // tweak to taste
-	enemy->lose_radius = 4000.0f;   // must be > detect_radius
+	enemy->detect_radius = 99999.0f;   // tweak to taste
+	enemy->lose_radius = 99999.0f;   // must be > detect_radius
 
 	enemy->steer_range = 100.0f;
 
@@ -139,7 +138,7 @@ int enemy_update(Enemy* enemy, Enemy* enemyArray){
 			}
 		}
 	}
-	if (!g_ai_status || !enemy->ai_status || !enemy->alerted) {
+	if (enemy->is_alive && (!g_ai_status || !enemy->ai_status || !enemy->alerted)) {
 		enemy->body.is_moving = 0;
 	}
 
@@ -194,15 +193,15 @@ void enemy_render(Enemy* enemy) {
 
 void enemy_destroy(Enemy* enemy) {
 	enemy->id = -1;
-	enemy->last_HP = enemy->hurt_box.curHP;    //baseline for damage detection
-	int is_alive = 0;
-	int ai_status = 0;
-	int invul_time = 0;
-	int is_collided = 0;
-	float collided_timer = 0.0f;
-	int   alerted = 0;
-	float detect_radius = 0.0f;
-	float lose_radius = 0.0f;
+	enemy->is_alive = 0;
+	enemy->ai_status = 0;
+	enemy->invul_time = 0;
+	enemy->is_collided = 0;
+	enemy->collided_timer = 0.0f;
+	enemy->alerted = 0;
+	enemy->detect_radius = 0.0f;
+	enemy->lose_radius = 0.0f;
+	enemy->bump_scored = 0;
 	enemy->steer_range = 0.0f;
 	hitbox_destroy(&enemy->hit_box,&enemy->body);
 	hurtbox_destroy(&enemy->hurt_box);

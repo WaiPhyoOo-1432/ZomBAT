@@ -406,6 +406,7 @@ void world_physic_update() {
 			int enemy_on_grid = on_grid(grid_pos_X, grid_pos_Y, grid_total_width, grid_total_height, enemyArr[i].body.pos.x, enemyArr[i].body.pos.y);
 			if (!enemy_on_grid)
 			{
+				enemy_destroy(&enemyArr[i]);
 				continue;	//Zejin
 			}
 
@@ -431,8 +432,6 @@ void world_physic_update() {
 					enemyArr[i].body.is_moving = 0;
 
 					// Modified by zejin to add multiplier on velocity
-					/*float forceX = (enemyArr[i].body.pos.x - g_pl1.hitbox[hb].body.pos.x);
-					float forceY = (enemyArr[i].body.pos.y - g_pl1.hitbox[hb].body.pos.y);*/
 					// new direction
 					float forceX = (CP_Input_GetMouseX() - enemyArr[i].body.pos_on_screen.x);
 					float forceY = (CP_Input_GetMouseY() - enemyArr[i].body.pos_on_screen.y);
@@ -470,7 +469,20 @@ void world_physic_update() {
 				entity_collision_check(&g_pl1.player_body, &enemyArr[i].body, 0);
 			}
 
-			// check if the zombies collide
+			//check if zombies collide - steven's
+			//for (int j = i + 1/*to compare 2 enemies*/; j < enArrsize; ++j) {
+			//	if (enemyArr[i].is_alive && enemyArr[j].is_alive) {
+			//		if (enemyArr[i].body.state == LAUNCHED || enemyArr[j].body.state == LAUNCHED) {
+			//			// if one of the entity is launched then do dynamic collision else normal static
+			//			enemy_collision_check(&enemyArr[i], &enemyArr[j], 1);
+			//		}
+			//		else {
+			//			entity_collision_check(&enemyArr[i].body, &enemyArr[j].body, 0);
+			//		}
+			//	}
+			//}
+
+			// check if the zombies collide	- zejin's code
 			for (int j = i + 1; j < enArrsize; ++j)
 			{
 				if (enemyArr[i].is_alive && enemyArr[j].is_alive)

@@ -969,84 +969,18 @@ void ui_draw_frenzy_banner(int frenzy_awarded,
     }
 }
 
+char debug_text[11][250] = { 0 };
+CP_Vector debug_text_pos[11] = { 0 };
+
+init_debug_text() {
+
+}
+
 void ui_draw_debug_overlay(const Player* pl,
     float grid_pos_X, float grid_pos_Y,
     float grid_total_width, float grid_total_height,
     int global_ai){
-    char player_grid[50] = { 0 };
-    if (on_grid(grid_pos_X, grid_pos_Y,
-        grid_total_width, grid_total_height,
-        pl->player_body.pos.x, pl->player_body.pos.y)) {
 
-        sprintf_s(player_grid, sizeof(player_grid),
-            "Grid Pos: %d:%d",
-            grid_find_i(0.0f, MAXGRID_I, GRID_HEIGHT, pl->player_body.pos.y),
-            grid_find_j(0.0f, MAXGRID_J, GRID_WIDTH, pl->player_body.pos.x));
-    }
-    else {
-        sprintf_s(player_grid, sizeof(player_grid), "Player not on grid");
-    }
-
-    CP_Settings_Fill(CP_Color_CreateHex(black));
-    CP_Settings_TextSize(20);
-    CP_Font_Set(g_font);
-    CP_Font_DrawTextBox(player_grid, 30, 10, 300);
-
-    char buffer[80] = { 0 };
-    sprintf_s(buffer, sizeof(buffer), "Charging: %d Charged: %d Current ChargeTime: %.2f Current HitboxTime: %.2f",
-       getCharging(), getCharged(), getChargedTime(), pl->hitbox[0].current_time);
-    CP_Font_DrawTextBox(buffer, 80, 30, 300);
-
-    char dt[50] = { 0 };
-    sprintf_s(dt, sizeof(dt), "Current DT: %.4f", CP_System_GetDt());
-    CP_Font_DrawTextBox(dt, 30, 50, 300);
-
-    char playerState[50] = { 0 };
-    sprintf_s(playerState, sizeof(playerState), "Player Moving : %d Player State: %d",
-       pl->player_body.is_moving, pl->player_body.state);
-    CP_Font_DrawTextBox(playerState, 30, 70, 300);
-
-    char playerHP[50] = { 0 };
-    sprintf_s(playerHP, sizeof(playerHP), "Player HP: %d",
-        (int)pl->hurtbox.curHP);
-    CP_Font_DrawTextBox(playerHP, 30, 90, 300);
-
-    char playerforce[50] = { 0 };
-    sprintf_s(playerforce, sizeof(playerforce),
-        "Player Force: %.1f,%.1f",
-        pl->player_body.applied_force.x,
-        pl->player_body.applied_force.y);
-    CP_Font_DrawTextBox(playerforce, 30, 110, 300);
-
-    char playerAcceleration[50] = { 0 };
-    sprintf_s(playerAcceleration, sizeof(playerAcceleration),
-        "Player Acceleration: %.1f,%.1f",
-        pl->player_body.acceleration.x,
-        pl->player_body.acceleration.y);
-    CP_Font_DrawTextBox(playerAcceleration, 30, 130, 300);
-
-    char playervelo[50] = { 0 };
-    sprintf_s(playervelo, sizeof(playervelo),
-        "Player Velocity: %.1f,%.1f",
-        pl->player_body.velocity.x,
-        pl->player_body.velocity.y);
-    CP_Font_DrawTextBox(playervelo, 30, 150, 300);
-
-    // Modified by Zejin
-    char playerCanAttack[128] = { 0 };
-    sprintf_s(playerCanAttack, sizeof(playerCanAttack),
-        "CanAttack: %d  curCD: %.2f  CD: %.2f  DMG: %.2f",
-        pl->can_attack,
-        pl->curattack_CD,
-        pl->attack_CD,
-        pl->hitbox[0].damage);
-    CP_Font_DrawTextBox(playerCanAttack, 30, 170, 300);
-
-    char global_ai_buf[50] = { 0 };
-    sprintf_s(global_ai_buf, sizeof(global_ai_buf), "Global_AI: %d", global_ai);
-    CP_Font_DrawTextBox(global_ai_buf, 30, 190, 300);
-
-    char pwr[250];
     float ohw_left = 0.0f, arms_left = 0.0f, frenzy_left = 0.0f, fknock_left = 0.0f;
 
     for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
@@ -1065,20 +999,99 @@ void ui_draw_debug_overlay(const Player* pl,
     int s0act = s0occ ? pl->inv.slots[0].item.active : 0;
     int s1act = s1occ ? pl->inv.slots[1].item.active : 0;
 
-    sprintf_s(pwr, sizeof(pwr),
+    //================text init=========================
+     if (on_grid(grid_pos_X, grid_pos_Y,
+    grid_total_width, grid_total_height,
+        pl->player_body.pos.x, pl->player_body.pos.y)) {
+
+            sprintf_s(debug_text[0], sizeof(debug_text[0]),
+                "Grid Pos: %d:%d",
+                grid_find_i(0.0f, MAXGRID_I, GRID_HEIGHT, pl->player_body.pos.y),
+                grid_find_j(0.0f, MAXGRID_J, GRID_WIDTH, pl->player_body.pos.x));
+    }
+    else {
+        sprintf_s(debug_text[0], sizeof(debug_text[0]), "Player not on grid");
+    }
+    sprintf_s(debug_text[1], sizeof(debug_text[1]), 
+        "Charging: %d Charged: %d Current ChargeTime: %.2f Current HitboxTime: %.2f",
+        getCharging(), getCharged(), getChargedTime(), pl->hitbox[0].current_time);
+
+    sprintf_s(debug_text[2], sizeof(debug_text[2]), "Current DT: %.4f", CP_System_GetDt());
+
+
+    sprintf_s(debug_text[3], sizeof(debug_text[3]), "Player Moving : %d Player State: %d",
+        pl->player_body.is_moving, pl->player_body.state);
+
+    sprintf_s(debug_text[4], sizeof(debug_text[4]), "Player HP: %d",
+        (int)pl->hurtbox.curHP);
+
+    sprintf_s(debug_text[5], sizeof(debug_text[5]),
+        "Player Force: %.1f,%.1f",
+        pl->player_body.applied_force.x,
+        pl->player_body.applied_force.y);
+
+    sprintf_s(debug_text[6], sizeof(debug_text[6]),
+        "Player Acceleration: %.1f,%.1f",
+        pl->player_body.acceleration.x,
+        pl->player_body.acceleration.y);
+
+
+    sprintf_s(debug_text[7], sizeof(debug_text[7]),
+        "Player Velocity: %.1f,%.1f",
+        pl->player_body.velocity.x,
+        pl->player_body.velocity.y);
+
+
+    // Modified by Zejin
+    sprintf_s(debug_text[8], sizeof(debug_text[8]),
+        "CanAttack: %d  curCD: %.2f  CD: %.2f  DMG: %.2f",
+        pl->can_attack,
+        pl->curattack_CD,
+        pl->attack_CD,
+        pl->hitbox[0].damage);
+
+    sprintf_s(debug_text[9], sizeof(debug_text[9]), "Global_AI: %d", global_ai);
+
+    sprintf_s(debug_text[10], sizeof(debug_text[10]),
         "PU: OHW %.1fs | ARMS %.1fs | F_K %.1fs\n"
         "S0 occ=%d act=%d |\n S1 occ=%d act=%d |\n S2 occ=%d",
         ohw_left, arms_left, fknock_left,
         s0occ, s0act, s1occ, s1act, s2occ);
-    CP_Font_DrawTextBox(pwr, 30, 210, 520);
+
 
     // Frenzy State
-    char frenz[64];
-    sprintf_s(frenz, sizeof(frenz),
+    sprintf_s(debug_text[11], sizeof(debug_text[11]),
         "FRENZY: %s (%.1fs)",
         (pl->frenzy_active ? "ACTIVATED" : "OFF"),
         pl->frenzy_time_left);
-    CP_Font_DrawTextBox(frenz, 30, 300, 300);
+    //==================================================
+
+    //=============text pos init=========================
+    debug_text_pos[0] = CP_Vector_Set(30.0f, 10);
+    debug_text_pos[1] = CP_Vector_Set(80.0f, 30);
+    debug_text_pos[2] = CP_Vector_Set(30.0f, 50);
+    debug_text_pos[3] = CP_Vector_Set(30.0f, 70);
+    debug_text_pos[4] = CP_Vector_Set(30.0f, 90);
+    debug_text_pos[5] = CP_Vector_Set(30.0f, 110);
+    debug_text_pos[6] = CP_Vector_Set(30.0f, 130);
+    debug_text_pos[7] = CP_Vector_Set(30.0f, 150);
+    debug_text_pos[8] = CP_Vector_Set(30.0f, 170);
+    debug_text_pos[9] = CP_Vector_Set(30.0f, 190); //powerup debug
+    debug_text_pos[10] = CP_Vector_Set(30.0f, 210); //frenzy
+    //===================================================
+
+    //=============text display=========================
+    //setting
+    CP_Settings_Fill(CP_Color_CreateHex(black));
+    CP_Settings_TextSize(20);
+    CP_Font_Set(g_font);
+
+    //display debug text
+    for (int i = 0; i < 11; ++i) {
+        CP_Font_DrawTextBox(debug_text[i], debug_text_pos[i].x, debug_text_pos[i].y, 520);
+    }
+    //==================================================
+    
 }
 
 void ui_draw_text(float position_x, float position_y, float size, const char* text, float alpha, CP_BOOL shadow) {

@@ -39,9 +39,6 @@ typedef struct{
 	float lose_radius;       // stop chasing only if beyond this (must be > detect)
 
 	float steer_range;
-
-	//stun logic (Zejin)
-	float last_HP;        // already in your code
 }Enemy;
 
 void enemy_zombie_init(Enemy* enemy, CP_Vector pos,int id);
