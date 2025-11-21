@@ -196,10 +196,10 @@ void button_init(Button *button,CP_Vector position, CP_Vector scale) {
 void menu_init(void)
 {
 	g_leaderboard_total_count = load_scoreboard(&leaderboard);
-	
-	lightning_timer = timer_init(0.0f,2.0f);
-	lightning_timer2 = timer_init(0.0f,2.2f);
-	lightning_duration_timer = timer_init(1,1);
+
+	lightning_timer = timer_init(0.0f, 2.0f);
+	lightning_timer2 = timer_init(0.0f, 2.2f);
+	lightning_duration_timer = timer_init(1, 1);
 	//get window size
 	menu_offset.x = 0;
 	menu_offset.y = 0;
@@ -217,8 +217,11 @@ void menu_init(void)
 	ambience_reset(0);
 	ambience_play(0, TRUE);
 
-	narrator_play_spam(CP_Random_RangeInt(0, 12));
-
+	if (!g_start) {
+		//Tuan STARTUP
+		narrator_play_spam(CP_Random_RangeInt(0, 12));
+		g_start = 1;
+	}
 	background_menu_init();
 
 	//twan if u want to fix the position

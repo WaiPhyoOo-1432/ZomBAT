@@ -151,7 +151,24 @@ void world_init()
 	g_ai_status = 1;
 	g_isDebug = 0;
 
-	total_size_to_render = load_level("map", &collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
+
+	//random map gen
+	switch (CP_Random_RangeInt(0, 2)) {
+	case 0:
+		total_size_to_render = load_level("maps/map", &collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
+		break;
+
+	case 1:
+		total_size_to_render = load_level("maps/map1", &collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
+		break;
+
+	case 2:
+		total_size_to_render = load_level("maps/map_tutorial", &collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
+		break;
+	}
+
+
+	//total_size_to_render = load_level(map_file, &collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
 
 	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
 	camera_init();
@@ -645,6 +662,7 @@ void world_update()
 			CP_Sound_StopGroup(CP_SOUND_GROUP_1);
 			if (death_timer.current_time >= death_timer.max_time) {
 			music_play(2);
+			narrator_play_spam(CP_Random_RangeInt(0, 12));
 			}
 		}
 		ui_draw_gameover(lerp,
@@ -662,6 +680,9 @@ void world_exit()
 	memset(enemyArr, 0, sizeof(enemyArr));
 	memset(aliveEnemies, 0, sizeof(aliveEnemies));
 	memset(g_enemy_prev_alive, 0, sizeof(g_enemy_prev_alive));
+
+	//Tuan REUTRN MAIN MNEU
+	narrator_play_spam(CP_Random_RangeInt(0, 12));
 }
 
 //=====================================================
@@ -725,63 +746,6 @@ void ui_onscreen()
 
 		CP_Settings_Fill(CP_Color_Create(255, 240, 140, 120));
 		CP_Font_DrawText("DEV MODE - BETA TEST PRESS F1 FOR DEBUG", dev_x, dev_y);
-	}
-
-	// QUICK INTRO IN START OF GAME
-	const float intro_duration = 12.0f;
-	float t = Level_Timer.current_time;
-
-	if (t < intro_duration)
-	{
-
-		float w = (float)CP_System_GetWindowWidth();
-		float h = (float)CP_System_GetWindowHeight();
-
-		// global fade: quick fade-in at start, fade-out in last 3s
-		float alpha_factor = 1.0f;
-		if (t < 0.8f) // fade in first 0.8s
-			alpha_factor = t / 0.8f;
-		else if (t > intro_duration - 3.0f) // fade out last 3s
-			alpha_factor = (intro_duration - t) / 3.0f;
-
-		if (alpha_factor < 0.0f)
-			alpha_factor = 0.0f;
-		if (alpha_factor > 1.0f)
-			alpha_factor = 1.0f;
-		int alpha = (int)(255 * alpha_factor);
-
-		const char *line1 = "Night calls... Zombies are approaching...";
-		const char *line2 = "And you only have a mere bat... (sigh)";
-		const char *line3 = "Defeat as many and survive the night!";
-
-		// when each line is allowed to appear
-		float reveal1 = 0.0f;
-		float reveal2 = 3.0f;
-		float reveal3 = 6.0f;
-
-		float cx = w * 0.5f;
-		float cy = h * 0.28f;
-		float line_h = 42.0f; // spacing
-
-		CP_Font_Set(g_font);
-		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-		CP_Settings_TextSize(36);
-
-		// helper macro for shadow + main
-#define DRAW_LINE(text, x, y)                                \
-	CP_Settings_Fill(CP_Color_Create(0, 0, 0, alpha));       \
-	CP_Font_DrawText(text, (x) + 3.0f, (y) + 3.0f);          \
-	CP_Settings_Fill(CP_Color_Create(255, 255, 255, alpha)); \
-	CP_Font_DrawText(text, (x), (y));
-
-		if (t >= reveal1)
-			DRAW_LINE(line1, cx, cy);
-		if (t >= reveal2)
-			DRAW_LINE(line2, cx, cy + line_h);
-		if (t >= reveal3)
-			DRAW_LINE(line3, cx, cy + 2.0f * line_h);
-
-#undef DRAW_LINE
 	}
 
 	// Tuan do your sprite stuff here, alr gave you a condition and stuff - Zejin
