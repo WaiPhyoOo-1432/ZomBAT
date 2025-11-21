@@ -16,7 +16,7 @@ typedef struct Effect {
 
 
 void camera_init() {
-	g_shake_timer = timer_init(0.2, 0.2);
+	g_shake_timer = timer_init(0.2f, 0.2f);
 	g_offset.x = 1;
 	g_offset.y = 1;
 }

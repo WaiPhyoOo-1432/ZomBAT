@@ -137,7 +137,7 @@ void music_reset(int index) {
 }
 
 void sound_play_spam(int index) {
-	float random = CP_Random_RangeFloat(0.8, 1.2);
+	float random = CP_Random_RangeFloat(0.8f, 1.2f);
 	CP_Sound_PlayAdvanced(g_SFX[index].sound, g_au.sfx.volume, random, g_au.sfx.looping, g_au.sfx.group);
 }
 

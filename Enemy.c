@@ -174,7 +174,7 @@ void enemy_render(Enemy* enemy) {
 				enemy->direction_faced.y = g_pl1.player_body.pos_on_screen.y;
 			CP_Random_RangeFloat(0, 1920) + g_offset.x;}
 			CP_Random_RangeFloat(0, 1080) + g_offset.y;//g_zombie, enemyX, enemyY, 0, 0, 1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, pX, pY)
-			sprite_draw(enemy->sprite.spritesheet, enemyX, enemyY, enemy->sprite.size.x, enemy->sprite.size.y, enemy->sprite.index.x, enemy->sprite.index.y,
+			sprite_draw(enemy->sprite.spritesheet, enemyX, enemyY, enemy->sprite.size.x, enemy->sprite.size.y, (int)enemy->sprite.index.x, (int)enemy->sprite.index.y,
 				1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, enemy->direction_faced.x, enemy->direction_faced.y));
 			render_HP_BAR(&enemy->hp_bar, enemy->hurt_box.curHP, enemy->hurt_box.maxHP);
 			break;

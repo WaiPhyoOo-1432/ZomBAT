@@ -210,7 +210,7 @@ int CTC_collision_resolve(Entity* entity1, Entity* entity2, int dynamic_col) {
 		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
 
 		float depth = radii - distance;
-		float overlap = depth * 0.5 + 1.0f;
+		float overlap = depth * 0.5f + 1.0f;
 
 		entity1->pos.x -= overlap * direction.x;	//displace position opposite to the target object 
 		entity1->pos.y -= overlap * direction.y;

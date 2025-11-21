@@ -1,7 +1,7 @@
 #include "tilepiece.h"
 
-void tilepiece_initialize_corner(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
+void tilepiece_initialize_corner(TilePiece* tpiece, int current_grid_i,
+	int current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
 	Entity *collidable) {
 	tpiece->shape = CORNER;
@@ -26,8 +26,8 @@ void tilepiece_initialize_corner(struct TilePiece* tpiece, float current_grid_i,
 	static_RectangleEntity_initialize(&collidable[collision_index * 2 + 1], CP_Vector_Set(r2_center_x, r2_center_y), CP_Vector_Set(r2_width, r2_height));
 }
 
-void tilepiece_initialize_flat(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
+void tilepiece_initialize_flat(TilePiece* tpiece, int current_grid_i,
+	int current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
 	Entity* collidable) {
 
@@ -46,8 +46,8 @@ void tilepiece_initialize_flat(struct TilePiece* tpiece, float current_grid_i,
 	static_RectangleEntity_initialize(&collidable[collision_index * 2 + 0], CP_Vector_Set(r1_center_x, r1_center_y), CP_Vector_Set(r1_width, r1_height));
 }
 
-void tilepiece_initialize_door(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
+void tilepiece_initialize_door(TilePiece* tpiece, int current_grid_i,
+	int current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
 	Entity* collidable) {
 
@@ -73,7 +73,7 @@ void tilepiece_initialize_door(struct TilePiece* tpiece, float current_grid_i,
 	static_RectangleEntity_initialize(&collidable[collision_index * 2 + 1], CP_Vector_Set(r2_center_x, r2_center_y), CP_Vector_Set(r2_width, r2_height));
 }
 
-void tilepiece_destroy(struct TilePiece* tpiece, float current_grid_i, float current_grid_j, int grid_max_i, int grid_max_j, Entity* collidable) {
+void tilepiece_destroy(TilePiece* tpiece, int current_grid_i, int current_grid_j, int grid_max_i, int grid_max_j, Entity* collidable) {
 	tpiece->shape = EMPTY;
 	int collision_index = current_grid_i * grid_max_i + current_grid_j;
 	entity_destroy(&collidable[collision_index * 2 + 0]);
@@ -82,8 +82,8 @@ void tilepiece_destroy(struct TilePiece* tpiece, float current_grid_i, float cur
 
 //EMPTY, FLAT, CORNER, DOOR
 
-void turn_left(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
+void turn_left(TilePiece* tpiece, int current_grid_i,
+	int current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y, 
 	Entity* collidable) {
 	switch (tpiece->shape)
@@ -148,8 +148,8 @@ void turn_left(struct TilePiece* tpiece, float current_grid_i,
 	}
 }
 
-void turn_right(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
+void turn_right(TilePiece* tpiece, int current_grid_i,
+	int current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
 	Entity* collidable) {
 	switch (tpiece->shape)
@@ -214,8 +214,8 @@ void turn_right(struct TilePiece* tpiece, float current_grid_i,
 	}
 }
 
-void turn_bottom(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
+void turn_bottom(TilePiece* tpiece, int current_grid_i,
+	int current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
 	Entity* collidable) {
 	switch (tpiece->shape)
@@ -280,8 +280,8 @@ void turn_bottom(struct TilePiece* tpiece, float current_grid_i,
 	}
 }
 
-void turn_top(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
+void turn_top(TilePiece* tpiece, int current_grid_i,
+	int current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
 	Entity* collidable) {
 	switch (tpiece->shape)

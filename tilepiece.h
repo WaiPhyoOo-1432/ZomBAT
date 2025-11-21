@@ -3,51 +3,48 @@
 #define TILE_PIECE_HEADER
 
 #include "Entity.h"
-typedef enum tilepieceshape { EMPTY, CORNER, FLAT, DOOR };
-typedef enum orientation { TOP, BOTTOM, LEFT, RIGHT };
+enum tilepieceshape { EMPTY, CORNER, FLAT, DOOR };
+enum orientation { TOP, BOTTOM, LEFT, RIGHT };
 
 typedef struct TilePiece {
 	enum tilepieceshape shape;
 	enum orientation ori;
-};
+}TilePiece;
 
-void tilepiece_initialize_corner(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i,int grid_max_j, float grid_width, 
+void tilepiece_initialize_corner(TilePiece* tpiece, int current_grid_i,
+	int current_grid_j, int grid_max_i,int grid_max_j, float grid_width, 
 	float grid_height, float grid_start_x,float grid_start_y,
 	Entity *collidable);
 
-void tilepiece_initialize_flat(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
+void tilepiece_initialize_flat(TilePiece* tpiece, int current_grid_i,
+	int current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
 	Entity* collidable);
 
-void tilepiece_initialize_door(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
+void tilepiece_initialize_door(TilePiece* tpiece, int current_grid_i,
+	int current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
 	Entity* collidable);
 
-void tilepiece_destroy(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i, int grid_max_j ,Entity* collidable);
+void tilepiece_destroy(TilePiece* tpiece, int current_grid_i,
+	int current_grid_j, int grid_max_i, int grid_max_j ,Entity* collidable);
 
-void tilepiece_turnleft(struct TilePiece* tpiece);
-void tilepiece_turnright(struct TilePiece* tpiece);
-
-void turn_left(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
+void turn_left(TilePiece* tpiece, int current_grid_i,
+	int current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,Entity* collidable);
 
-void turn_right(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
+void turn_right(TilePiece* tpiece, int current_grid_i,
+	int current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
 	Entity* collidable);
 
-void turn_bottom(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
+void turn_bottom(TilePiece* tpiece, int current_grid_i,
+	int current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
 	Entity* collidable);
 
-void turn_top(struct TilePiece* tpiece, float current_grid_i,
-	float current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
+void turn_top(TilePiece* tpiece, int current_grid_i,
+	int current_grid_j, int grid_max_i, int grid_max_j, float grid_width,
 	float grid_height, float grid_start_x, float grid_start_y,
 	Entity* collidable);
 

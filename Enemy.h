@@ -20,7 +20,7 @@ typedef struct{
 	int id;	
 	int is_alive;
 	int ai_status;
-	int invul_time;
+	float invul_time;
 	int is_collided;
 	float collided_timer;
 	int bump_scored;

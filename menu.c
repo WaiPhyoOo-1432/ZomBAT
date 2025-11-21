@@ -197,8 +197,8 @@ void menu_init(void)
 {
 	g_leaderboard_total_count = load_scoreboard(&leaderboard);
 	
-	lightning_timer = timer_init(0,2);
-	lightning_timer2 = timer_init(0,2.2);
+	lightning_timer = timer_init(0.0f,2.0f);
+	lightning_timer2 = timer_init(0.0f,2.2f);
 	lightning_duration_timer = timer_init(1,1);
 	//get window size
 	menu_offset.x = 0;

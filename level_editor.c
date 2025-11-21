@@ -38,8 +38,8 @@ struct TilePiece tile_piece[MAXGRID_I][MAXGRID_J];
 
 int grid_max_i = MAXGRID_I;
 int grid_max_j = MAXGRID_J;
-int grid_width = GRID_WIDTH;
-int grid_height = GRID_HEIGHT;
+float grid_width = (float)GRID_WIDTH;
+float grid_height = (float)GRID_HEIGHT;
 
 float padding = 1.0f;
 
@@ -100,20 +100,20 @@ void page_change(CP_Vector* offset, int collumn, int row, CP_BOOL next, CP_Vecto
 					offset->x = 0;
 					offset->y += 2;
 				}
-				if (offset->y > (20 / row + 2)) {
-					offset->x = 0;
-					offset->y = 0;
+				if (offset->y > (float)(20 / row + 2)) {
+					offset->x = 0.0f;
+					offset->y = 0.0f;
 				}
 				offset->x += 1;
 			}
 			else {
 				if (offset->x < 0) {
-					offset->x = 27 - collumn;
-					offset->y -= 2;
+					offset->x = (float)(27 - collumn);
+					offset->y -= 2.0f;
 				}
 				if (offset->y < 0) {
-					offset->x = 27 - collumn;
-					offset->y = 20 / row + 2;
+					offset->x = (float)(27 - collumn);
+					offset->y = (float)(20 / row + 2);
 				}
 				offset->x -= 1;
 			}
@@ -200,25 +200,25 @@ void grid_update() {
 	}
 }
 
-void editor_pickable_tile(CP_Image tilemap, float position_x, float position_y, float width, float height, int index_row, int index_collumn, int row, int collumn, CP_Vector mouse_position) {
-	int w = width;
-	int h = height;
-	if (is_area_hovered(position_x + 20, position_y + 20, width + 10, height + 10, mouse_position.x, mouse_position.y)) {
-		w *= 1.1;
-		h *= 1.1;
+void editor_pickable_tile(CP_Image tilemap, int position_x, int position_y, float width, float height, int index_row, int index_collumn, int row, int collumn, CP_Vector mouse_position) {
+	float w = width;
+	float h = height;
+	if (is_area_hovered(position_x + 20.0f, position_y + 20.0f, width + 10.0f, height + 10.0f, mouse_position.x, mouse_position.y)) {
+		w *= 1.1f;
+		h *= 1.1f;
 		
 		if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT)) {
-		editor_buffer = CP_Vector_Set(index_row, index_collumn);
+		editor_buffer = CP_Vector_Set((float)index_row, (float)index_collumn);
 		}
 	}
 
-	CP_Graphics_DrawRect(position_x + 5, position_y + 5, w, h);
-	sprite_draw(tilemap, position_x, position_y, w, h, index_row, index_collumn, row, collumn, 1, FALSE, 0);
+	CP_Graphics_DrawRect(position_x + 5.0f, position_y + 5.0f, w, h);
+	sprite_draw(tilemap, position_x, position_y, w, h, index_row, index_collumn, row, collumn, 1.0f, FALSE, 0.0f);
 }
 
 void editor_menu(int row, int collumn, CP_Vector* index_offset) {
 	CP_Vector mouse_position = CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY());
-	CP_Vector screen = CP_Vector_Set(CP_System_GetWindowWidth(), CP_System_GetWindowHeight());
+	CP_Vector screen = CP_Vector_Set((float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight());
 	float limit = 200;
 	float padding = 20;
 	if (is_area_hovered(screen.x/2, limit/2, screen.x - limit * 2, limit + 50 ,mouse_position.x ,mouse_position.y)) {
@@ -238,10 +238,10 @@ void editor_menu(int row, int collumn, CP_Vector* index_offset) {
 	for (int i = index_offset->x; i < collumn + index_offset->x; i++) {
 		for (int j = index_offset->y; j < row + index_offset->y; j++) {
 			//int x = i * (64 + padding) + limit + padding * 4;
-			int x = (screen.x - limit * 2 - padding * 4) / collumn * (i - index_offset->x)+limit + padding * 2 + 20;
-			int y = (j - index_offset->y) * (64 + padding) + padding;
+			int x = (int)((screen.x - limit * 2.0f - padding * 4.0f) / collumn * ((float)i - index_offset->x)+limit + padding * 2.0f + 20.0f);
+			int y = (int)(((float)j - index_offset->y) * (64.0f + padding) + padding);
 			CP_Settings_Fill(CP_Color_Create(0,0,0,255));
-			editor_pickable_tile(g_tilemap_map, x, y, 64, 64, j, i, 20, 27, mouse_position);
+			editor_pickable_tile(g_tilemap_map, x, y, 64.0f, 64.0f, j, i, 20, 27, mouse_position);
 		}
 	}
 

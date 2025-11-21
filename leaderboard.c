@@ -20,15 +20,15 @@ void leaderboard_init() {
 void leaderboard_update() {
 	CP_Vector window_size = CP_Vector_Set((float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight() + 200);
 
-	float seg_width = window_size.x * 0.5 - 300;
+	float seg_width = window_size.x * 0.5f - 300.0f;
 	float seg_height = window_size.y * 0.05f;	//window_size * 0.7 / 6
 
 	float seg_y_start = window_size.y * 0.1f;
-	float seg_word_y_start = window_size.y * 0.2 + seg_height;
+	float seg_word_y_start = window_size.y * 0.2f + seg_height;
 	float padding_betwen = seg_height * 0.1f;
 	//background rect
 	CP_Settings_Fill(CP_Color_Create(0,0,0,g_alpha >= 150 ? 150 : g_alpha));
-	CP_Graphics_DrawRectAdvanced(window_size.x * 0.5f, (window_size.y - 200) * 0.5, CP_System_GetWindowWidth() * 0.8f, CP_System_GetWindowHeight() * 2, 10, 5.0f);
+	CP_Graphics_DrawRectAdvanced(window_size.x * 0.5f, (window_size.y - 200.0f) * 0.5f, window_size.x * 0.8f, window_size.y * 2, 10, 5.0f);
 
 
 	//draw 20 rects
