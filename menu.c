@@ -213,6 +213,7 @@ void menu_init(void)
 
 
 	CP_Sound_StopGroup(CP_SOUND_GROUP_1);
+	CP_Sound_StopGroup(CP_SOUND_GROUP_4);
 	CP_Sound_StopGroup(CP_SOUND_GROUP_3);
 	ambience_reset(0);
 	ambience_play(0, TRUE);
