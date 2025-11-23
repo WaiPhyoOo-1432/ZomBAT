@@ -610,7 +610,7 @@ void attack(Player* player) {
 	float dt = CP_System_GetDt();
 
 	//how fast charging consumes stamina
-	const float charge_stamina_drain = 30.0f;  //30 stamina/s
+	const float charge_stamina_drain = 20.0f;  //30 stamina/s
 
 	//Charging Logic
 	if (mouse_LMB_down && !click_spent_this_press) {  //dont attack if already auto-attacking
