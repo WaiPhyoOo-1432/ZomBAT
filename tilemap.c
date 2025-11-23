@@ -104,7 +104,7 @@ void sprite_draw(CP_Image tilemap, float position_x, float position_y, float wid
 void tile_grid_init(CP_Vector* arr, int size_collumn, int size_row, int seed, int min_i, int min_j, int max_i, int max_j) {
 	for (int i = 0; i < size_row; i++) {
 		for (int j = 0; j < size_collumn; j++) {
-			arr[i * size_row + j] = CP_Vector_Set(CP_Random_RangeInt(min_i, max_i), CP_Random_RangeInt(min_j, max_j));
+			arr[i * size_row + j] = CP_Vector_Set((float)CP_Random_RangeInt(min_i, max_i), (float)CP_Random_RangeInt(min_j, max_j));
 		}
 	}
 }
@@ -114,8 +114,8 @@ void tile_grid_render(CP_Vector const* arr, CP_Image tilemap, float position_x, 
 
 	for (int i = 0; i < size_row; i++) {
 		for (int j = 0; j < size_collumn; j++) {
-			int current_x = (int)(position_x + (float)i * (float)size_tile + offset->x);
-			int current_y = (int)(position_y + (float)j * (float)size_tile + offset->y);
+			float current_x = (position_x + (float)i * (float)size_tile + offset->x);
+			float current_y = (position_y + (float)j * (float)size_tile + offset->y);
 			if (current_x >= -128 && current_x  <= CP_System_GetWindowWidth() + 128 && current_y >= -128 && current_y <= CP_System_GetWindowHeight() + 128) {
 				CP_Settings_ImageMode(CP_POSITION_CENTER);
 				sprite_draw(tilemap, current_x, current_y, width, height, arr[j * MAXGRID_J + i].x, arr[j * MAXGRID_J + i].y, 20, 27, 1, FALSE, 0);

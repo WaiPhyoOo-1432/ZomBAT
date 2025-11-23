@@ -62,10 +62,10 @@ void menu_state_leaderboard(void) {
 void background_menu_init() {
 	for (int i = 0; i < 64; i++) {
 		for (int j = 0; j < 64; j++) {
-			CP_Vector b = CP_Vector_Set(8, (CP_Random_RangeInt(19, 25)));
-			CP_Vector c = CP_Vector_Set(8, 27);
-			CP_Vector a = CP_Vector_Set(7, 23);
-			menu_background[i][j] = CP_Vector_Set(0, CP_Random_RangeInt(0, 4));
+			CP_Vector b = CP_Vector_Set(8.0f, (float)(CP_Random_RangeInt(19, 25)));
+			CP_Vector c = CP_Vector_Set(8.0f, 27.0f);
+			CP_Vector a = CP_Vector_Set(7.0f, 23.0f);
+			menu_background[i][j] = CP_Vector_Set(0.0f, (float)CP_Random_RangeInt(0, 4));
 			menu_foreground[i][j] = (CP_Random_RangeInt(0, 50) == 50) ? a : c ;
 		}
 	}
@@ -102,7 +102,7 @@ void menu_state_option(void) {
 
 
 //draw a rectangle and check if its being clicked
-void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, int alpha, CP_BOOL shadow) {
+void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(), const char* text, int alpha, CP_BOOL shadow) {
 	if (rect->exit_activation == TRUE) {
 		g_exit_timer += CP_System_GetDt();
 		g_alpha_flag = FALSE;
@@ -146,7 +146,7 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 
 	CP_Font_Set(g_font);
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-	CP_Settings_TextSize(CP_Math_LerpInt(50, 60, rect->lerp));
+	CP_Settings_TextSize((float)CP_Math_LerpInt(50, 60, rect->lerp));
 
 	if (rect->exit_activation == TRUE) {
 		if (shadow == TRUE) {
@@ -253,8 +253,8 @@ void menu_start() {
 	g_font = CP_Font_Load("Assets/PixelAE_Regular.ttf");
 	g_font_bold = CP_Font_Load("Assets/BoldPixels.ttf");
 	g_font_ross = CP_Font_Load("Assets/ROSSTEN.ttf");
-	particles = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1, 20, 3, 4, 0.5);
-	particles2 = particleSystem_initialized(0, 0, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
+	particles = particleSystem_initialized(-200.0f, -400.0f, (float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1.0f, 20.0f, 3.0f, 4.0f, 0.5f);
+	particles2 = particleSystem_initialized(0.0f, 0.0f, (float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10.0f, 10.0f, 2.0f, 0.5f, 0.5f);
 	audio_init();
 	menu_init();
 	CP_Random_Seed(1);
@@ -329,8 +329,8 @@ void menu_update(void)
 		rect_button_draw(&exit_button, g_mouse_position, menu_quit, "EXIT", g_alpha, TRUE);
 
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
-		ui_draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 120, 40, "Made by", g_alpha, TRUE);
-		ui_draw_text(15 * CP_System_GetWindowWidth()/16, CP_System_GetWindowHeight() - 70, 50, "ILCHICKEN", g_alpha, TRUE);
+		ui_draw_text(15.0f * (float)CP_System_GetWindowWidth()/16.0f, (float)CP_System_GetWindowHeight() - 120.0f, 40.0f, "Made by", (float)g_alpha, TRUE);
+		ui_draw_text(15.0f * (float)CP_System_GetWindowWidth()/16.0f, (float)CP_System_GetWindowHeight() - 70.0f, 50.0f, "ILCHICKEN", (float)g_alpha, TRUE);
 	}
 
 

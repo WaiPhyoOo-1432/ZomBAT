@@ -95,8 +95,8 @@ void static particle_update(Particle* pp) {
 }
 
 //render individual particles
-void static particle_render_circle(Particle* pp, CP_Color color, int offset_x, int offset_y, CP_BOOL tint) {
-	float lerp_size = CP_Math_LerpFloat(pp->size / 2, pp->size * 2, pp->lerp);
+void static particle_render_circle(Particle* pp, CP_Color color, float offset_x, float offset_y, CP_BOOL tint) {
+	float lerp_size = CP_Math_LerpFloat(pp->size / 2.0f, (float)pp->size * 2.0f, pp->lerp);
 	if (tint == FALSE) {
 		CP_Settings_NoTint();
 	}
@@ -107,8 +107,8 @@ void static particle_render_circle(Particle* pp, CP_Color color, int offset_x, i
 	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x * pp->size * lerp_size, pp->scale.y * pp->size * lerp_size, 0, 100);
 }
 
-void static particle_render_static(Particle* pp, CP_Color color, int offset_x, int offset_y, CP_BOOL tint, CP_BOOL color_lerp) {
-	float lerp_size = CP_Math_LerpFloat(pp->size / 2, pp->size * 2, pp->lerp);
+void static particle_render_static(Particle* pp, CP_Color color, float offset_x, float offset_y, CP_BOOL tint, CP_BOOL color_lerp) {
+	float lerp_size = CP_Math_LerpFloat(pp->size / 2.0f, pp->size * 2.0f, pp->lerp);
 	if (tint == FALSE) {
 		CP_Settings_NoTint();
 	}
@@ -248,7 +248,7 @@ void particleSystem_update(ParticleSystem* ps) {
 
 
 //render out the particles system
-void particleSystem_render(ParticleSystem* ps, int offset_x, int offset_y) {
+void particleSystem_render(ParticleSystem* ps, float offset_x, float offset_y) {
 	for (int i = 0; i < ps->particle_counts; i++) {
 	//CP_Settings_RectMode(CP_POSITION_CORNER);
 	//CP_Graphics_DrawRect(ps->position.x, ps->position.y, ps->scale.x, ps->scale.y);

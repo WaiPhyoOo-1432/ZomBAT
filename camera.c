@@ -12,7 +12,7 @@ typedef struct Effect {
 	CP_BOOL play;
 	Timer duration;
 	CP_BOOL looping;
-};
+}Effect;
 
 
 void camera_init() {

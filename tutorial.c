@@ -1757,7 +1757,7 @@ static void tut_render(void)
         // anchor
         CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
 
-        CP_Font_DrawTextBox(buf, CP_System_GetWindowWidth() - 420, 100, 400);
+        CP_Font_DrawTextBox(buf, (float)CP_System_GetWindowWidth() - 420.0f, 100.0f, 400.0f);
     }
 
     // combo popup over player
@@ -1892,7 +1892,7 @@ static void tut_render(void)
     alpha_update(&g_alpha, g_alpha_flag, 2, 2);
     CP_Settings_NoStroke();
     CP_Settings_Fill(CP_Color_Create(0, 0, 0, g_alpha));
-    CP_Graphics_DrawRect(CP_System_GetWindowWidth() / 2, CP_System_GetWindowHeight() / 2, CP_System_GetWindowWidth(), CP_System_GetWindowHeight());
+    CP_Graphics_DrawRect((float)CP_System_GetWindowWidth() / 2.0f, (float)CP_System_GetWindowHeight() / 2.0f, (float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight());
 }
 
 static void tut_load_messages(const char *filename)
