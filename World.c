@@ -492,7 +492,7 @@ void world_physic_update() {
 				}
 			}
 
-			if (!g_pl1.is_dashing && !g_pl1.invincible /*no damage when invincible*/)
+			if (!g_pl1.is_dashing && !g_pl1.invincible && !enemyArr[i].is_dying /*no damage when invincible*/)
 			{
 				HB_collision_check(&enemyArr[i].hit_box, &g_pl1.player_body, &g_pl1.hurtbox, 1);
 			} // check if enemy hits player
@@ -874,11 +874,7 @@ void render()
 
 	if (g_isDebug)
 	{
-		ui_draw_debug_overlay(&g_pl1,
-							  grid_pos_X, grid_pos_Y,
-							  grid_total_width, grid_total_height,
-							  g_ai_status);
-
+		// render player hitboxes on screen in debug
 		for (int hb = 0; hb < 3; ++hb) {
 			if (g_pl1.hitbox[hb].is_active && g_isDebug) {
 				CP_Settings_RectMode(CP_POSITION_CENTER);
@@ -887,7 +883,11 @@ void render()
 				CP_Graphics_DrawRect(g_pl1.hitbox[hb].body.pos_on_screen.x, g_pl1.hitbox[hb].body.pos_on_screen.y, g_pl1.hitbox[hb].body.area.x, g_pl1.hitbox[hb].body.area.y);
 			}
 		}
-
+		ui_draw_debug_overlay(&g_pl1,
+							  grid_pos_X, grid_pos_Y,
+							  grid_total_width, grid_total_height,
+							  g_ai_status);
+		//enemy debug overlay
 		for (int i = 0; i < enArrsize; ++i)
 		{
 			Enemy *e = &enemyArr[i];
@@ -925,9 +925,9 @@ void render()
 					  e->body.is_active);
 
 			CP_Settings_Fill(enemy_stat_color);
-			CP_Settings_TextSize(20);
+			CP_Settings_TextSize(15);
 			CP_Font_Set(g_font);
-			CP_Font_DrawTextBox(enemyStats, 900, (i * 20) + 50, 1000);
+			CP_Font_DrawTextBox(enemyStats, 700, (i * 20) + 50, 1000);
 		}
 	}
 		alpha_update(&g_alpha, g_alpha_flag, 2, 2);

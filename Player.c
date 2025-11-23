@@ -605,7 +605,7 @@ void player_render(Player* player) {
 void attack(Player* player) {
 
 	// check left click
-	int   mouse_LMB_down = CP_Input_MouseDown(MOUSE_BUTTON_1);
+	int   mouse_LMB_down = CP_Input_MouseDown(MOUSE_BUTTON_2);
 	int   mouse_released = mouse_LMB_was_down && !mouse_LMB_down;
 	float dt = CP_System_GetDt();
 
@@ -617,8 +617,10 @@ void attack(Player* player) {
 		
 		is_charging = 1;
 
-		//drain stamina continuously while holding LMB
-		player->stamina -= charge_stamina_drain * dt;
+		if (atk_charged) {
+			//drain stamina continuously while holding LMB after attack is charged
+			player->stamina -= charge_stamina_drain * dt;
+		}
 		if (player->stamina < 0.0f) player->stamina = 0.0f;
 
 		// if stamina hit zero while holding -> auto light attack
@@ -636,7 +638,7 @@ void attack(Player* player) {
 				float F = baseForce * player->mod_knockback_mult;
 				hitbox_initialize(&player->hitbox[hb], &player->player_body,
 					CP_Vector_Set(50, 50),
-					0.5f, 0.3f, 0.2f, F, HT_LA);
+					0.1f, 0.3f, 0.0f, F, HT_LA);
 				// still apply modded damage (if there is)
 				player->hitbox[hb].damage =
 					(player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
@@ -670,7 +672,7 @@ void attack(Player* player) {
 				float F = baseForce * player->mod_knockback_mult;
 				hitbox_initialize(&player->hitbox[hb], &player->player_body,
 					CP_Vector_Set(100.0f, 100.0f),
-					0.0f, 0.3f, 0.2f, F, HT_CA);
+					0.0f, 0.7f, 0.4f, F, HT_CA);
 				// charged attack = heavier damage (use heavy base)
 				player->hitbox[hb].damage =
 					(player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;
@@ -681,13 +683,13 @@ void attack(Player* player) {
 			player->can_attack = 0;
 			for (int hb = 0; hb < 3; ++hb) {
 				player->player_body.state = ATTACKING;
-				float baseForce = 400.0f;
+				float baseForce = 800.0f;
 				float F = baseForce * player->mod_knockback_mult;
 				hitbox_initialize(&player->hitbox[hb], &player->player_body,
-					CP_Vector_Set(80.0f, 80.0f),
-					0.2f, 0.3f, 0.2f, F, HT_LA);
+					CP_Vector_Set(100.0f, 60.0f),
+					0.2f, 0.3f, 0.4f, F, HT_HA);
 				player->hitbox[hb].damage =
-					(player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
+					(player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 			}
 		}
 
@@ -697,17 +699,17 @@ void attack(Player* player) {
 		is_charging = 0;
 	}
 	// RIGHT-CLICK HEAVY ATTACK
-	else if (!is_charging && CP_Input_MouseTriggered(MOUSE_BUTTON_2)) {
+	else if (!is_charging && CP_Input_MouseTriggered(MOUSE_BUTTON_1)) {
 		player->can_attack = 0;
 		for (int hb = 0; hb < 3; ++hb) {
 			player->player_body.state = ATTACKING;
-			float baseForce = 800.0f;
+			float baseForce = 400.0f;
 			float F = baseForce * player->mod_knockback_mult;
 			hitbox_initialize(&player->hitbox[hb], &player->player_body,
-				CP_Vector_Set(100.0f, 60.0f),
-				0.5f, 0.3f, 0.2f, F, HT_HA);
+				CP_Vector_Set(80.0f, 80.0f),
+				0.2f, 0.3f, 0.2f, F, HT_LA);
 			player->hitbox[hb].damage =
-				(player->base_heavy_damage + player->mod_dmg_add) * player->mod_dmg_mult;
+				(player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 		}
 	}
 

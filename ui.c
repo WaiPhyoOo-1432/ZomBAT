@@ -976,10 +976,6 @@ void ui_draw_frenzy_banner(int frenzy_awarded,
 char debug_text[12][250] = { 0 };
 CP_Vector debug_text_pos[12] = { 0 };
 
-init_debug_text() {
-
-}
-
 void ui_draw_debug_overlay(const Player* pl,
     float grid_pos_X, float grid_pos_Y,
     float grid_total_width, float grid_total_height,

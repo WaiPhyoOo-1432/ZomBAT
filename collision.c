@@ -33,6 +33,8 @@ int enemy_collision_check(Enemy* enemy1, Enemy* enemy2, int dynamic_col) {
 		if (intersect) {
 			if (enemy1->body.state == LAUNCHED && enemy2->body.state != LAUNCHED) {
 				--enemy2->hurt_box.curHP;
+				//if the zombie hp drop to 0 being collided then tehy becomes dying
+				if (enemy2->hurt_box.curHP <= 0.0f) enemy2->is_dying = 1;
 				enemy2->body.cur_co_drag = enemy2->body.ini_co_drag * 0.04f;
 				enemy2->ai_status = 0;
 				enemy2->is_collided = 1;
