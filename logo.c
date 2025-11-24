@@ -4,6 +4,7 @@
 #include "timer.h"
 #include "menu.h"
 #include "audio.h"
+#include "tilemap.h"
 
 CP_Image logo;
 Timer logo_timer;
@@ -13,10 +14,11 @@ Timer leave_timer;
 void logo_init() {
 	logo = CP_Image_Load("Assets/sprite/logo.png");
 	logo_timer = timer_init(0.0f, 5.0f);
-	leave_timer = timer_init(0.0f, 2.0f);
+	leave_timer = timer_init(0.0f, 1.0f);
 	g_alpha_flag = TRUE;
 	g_alpha = 0;
 	audio_init();
+	tilesheet_init();
 }
 void logo_update() {
 	if (!timer_update(&logo_timer)) {
@@ -24,6 +26,10 @@ void logo_update() {
 		if (!timer_update(&leave_timer)) {
 			CP_Engine_SetNextGameState(menu_start, menu_update, menu_exit);
 		}
+	}
+	
+	if (CP_Input_KeyDown(KEY_ESCAPE)) {
+		CP_Engine_SetNextGameState(menu_start, menu_update, menu_exit);
 	}
 	
 	CP_Graphics_ClearBackground(CP_Color_Create(0,0, 0, 255));

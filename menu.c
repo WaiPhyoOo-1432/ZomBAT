@@ -249,7 +249,6 @@ void effects_thunder(void) {
 
 //to be used when game launch
 void menu_start() {
-	tilesheet_init();
 	g_font = CP_Font_Load("Assets/PixelAE_Regular.ttf");
 	g_font_bold = CP_Font_Load("Assets/BoldPixels.ttf");
 	g_font_ross = CP_Font_Load("Assets/ROSSTEN.ttf");
@@ -271,7 +270,7 @@ void menu_update(void)
 	CP_Settings_ResetMatrix();
 	g_mouse_position = CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY());
 	
-	alpha_update(&g_alpha, g_alpha_flag, 10, 10);
+	alpha_update(&g_alpha, g_alpha_flag, 10, 5);
 
 	//level editor
 	
