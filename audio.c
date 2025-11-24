@@ -31,50 +31,50 @@ SoundObject soundobject_init(const char* filepath) {
 }
 
 void load_music() {
-	g_music[0] = soundobject_init("Assets/music/distill.wav");
-	g_music[1] = soundobject_init("Assets/music/zombat.wav");
-	g_music[2] = soundobject_init("Assets/music/die.wav");
+	g_music[0] = soundobject_init("Assets/music/distill.mp3");
+	g_music[1] = soundobject_init("Assets/music/zombat.mp3");
+	g_music[2] = soundobject_init("Assets/music/die.mp3");
 }
 
 void load_narrator() {
 
 	///GAME OVER
-	g_narrator[0] = soundobject_init("Assets/sfx/narrator/narrator_dialogue.wav");
-	g_narrator[1] = soundobject_init("Assets/sfx/narrator/narrator_dialogue4.wav");
-	g_narrator[2] = soundobject_init("Assets/sfx/narrator/narrator_dialogue11.wav");
+	g_narrator[0] = soundobject_init("Assets/sfx/narrator/narrator_dialogue.mp3");
+	g_narrator[1] = soundobject_init("Assets/sfx/narrator/narrator_dialogue4.mp3");
+	g_narrator[2] = soundobject_init("Assets/sfx/narrator/narrator_dialogue11.mp3");
 
 	//STARTUP CHECK
-	g_narrator[3] = soundobject_init("Assets/sfx/narrator/narrator_dialogue1.wav");
-	g_narrator[4] = soundobject_init("Assets/sfx/narrator/narrator_dialogue3.wav");
-	g_narrator[5] = soundobject_init("Assets/sfx/narrator/narrator_dialogue5.wav");
-	g_narrator[6] = soundobject_init("Assets/sfx/narrator/narrator_dialogue9.wav");
+	g_narrator[3] = soundobject_init("Assets/sfx/narrator/narrator_dialogue1.mp3");
+	g_narrator[4] = soundobject_init("Assets/sfx/narrator/narrator_dialogue3.mp3");
+	g_narrator[5] = soundobject_init("Assets/sfx/narrator/narrator_dialogue5.mp3");
+	g_narrator[6] = soundobject_init("Assets/sfx/narrator/narrator_dialogue9.mp3");
 
 	//RETURN CHECK
-	g_narrator[7] = soundobject_init("Assets/sfx/narrator/narrator_dialogue6.wav");
-	g_narrator[8] = soundobject_init("Assets/sfx/narrator/narrator_dialogue7.wav");
-	g_narrator[9] = soundobject_init("Assets/sfx/narrator/narrator_dialogue8.wav");
-	g_narrator[10] = soundobject_init("Assets/sfx/narrator/narrator_dialogue10.wav");
+	g_narrator[7] = soundobject_init("Assets/sfx/narrator/narrator_dialogue6.mp3");
+	g_narrator[8] = soundobject_init("Assets/sfx/narrator/narrator_dialogue7.mp3");
+	g_narrator[9] = soundobject_init("Assets/sfx/narrator/narrator_dialogue8.mp3");
+	g_narrator[10] = soundobject_init("Assets/sfx/narrator/narrator_dialogue10.mp3");
 
-	g_narrator[11] = soundobject_init("Assets/sfx/narrator/narrator_dialogue2.wav");
+	g_narrator[11] = soundobject_init("Assets/sfx/narrator/narrator_dialogue2.mp3");
 }
 
 void load_vo() {
 	//player hurt
-	g_voice_over[0] = soundobject_init("Assets/sfx/player_hurt.wav");
-	g_voice_over[1] = soundobject_init("Assets/sfx/player_hurt1.wav");
-	g_voice_over[2] = soundobject_init("Assets/sfx/player_hurt2.wav");
+	g_voice_over[0] = soundobject_init("Assets/sfx/player_hurt.mp3");
+	g_voice_over[1] = soundobject_init("Assets/sfx/player_hurt1.mp3");
+	g_voice_over[2] = soundobject_init("Assets/sfx/player_hurt2.mp3");
 	//player attack
-	g_voice_over[3] = soundobject_init("Assets/sfx/player_attack.wav");
-	g_voice_over[4] = soundobject_init("Assets/sfx/player_attack1.wav");
-	g_voice_over[5] = soundobject_init("Assets/sfx/player_attack2.wav");
-	g_voice_over[6] = soundobject_init("Assets/sfx/player_attack3.wav");
-	g_voice_over[7] = soundobject_init("Assets/sfx/player_attack4.wav");
-	g_voice_over[8] = soundobject_init("Assets/sfx/player_attack5.wav");
+	g_voice_over[3] = soundobject_init("Assets/sfx/player_attack.mp3");
+	g_voice_over[4] = soundobject_init("Assets/sfx/player_attack1.mp3");
+	g_voice_over[5] = soundobject_init("Assets/sfx/player_attack2.mp3");
+	g_voice_over[6] = soundobject_init("Assets/sfx/player_attack3.mp3");
+	g_voice_over[7] = soundobject_init("Assets/sfx/player_attack4.mp3");
+	g_voice_over[8] = soundobject_init("Assets/sfx/player_attack5.mp3");
 
 
-	g_voice_over[9] = soundobject_init("Assets/sfx/frenzy.wav");
-	g_voice_over[10] = soundobject_init("Assets/sfx/frenzy1.wav");
-	g_voice_over[11] = soundobject_init("Assets/sfx/frenzy2.wav");
+	g_voice_over[9] = soundobject_init("Assets/sfx/frenzy.mp3");
+	g_voice_over[10] = soundobject_init("Assets/sfx/frenzy1.mp3");
+	g_voice_over[11] = soundobject_init("Assets/sfx/frenzy2.mp3");
 
 
 }
@@ -83,39 +83,39 @@ void load_zombie() {
 }
 
 void load_sfx() {
-	g_SFX[0] = soundobject_init("Assets/sfx/bat_swing.wav");
-	g_SFX[1] = soundobject_init("Assets/sfx/bat_hit.wav");
-	g_SFX[2] = soundobject_init("Assets/sfx/body_hit2.wav");
-	g_SFX[3] = soundobject_init("Assets/sfx/select.wav");
-	g_SFX[4] = soundobject_init("Assets/sfx/click.wav");
-	g_SFX[5] = soundobject_init("Assets/sfx/body_hit.wav");
-	g_SFX[6] = soundobject_init("Assets/sfx/body_hit3.wav");
-	g_SFX[7] = soundobject_init("Assets/sfx/body_hit4.wav");
+	g_SFX[0] = soundobject_init("Assets/sfx/bat_swing.mp3");
+	g_SFX[1] = soundobject_init("Assets/sfx/bat_hit.mp3");
+	g_SFX[2] = soundobject_init("Assets/sfx/body_hit2.mp3");
+	g_SFX[3] = soundobject_init("Assets/sfx/select.mp3");
+	g_SFX[4] = soundobject_init("Assets/sfx/click.mp3");
+	g_SFX[5] = soundobject_init("Assets/sfx/body_hit.mp3");
+	g_SFX[6] = soundobject_init("Assets/sfx/body_hit3.mp3");
+	g_SFX[7] = soundobject_init("Assets/sfx/body_hit4.mp3");
 
 
-	g_SFX[8] = soundobject_init("Assets/sfx/zombie_attack.wav");
-	g_SFX[9] = soundobject_init("Assets/sfx/zombie_attack1.wav");
+	g_SFX[8] = soundobject_init("Assets/sfx/zombie_attack.mp3");
+	g_SFX[9] = soundobject_init("Assets/sfx/zombie_attack1.mp3");
 
-	g_SFX[10] = soundobject_init("Assets/sfx/player_collect.wav");
-	g_SFX[11] = soundobject_init("Assets/sfx/player_collect1.wav");
+	g_SFX[10] = soundobject_init("Assets/sfx/player_collect.mp3");
+	g_SFX[11] = soundobject_init("Assets/sfx/player_collect1.mp3");
 
-	g_SFX[12] = soundobject_init("Assets/sfx/player_ability1.wav");
-	g_SFX[13] = soundobject_init("Assets/sfx/player_ability2.wav");
-	g_SFX[14] = soundobject_init("Assets/sfx/player_ability3.wav");
-	g_SFX[15] = soundobject_init("Assets/sfx/player_dash.wav");
-	g_SFX[16] = soundobject_init("Assets/sfx/player_charge.wav");
-	g_SFX[17] = soundobject_init("Assets/sfx/player_charge1.wav");
+	g_SFX[12] = soundobject_init("Assets/sfx/player_ability1.mp3");
+	g_SFX[13] = soundobject_init("Assets/sfx/player_ability2.mp3");
+	g_SFX[14] = soundobject_init("Assets/sfx/player_ability3.mp3");
+	g_SFX[15] = soundobject_init("Assets/sfx/player_dash.mp3");
+	g_SFX[16] = soundobject_init("Assets/sfx/player_charge.mp3");
+	g_SFX[17] = soundobject_init("Assets/sfx/player_charge1.mp3");
 
 
-	g_SFX[18] = soundobject_init("Assets/sfx/chest.wav");
-	g_SFX[19] = soundobject_init("Assets/sfx/consumable.wav");
+	g_SFX[18] = soundobject_init("Assets/sfx/chest.mp3");
+	g_SFX[19] = soundobject_init("Assets/sfx/consumable.mp3");
 
 }
 
 void load_amb() {
-	g_ambience[0] = soundobject_init("Assets/sfx/rain.wav");
-	g_ambience[1] = soundobject_init("Assets/sfx/thunder.wav");
-	g_ambience[2] = soundobject_init("Assets/sfx/thunder1.wav");
+	g_ambience[0] = soundobject_init("Assets/sfx/rain.mp3");
+	g_ambience[1] = soundobject_init("Assets/sfx/thunder.mp3");
+	g_ambience[2] = soundobject_init("Assets/sfx/thunder1.mp3");
 }
 
 void audio_init() {
@@ -177,7 +177,9 @@ void vo_play_spam(int index) {
 }
 
 void narrator_play_spam(int index) {
-	CP_Sound_PlayAdvanced(g_narrator[index].sound, g_au.sfx.volume, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
+	if (CP_Random_RangeInt(0, 200) == 200) {
+		CP_Sound_PlayAdvanced(g_narrator[index].sound, g_au.sfx.volume, g_au.sfx.pitch, g_au.sfx.looping, g_au.sfx.group);
+	}
 }
 
 void vo_play(int index) {
