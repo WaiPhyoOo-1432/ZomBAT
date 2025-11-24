@@ -17,8 +17,8 @@ typedef struct Effect {
 
 void camera_init() {
 	g_shake_timer = timer_init(0.2f, 0.2f);
-	g_offset.x = 1;
-	g_offset.y = 1;
+	g_offset.x = 1.0f;
+	g_offset.y = 1.0f;
 }
 
 
@@ -33,9 +33,9 @@ void camera_shake(float magnitude) {
 //change offset base on the player position to keep player center
 void camera_update(float px, float py, float max_x, float max_y) {
 	CP_Vector screen_center = CP_Vector_Set((float)CP_System_GetWindowWidth() * 0.5f, (float)CP_System_GetWindowHeight() * 0.5f);
-		g_offset.x = CP_Math_ClampFloat(screen_center.x - px, -max_x + screen_center.x * 2,0);
-		g_offset.y = CP_Math_ClampFloat( screen_center.y - py, -max_y + screen_center.y*2, 0);
-		camera_shake(10.0);
+		g_offset.x = CP_Math_ClampFloat(screen_center.x - px, -max_x + screen_center.x * 2.0f,0.0f);
+		g_offset.y = CP_Math_ClampFloat( screen_center.y - py, -max_y + screen_center.y*2.0f,0.0f);
+		camera_shake(10.0f);
 }
 
 

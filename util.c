@@ -202,7 +202,6 @@ int find_surrounding_tiles(float ex, float ey, int layer[][MAXGRID_J], int* fina
 			++total_check;
 		}
 	}
-	int f = 0;
 	return total_check;
 }
 

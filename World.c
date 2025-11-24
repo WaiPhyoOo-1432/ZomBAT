@@ -400,7 +400,7 @@ void world_physic_update() {
 	{
 		//timer_update(&narration_delay_timer);
 		timer_update(&Global_Timer);
-		camera_update(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, MAXGRID_J * GRID_WIDTH, MAXGRID_I * GRID_HEIGHT);
+		camera_update(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, (float)(MAXGRID_J * GRID_WIDTH), (float)(MAXGRID_I * GRID_HEIGHT));
 		player_control();
 		difficulty_update();
 		spawn_update();
@@ -1054,7 +1054,7 @@ void render_grid()
 			CP_Settings_RectMode(CP_POSITION_CORNER);
 			CP_Settings_Stroke(CP_Color_CreateHex(black));
 			// CP_Graphics_DrawRect( grid_start_position.x + j * ( grid_width + padding ) , grid_start_position.y + i * (grid_height + padding),grid_width,grid_height);
-			CP_Graphics_DrawRect(j * g_w + g_offset.x, i * GRID_HEIGHT + g_offset.y, g_w, g_h);
+			CP_Graphics_DrawRect((float)j * g_w + g_offset.x, (float)i * GRID_HEIGHT + g_offset.y, g_w, g_h);
 		}
 	}
 
