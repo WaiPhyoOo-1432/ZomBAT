@@ -617,20 +617,25 @@ void attack(Player* player) {
 		
 		is_charging = 1;
 
-		if (atk_charged) {
-			//drain stamina continuously while holding LMB after attack is charged
+		//Drain stamina holding FIRST but never let it go negative
+		if (player->stamina > 0.0f) {
 			player->stamina -= charge_stamina_drain * dt;
+			if (player->stamina < 0.0f) player->stamina = 0.0f;
 		}
-		if (player->stamina < 0.0f) player->stamina = 0.0f;
 
-		// if stamina hit zero while holding -> auto light attack
-		if (player->stamina <= 0.0f) {
-			// fail the charge atk
-			is_charging = 0;
-			cur_charge_time = 0.0f;
-			atk_charged = 0;
+		//build charge only while there is stamina
+		if (player->stamina > 0.0f && !atk_charged) {
+			cur_charge_time += dt;
+			if (cur_charge_time >= charge_time) {
+				cur_charge_time = charge_time;
+				atk_charged = 1;    //fully charged
+				sound_play_spam(17);
+			}
+		}
 
-			// auto light attack
+		// if stamina hit zero while holding -> auto light attack (not meeting interval)
+		if (player->stamina <= 0.0f && !atk_charged) {
+			
 			player->can_attack = 0;
 			for (int hb = 0; hb < 3; ++hb) {
 				player->player_body.state = ATTACKING;
@@ -644,26 +649,18 @@ void attack(Player* player) {
 					(player->base_light_damage + player->mod_dmg_add) * player->mod_dmg_mult;
 			}
 
-			//mark as used to stop auto attacking again
+			//stop charging and prevent registering other attacks
+			is_charging = 0;
+			cur_charge_time = 0.0f;
+			atk_charged = 0;
 			click_spent_this_press = 1;
 		}
-		else {
-			// still have stamina = keep building charge time
-			if (cur_charge_time < charge_time) {
-				cur_charge_time += dt;
-				if (cur_charge_time >= charge_time) {
-					cur_charge_time = charge_time;
-					atk_charged = 1;    //fully charged
-					sound_play_spam(17);
-				}
-			}
-		}
+		
 	}
 
 	// RELEASE LOGIC
 	if (mouse_released && !click_spent_this_press) {
-		// charged vs light based on charge flag & remaining stamina
-		if (atk_charged && player->stamina > 0.0f) {
+		if (atk_charged) {
 			// CHARGED ATTACK
 			player->can_attack = 0;
 			for (int hb = 0; hb < 3; ++hb) {
@@ -679,7 +676,7 @@ void attack(Player* player) {
 			}
 		}
 		else {
-			// normal light atk (failed stamina or charge time)
+			//light attack if failed
 			player->can_attack = 0;
 			for (int hb = 0; hb < 3; ++hb) {
 				player->player_body.state = ATTACKING;
@@ -693,11 +690,13 @@ void attack(Player* player) {
 			}
 		}
 
-		// reset charge state
+		//reset
+		click_spent_this_press = 1;
+		is_charging = 0;
 		cur_charge_time = 0.0f;
 		atk_charged = 0;
-		is_charging = 0;
 	}
+
 	// RIGHT-CLICK HEAVY ATTACK
 	else if (!is_charging && CP_Input_MouseTriggered(MOUSE_BUTTON_1)) {
 		player->can_attack = 0;

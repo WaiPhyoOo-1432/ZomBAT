@@ -282,7 +282,7 @@ void loot_enemy_drop(LootPool* lp, CP_Vector base_pos)
         }
         else if (r < w_fk + w_arms) {
             // Arms Never Tired (35%)
-            loot_spawn(lp, PU_ARMS_NEVER_TIRED, 5.0f, drop_pos);
+            loot_spawn(lp, PU_ARMS_NEVER_TIRED, 10.0f, drop_pos);
         }
         else if (r < w_fk + w_arms + w_inv) {
             // Invincible (10%)
@@ -293,18 +293,18 @@ void loot_enemy_drop(LootPool* lp, CP_Vector base_pos)
             loot_spawn(lp, PU_ONE_HIT_WONDER, 5.0f, drop_pos);
         }
     }
-    else if (kind_roll < 50.0f) {
+    else if (kind_roll < 40.0f) {
         //CONSUMABLE DROP PROBABILITY
         float r = CP_Random_RangeFloat(0.0f, 100.0f);
         //80% medpack, 5% H20, 5% Pills, 10% extra medpack
 
-        if (r < 40.0f) {
+        if (r < 60.0f) {
             loot_spawn_consumable(lp, CON_MEDPACK, drop_pos);
         }
-        else if (r < 45.0f) {
+        else if (r < 75.0f) {
             loot_spawn_consumable(lp, CON_WATER_BOTTLE, drop_pos);
         }
-        else if (r < 50.0f) {
+        else if (r < 80.0f) {
             loot_spawn_consumable(lp, CON_DAMAGE_PILL, drop_pos);
         }
         else {

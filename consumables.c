@@ -67,7 +67,7 @@ void player_use_consumable(struct Player* p, ConsumableType t)
     switch (t) {
     case CON_MEDPACK:
         // heal 1 HP, clamp to max HP
-        p->hurtbox.curHP += 3.0f;
+        p->hurtbox.curHP += 2.0f;
         if (p->hurtbox.curHP > p->hurtbox.maxHP)
             p->hurtbox.curHP = p->hurtbox.maxHP;
         break;
@@ -87,7 +87,7 @@ void player_use_consumable(struct Player* p, ConsumableType t)
             p->stamina_max = STAM_CAP;
 
         // boost regen a bit
-        p->stamina_regen_rate += 5.0f;
+        // p->stamina_regen_rate += 5.0f;
 
         // feel-good effect: refill to new max
         p->stamina = p->stamina_max;
