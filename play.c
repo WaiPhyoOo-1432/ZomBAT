@@ -105,7 +105,7 @@ void play_init(void) {
 void play_update(void) {
 
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-	ui_draw_text(CP_System_GetWindowWidth() / 4 + 40, CP_System_GetWindowHeight() / 4, 200, "PLAY AREA", g_alpha, TRUE);
+	ui_draw_text((float)CP_System_GetWindowWidth() / 4.0f + 40.0f, (float)CP_System_GetWindowHeight() / 4.0f, 200.0f, "PLAY AREA", g_alpha, TRUE);
 
 	timer_update(&returning_menu_button.timer);
 	timer_update(&editor_button.timer);

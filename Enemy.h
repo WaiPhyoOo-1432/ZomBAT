@@ -18,9 +18,9 @@ int is_in_range(CP_Vector player1, float radius1, CP_Vector player2, float radiu
 
 typedef struct{
 	int id;	
-	int is_alive;
+	int is_alive,is_dying;
 	int ai_status;
-	float invul_time;
+	float invul_time, dying_cur_time;
 	int is_collided;
 	float collided_timer;
 	int bump_scored;

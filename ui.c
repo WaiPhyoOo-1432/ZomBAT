@@ -354,7 +354,7 @@ void ui_draw_powerup_slots(const Player* pl)
             sprintf_s(buf, sizeof(buf), "%.1fs", tleft);
             CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
             CP_Settings_TextSize(40);
-            CP_Font_DrawTextBox(buf, box_x, box_y, box_w);
+            CP_Font_DrawTextBox(buf, box_x, box_y, (float)box_w);
         }
 
         float left = x - slot_size * 0.5f;
@@ -976,10 +976,6 @@ void ui_draw_frenzy_banner(int frenzy_awarded,
 char debug_text[12][250] = { 0 };
 CP_Vector debug_text_pos[12] = { 0 };
 
-init_debug_text() {
-
-}
-
 void ui_draw_debug_overlay(const Player* pl,
     float grid_pos_X, float grid_pos_Y,
     float grid_total_width, float grid_total_height,
@@ -1099,7 +1095,7 @@ void ui_draw_debug_overlay(const Player* pl,
     
 }
 
-void ui_draw_text(float position_x, float position_y, float size, const char* text, float alpha, CP_BOOL shadow) {
+void ui_draw_text(float position_x, float position_y, float size, const char* text, int alpha, CP_BOOL shadow) {
     CP_Font_Set(g_font);
     CP_Settings_TextSize(size);
 

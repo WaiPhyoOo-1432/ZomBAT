@@ -12,7 +12,7 @@ typedef struct Particle {
 	CP_Vector position;
 	CP_Vector scale;
 	CP_Image* sprite;
-	int size;
+	float size;
 
 	//movement
 	CP_Vector velocity;
@@ -46,6 +46,6 @@ typedef struct ParticleSystem {
 ParticleSystem particleSystem_initialized(float position_x, float position_y, float width, float height, enum ParticleState STATE, int particle_counts, float p_width, float p_height, float scale, float alive_time, float interval);
 void particleSystem_spawn(ParticleSystem* ps, int amount, float offset_x, float offset_y);
 void particleSystem_update(ParticleSystem* ps);
-void particleSystem_render(ParticleSystem* ps, int offset_x, int offset_y);
+void particleSystem_render(ParticleSystem* ps, float offset_x, float offset_y);
 void particleSystem_free(ParticleSystem* ps);
 #endif // !PARTICLE.H

@@ -134,8 +134,8 @@ int load_level(char const* level_name, Entity* collidables, int collisionLayer[]
 			for (int i = 0; i < (MAXGRID_I * MAXGRID_J); ++i) {
 				int j = 0, k = 0;
 				fscanf_s(level_data_file, "%d-%d,", &j, &k);
-				grid_sprite[i].x = j;
-				grid_sprite[i].y = k;
+				grid_sprite[i].x = (float)j;
+				grid_sprite[i].y = (float)k;
 			}
 		}
 	}
@@ -145,15 +145,15 @@ int load_level(char const* level_name, Entity* collidables, int collisionLayer[]
 
 void lerp_update(float* lerp, int amount, CP_BOOL increment) {
 	if (increment == TRUE) {
-		*lerp += (1 - *lerp) * (1 - exp(-CP_System_GetDt() * 10));
-		if (*lerp >= 1) {
-			*lerp = 1;
+		*lerp += (1.0f - *lerp) * (float)(1.0 - exp(-CP_System_GetDt() * 10));
+		if (*lerp >= 1.0f) {
+			*lerp = 1.0f;
 		}
 	}
 	else {
-		*lerp -= (1 - *lerp) * (1 - exp(-CP_System_GetDt() * 7));
-		if (*lerp < 0) {
-			*lerp = 0;
+		*lerp -= (1.0f - *lerp) * (float)(1.0 - exp(-CP_System_GetDt() * 7));
+		if (*lerp < 0.0f) {
+			*lerp = 0.0f;
 		}
 	}
 }
@@ -239,18 +239,18 @@ CP_Vector math_cubic_bezier(float t, CP_Vector p0, CP_Vector p1, CP_Vector p2, C
 	CP_Vector vector;
 	double d_t = (double)t;
 
-	vector.x = (float)(powf(1.0 - d_t, 3.0) * (double)p0.x + (3.0 * powf(1.0 - d_t, 2.0) * d_t * (double)p1.x) + (3.0 * (1.0 - d_t) * powf(d_t, 2.0) * (double)p2.x) + (powf(d_t, 3.0) * (double)p3.x));
-	vector.y = (float)(powf(1.0 - d_t, 3.0) * (double)p0.y + (3.0 * powf(1.0 - d_t, 2.0) * d_t * (double)p1.y) + (3.0 * (1.0 - d_t) * powf(d_t, 2.0) * (double)p2.y) + (powf(d_t, 3.0) * (double)p3.y));
+	vector.x = (float)(pow(1.0 - d_t, 3.0) * (double)p0.x + (3.0 * pow(1.0 - d_t, 2.0) * d_t * (double)p1.x) + (3.0 * (1.0 - d_t) * pow(d_t, 2.0) * (double)p2.x) + (pow(d_t, 3.0) * (double)p3.x));
+	vector.y = (float)(pow(1.0 - d_t, 3.0) * (double)p0.y + (3.0 * pow(1.0 - d_t, 2.0) * d_t * (double)p1.y) + (3.0 * (1.0 - d_t) * pow(d_t, 2.0) * (double)p2.y) + (pow(d_t, 3.0) * (double)p3.y));
 
 	return vector;
 }
 
 void alpha_update(int* alpha, CP_BOOL alpha_up, int speed_in, int speed_out) {
 	if (alpha_up == TRUE) {
-		*alpha = CP_Math_ClampFloat(*alpha + (255) * (1 - exp(-CP_System_GetDt() * speed_in)), 0, 255);
+		*alpha = (int)(CP_Math_ClampFloat((float)(*alpha) + (255.0f) * (float)(1.0 - exp(-(double)CP_System_GetDt() * (double)speed_in)), 0.0f, 255.0f));
 	}
 	else {
-		*alpha = CP_Math_ClampFloat(*alpha - (*alpha) * (1 - exp(-CP_System_GetDt() * speed_out)), 0, 255);
+		*alpha = (int)(CP_Math_ClampFloat((float)(*alpha) - (float)(*alpha) * (float)(1.0 - exp(-(double)CP_System_GetDt() * (double)speed_out)), 0.0f, 255.0f));
 
 	}
 }

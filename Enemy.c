@@ -99,6 +99,9 @@ void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, flo
 	enemy->body.bump_chain_step = 0;
 	enemy->bump_scored = 0;		//NEW
 
+	enemy->is_dying = 0;
+	enemy->dying_cur_time = 0.0f;
+
 	init_HP_BAR(&enemy->hp_bar, 0.0f, 0.0f, enemy->body.diameter, 13.0f);
 
 	float px = CP_Random_RangeFloat(0.0f, (float)CP_System_GetWindowWidth()) + g_offset.x;
@@ -106,16 +109,26 @@ void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, flo
 	enemy->direction_faced = CP_Vector_Set(px, py);
 }
 int enemy_update(Enemy* enemy, Enemy* enemyArray){
-	if (!enemy->hurt_box.is_active) { 
-		enemy->is_alive = 0; 
-		enemy_destroy(enemy);
+	if (!enemy->hurt_box.is_active || enemy->hurt_box.curHP < 0.0f) { 
+		enemy->is_dying = 1;
+	}
+
+	if (enemy->is_dying) {
+		//enemy body linger for 2 secs
+		if (enemy->dying_cur_time >= 0.5f) {
+			enemy->is_alive = 0;
+			enemy_destroy(enemy);
+		}
+		else {
+			enemy->dying_cur_time += CP_System_GetDt();
+		}
 	}
 	if (enemy->is_collided) {
 		enemy->collided_timer += CP_System_GetDt();
 		if (enemy->collided_timer > 1.5f) {
 			enemy->body.state = IDLE;
 			//if above timer then reset it to normal
-			if (g_ai_status) {
+			if (g_ai_status && !enemy->is_dying) {
 				enemy->ai_status = 1;
 			}
 			enemy->body.cur_co_drag = enemy->body.ini_co_drag;
@@ -133,7 +146,7 @@ int enemy_update(Enemy* enemy, Enemy* enemyArray){
 			enemy->body.state = IDLE;
 			enemy->body.launched_time = 0.0f;
 			enemy->body.cur_co_drag = enemy->body.ini_co_drag;
-			if (g_ai_status) {
+			if (g_ai_status && !enemy->is_dying) {
 				enemy->ai_status = 1;
 			}
 		}
@@ -194,8 +207,9 @@ void enemy_render(Enemy* enemy) {
 void enemy_destroy(Enemy* enemy) {
 	enemy->id = -1;
 	enemy->is_alive = 0;
+	enemy->is_dying = 0;
 	enemy->ai_status = 0;
-	enemy->invul_time = 0;
+	enemy->invul_time = 0.0f;
 	enemy->is_collided = 0;
 	enemy->collided_timer = 0.0f;
 	enemy->alerted = 0;
@@ -203,6 +217,7 @@ void enemy_destroy(Enemy* enemy) {
 	enemy->lose_radius = 0.0f;
 	enemy->bump_scored = 0;
 	enemy->steer_range = 0.0f;
+	enemy->dying_cur_time = 0.0f;
 	hitbox_destroy(&enemy->hit_box,&enemy->body);
 	hurtbox_destroy(&enemy->hurt_box);
 	entity_destroy(&enemy->body);

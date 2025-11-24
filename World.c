@@ -118,12 +118,12 @@ void world_time_init()
 void world_effect_init()
 {
 
-	blood_effect = particleSystem_initialized(0, 0, 100, 100, PARTICLE_BLOOD, 600, 2, 2, 2, 1, 1);
-	rain_effect = particleSystem_initialized(-200, -400, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1, 20, 1, 1, 0.5);
-	rain_puddle_effect = particleSystem_initialized(-200, 0, CP_System_GetWindowWidth() + 400, CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10, 10, 2, 0.5, 0.5);
-	g_pl1.player_frenzy_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100, 100, PARTICLE_FRENZY, 600, 2, 2, 20, 0.5, 0.2);
-	g_pl1.player_powerup_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100, 100, PARTICLE_POWER, 400, 2, 2, 10, 1, 0.2);
-	g_pl1.player_consume_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100, 100, PARTICLE_CONSUME, 400, 2, 2, 5, 1, 0.2);
+	blood_effect = particleSystem_initialized(0.0f, 0.0f, 100.0f, 100.0f, PARTICLE_BLOOD, 600, 2.0f, 2.0f, 2.0f, 1.0f, 1.0f);
+	rain_effect = particleSystem_initialized(-200.0f, -400.0f, (float)CP_System_GetWindowWidth() + 400.0f, (float)CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1.0f, 20.0f, 1.0f, 1.0f, 0.5f);
+	rain_puddle_effect = particleSystem_initialized(-200.0f, 0.0f, (float)CP_System_GetWindowWidth() + 400.0f, (float)CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10.0f, 10.0f, 2.0f, 0.5f, 0.5f);
+	g_pl1.player_frenzy_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100.f, 100.0f, PARTICLE_FRENZY, 600, 2.0f, 2.0f, 20.0f, 0.5f, 0.2f);
+	g_pl1.player_powerup_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100.0f, 100.0f, PARTICLE_POWER, 400, 2.0f, 2.0f, 10.0f, 1.0f, 0.2f);
+	g_pl1.player_consume_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100.0f, 100.0f, PARTICLE_CONSUME, 400, 2.0f, 2.0f, 5.0f, 1.0f, 0.2f);
 }
 
 void world_init()
@@ -492,7 +492,7 @@ void world_physic_update() {
 				}
 			}
 
-			if (!g_pl1.is_dashing && !g_pl1.invincible /*no damage when invincible*/)
+			if (!g_pl1.is_dashing && !g_pl1.invincible && !enemyArr[i].is_dying /*no damage when invincible*/)
 			{
 				HB_collision_check(&enemyArr[i].hit_box, &g_pl1.player_body, &g_pl1.hurtbox, 1);
 			} // check if enemy hits player
@@ -739,7 +739,7 @@ void ui_onscreen()
 		// anchor
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
 
-		CP_Font_DrawTextBox(buf, CP_System_GetWindowWidth() - 420, 100, 400);
+		CP_Font_DrawTextBox(buf, (float)CP_System_GetWindowWidth() - 420.0f, 100.0f, 400.0f);
 	}
 
 	// combo popup
@@ -874,11 +874,7 @@ void render()
 
 	if (g_isDebug)
 	{
-		ui_draw_debug_overlay(&g_pl1,
-							  grid_pos_X, grid_pos_Y,
-							  grid_total_width, grid_total_height,
-							  g_ai_status);
-
+		// render player hitboxes on screen in debug
 		for (int hb = 0; hb < 3; ++hb) {
 			if (g_pl1.hitbox[hb].is_active && g_isDebug) {
 				CP_Settings_RectMode(CP_POSITION_CENTER);
@@ -887,7 +883,11 @@ void render()
 				CP_Graphics_DrawRect(g_pl1.hitbox[hb].body.pos_on_screen.x, g_pl1.hitbox[hb].body.pos_on_screen.y, g_pl1.hitbox[hb].body.area.x, g_pl1.hitbox[hb].body.area.y);
 			}
 		}
-
+		ui_draw_debug_overlay(&g_pl1,
+							  grid_pos_X, grid_pos_Y,
+							  grid_total_width, grid_total_height,
+							  g_ai_status);
+		//enemy debug overlay
 		for (int i = 0; i < enArrsize; ++i)
 		{
 			Enemy *e = &enemyArr[i];
@@ -925,15 +925,15 @@ void render()
 					  e->body.is_active);
 
 			CP_Settings_Fill(enemy_stat_color);
-			CP_Settings_TextSize(20);
+			CP_Settings_TextSize(15);
 			CP_Font_Set(g_font);
-			CP_Font_DrawTextBox(enemyStats, 900, (i * 20) + 50, 1000);
+			CP_Font_DrawTextBox(enemyStats, 700.0f, (float)(i * 20) + 50.0f, 1000.0f);
 		}
 	}
 		alpha_update(&g_alpha, g_alpha_flag, 2, 2);
 		CP_Settings_NoStroke();
 		CP_Settings_Fill(CP_Color_Create(0,0,0,g_alpha));
-		CP_Graphics_DrawRect(CP_System_GetWindowWidth()/2, CP_System_GetWindowHeight()/2, CP_System_GetWindowWidth(), CP_System_GetWindowHeight());
+		CP_Graphics_DrawRect((float)CP_System_GetWindowWidth()/2.0f, (float)CP_System_GetWindowHeight()/2.0f, (float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight());
 }
 
 void respawn()

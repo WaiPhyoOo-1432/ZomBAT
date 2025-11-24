@@ -8,7 +8,7 @@ typedef struct Grid {
 	CP_Vector pos;
 	float width, height;
 	float total_width,total_height;
-};
+}Grid;
 
 
 void level_editor_init();
