@@ -377,7 +377,7 @@ void tutorial_update(void)
         chest_update_all(&tut_chests, dt, &tut_loot);
 
         // update combo system (needed if combo UI is visible / frenzy is awarded via kills)
-        combo_update(&tut_combo, dt, &g_pl1);
+        combo_update(&tut_combo, dt);
 
         // decrement combo popup timer (copy of world.c logic)
         if (tut_combo_popup_t > 0.0f)

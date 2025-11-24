@@ -73,7 +73,7 @@ void tilepiece_initialize_door(TilePiece* tpiece, int current_grid_i,
 	static_RectangleEntity_initialize(&collidable[collision_index * 2 + 1], CP_Vector_Set(r2_center_x, r2_center_y), CP_Vector_Set(r2_width, r2_height));
 }
 
-void tilepiece_destroy(TilePiece* tpiece, int current_grid_i, int current_grid_j, int grid_max_i, int grid_max_j, Entity* collidable[]) {
+void tilepiece_destroy(TilePiece* tpiece, int current_grid_i, int current_grid_j, int grid_max_i, int grid_max_j, Entity* collidable) {
 	tpiece->shape = EMPTY;
 	int collision_index = current_grid_i * grid_max_i + current_grid_j;
 	entity_destroy(&collidable[collision_index * 2 + 0]);

@@ -289,8 +289,8 @@ void menu_update(void)
 
 	//render on screen
 	CP_Settings_RectMode(CP_POSITION_CORNER);
-	tile_grid_render(&menu_background, g_tilemap_map,0.0f ,0.0f, 128.0f, 128.0f, 64, 64, 64, &menu_offset, TRUE);
-	tile_grid_render(&menu_foreground, g_tilemap_map,0.0f ,0.0f, 128.0f, 128.0f, 64, 64, 64, &menu_offset, TRUE);
+	tile_grid_render(menu_background, g_tilemap_map,0.0f ,0.0f, 128.0f, 128.0f, 64, 64, 64, &menu_offset, TRUE);
+	tile_grid_render(menu_foreground, g_tilemap_map,0.0f ,0.0f, 128.0f, 128.0f, 64, 64, 64, &menu_offset, TRUE);
 
 	timer_update(&start_button.timer);
 	timer_update(&option_button.timer);

@@ -44,12 +44,13 @@ float grid_height = (float)GRID_HEIGHT;
 float padding = 1.0f;
 
 
-int level_save(char const *filename,int collision_layer[][MAXGRID_J],Entity* collision_array, CP_Vector* grid_sprite_layer) {
+int level_save(char const *filename,int collision_layer[][MAXGRID_J],Entity* collision_array, CP_Vector* _grid_sprite_layer) {
 
 	char const folder[10] = "Levels";
 	//if folder exists _mkdir returns -1
 	int success_ = _mkdir(folder);
-	const char filepath[50];
+	
+	const char filepath[50] = { 0 };
 	sprintf_s(filepath, 50 , "Levels/%s.txt", filename);
 	FILE *save_file;
 	int err = fopen_s(&save_file,filepath, "w");
@@ -81,7 +82,7 @@ int level_save(char const *filename,int collision_layer[][MAXGRID_J],Entity* col
 	fprintf_s(save_file, "Sprite_Layer\n");
 	for (int a = 0; a < (grid_max_i * grid_max_j); ++a) {
 		char buffer[50];
-		sprintf_s(buffer, 50, "%d-%d,", (int)grid_sprite_layer[a].x, (int)grid_sprite_layer[a].y);
+		sprintf_s(buffer, 50, "%d-%d,", (int)_grid_sprite_layer[a].x, (int)_grid_sprite_layer[a].y);
 		fputs(buffer, save_file);
 		if ((a % grid_max_i) == 0) {
 			fprintf_s(save_file, "\n");
@@ -145,7 +146,7 @@ void grid_update() {
 		//grid_layer_colors[current_grid_i * grid_max_i + current_grid_j] = blue;
 		tilepiece_destroy(&tile_piece[current_grid_i][current_grid_j], current_grid_i, current_grid_j, grid_max_i, grid_max_j, collidables);
 		tilepiece_initialize_corner(&tile_piece[current_grid_i][current_grid_j], current_grid_i, current_grid_j, grid_max_i, grid_max_j
-			, grid_width, grid_height, grid_start_position.x, grid_start_position.y, &collidables);
+			, grid_width, grid_height, grid_start_position.x, grid_start_position.y, collidables);
 	}
 
 	//wall flat
@@ -154,7 +155,7 @@ void grid_update() {
 		//grid_layer_colors[current_grid_i * grid_max_i + current_grid_j] = green;
 		tilepiece_destroy(&tile_piece[current_grid_i][current_grid_j], current_grid_i, current_grid_j, grid_max_i, grid_max_j, collidables);
 		tilepiece_initialize_flat(&tile_piece[current_grid_i][current_grid_j], current_grid_i, current_grid_j, grid_max_i, grid_max_j
-			, grid_width, grid_height, grid_start_position.x, grid_start_position.y, &collidables);
+			, grid_width, grid_height, grid_start_position.x, grid_start_position.y, collidables);
 	}
 
 	//door
@@ -163,7 +164,7 @@ void grid_update() {
 		//grid_layer_colors[current_grid_i * grid_max_i + current_grid_j] = yellow;
 		tilepiece_destroy(&tile_piece[current_grid_i][current_grid_j], current_grid_i, current_grid_j, grid_max_i, grid_max_j, collidables);
 		tilepiece_initialize_door(&tile_piece[current_grid_i][current_grid_j], current_grid_i, current_grid_j, grid_max_i, grid_max_j
-			, grid_width, grid_height, grid_start_position.x, grid_start_position.y, &collidables);
+			, grid_width, grid_height, grid_start_position.x, grid_start_position.y, collidables);
 	}
 
 	//gone/erase
@@ -384,22 +385,22 @@ void level_editor_init() {
 				if (i == 0 || j == 0 || i == 63 || j == 63) {
 					grid_collision_layer[i][j] = 2;
 					tilepiece_initialize_flat(&tile_piece[i][j], i, j, grid_max_i, grid_max_j
-						, grid_width, grid_height, grid_start_position.x, grid_start_position.y, &collidables);
+						, grid_width, grid_height, grid_start_position.x, grid_start_position.y, collidables);
 					if (j == 0){
 						turn_right(&tile_piece[i][j], i, j, grid_max_i, grid_max_j
-							, grid_width, grid_height, grid_start_position.x, grid_start_position.y, &collidables);
+							, grid_width, grid_height, grid_start_position.x, grid_start_position.y, collidables);
 					}
 					if (i == 0){
 						turn_bottom(&tile_piece[i][j], i, j, grid_max_i, grid_max_j
-							, grid_width, grid_height, grid_start_position.x, grid_start_position.y, &collidables);
+							, grid_width, grid_height, grid_start_position.x, grid_start_position.y, collidables);
 					}
 					if (j == 63){
 						turn_top(&tile_piece[i][j], i, j, grid_max_i, grid_max_j
-							, grid_width, grid_height, grid_start_position.x, grid_start_position.y, &collidables);
+							, grid_width, grid_height, grid_start_position.x, grid_start_position.y, collidables);
 					}
 					if (j == 63){
 						turn_left(&tile_piece[i][j], i, j, grid_max_i, grid_max_j
-							, grid_width, grid_height, grid_start_position.x, grid_start_position.y, &collidables);
+							, grid_width, grid_height, grid_start_position.x, grid_start_position.y, collidables);
 					}
 			 
 				}
@@ -437,7 +438,7 @@ void level_editor_update() {
 
 		inputbox_update(&ipbox);
 		if (ipbox.activated && CP_Input_KeyTriggered(KEY_ENTER)) {
-			int s_error = level_save(ipbox.text, grid_collision_layer, &collidables, &grid_sprite_layer);
+			int s_error = level_save(ipbox.text, grid_collision_layer, collidables, grid_sprite_layer);
 			if (s_error < 0) {
 				return;
 			}

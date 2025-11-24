@@ -422,7 +422,7 @@ void world_physic_update() {
 		// update chests (hold F, open, spawn drops)
 		chest_update_all(&g_chests, dt, &g_loot);
 
-		combo_update(&g_combo, dt, &g_pl1); // update combo
+		combo_update(&g_combo, dt); // update combo
 
 		// decrement popup
 		if (g_combo_popup_t > 0.0f)
@@ -808,7 +808,7 @@ void render()
 		CP_Settings_Tint(CP_Color_Create(0, 0, 100, 150));
 	}
 	//CP_Settings_Tint(CP_Color_Create(0, 0, CP_Math_LerpInt(0, 100, lerp), CP_Math_LerpInt(255, 150, lerp)));
-	tile_grid_render(&grid_sprite_layer, g_tilemap_map, 32, 32, 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_offset, FALSE);
+	tile_grid_render(grid_sprite_layer, g_tilemap_map, 32, 32, 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_offset, FALSE);
 
 	CP_Settings_ImageMode(CP_POSITION_CENTER);
 
