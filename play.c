@@ -7,6 +7,7 @@
 #include "load_level.h"
 #include "ui.h"
 #include "tutorial.h"
+#include <stdio.h>
 
 Button returning_menu_button = { 0 };
 Button editor_button = { 0 };
@@ -18,30 +19,30 @@ static char tips[19][512] = { 0 };
 int current_tip, rnd_font;
 
 
-void tips_init(char tips[][512]) {
-	sprintf_s(tips[0], 512, "Use Charged, Heavy, or Knockback attacks to send zombies flying!");
-	sprintf_s(tips[1], 512, "Need breathing room ? Smash zombies into each other to create space.");
-	sprintf_s(tips[2], 512, "Careful! When in Frenzy Mode, all current power-ups are paused.");
-	sprintf_s(tips[3], 512, "Zombies get stronger each wave - consider taking some pills...");
-	sprintf_s(tips[4], 512, "Stay hydrated! H2O improves your stamina.");
-	sprintf_s(tips[5], 512, "FRENZY MODO SAIKYO!!!\nWhen your combo hits 6x or higher, press 'Q' to activate.");
-	sprintf_s(tips[6], 512, "Power - ups can stack.\nPress 'E' to activate all your slots."); 
-	sprintf_s(tips[7], 512, "Some power - ups work better on their own.\nChoose your activations wisely!");
-	sprintf_s(tips[8], 512, "Be careful! Some zombies are faster than they look.");
-	sprintf_s(tips[9], 512, "Zombies are decayed organisms - they aren't smart.\nTake advantage of indoor spaces.");
-	sprintf_s(tips[10], 512, "Planning to hide in a shelter all game ? \n Really ? ");
-	sprintf_s(tips[11], 512, "The Narrator is overworked. Please annoy him further. (He hates his job.)");
-	sprintf_s(tips[12], 512, "Chests have a higher chance of dropping better items. Open them when you can!");
-	sprintf_s(tips[13], 512, "Your trusty bat is your best friend.");
-	sprintf_s(tips[14], 512, "DASH to evade enemies.Don't forget to conserve your stamina!");
-	sprintf_s(tips[15], 512, "\"WHO THE HELL KEEP CHANGING MY FONT\" - God WITH CAPITAL G");
-	sprintf_s(tips[16], 512, "Note yourself! Reload is always faster than secondary... wait wrong line... wait wrong game");
-	sprintf_s(tips[17], 512, "Did you know? There is a fast zombie that can easily be wooped by doing yadiyada too long i do not want to read this");
-	sprintf_s(tips[18], 512, "Tip! Ignore the previous tips");
+void tips_init(char _tips[][512]) {
+	sprintf_s(_tips[0], 512, "Use Charged, Heavy, or Knockback attacks to send zombies flying!");
+	sprintf_s(_tips[1], 512, "Need breathing room ? Smash zombies into each other to create space.");
+	sprintf_s(_tips[2], 512, "Careful! When in Frenzy Mode, all current power-ups are paused.");
+	sprintf_s(_tips[3], 512, "Zombies get stronger each wave - consider taking some pills...");
+	sprintf_s(_tips[4], 512, "Stay hydrated! H2O improves your stamina.");
+	sprintf_s(_tips[5], 512, "FRENZY MODO SAIKYO!!!\nWhen your combo hits 6x or higher, press 'Q' to activate.");
+	sprintf_s(_tips[6], 512, "Power - ups can stack.\nPress 'E' to activate all your slots."); 
+	sprintf_s(_tips[7], 512, "Some power - ups work better on their own.\nChoose your activations wisely!");
+	sprintf_s(_tips[8], 512, "Be careful! Some zombies are faster than they look.");
+	sprintf_s(_tips[9], 512, "Zombies are decayed organisms - they aren't smart.\nTake advantage of indoor spaces.");
+	sprintf_s(_tips[10], 512, "Planning to hide in a shelter all game ? \n Really ? ");
+	sprintf_s(_tips[11], 512, "The Narrator is overworked. Please annoy him further. (He hates his job.)");
+	sprintf_s(_tips[12], 512, "Chests have a higher chance of dropping better items. Open them when you can!");
+	sprintf_s(_tips[13], 512, "Your trusty bat is your best friend.");
+	sprintf_s(_tips[14], 512, "DASH to evade enemies.Don't forget to conserve your stamina!");
+	sprintf_s(_tips[15], 512, "\"WHO THE HELL KEEP CHANGING MY FONT\" - God WITH CAPITAL G");
+	sprintf_s(_tips[16], 512, "Note yourself! Reload is always faster than secondary... wait wrong line... wait wrong game");
+	sprintf_s(_tips[17], 512, "Did you know? There is a fast zombie that can easily be wooped by doing yadiyada too long i do not want to read this");
+	sprintf_s(_tips[18], 512, "Tip! Ignore the previous tips");
 
 }
 
-void draw_tips(char const* tip[][512], int index, int font, int alpha) {
+void draw_tips(int index, int font, int alpha) {
 	float x = (float)CP_System_GetWindowWidth() /2.0f;
 	float y = (float)CP_System_GetWindowHeight() / 3.0f;
 	float size = (float)CP_System_GetWindowWidth() / 4.0f;
@@ -62,14 +63,14 @@ void draw_tips(char const* tip[][512], int index, int font, int alpha) {
 }
 
 void menu_state_world(void) {
-	CP_Engine_SetNextGameState(world_init, world_update, world_exit);
+	CP_Engine_SetNextGameState((FunctionPtr)world_init, (FunctionPtr)world_update, (FunctionPtr)world_exit);
 	// when player clicks "Tutorial"
 	//CP_Engine_SetNextGameState(tutorial_init, tutorial_update, tutorial_exit);
 
 }
 
 void menu_state_editor(void) {
-	CP_Engine_SetNextGameState(level_editor_init, level_editor_update, level_editor_exit);
+	CP_Engine_SetNextGameState((FunctionPtr)level_editor_init, (FunctionPtr)level_editor_update, (FunctionPtr)level_editor_exit);
 }
 
 //loadlevel option here
@@ -117,6 +118,6 @@ void play_update(void) {
 	rect_button_draw(&loadlevel_button, g_mouse_position, menu_state_loadlevel, "TUTORIAL", g_alpha, TRUE);
 	rect_button_draw(&returning_menu_button, g_mouse_position, play_return, "RETURN", g_alpha, TRUE);
 
-	draw_tips(tips, current_tip, rnd_font, g_alpha);
+	draw_tips(current_tip, rnd_font, g_alpha);
 
 }

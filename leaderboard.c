@@ -1,4 +1,5 @@
 #include "cprocessing.h"
+#include <stdio.h>
 #include "Global.h"
 #include "menu.h"
 #include "util.h"

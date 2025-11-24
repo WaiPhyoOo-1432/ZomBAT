@@ -235,11 +235,11 @@ void ambience_free() {
 }
 
 
-void music_exit(int index, float lerping) {
+void music_exit(int index, float _lerping) {
 	
-	float current_volume = CP_Math_LerpFloat(0, g_au.music.volume, (1 - lerping));
+	float current_volume = CP_Math_LerpFloat(0, g_au.music.volume, (1 - _lerping));
 	CP_Sound_SetGroupVolume(g_au.music.group, current_volume);
-	if (lerping == 1) {
+	if (_lerping == 1) {
 		music_free(index);
 	}
 }

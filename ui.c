@@ -87,7 +87,7 @@ void inputbox_destroy(Inputbox* inputbox) {
 void inputbox_update_text(Inputbox* inputbox) {
     int shift_held = CP_Input_KeyDown(KEY_LEFT_SHIFT);
     int pressed = 0;
-    CP_KEY pressed_key;
+    CP_KEY pressed_key = 0;
     int char_value;
 
     int len = strlen(inputbox->text);
@@ -907,7 +907,7 @@ void ui_draw_gameover(float lerp,
             save_scoreboard(&leaderboard, leaderboard_count, inputbox_gameover.text, global_timer->current_time, g_score.points);
         }
         *restart = 0;
-        CP_Engine_SetNextGameStateForced(world_init, world_update, world_exit);
+        CP_Engine_SetNextGameStateForced((FunctionPtr)world_init, (FunctionPtr)world_update, (FunctionPtr)world_exit);
     }
     else if (*leave == 1 && !timer_update(leave_tmr)) {
         if (inputbox_gameover.activated) {

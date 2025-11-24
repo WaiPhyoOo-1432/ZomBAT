@@ -24,12 +24,12 @@ void logo_update() {
 	if (!timer_update(&logo_timer)) {
 		g_alpha_flag = FALSE;
 		if (!timer_update(&leave_timer)) {
-			CP_Engine_SetNextGameState(menu_start, menu_update, menu_exit);
+			CP_Engine_SetNextGameState((FunctionPtr)menu_start, (FunctionPtr)menu_update, (FunctionPtr)menu_exit);
 		}
 	}
 	
 	if (CP_Input_KeyDown(KEY_ESCAPE)) {
-		CP_Engine_SetNextGameState(menu_start, menu_update, menu_exit);
+		CP_Engine_SetNextGameState((FunctionPtr)menu_start, (FunctionPtr)menu_update, (FunctionPtr)menu_exit);
 	}
 	
 	CP_Graphics_ClearBackground(CP_Color_Create(0,0, 0, 255));

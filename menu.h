@@ -24,7 +24,7 @@ extern CP_BOOL g_play_menu;
 
 Leaderboard leaderboard;	// cannot make it global as max leaderboard is defined in global
 
-void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(void), const char* text, int alpha, CP_BOOL shadow);
+void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func)(), const char* text, int alpha, CP_BOOL shadow);
 void menu_init(void);
 void button_init(Button* button, CP_Vector position, CP_Vector scale);
 void menu_update(void);

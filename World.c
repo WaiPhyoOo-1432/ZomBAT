@@ -15,6 +15,7 @@
 #include "loot.h"
 #include "chests.h"
 #include "ui.h"
+#include <stdio.h>
 
 //DEV MODE (F3 Toggle for now)
 static int dev_mode = 0; //OFF at first
@@ -44,7 +45,6 @@ float lerp;
 
 // initial values
 float p_maxSpeed = 300.0f, p_speedIncrease = 1500.0f, p_drag = 60.0f, p_HP = 15.0f; // MAX = 15 (Zejin)
-float e_HP = 2.0f;
 
 // level
 Timer leave_timer;
@@ -455,7 +455,7 @@ void world_physic_update() {
 					blood_effect.position.x = enemyArr[i].body.pos.x;
 					blood_effect.position.y = enemyArr[i].body.pos.y;
 
-					particleSystem_spawn(&blood_effect, 400, 0, 0);
+					particleSystem_spawn(&blood_effect, 400, 0.0f, 0.0f);
 					sound_play_spam(2);
 					
 
@@ -591,7 +591,7 @@ void world_physic_update() {
 			float death_x = enemyArr[i].body.pos.x;
 			float death_y = enemyArr[i].body.pos.y;
 
-			enemy_update(&enemyArr[i], &enemyArr);
+			enemy_update(&enemyArr[i], enemyArr);
 
 			// kill detection AFTER update, but using pre-destroy position
 			if (was_alive && !enemyArr[i].is_alive)

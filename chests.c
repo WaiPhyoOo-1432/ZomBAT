@@ -5,6 +5,7 @@
 #include "loot.h"
 #include "player.h"       // g_pl1
 #include "audio.h"
+#include <math.h>
 
 static float dist2(CP_Vector a, CP_Vector b) {
     float dx = a.x - b.x, dy = a.y - b.y;

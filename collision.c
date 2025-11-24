@@ -178,6 +178,7 @@ int CTR_collision_resolve(Entity* rect,Entity* cir, int dynamic_col) {
 			cir->velocity.y = speed * ty;
 		}
 	}
+	return 1;
 }
 
 int CTC_collision_resolve(Entity* entity1, Entity* entity2, int dynamic_col) {
@@ -263,4 +264,5 @@ int CTC_collision_resolve(Entity* entity1, Entity* entity2, int dynamic_col) {
 			}
 		}
 	}
+	return 1;
 }
