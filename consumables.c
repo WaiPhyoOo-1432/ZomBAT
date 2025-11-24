@@ -67,7 +67,7 @@ void player_use_consumable(struct Player* p, ConsumableType t)
     switch (t) {
     case CON_MEDPACK:
         // heal 1 HP, clamp to max HP
-        p->hurtbox.curHP += 1.0f;
+        p->hurtbox.curHP += 3.0f;
         if (p->hurtbox.curHP > p->hurtbox.maxHP)
             p->hurtbox.curHP = p->hurtbox.maxHP;
         break;
@@ -119,7 +119,7 @@ const char* consumable_desc(ConsumableType t)
     case CON_MEDPACK:
         return  "Med Pack\n\n"
             "Yeowchh! That's a Deep Wound. Better Patch it up Quick!\n\n"
-            "Heals HP by 1";
+            "Heals HP by 3";
     case CON_DAMAGE_PILL:
         return  "Pills\n\n"
             "I don't think this is Legal... But the world is already ending soooo...\n\n"
