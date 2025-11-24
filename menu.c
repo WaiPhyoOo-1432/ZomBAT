@@ -29,6 +29,7 @@ Button start_button = { 0 };
 Button option_button = { 0 };
 Button exit_button = { 0 };
 Button leaderboard_button = { 0 };
+Button credit_button = { 0 };
 
 //declare window size
 CP_Vector window_size;
@@ -221,7 +222,8 @@ void menu_init(void)
 
 	button_init(&start_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 - 40), CP_Vector_Set(window_size.x / 5, window_size.y / 9));
 	button_init(&leaderboard_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 80), CP_Vector_Set(window_size.x / 5, window_size.y / 9));
-	button_init(&option_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 200), CP_Vector_Set(window_size.x /5, window_size.y / 9));
+	button_init(&option_button, CP_Vector_Set(window_size.x / 10 + 25.0f, 5 * window_size.y / 10 + 200), CP_Vector_Set(window_size.x /11 + 10.0f, window_size.y / 9));
+	button_init(&credit_button, CP_Vector_Set(window_size.x/ 10 + 185.0f, 5 * window_size.y / 10 + 200), CP_Vector_Set(window_size.x / 11 + 10.0f, window_size.y / 9));
 	button_init(&exit_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 320), CP_Vector_Set(window_size.x / 5, window_size.y / 9));
 
 }
@@ -295,6 +297,7 @@ void menu_update(void)
 	timer_update(&option_button.timer);
 	timer_update(&exit_button.timer);
 	timer_update(&leaderboard_button.timer);
+	timer_update(&credit_button.timer);
 
 	float a = CP_Math_LerpFloat(150, 255, (lightning_duration_timer.max_time - lightning_duration_timer.current_time) / lightning_duration_timer.max_time);
 	float b = CP_Math_LerpFloat(0, 255, (lightning_duration_timer.max_time - lightning_duration_timer.current_time) / lightning_duration_timer.max_time);
@@ -324,6 +327,7 @@ void menu_update(void)
 		rect_button_draw(&start_button, g_mouse_position, menu_state_play, "START", g_alpha, TRUE);
 		rect_button_draw(&leaderboard_button, g_mouse_position, menu_state_leaderboard, "LEADERBOARD", g_alpha, TRUE);
 		rect_button_draw(&option_button, g_mouse_position, menu_state_option, "OPTION", g_alpha, TRUE);
+		rect_button_draw(&credit_button, g_mouse_position, menu_quit, "CREDIT", g_alpha, TRUE);
 		rect_button_draw(&exit_button, g_mouse_position, menu_quit, "EXIT", g_alpha, TRUE);
 
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
@@ -340,9 +344,10 @@ void menu_update(void)
 		}
 	}
 
-	CP_Settings_NoStroke();
-	CP_Settings_Fill(CP_Color_Create(0,0,0,255 - g_alpha));
-	CP_Graphics_DrawRect((float)CP_System_GetWindowWidth() * 0.5f, (float)CP_System_GetWindowHeight() * 0.5f, (float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight());
+	//CP_Settings_RectMode(CP_POSITION_CENTER);
+	//CP_Settings_NoStroke();
+	//CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255 - (g_alpha * 0.75f)));
+	//CP_Graphics_DrawRect((float)CP_System_GetWindowWidth() * 0.5f, (float)CP_System_GetWindowHeight() * 0.5f, (float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight());
 
 	audio_update();
 
