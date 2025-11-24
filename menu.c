@@ -255,7 +255,6 @@ void menu_start() {
 	g_font_ross = CP_Font_Load("Assets/ROSSTEN.ttf");
 	particles = particleSystem_initialized(-200.0f, -400.0f, (float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight(), PARTICLE_FALLING, 400, 1.0f, 20.0f, 3.0f, 4.0f, 0.5f);
 	particles2 = particleSystem_initialized(0.0f, 0.0f, (float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight(), PARTICLE_IDLE, 400, 10.0f, 10.0f, 2.0f, 0.5f, 0.5f);
-	audio_init();
 	menu_init();
 	CP_Random_Seed(1);
 }
@@ -341,6 +340,10 @@ void menu_update(void)
 			inputbox_render(&inputbox[i]);
 		}
 	}
+
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(CP_Color_Create(0,0,0,255 - g_alpha));
+	CP_Graphics_DrawRect((float)CP_System_GetWindowWidth() * 0.5f, (float)CP_System_GetWindowHeight() * 0.5f, (float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight());
 
 	audio_update();
 
