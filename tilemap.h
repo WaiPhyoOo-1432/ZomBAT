@@ -21,7 +21,7 @@ void tilesheet_init();
 
 float angle_cal_return(float origin_x, float origin_y, float end1_x, float end1_y, float end2_x, float end2_y);
 
-void sprite_init(Sprite* p, CP_Image spritesheet, int index_x, int index_y, int width, int height);
+void sprite_init(Sprite* p, CP_Image spritesheet, int index_x, int index_y, float width, float height);
 
 void sprite_draw(CP_Image tilemap, float position_x, float position_y,float width, float height , int index_row, int index_collumn, int row, int collumn, float scale, CP_BOOL flip, float rotation);
 

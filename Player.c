@@ -552,7 +552,7 @@ void player_render(Player* player) {
 					case ACTIVE:
 						animation_play(&player->attack_animation);
 						player->attack_animation.animation_lerp = player->attack_animation.timer.current_time / player->attack_animation.timer.max_time;
-						bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30, rotation + 90, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2);
+						bat_lerp_rotation = CP_Math_LerpFloat(rotation - 30.0f, rotation + 90.0f, math_ease_out_elastic(player->attack_animation.animation_lerp) - 0.2f);
 						break;
 					case RECOVERY:
 						animation_play(&player->recover_animation);
@@ -574,14 +574,14 @@ void player_render(Player* player) {
 						timer_reset(&invul_effect);
 					}
 					if (invul_effect.current_time <= invul_effect.max_time / 2) {
-						sprite_draw(g_tilemap_player_hit, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
+						sprite_draw(g_tilemap_player_hit, playerX, playerY, player->sprite.size.x, player->sprite.size.y, (int)player->sprite.index.x, (int)player->sprite.index.y, 1, 1, 2.0f, FALSE, rotation);
 					}
 					else {
-						sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
+						sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, (int)player->sprite.index.x, (int)player->sprite.index.y, 1, 1, 2.0f, FALSE, rotation);
 					}
 				}
 				else {
-					sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
+					sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, (int)player->sprite.index.x, (int)player->sprite.index.y, 1, 1, 2.0f, FALSE, rotation);
 
 				}
 				//sprite_draw(g_fx_circle, playerX, playerY, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);

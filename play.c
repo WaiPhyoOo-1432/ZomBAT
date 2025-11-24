@@ -53,7 +53,7 @@ void draw_tips(char const* tip[][512], int index, int font, int alpha) {
 
 	CP_Settings_RectMode(CP_POSITION_CORNER);
 	CP_Settings_Fill(CP_Color_Create(0, 0, 0, ((alpha >= 100) ? 100 : alpha)));
-	CP_Graphics_DrawRectAdvanced(CP_System_GetWindowWidth()* 0.75, -300, x * 4, CP_System_GetWindowHeight() * 2.0f, 30.0f, 45.0f);
+	CP_Graphics_DrawRectAdvanced(CP_System_GetWindowWidth()* 0.75f, -300, x * 4, CP_System_GetWindowHeight() * 2.0f, 30.0f, 45.0f);
 
 	CP_Settings_Fill(CP_Color_Create(0, 0, 0, alpha - 100));
 	CP_Font_DrawTextBox(tips[index], x + 200.0f, y + 5.0f, size);

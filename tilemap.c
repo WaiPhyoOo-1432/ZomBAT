@@ -49,10 +49,10 @@ void tilesheet_init() {
 }
 
 //initialize the sprite details
-void sprite_init(struct Sprite* p, CP_Image spritesheet, int index_x, int index_y, int width, int height) {
+void sprite_init(struct Sprite* p, CP_Image spritesheet, int index_x, int index_y, float width, float height) {
 	p->spritesheet = spritesheet;
-	p->index.x = index_x;
-	p->index.y = index_y;
+	p->index.x = (float)index_x;
+	p->index.y = (float)index_y;
 	p->size.x = width;
 	p->size.y = height;
 	p->flip = FALSE;
@@ -114,11 +114,11 @@ void tile_grid_render(CP_Vector const* arr, CP_Image tilemap, float position_x, 
 
 	for (int i = 0; i < size_row; i++) {
 		for (int j = 0; j < size_collumn; j++) {
-			float current_x = (position_x + (float)i * (float)size_tile + offset->x);
-			float current_y = (position_y + (float)j * (float)size_tile + offset->y);
+			int current_x = (int)((position_x + (float)i * (float)size_tile + offset->x));
+			int current_y = (int)((position_y + (float)j * (float)size_tile + offset->y));
 			if (current_x >= -128 && current_x  <= CP_System_GetWindowWidth() + 128 && current_y >= -128 && current_y <= CP_System_GetWindowHeight() + 128) {
 				CP_Settings_ImageMode(CP_POSITION_CENTER);
-				sprite_draw(tilemap, current_x, current_y, width, height, arr[j * MAXGRID_J + i].x, arr[j * MAXGRID_J + i].y, 20, 27, 1.0f, FALSE, 0.0f);
+				sprite_draw(tilemap, (float)current_x, (float)current_y, width, height, (int)arr[j * MAXGRID_J + i].x, (int)arr[j * MAXGRID_J + i].y, 20, 27, 1.0f, FALSE, 0.0f);
 			}
 			if (reset == TRUE && i == size_row - 1 && j == size_collumn - 1 && (current_x <= CP_System_GetWindowWidth() || current_y <= CP_System_GetWindowHeight())) {
 				offset->x = 0;
