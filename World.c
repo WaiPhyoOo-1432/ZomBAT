@@ -164,15 +164,15 @@ void world_init()
 	//random map gen
 	switch (CP_Random_RangeInt(0, 2)) {
 	case 0:
-		total_size_to_render = load_level("maps/map", &collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
+		total_size_to_render = load_level("maps/map", collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
 		break;
 
 	case 1:
-		total_size_to_render = load_level("maps/map1", &collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
+		total_size_to_render = load_level("maps/map1", collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
 		break;
 
 	case 2:
-		total_size_to_render = load_level("maps/map_tutorial", &collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
+		total_size_to_render = load_level("maps/map_tutorial", collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
 		break;
 	}
 
@@ -570,7 +570,7 @@ void world_physic_update() {
 
 			// make zombies avoid or bounce of the wall
 			int e_collisions_to_be_tested[18];
-			int e_arraysize = find_surrounding_tiles(enemyArr[i].body.pos.x, enemyArr[i].body.pos.y, grid_collision_layer, &e_collisions_to_be_tested);
+			int e_arraysize = find_surrounding_tiles(enemyArr[i].body.pos.x, enemyArr[i].body.pos.y, grid_collision_layer, e_collisions_to_be_tested);
 			for (int h = 0; h < e_arraysize; ++h)
 			{
 				if (enemyArr[i].is_alive)
@@ -798,7 +798,7 @@ void render()
 	float c = CP_Math_LerpFloat(100, 255, (world_thunder_duration_timer.max_time - world_thunder_duration_timer.current_time) / world_thunder_duration_timer.max_time);
 
 	if (timer_update(&world_thunder_duration_timer)) {
-		CP_Settings_Tint(CP_Color_Create(b, b, c, a));
+		CP_Settings_Tint(CP_Color_Create((int)b, (int)b, (int)c, (int)a));
 		timer_reset(&world_thunder_timer);
 		ambience_play(2, FALSE);
 
@@ -857,7 +857,7 @@ void render()
 		particleSystem_render(&g_pl1.player_consume_effect, g_offset.x, g_offset.y);
 	}
 	particleSystem_render(&blood_effect, g_offset.x, g_offset.y);
-	CP_Settings_Tint(CP_Color_Create(b, b, c, a));
+	CP_Settings_Tint(CP_Color_Create((int)b, (int)b, (int)c, (int)a));
 	particleSystem_render(&rain_effect, g_offset.x, g_offset.y);
 
 	CP_Settings_Tint(CP_Color_Create(0, 0, 0, 0));
@@ -1100,7 +1100,7 @@ void env_collision()
 {
 
 	int p_collisions_to_be_tested[18];
-	int p_arraysize = find_surrounding_tiles(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, grid_collision_layer, &p_collisions_to_be_tested);
+	int p_arraysize = find_surrounding_tiles(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, grid_collision_layer, p_collisions_to_be_tested);
 	for (int h = 0; h < p_arraysize; ++h)
 	{
 		entity_collision_check(&g_pl1.player_body, &collidables[p_collisions_to_be_tested[h]], 0);

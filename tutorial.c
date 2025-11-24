@@ -686,9 +686,9 @@ static void tut_effect_init(void)
     tut_blood_effect = particleSystem_initialized(0, 0, 100, 100, PARTICLE_BLOOD, 600, 2, 2, 3.0f, 0.5f, 1.0f);
 
     // Player aura effect
-    g_pl1.player_frenzy_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y,  100.0f, 100.0f, PARTICLE_FRENZY, 600.0f, 2.0f, 2.0f, 20.0f, 0.5f, 0.2f);
-    g_pl1.player_powerup_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100.0f, 100.0f, PARTICLE_POWER, 400.0f , 2.0f, 2.0f, 10.0f, 1.0f, 0.2f);
-    g_pl1.player_consume_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100.0f, 100.0f, PARTICLE_CONSUME,400.0f, 2.0f, 2.0f, 5.0f, 1.0f, 0.2f);
+    g_pl1.player_frenzy_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y,  100.0f, 100.0f, PARTICLE_FRENZY, 600, 2.0f, 2.0f, 20.0f, 0.5f, 0.2f);
+    g_pl1.player_powerup_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100.0f, 100.0f, PARTICLE_POWER, 400, 2.0f, 2.0f, 10.0f, 1.0f, 0.2f);
+    g_pl1.player_consume_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100.0f, 100.0f, PARTICLE_CONSUME,400, 2.0f, 2.0f, 5.0f, 1.0f, 0.2f);
 }
 
 static void tut_restart_current_stage(void)

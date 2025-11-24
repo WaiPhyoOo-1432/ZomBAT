@@ -16,7 +16,7 @@ Particle static particle_init(float position_x, float position_y, float width, f
 	pp.position.y = position_y;
 	pp.scale.x = width;
 	pp.scale.y = height;
-	pp.size = size;
+	pp.size = (float)size;
 
 	pp.velocity.x = 0;
 	pp.velocity.y = 0;
@@ -66,27 +66,27 @@ void static particle_update(Particle* pp) {
 		break;
 	case PARTICLE_FRENZY:
 
-		pp->position.y += pp->velocity.y * 10;
-		pp->position.x += pp->velocity.x * 10;
+		pp->position.y += pp->velocity.y * 10.0f;
+		pp->position.x += pp->velocity.x * 10.0f;
 		
 	/*	pp->velocity.x = pp->velocity.x > 0 ? pp->velocity.x - dt * 2 : pp->velocity.x < 0 ? pp->velocity.x + dt * 2 : 0;
 		pp->velocity.y = pp->velocity.y > 0 ? pp->velocity.y - dt * 2 : pp->velocity.y < 0 ? pp->velocity.y + dt * 2 : 0;*/
 		break;
 	case PARTICLE_POWER:
 
-		pp->position.y += pp->velocity.y * 10;
-		pp->position.x += pp->velocity.x * 10;
+		pp->position.y += pp->velocity.y * 10.0f;
+		pp->position.x += pp->velocity.x * 10.0f;
 
 		break;
 	case PARTICLE_CONSUME:
 
-		pp->position.y += pp->velocity.y * 10;
-		pp->position.x += pp->velocity.x * 10;
+		pp->position.y += pp->velocity.y * 10.0f;
+		pp->position.x += pp->velocity.x * 10.0f;
 
 		break;
 	case PARTICLE_BLOOD:
-		pp->position.y += pp->velocity.y * 10;
-		pp->position.x += pp->velocity.x * 10;
+		pp->position.y += pp->velocity.y * 10.0f;
+		pp->position.x += pp->velocity.x * 10.0f;
 
 		/*pp->velocity.x = pp->velocity.x > 0 ? (pp->velocity.x - dt * 10) : pp->velocity.x < 0 ? pp->velocity.x + dt * 10 : 0;
 		pp->velocity.y = pp->velocity.y > 0 ? pp->velocity.y - dt * 5: pp->velocity.y < 0 ? pp->velocity.y + dt * 5 : 0;*/
@@ -104,7 +104,7 @@ void static particle_render_circle(Particle* pp, CP_Color color, float offset_x,
 	CP_Settings_StrokeWeight(lerp_size);
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 	CP_Settings_Fill(CP_Color_Create(0,0,0,0));
-	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x * pp->size * lerp_size, pp->scale.y * pp->size * lerp_size, 0, 100);
+	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x * pp->size * lerp_size, pp->scale.y * pp->size * lerp_size, 0.0f, 100.0f);
 }
 
 void static particle_render_static(Particle* pp, CP_Color color, float offset_x, float offset_y, CP_BOOL tint, CP_BOOL color_lerp) {
@@ -115,12 +115,12 @@ void static particle_render_static(Particle* pp, CP_Color color, float offset_x,
 	CP_Settings_NoStroke();
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 	if (color_lerp == TRUE) {
-		CP_Settings_Fill(CP_Color_Lerp(CP_Color_Create(0,0,255,pp->lerp), color, pp->lerp));
+		CP_Settings_Fill(CP_Color_Lerp(CP_Color_Create(0,0,255,(int)pp->lerp), color, pp->lerp));
 	}
 	else {
 		CP_Settings_Fill(color);
 	}
-	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x * pp->size + pp->lerp, pp->scale.y * pp->size + pp->lerp , 0, 100);
+	CP_Graphics_DrawRectAdvanced(pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x * pp->size + pp->lerp, pp->scale.y * pp->size + pp->lerp , 0.0f, 100.0f);
 }
 
 
@@ -128,8 +128,8 @@ void static particle_sprite_render(Particle* pp, int offset_x, int offset_y, CP_
 	if (tint == FALSE) {
 		CP_Settings_NoTint();
 	}
-	float lerp_size = CP_Math_LerpFloat(pp->size /2, pp->size * 4, pp->lerp);
-	CP_Image_DrawAdvanced(*pp->sprite, pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x /** pp->size */* lerp_size, pp->scale.y * /*pp->size**/ lerp_size, pp->alpha, 0);
+	float lerp_size = CP_Math_LerpFloat(pp->size /2.0f, pp->size * 4.0f, pp->lerp);
+	CP_Image_DrawAdvanced(*pp->sprite, pp->position.x + offset_x, pp->position.y + offset_y, pp->scale.x /** pp->size */* lerp_size, pp->scale.y * /*pp->size**/ lerp_size, pp->alpha, 0.0f);
 }
 
 
@@ -157,11 +157,11 @@ ParticleSystem particleSystem_initialized(float position_x, float position_y, fl
 		float pY = CP_Random_RangeFloat(position_y, position_y + height);
 
 		float s = CP_Random_RangeFloat(1, scale);
-		float random_time = CP_Random_RangeFloat(alive_time * 0.5, alive_time);
+		float random_time = CP_Random_RangeFloat(alive_time * 0.5f, alive_time);
 
 		int a = CP_Random_GetBool() ? STATE : PARTICLE_DEAD;
 
-		ps.particles_array[i] = particle_init(pX, pY, p_width, p_height, random_time, a, s);
+		ps.particles_array[i] = particle_init(pX, pY, p_width, p_height, random_time, a, (int)s);
 	}
 
 
