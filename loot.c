@@ -298,13 +298,13 @@ void loot_enemy_drop(LootPool* lp, CP_Vector base_pos)
         float r = CP_Random_RangeFloat(0.0f, 100.0f);
         //80% medpack, 5% H20, 5% Pills, 10% extra medpack
 
-        if (r < 80.0f) {
+        if (r < 40.0f) {
             loot_spawn_consumable(lp, CON_MEDPACK, drop_pos);
         }
-        else if (r < 85.0f) {
+        else if (r < 45.0f) {
             loot_spawn_consumable(lp, CON_WATER_BOTTLE, drop_pos);
         }
-        else if (r < 90.0f) {
+        else if (r < 50.0f) {
             loot_spawn_consumable(lp, CON_DAMAGE_PILL, drop_pos);
         }
         else {
