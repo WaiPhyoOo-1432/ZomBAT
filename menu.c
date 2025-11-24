@@ -129,8 +129,8 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 			}
 	}
 
-	CP_Vector draw_scale = CP_Vector_Set((CP_Math_LerpFloat(rect->scale.x, rect->scale.x * 1.05, math_ease_out_elastic(rect->lerp))),
-		(CP_Math_LerpFloat(rect->scale.y, rect->scale.y * 1.05, math_ease_out_elastic(rect->lerp))));
+	CP_Vector draw_scale = CP_Vector_Set((CP_Math_LerpFloat(rect->scale.x, rect->scale.x * 1.05f, math_ease_out_elastic(rect->lerp))),
+		(CP_Math_LerpFloat(rect->scale.y, rect->scale.y * 1.05f, math_ease_out_elastic(rect->lerp))));
 
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 
@@ -138,7 +138,7 @@ void rect_button_draw(struct Button* rect, CP_Vector mouse_position, void (*func
 	float a = CP_Math_LerpFloat(50, 100, rect->lerp);
 	float b = CP_Math_LerpFloat(10, 50, rect->lerp);
 
-	rect->color = CP_Color_Create(b, a, 100, alpha);
+	rect->color = CP_Color_Create((int)b, (int)a, 100, alpha);
 
 	CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 0));
 	CP_Settings_NoStroke();
@@ -236,7 +236,7 @@ void effects_thunder(void) {
 	float c = CP_Math_LerpFloat(100, 255, (lightning_duration_timer.max_time - lightning_duration_timer.current_time) / lightning_duration_timer.max_time);
 
 	if (timer_update(&lightning_duration_timer)) {
-		CP_Settings_Tint(CP_Color_Create(b, b, c, a));
+		CP_Settings_Tint(CP_Color_Create((int)b, (int)b, (int)c, (int)a));
 		timer_reset(&lightning_timer);
 		ambience_play(2, FALSE);
 
@@ -301,7 +301,7 @@ void menu_update(void)
 	float b = CP_Math_LerpFloat(0, 255, (lightning_duration_timer.max_time - lightning_duration_timer.current_time) / lightning_duration_timer.max_time);
 	float c = CP_Math_LerpFloat(100, 255, (lightning_duration_timer.max_time - lightning_duration_timer.current_time) / lightning_duration_timer.max_time);
 
-	CP_Settings_Tint(CP_Color_Create(b, b, c, a));
+	CP_Settings_Tint(CP_Color_Create((int)b, (int)b, (int)c, (int)a));
 	particleSystem_render(&particles, 0, 0);
 	particleSystem_render(&particles2, menu_offset.x, menu_offset.y);
 
@@ -328,8 +328,8 @@ void menu_update(void)
 		rect_button_draw(&exit_button, g_mouse_position, menu_quit, "EXIT", g_alpha, TRUE);
 
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
-		ui_draw_text(15.0f * (float)CP_System_GetWindowWidth()/16.0f, (float)CP_System_GetWindowHeight() - 120.0f, 40.0f, "Made by", (float)g_alpha, TRUE);
-		ui_draw_text(15.0f * (float)CP_System_GetWindowWidth()/16.0f, (float)CP_System_GetWindowHeight() - 70.0f, 50.0f, "ILCHICKEN", (float)g_alpha, TRUE);
+		ui_draw_text(15.0f * (float)CP_System_GetWindowWidth()/16.0f, (float)CP_System_GetWindowHeight() - 120.0f, 40.0f, "Made by", g_alpha, TRUE);
+		ui_draw_text(15.0f * (float)CP_System_GetWindowWidth()/16.0f, (float)CP_System_GetWindowHeight() - 70.0f, 50.0f, "ILCHICKEN", g_alpha, TRUE);
 	}
 
 

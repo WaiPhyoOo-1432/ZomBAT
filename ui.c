@@ -69,11 +69,11 @@ void inputbox_render(Inputbox* inputbox) {
 }
 
 void inputbox_destroy(Inputbox* inputbox) {
-    inputbox->is_active = NULL;
-    inputbox->activated = NULL;
+    inputbox->is_active = 0;
+    inputbox->activated = 0;
     inputbox->text_count = 0;
     memset(inputbox->text, 0, sizeof(inputbox->text));
-    inputbox->font = NULL;
+    inputbox->font = g_font;
     inputbox->x = 0.0f;
     inputbox->y = 0.0f;
     inputbox->w = 0.0f;
