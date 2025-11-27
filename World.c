@@ -793,20 +793,34 @@ void render()
 		timer_reset(&world_thunder_duration_timer);
 	}
 
-	float a = CP_Math_LerpFloat(150, 255, (world_thunder_duration_timer.max_time - world_thunder_duration_timer.current_time) / world_thunder_duration_timer.max_time);
-	float b = CP_Math_LerpFloat(0, 255, (world_thunder_duration_timer.max_time - world_thunder_duration_timer.current_time) / world_thunder_duration_timer.max_time);
-	float c = CP_Math_LerpFloat(100, 255, (world_thunder_duration_timer.max_time - world_thunder_duration_timer.current_time) / world_thunder_duration_timer.max_time);
+	float a;
+	float r;
+	float g;
+	float b;
+
+	float or = 0;
+	float og = 0;
+	float ob = 100;
+	float oa = 150;
 
 	if (timer_update(&world_thunder_duration_timer)) {
-		CP_Settings_Tint(CP_Color_Create((int)b, (int)b, (int)c, (int)a));
+		r = CP_Math_LerpFloat(0, 255, (world_thunder_duration_timer.max_time - world_thunder_duration_timer.current_time) / world_thunder_duration_timer.max_time);
+		g = CP_Math_LerpFloat(0, 255, (world_thunder_duration_timer.max_time - world_thunder_duration_timer.current_time) / world_thunder_duration_timer.max_time);
+		b = CP_Math_LerpFloat(100, 255, (world_thunder_duration_timer.max_time - world_thunder_duration_timer.current_time) / world_thunder_duration_timer.max_time);
+		a = CP_Math_LerpFloat(150, 255, (world_thunder_duration_timer.max_time - world_thunder_duration_timer.current_time) / world_thunder_duration_timer.max_time);
+
 		timer_reset(&world_thunder_timer);
 		ambience_play(2, FALSE);
 
 	}
 	else {
-		ambience_reset(2);
-		CP_Settings_Tint(CP_Color_Create(0, 0, 100, 150));
+		a = oa;
+		r = or;
+		g = og;
+		b = ob;
 	}
+
+	CP_Settings_Tint(CP_Color_Create(r, g, b, a));
 	//CP_Settings_Tint(CP_Color_Create(0, 0, CP_Math_LerpInt(0, 100, lerp), CP_Math_LerpInt(255, 150, lerp)));
 	tile_grid_render(grid_sprite_layer, g_tilemap_map, 32, 32, 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_offset, FALSE);
 
@@ -817,10 +831,12 @@ void render()
 		render_grid();
 	}
 
-	particleSystem_render(&rain_puddle_effect, g_offset.x, g_offset.y);
 
+	particleSystem_render(&rain_puddle_effect, g_offset.x, g_offset.y);
+	CP_Settings_NoTint();
 	chest_render_all(&g_chests, g_offset.x, g_offset.y);
 	loot_render_all(&g_loot, g_offset.x, g_offset.y);
+	CP_Settings_Tint(CP_Color_Create((int)r, (int)g, (int)b, (int)a));
 	// render alive enemies
 	for (int i = 0; i < enArrsize; ++i)
 	{
@@ -857,7 +873,7 @@ void render()
 		particleSystem_render(&g_pl1.player_consume_effect, g_offset.x, g_offset.y);
 	}
 	particleSystem_render(&blood_effect, g_offset.x, g_offset.y);
-	CP_Settings_Tint(CP_Color_Create((int)b, (int)b, (int)c, (int)a));
+	CP_Settings_Tint(CP_Color_Create((int)r, (int)g, (int)b, (int)a));
 	particleSystem_render(&rain_effect, g_offset.x, g_offset.y);
 
 	CP_Settings_Tint(CP_Color_Create(0, 0, 0, 0));

@@ -83,6 +83,7 @@ static void player_start_frenzy(struct Player* p, float duration_sec) {
 		sound_play_spam(14); //Normal
 	}
 	else {
+		sound_play_spam(14); //Normal
 		//SAIKYOOOOOOO!!!!
 	}
 }

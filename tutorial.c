@@ -1843,19 +1843,23 @@ static void tut_render(void)
         float w = (float)CP_System_GetWindowWidth();
         float h = (float)CP_System_GetWindowHeight();
         float panel_w = w * 0.7f;
-        float panel_h = 60.0f;
+        float panel_h = 150.0f;
         float panel_y = h - 700.0f; // higher than the bottom UI bar
 
-        CP_Settings_RectMode(CP_POSITION_CENTER);
+      /*  CP_Settings_RectMode(CP_POSITION_CENTER);
         CP_Settings_NoStroke();
         CP_Settings_Fill(CP_Color_Create(0, 0, 0, 180));
-        CP_Graphics_DrawRect(w * 0.5f, panel_y, panel_w, panel_h);
+        CP_Graphics_DrawRect(w * 0.5f, panel_y, w, panel_h);*/
+
+
 
         CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-        CP_Settings_TextSize(22);
+        CP_Settings_TextSize(50);
         CP_Font_Set(g_font);
+        CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
+        CP_Font_DrawTextBox(msg, 250.f, panel_y + 5, panel_w);
         CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
-        CP_Font_DrawText(msg, w * 0.5f, panel_y);
+        CP_Font_DrawTextBox(msg, 250.f, panel_y, panel_w);
     }
 
     // --- AREA TRANSITION FADE OVERLAY ---

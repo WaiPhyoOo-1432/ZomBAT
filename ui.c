@@ -456,24 +456,26 @@ void ui_draw_consumable_slots(const Player* pl)
 
             const char* label = consumable_short_name(s->type);
 
-            char txt[32];
-            sprintf_s(txt, sizeof(txt), "%s x%d", label, s->count);
-
-            CP_Settings_Fill(CP_Color_CreateHex(0xFFFFAA));
-            CP_Settings_TextSize(14);
-            //CP_Font_DrawText(txt, x, cy);
             switch (s->type) {
                 case CON_MEDPACK:
-                    sprite_draw(g_med, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 255);
+                    sprite_draw(g_med, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 200);
                     break;
                 case CON_DAMAGE_PILL:
-                    sprite_draw(g_pills, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 255);
+                    sprite_draw(g_pills, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 200);
                     break;
                 case CON_WATER_BOTTLE:
-                    sprite_draw(g_fx_circle, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 255);
+                    sprite_draw(g_fx_circle, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 200);
                     break;
 
             }
+            char txt[32];
+            sprintf_s(txt, sizeof(txt), "x%d",s->count);
+
+            CP_Settings_TextSize(40);
+            CP_Settings_Fill(CP_Color_CreateHex(black));
+            CP_Font_DrawText(txt, x + 20, cy + 22);
+            CP_Settings_Fill(CP_Color_Create(255, 100, 50, 255));
+            CP_Font_DrawText(txt, x + 20, cy + 20);
         } 
    
 
