@@ -83,6 +83,7 @@ void credit_update(void) {
 		break;
 	case 3:
 		ui_draw_text(window_size.x / 2, window_size.y / 2 - 100, 100, "Create at: ", credit_alpha, TRUE);
+		ui_draw_text(window_size.x / 2, window_size.y / 2 + 200, 20, "All content (c) 2025 DigiPen Institute of Technology Singapore. All Rights Reserved", credit_alpha, FALSE);
 		CP_Settings_ImageMode(CP_POSITION_CENTER);
 		sprite_draw(g_logo, window_size.x / 2, window_size.y / 2 + 50, window_size.x / 3, window_size.y / 6, 0, 0, 1, 1, 1, FALSE, 0, credit_alpha);
 		break;
