@@ -12,6 +12,7 @@ Timer leave_timer;
 
 
 void logo_init() {
+	CP_System_SetWindowSize(1600, 900);
 	logo = CP_Image_Load("Assets/sprite/logo.png");
 	logo_timer = timer_init(0.0f, 5.0f);
 	leave_timer = timer_init(0.0f, 1.0f);

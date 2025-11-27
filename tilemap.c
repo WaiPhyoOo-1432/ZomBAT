@@ -38,6 +38,7 @@ void tilesheet_init() {
 	g_tilemap_player_hit = sprite_update(CP_Image_Load("Assets/sprite/hitman/baseball_guy2.png"), CP_Color_Create(0,0,0,150));
 	g_tilemap_cursor = CP_Image_Load("Assets/sprite/cursor.png");
 	g_tilemap_keyboard = CP_Image_Load("Assets/sprite/keyboard.png");
+	g_logo = CP_Image_Load("Assets/sprite/logo2.png");
 	//powerups
 	g_fk = CP_Image_Load("Assets/sprite/powerups/further_knockback.png");
 	g_inv = CP_Image_Load("Assets/sprite/powerups/Invincible.png");
@@ -81,7 +82,7 @@ CP_Image sprite_update(CP_Image sprite, CP_Color color) {
 	return re_sprite;
 }
 
-void sprite_draw(CP_Image tilemap, float position_x, float position_y, float width, float height, int index_row, int index_collumn, int row, int collumn, float scale, CP_BOOL flip, float rotation) {
+void sprite_draw(CP_Image tilemap, float position_x, float position_y, float width, float height, int index_row, int index_collumn, int row, int collumn, float scale, CP_BOOL flip, float rotation, int alpha) {
 	float tm_width = (float)CP_Image_GetWidth(tilemap);
 	float tm_height = (float)CP_Image_GetHeight(tilemap);
 
@@ -93,10 +94,10 @@ void sprite_draw(CP_Image tilemap, float position_x, float position_y, float wid
 
 	CP_Settings_ImageFilterMode(CP_IMAGE_FILTER_NEAREST);
 	if (flip == FALSE) {
-		CP_Image_DrawSubImageAdvanced(tilemap, position_x, position_y, width * scale, height * scale, s0, t0, s1, t1, 255, rotation);
+		CP_Image_DrawSubImageAdvanced(tilemap, position_x, position_y, width * scale, height * scale, s0, t0, s1, t1, alpha, rotation);
 	}
 	else {
-		CP_Image_DrawSubImageAdvanced(tilemap, position_x, position_y, -width * scale, height * scale, s0, t0, s1, t1, 255, rotation);
+		CP_Image_DrawSubImageAdvanced(tilemap, position_x, position_y, -width * scale, height * scale, s0, t0, s1, t1, alpha, rotation);
 	}
 }
 
@@ -118,7 +119,7 @@ void tile_grid_render(CP_Vector const* arr, CP_Image tilemap, float position_x, 
 			int current_y = (int)((position_y + (float)j * (float)size_tile + offset->y));
 			if (current_x >= -128 && current_x  <= CP_System_GetWindowWidth() + 128 && current_y >= -128 && current_y <= CP_System_GetWindowHeight() + 128) {
 				CP_Settings_ImageMode(CP_POSITION_CENTER);
-				sprite_draw(tilemap, (float)current_x, (float)current_y, width, height, (int)arr[j * MAXGRID_J + i].x, (int)arr[j * MAXGRID_J + i].y, 20, 27, 1.0f, FALSE, 0.0f);
+				sprite_draw(tilemap, (float)current_x, (float)current_y, width, height, (int)arr[j * MAXGRID_J + i].x, (int)arr[j * MAXGRID_J + i].y, 20, 27, 1.0f, FALSE, 0.0f, 255);
 			}
 			if (reset == TRUE && i == size_row - 1 && j == size_collumn - 1 && (current_x <= CP_System_GetWindowWidth() || current_y <= CP_System_GetWindowHeight())) {
 				offset->x = 0;

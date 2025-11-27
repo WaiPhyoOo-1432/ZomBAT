@@ -214,7 +214,7 @@ void editor_pickable_tile(CP_Image tilemap, float position_x, float position_y, 
 	}
 
 	CP_Graphics_DrawRect(position_x + 5.0f, position_y + 5.0f, w, h);
-	sprite_draw(tilemap, position_x, position_y, w, h, index_row, index_collumn, row, collumn, 1.0f, FALSE, 0.0f);
+	sprite_draw(tilemap, position_x, position_y, w, h, index_row, index_collumn, row, collumn, 1.0f, FALSE, 0.0f, 255);
 }
 
 void editor_menu(int row, int collumn, CP_Vector* index_offset) {
@@ -233,7 +233,7 @@ void editor_menu(int row, int collumn, CP_Vector* index_offset) {
 	CP_Settings_RectMode(CP_POSITION_CORNER);
 	CP_Graphics_DrawRectAdvanced(limit, 0, screen.x - limit * 2, limit, 0 , 10);
 
-	sprite_draw(g_tilemap_cursor, limit + padding, limit/2 - padding, 32, 32, 4, 13, 11, 20, 1, FALSE, 0);
+	sprite_draw(g_tilemap_cursor, limit + padding, limit/2 - padding, 32, 32, 4, 13, 11, 20, 1, FALSE, 0, 255);
 	page_change(index_offset,row,collumn, FALSE, CP_Vector_Set(limit + padding, 0), CP_Vector_Set(padding * 2,limit), mouse_position);
 
 	for (int i = (int)index_offset->x; i < collumn + index_offset->x; i++) {
@@ -246,7 +246,7 @@ void editor_menu(int row, int collumn, CP_Vector* index_offset) {
 		}
 	}
 
-	sprite_draw(g_tilemap_cursor, screen.x - limit - padding * 2, limit/2 - padding, 32, 32, 4, 12, 11, 20, 1, FALSE, 0);
+	sprite_draw(g_tilemap_cursor, screen.x - limit - padding * 2, limit/2 - padding, 32, 32, 4, 12, 11, 20, 1, FALSE, 0, 255);
 	page_change(index_offset, collumn, row, TRUE, CP_Vector_Set(screen.x - limit - padding, 0), CP_Vector_Set(padding * 2, limit), mouse_position);
 }
 
@@ -286,10 +286,10 @@ void grid_render() {
 				CP_Settings_Stroke(CP_Color_CreateHex(black));
 				CP_Graphics_DrawRect(grid_start_position.x + (float)j * grid_width + editor_offset.x, grid_start_position.y + (float)i * grid_height + editor_offset.y, grid_width, grid_height);
 				CP_Settings_ImageMode(CP_POSITION_CORNER);
-				sprite_draw(g_tilemap_map,  (float)j * grid_width + editor_offset.x, (float)i * grid_height + editor_offset.y, grid_width, grid_height, (int)grid_sprite_layer[i * grid_max_i + j].x, (int)grid_sprite_layer[i * grid_max_i + j].y, 20, 27, 1.0f, FALSE, 0.0f);
+				sprite_draw(g_tilemap_map,  (float)j * grid_width + editor_offset.x, (float)i * grid_height + editor_offset.y, grid_width, grid_height, (int)grid_sprite_layer[i * grid_max_i + j].x, (int)grid_sprite_layer[i * grid_max_i + j].y, 20, 27, 1.0f, FALSE, 0.0f, 255);
 			}
 			if (is_area_hovered(j * grid_width + grid_width/2 + editor_offset.x, (float)i * grid_height + grid_height/2.0f + editor_offset.y, grid_width, grid_height, (float)CP_Input_GetMouseX(), (float)CP_Input_GetMouseY()) && editor_place_flag == TRUE ) {
-				sprite_draw(g_tilemap_map, (float)j * grid_width + editor_offset.x, (float)i * grid_height + editor_offset.y, grid_width, grid_height, (int)editor_buffer.x, (int)editor_buffer.y, 20, 27, 1.0f, FALSE, 0.0f);
+				sprite_draw(g_tilemap_map, (float)j * grid_width + editor_offset.x, (float)i * grid_height + editor_offset.y, grid_width, grid_height, (int)editor_buffer.x, (int)editor_buffer.y, 20, 27, 1.0f, FALSE, 0.0f, 255);
 			}
 
 		}

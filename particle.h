@@ -12,16 +12,16 @@ typedef struct Particle {
 	CP_Vector position;
 	CP_Vector scale;
 	CP_Image* sprite;
+	CP_Vector velocity;
 	float size;
+	float lerp;
 
 	//movement
-	CP_Vector velocity;
-	float lerp;
 
 	//state
 	Timer alive_timer;
-	enum ParticleState state;
 	int alpha;
+	enum ParticleState state;
 
 }Particle;
 
