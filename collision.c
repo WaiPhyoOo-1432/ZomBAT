@@ -19,8 +19,10 @@ int entity_collision_check(Entity* entity1,Entity* entity2,int dynamic_col) {
 			rect2circle_intersect(entity1->pos.x, entity1->pos.y, entity1->area.x, entity1->area.y, entity2->pos.x, entity2->pos.y, entity2->diameter);
 		if (intersect) {
 			//resolve collision based on shape
-			int success = (entity1->shapeType == CIRCLE) ? CTR_collision_resolve(entity2, entity1, dynamic_col)
-														 : CTR_collision_resolve(entity1, entity2, dynamic_col);
+			if (entity1->shapeType == CIRCLE) { 
+				CTR_collision_resolve(entity2, entity1, dynamic_col); }
+			else {
+				CTR_collision_resolve(entity1, entity2, dynamic_col);}
 		}
 	}
 	return intersect;
@@ -178,6 +180,7 @@ int CTR_collision_resolve(Entity* rect,Entity* cir, int dynamic_col) {
 			cir->velocity.y = speed * ty;
 		}
 	}
+	return 1;
 }
 
 int CTC_collision_resolve(Entity* entity1, Entity* entity2, int dynamic_col) {
@@ -263,4 +266,5 @@ int CTC_collision_resolve(Entity* entity1, Entity* entity2, int dynamic_col) {
 			}
 		}
 	}
+	return 1;
 }

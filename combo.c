@@ -45,7 +45,7 @@ void combo_on_kill(ComboTracker* c) {
     }
 }
 
-void combo_update(ComboTracker* c, float dt, struct Player* p) {
+void combo_update(ComboTracker* c, float dt) {
     //link window countdown
     if (c->time_left > 0.0f) {
         c->time_left -= dt;

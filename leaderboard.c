@@ -1,4 +1,5 @@
 #include "cprocessing.h"
+#include <stdio.h>
 #include "Global.h"
 #include "menu.h"
 #include "util.h"
@@ -20,10 +21,8 @@ void leaderboard_init() {
 void leaderboard_update() {
 	CP_Vector window_size = CP_Vector_Set((float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight() + 200);
 
-	float seg_width = window_size.x * 0.5f - 300.0f;
 	float seg_height = window_size.y * 0.05f;	//window_size * 0.7 / 6
 
-	float seg_y_start = window_size.y * 0.1f;
 	float seg_word_y_start = window_size.y * 0.2f + seg_height;
 	float padding_betwen = seg_height * 0.1f;
 	//background rect

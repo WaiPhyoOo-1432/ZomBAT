@@ -49,7 +49,7 @@ PowerUp powerup_make_one_hit_wonder(float duration_sec) {
 // multiplier, 0.5x CD.
 PowerUp powerup_make_arms_never_tired(float duration_sec) {
     PowerUpMods m = powerup_mods_default();
-    m.atk_cd_mult = 0.2;       // halve the cooldown
+    m.atk_cd_mult = 0.2f;       // halve the cooldown
     return make_base(PU_ARMS_NEVER_TIRED, duration_sec, m, /*stackable=*/0);
 }
 

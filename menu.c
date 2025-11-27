@@ -45,10 +45,10 @@ CP_BOOL g_play_menu;
 CP_BOOL g_load_level_menu;
 CP_BOOL g_leaderboard_menu;
 
-void initialize_inputboxes(Inputbox* inputbox, int count) {
+void initialize_inputboxes(Inputbox* _inputbox, int count) {
 	for (int i = 0; i < count; ++i) {
-		if (!inputbox[i].is_active) {
-			inputbox_rect_init(&inputbox[i],g_font,(float)CP_Input_GetMouseX(),(float)CP_Input_GetMouseY(),100.0f,100.0f,10,256,1,blue);
+		if (!_inputbox[i].is_active) {
+			inputbox_rect_init(&_inputbox[i],g_font,(float)CP_Input_GetMouseX(),(float)CP_Input_GetMouseY(),100.0f,100.0f,10,256,1,blue);
 			break;
 		}
 	}
@@ -63,7 +63,6 @@ void menu_state_leaderboard(void) {
 void background_menu_init() {
 	for (int i = 0; i < 64; i++) {
 		for (int j = 0; j < 64; j++) {
-			CP_Vector b = CP_Vector_Set(8.0f, (float)(CP_Random_RangeInt(19, 25)));
 			CP_Vector c = CP_Vector_Set(8.0f, 27.0f);
 			CP_Vector a = CP_Vector_Set(7.0f, 23.0f);
 			menu_background[i][j] = CP_Vector_Set(0.0f, (float)CP_Random_RangeInt(0, 4));
@@ -290,8 +289,8 @@ void menu_update(void)
 
 	//render on screen
 	CP_Settings_RectMode(CP_POSITION_CORNER);
-	tile_grid_render(&menu_background, g_tilemap_map,0 ,0, 128, 128, 64, 64, 64, &menu_offset, TRUE);
-	tile_grid_render(&menu_foreground, g_tilemap_map,0 ,0, 128, 128, 64, 64, 64, &menu_offset, TRUE);
+	tile_grid_render(menu_background, g_tilemap_map,0.0f ,0.0f, 128.0f, 128.0f, 64, 64, 64, &menu_offset, TRUE);
+	tile_grid_render(menu_foreground, g_tilemap_map,0.0f ,0.0f, 128.0f, 128.0f, 64, 64, 64, &menu_offset, TRUE);
 
 	timer_update(&start_button.timer);
 	timer_update(&option_button.timer);

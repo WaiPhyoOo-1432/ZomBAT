@@ -14,4 +14,4 @@ typedef struct ComboTracker {
 void combo_init(ComboTracker* c, float window);
 void combo_reset(ComboTracker* c);
 void combo_on_kill(ComboTracker* c);
-void combo_update(ComboTracker* c, float dt, struct Player* p);
+void combo_update(ComboTracker* c, float dt);
