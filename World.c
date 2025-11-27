@@ -162,20 +162,17 @@ void world_init()
 
 
 	//random map gen
-	switch (CP_Random_RangeInt(0, 2)) {
+	switch (CP_Random_RangeInt(0, 1)) {
 	case 0:
 		total_size_to_render = load_level("maps/map", collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
 		break;
 
 	case 1:
-		total_size_to_render = load_level("maps/map1", collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
-		break;
-
-	case 2:
 		total_size_to_render = load_level("maps/map_tutorial", collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
 		break;
 	}
 
+	random_grid_sprite_init();
 
 	//total_size_to_render = load_level(map_file, &collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
 
@@ -668,12 +665,7 @@ void world_update()
 		// draw current frame behind overlay (no simulation)
 		render();
 
-		ui_draw_pause_menu(lerp,
-			&g_paused,
-			&g_show_controls,
-			&g_leave,
-			&leave_timer,
-			dev_mode);
+		ui_draw_pause_menu(lerp,&g_paused, &g_show_controls, &g_leave, &leave_timer, dev_mode);
 
 		return; // don’t update game while paused
 	}

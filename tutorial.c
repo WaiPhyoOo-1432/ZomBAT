@@ -171,8 +171,7 @@ void tutorial_init(void)
     camera_init();
 
     // Spawn player in some safe area
-    player_init(&g_pl1, CIRCLE, CP_Vector_Set(800.0f, 800.0f),
-                300.0f, 400.0f, 30.0f, 15.0f);
+    player_init(&g_pl1, CIRCLE, CP_Vector_Set(800.0f, 800.0f),300.0f, 400.0f, 30.0f, 15.0f);
 
     // NEW: start in Area 1 (Quadrant 1 = top-left)
     tut_teleport_to_area(0);
@@ -222,10 +221,6 @@ void tutorial_init(void)
     g_tut_pending_area = -1;
 }
 
-// Activate powerups from slots in the tutorial.
-// For simplicity we just activate any non-frenzy powerups and
-// recompute the player's modifiers.
-
 // --------------------------------------------------
 // UPDATE
 // --------------------------------------------------
@@ -248,12 +243,7 @@ void tutorial_update(void)
     {
         tut_render();
 
-        ui_draw_pause_menu(lerp,
-                           &g_tut_paused,
-                           &(int){0}, // show_ctrls (unused for tutorial)
-                           &g_tut_leave,
-                           &tut_leave_timer,
-                           0);
+        ui_draw_pause_menu(lerp,&g_tut_paused,&(int){0}, &g_tut_leave,&tut_leave_timer,0);
 
         return;
     }
@@ -676,7 +666,7 @@ static void tut_clear_enemies_and_score(void)
     memset(tut_prev_alive, 0, sizeof(tut_prev_alive));
     tut_kill_count = 0;
 
-    combo_init(&tut_combo, 7.0f);
+    combo_init(&tut_combo, 8.0f);
     score_init(&tut_score);
 }
 
@@ -1466,7 +1456,6 @@ static void tut_update_stage(void)
 
     case TUT_A2_HIT_ENEMIES_TOGETHER:
     {
-        g_ai_status = 1;
         // Spawn 2 zombies once, close to each other in Area 2
         if (!tut_pair_spawned)
         {
@@ -1490,6 +1479,7 @@ static void tut_update_stage(void)
 
     case TUT_A2_FRENZY_KILLS:
     {
+        g_ai_status = 1;
         if (tut_combo.frenzy_awarded)
         {
             tut_frenzy_unlocked = 1;
