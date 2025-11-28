@@ -13,7 +13,7 @@
 #include "ui.h"
 #include "menu.h"
 
-int is_saving = 0;
+//int is_saving = 0;
 Inputbox ipbox;
 
 enum LE_MODES level_editor_mode;
@@ -49,7 +49,6 @@ int level_save(char const *filename,int collision_layer[][MAXGRID_J],Entity* col
 	char const folder[10] = "Levels";
 	//if folder exists _mkdir returns -1
 	int success_ = _mkdir(folder);
-	
 	const char filepath[50] = { 0 };
 	sprintf_s(filepath, 50 , "Assets/maps/%s.txt", filename);
 	FILE *save_file;
@@ -127,9 +126,11 @@ void grid_update() {
 	int current_grid_j = grid_find_j(grid_start_position.x, grid_max_j, grid_width, CP_Input_GetMouseX() - editor_offset.x);
 
 	if (CP_Input_KeyDown(KEY_LEFT_ALT) && CP_Input_KeyTriggered(KEY_S)) {
-		is_saving = 1;
+		/*is_saving = 1;
 		inputbox_rect_init(&ipbox,g_font, (float)CP_System_GetWindowWidth() * 0.5f,
-			(float)CP_System_GetWindowHeight() * 0.5f,250,100,20,10,1,white);
+			(float)CP_System_GetWindowHeight() * 0.5f,250,100,20,10,1,white);*/
+
+		int err = level_save("map", grid_collision_layer, collidables, grid_sprite_layer);
 	}
 
 	if (editor_place_flag == TRUE && CP_Input_MouseDown(MOUSE_BUTTON_LEFT)) {
@@ -414,26 +415,43 @@ void level_editor_init() {
 	}
 }
 void level_editor_update() {
-	if (!is_saving) {
-		CP_Graphics_ClearBackground(CP_Color_CreateHex(yellow));
-		//check if the mouse is on grid
-		if (on_grid(grid_start_position.x, grid_start_position.y
-			, grid.total_width, grid.total_height,
-			CP_Input_GetMouseX(), CP_Input_GetMouseY())) {
-			is_on_grid = 1;
-		}
-		else {
-			is_on_grid = 0;
-		}
-		if (CP_Input_KeyTriggered(KEY_F1)) { in_debug = !in_debug; }
-		if (CP_Input_KeyTriggered(KEY_ESCAPE)) { CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit); }
-		offset_update();
-		grid_update();
-		grid_render();
-		render_collisions();
-		editor_menu(2, 12, &editor_index_offset);
+	CP_Graphics_ClearBackground(CP_Color_CreateHex(yellow));
+	//check if the mouse is on grid
+	if (on_grid(grid_start_position.x, grid_start_position.y
+		, grid.total_width, grid.total_height,
+		CP_Input_GetMouseX(), CP_Input_GetMouseY())) {
+		is_on_grid = 1;
 	}
-	else if (is_saving) {
+	else {
+		is_on_grid = 0;
+	}
+	if (CP_Input_KeyTriggered(KEY_F1)) { in_debug = !in_debug; }
+	if (CP_Input_KeyTriggered(KEY_ESCAPE)) { CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit); }
+	offset_update();
+	grid_update();
+	grid_render();
+	render_collisions();
+	editor_menu(2, 12, &editor_index_offset);
+	//if (!is_saving) {
+	//	CP_Graphics_ClearBackground(CP_Color_CreateHex(yellow));
+	//	//check if the mouse is on grid
+	//	if (on_grid(grid_start_position.x, grid_start_position.y
+	//		, grid.total_width, grid.total_height,
+	//		CP_Input_GetMouseX(), CP_Input_GetMouseY())) {
+	//		is_on_grid = 1;
+	//	}
+	//	else {
+	//		is_on_grid = 0;
+	//	}
+	//	if (CP_Input_KeyTriggered(KEY_F1)) { in_debug = !in_debug; }
+	//	if (CP_Input_KeyTriggered(KEY_ESCAPE)) { CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit); }
+	//	offset_update();
+	//	grid_update();
+	//	grid_render();
+	//	render_collisions();
+	//	editor_menu(2, 12, &editor_index_offset);
+	//}
+	/*else if (is_saving) {
 		CP_Graphics_ClearBackground(CP_Color_CreateHex(grey));
 
 		inputbox_update(&ipbox);
@@ -459,7 +477,7 @@ void level_editor_update() {
 		CP_Settings_TextSize(80);
 		CP_Font_DrawText("Enter map name and press enter to save", (float)CP_System_GetWindowWidth() * 0.5f,
 			(float)CP_System_GetWindowHeight() * 0.8f);
-	}
+	}*/
 }
 void level_editor_exit() {
 
