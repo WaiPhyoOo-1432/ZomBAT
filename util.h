@@ -16,7 +16,7 @@ int rect2circle_intersect(float rX, float rY, float rW, float rH, float cX, floa
 //check mouse click
 int is_area_hovered(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y);
 int is_slider_clicked(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y);
-float sliderDrag_return(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y);
+float sliderDrag_return(float left_x, float right_x, float click_x);
 
 //grid related
 int grid_find_i(float start_pos_y, int max_i, float grid_height, float point_y);

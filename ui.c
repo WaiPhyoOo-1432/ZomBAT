@@ -90,7 +90,7 @@ void inputbox_update_text(Inputbox* inputbox) {
     CP_KEY pressed_key = 0;
     int char_value;
 
-    int len = strlen(inputbox->text);
+    int len = (int)strlen(inputbox->text);
 
     //from '0' to '~'
     for (int i = 33; i < 127; ++i) {

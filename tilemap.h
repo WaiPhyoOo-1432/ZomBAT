@@ -28,8 +28,8 @@ void sprite_draw(CP_Image tilemap, float position_x, float position_y, float wid
 CP_Image sprite_update(CP_Image sprite, CP_Color color);
 
 
-void tile_grid_init(CP_Vector* arr, int size_collumn, int size_row, int seed, int min_i, int min_j, int max_i, int max_j);
-void tile_grid_render(CP_Vector const* arr, CP_Image tilemap, float position_x, float position_y, float width, float height, int size_tile, int size_collumn, int size_row, CP_Vector* offset, CP_BOOL reset);
+void tile_grid_init(CP_Vector* arr, int size_collumn, int size_row, int min_i, int min_j, int max_i, int max_j);
+void tile_grid_render(CP_Vector* arr, CP_Image tilemap, float position_x, float position_y, float width, float height, int size_tile, int size_collumn, int size_row, CP_Vector* offset, CP_BOOL reset);
 void tile_free(void);
 
 

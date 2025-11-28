@@ -377,7 +377,7 @@ void player_destroy(Player* player) {
 	player->player_body.pos = player_last_pos;
 }
 
-int player_anim_update(Player* player) {
+void player_anim_update(Player* player) {
 	animation_update(&player->attack_animation);
 }
 

@@ -20,8 +20,8 @@
 Inputbox inputbox[10];
 
 
-CP_Vector menu_background[64][64];
-CP_Vector menu_foreground[64][64];
+CP_Vector menu_background[64 * 64];
+CP_Vector menu_foreground[64 * 64];
 ParticleSystem particles;
 ParticleSystem particles2;
 
@@ -67,8 +67,8 @@ void background_menu_init() {
 		for (int j = 0; j < 64; j++) {
 			CP_Vector c = CP_Vector_Set(8.0f, 27.0f);
 			CP_Vector a = CP_Vector_Set(7.0f, 23.0f);
-			menu_background[i][j] = CP_Vector_Set(0.0f, (float)CP_Random_RangeInt(0, 4));
-			menu_foreground[i][j] = (CP_Random_RangeInt(0, 50) == 50) ? a : c ;
+			menu_background[i * 64 + j] = CP_Vector_Set(0.0f, (float)CP_Random_RangeInt(0, 4));
+			menu_foreground[i * 64 + j] = (CP_Random_RangeInt(0, 50) == 50) ? a : c ;
 		}
 	}
 }
@@ -355,11 +355,6 @@ void menu_update(void)
 			inputbox_render(&inputbox[i]);
 		}
 	}
-
-	//CP_Settings_RectMode(CP_POSITION_CENTER);
-	//CP_Settings_NoStroke();
-	//CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255 - (g_alpha * 0.75f)));
-	//CP_Graphics_DrawRect((float)CP_System_GetWindowWidth() * 0.5f, (float)CP_System_GetWindowHeight() * 0.5f, (float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight());
 
 	audio_update();
 
