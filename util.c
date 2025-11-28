@@ -99,7 +99,7 @@ int on_grid(float grid_center_x, float grid_center_y, float grid_width, float gr
 
 int load_level(char const* level_name, Entity* collidables, int collisionLayer[][MAXGRID_J], int grid_with_collision[], CP_Vector* grid_sprite) {
 	char level_path[50];
-	sprintf_s(level_path, 50, "Levels/%s.txt", level_name);
+	sprintf_s(level_path, 50, "Assets/maps/%s.txt", level_name);
 	FILE* level_data_file;
 	fopen_s(&level_data_file, level_path, "r");
 	if (level_data_file == NULL) { return -1; }

@@ -52,7 +52,7 @@ void credit_update(void) {
 	}
 
 	rect_button_draw(&returning_menu_button, g_mouse_position, credit_return, "RETURN", g_alpha, TRUE);
-	if (CP_Input_KeyTriggered(KEY_ESCAPE)) {
+	if (CP_Input_KeyTriggered(KEY_ESCAPE) || CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT)) {
 		scene_index++;
 		timer_reset(&scene_transition_timer);
 	}
