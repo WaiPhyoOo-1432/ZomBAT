@@ -108,7 +108,7 @@ void world_time_init()
 	Level_Timer = timer_init(0.0f, 3600.0f); // initialize the timer to be 1 hour
 	Spawn_Timer = timer_init(0.0f, 10.0f);
 	leave_timer = timer_init(1.0f, 1.0f);
-	g_hit_timer = timer_init(0.1f, 0.1f);
+	g_hit_timer = timer_init(0.14f, 0.14f);
 	world_thunder_timer = timer_init(0, 2);
 	world_thunder_duration_timer = timer_init(1, 1);
 	death_timer = timer_init(0.0f, 0.5f);
