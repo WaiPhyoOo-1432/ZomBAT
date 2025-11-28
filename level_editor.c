@@ -371,7 +371,7 @@ void level_editor_init() {
 	grid.pos = CP_Vector_Set(grid_pos_X,grid_pos_Y);
 
 	//set colors of grid to all red
-	if(!load_level("map", collidables, grid_collision_layer, grid_collision_layer, grid_sprite_layer)){
+	if(!load_level("map", collidables, grid_collision_layer, grid_layer_colors, grid_sprite_layer)){
 		for (int a = 0; a < (grid_max_i * grid_max_j); ++a) {
 			if (a % 64 == 0 || a < 64 || (a + 1) % 64 == 0 || ( 4032 <= a && a <= 4096)) {
 				grid_layer_colors[a] = red;
