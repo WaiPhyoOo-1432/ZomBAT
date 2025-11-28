@@ -656,12 +656,8 @@ void tutorial_exit(void)
     memset(tut_prev_alive, 0, sizeof(tut_prev_alive));
 }
 
-// --------------------------------------------------
 // INTERNAL HELPERS
-// --------------------------------------------------
-
-static void tut_clear_enemies_and_score(void)
-{
+static void tut_clear_enemies_and_score(void){
     memset(tut_enemyArr, 0, sizeof(tut_enemyArr));
     memset(tut_prev_alive, 0, sizeof(tut_prev_alive));
     tut_kill_count = 0;
@@ -670,9 +666,8 @@ static void tut_clear_enemies_and_score(void)
     score_init(&tut_score);
 }
 
-static void tut_effect_init(void)
-{
-    // Same settings as world_effect_init()
+static void tut_effect_init(void){
+    //Same as world_effect_init()
     tut_blood_effect = particleSystem_initialized(0, 0, 100, 100, PARTICLE_BLOOD, 600, 2, 2, 3.0f, 0.5f, 1.0f);
 
     // Player aura effect
@@ -681,9 +676,8 @@ static void tut_effect_init(void)
     g_pl1.player_consume_effect = particleSystem_initialized(g_pl1.player_body.pos.x, g_pl1.player_body.pos.y, 100.0f, 100.0f, PARTICLE_CONSUME,400, 2.0f, 2.0f, 5.0f, 1.0f, 0.2f);
 }
 
-static void tut_restart_current_stage(void)
-{
-    // Clear enemies + combo + score
+static void tut_restart_current_stage(void){
+    //Clear enemies + combo + score
     tut_clear_enemies_and_score();
 
     // Reset extra tutorial flags
@@ -710,13 +704,13 @@ static void tut_restart_current_stage(void)
     case TUT_A2_KNOCKBACK_LAUNCH:
         tut_teleport_to_area(1);
         g_tut_stage = TUT_A2_KNOCKBACK_LAUNCH;
-        g_tut_enemy_spawned = 0; // will cause the single zombie to spawn again
+        g_tut_enemy_spawned = 0; //cause single zombie to spawn again
         break;
 
     case TUT_A2_KILL_ONE:
         tut_teleport_to_area(1);
         g_tut_stage = TUT_A2_KILL_ONE;
-        tut_spawn_enemies_in_area(1, 1); // spawn one zombie in A2
+        tut_spawn_enemies_in_area(1, 1); // spawn single zombie again
         break;
 
     case TUT_A2_HIT_ENEMIES_TOGETHER:
@@ -758,45 +752,39 @@ static void tut_restart_current_stage(void)
     }
 }
 
-static int tut_get_area_index_from_stage(TutorialStage s)
-{
+static int tut_get_area_index_from_stage(TutorialStage s){
     if (s <= TUT_A1_CHARGED)
         return 0; // Area 1
     if (s <= TUT_A2_FRENZY_WAVE)
         return 1; // Area 2
     if (s <= TUT_A3_INFO_HOVER)
         return 2; // Area 3
-    return 3;     // Area 4 / DONE
+    return 3;     // Area 4
 }
 
-static void tut_jump_prev_area(void)
-{
+static void tut_jump_prev_area(void){
     int area = tut_get_area_index_from_stage(g_tut_stage);
 
-    if (area == 0)
-    {
-        return;
-    }
+    if (area == 0) return;
 
     --area;
 
-    // Clear
+    //Clear
     tut_clear_enemies_and_score();
 
-    switch (area)
-    {
-    case 0: // go to Area 1 start
+    switch (area){
+    case 0: //Area 1 start
         tut_start_transition_to_area(0);
         g_tut_stage = TUT_A1_MOVE;
         break;
 
-    case 1: // go to Area 2 start
+    case 1: //Area 2 start
         tut_start_transition_to_area(1);
         g_tut_stage = TUT_A2_KNOCKBACK_LAUNCH;
         g_tut_enemy_spawned = 0;
         break;
 
-    case 2: // go to Area 3 start
+    case 2: //Area 3 start
         tut_start_transition_to_area(2);
         g_tut_stage = TUT_A3_PICKUP_POWERUP;
         break;
@@ -806,33 +794,29 @@ static void tut_jump_prev_area(void)
     }
 }
 
-static void tut_jump_next_area(void)
-{
+static void tut_jump_next_area(void){
     int area = tut_get_area_index_from_stage(g_tut_stage);
 
-    if (area >= 3)
-    {
-        return;
-    }
+    if (area >= 3) return;
 
     ++area;
 
+    //Clear
     tut_clear_enemies_and_score();
 
-    switch (area)
-    {
-    case 1:
+    switch (area){
+    case 1: //A2
         tut_start_transition_to_area(1);
         g_tut_stage = TUT_A2_KNOCKBACK_LAUNCH;
         g_tut_enemy_spawned = 0;
         break;
 
-    case 2:
+    case 2: //A3
         tut_start_transition_to_area(2);
         g_tut_stage = TUT_A3_PICKUP_POWERUP;
         break;
 
-    case 3:
+    case 3: //A4
         tut_start_transition_to_area(3);
         g_tut_stage = TUT_A4_PICKUP_CONSUMABLE;
         break;
@@ -842,13 +826,11 @@ static void tut_jump_next_area(void)
     }
 }
 
-static int tut_count_alive_enemies(void)
-{
+//Kill detection helper
+static int tut_count_alive_enemies(void){
     int count = 0;
-    for (int i = 0; i < MAX_ENEMIES; ++i)
-    {
-        if (tut_enemyArr[i].is_alive)
-        {
+    for (int i = 0; i < MAX_ENEMIES; ++i){
+        if (tut_enemyArr[i].is_alive){
             ++count;
         }
     }
@@ -856,12 +838,8 @@ static int tut_count_alive_enemies(void)
 }
 
 // 64x64 grid; each area is one quadrant of 32x32 tiles
-static void tut_get_area_tile_bounds(int area_index,
-                                     int *imin, int *imax,
-                                     int *jmin, int *jmax)
-{
-    switch (area_index)
-    {
+static void tut_get_area_tile_bounds(int area_index, int *imin, int *imax, int *jmin, int *jmax){
+    switch (area_index) {
     case 0: // Area 1 – top-left
         *imin = 0;
         *imax = 31;
