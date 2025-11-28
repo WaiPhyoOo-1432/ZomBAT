@@ -179,15 +179,12 @@ void enemy_render(Enemy* enemy) {
 		{
 		case CIRCLE:
 		{
-			CP_Settings_Fill(CP_Color_CreateHex(blue));
-			CP_Graphics_DrawCircle(enemyX, enemyY, enemy->body.diameter);
-
 			if (enemy->alerted) {
 				enemy->direction_faced.x = g_pl1.player_body.pos_on_screen.x;
 				enemy->direction_faced.y = g_pl1.player_body.pos_on_screen.y;
 			}
 			sprite_draw(enemy->sprite.spritesheet, enemyX, enemyY, enemy->sprite.size.x, enemy->sprite.size.y, (int)enemy->sprite.index.x, (int)enemy->sprite.index.y,
-				1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, enemy->direction_faced.x, enemy->direction_faced.y), 255);
+				1, 1, 2, FALSE, angle_cal_return(enemyX, enemyY, enemyX + 1, enemyY, enemy->direction_faced.x, enemy->direction_faced.y), enemy->is_dying ? CP_Math_LerpInt(255, 0, enemy->dying_cur_time/0.5f) : 255);
 			render_HP_BAR(&enemy->hp_bar, enemy->hurt_box.curHP, enemy->hurt_box.maxHP);
 			break;
 		}
