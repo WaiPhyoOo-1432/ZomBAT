@@ -43,7 +43,6 @@ typedef struct{
 
 void enemy_zombie_init(Enemy* enemy, CP_Vector pos,int id);
 void enemy_runner_init(Enemy* enemy, CP_Vector pos,int id);
-void enemy_heavy_init(Enemy* enemy, CP_Vector pos, int id);
 void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease, float drag, float maxHP);
 int enemy_update(Enemy* enemy,Enemy* enemyArray);
 void enemy_render(Enemy* enemy);

@@ -28,7 +28,6 @@ void enemy_runner_init(Enemy* enemy, CP_Vector pos, int id) {
 	float e_maxSpeed = 500.0f, e_speedIncrease = 1000.0f, e_drag = 60.0f, e_HP = 5.0f;
 	enemy_init(enemy, id, CIRCLE, CP_Vector_Set(pos.x, pos.y), e_maxSpeed, e_speedIncrease, e_drag, e_HP);
 }
-void enemy_heavy_init(Enemy* enemy, CP_Vector pos, int id);
 
 void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease,float drag,float maxHP) {
 	enemy->id = id;

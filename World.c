@@ -820,7 +820,7 @@ void render()
 		b = ob;
 	}
 
-	CP_Settings_Tint(CP_Color_Create(r, g, b, a));
+	CP_Settings_Tint(CP_Color_Create((int)r, (int)g, (int)b, (int)a));
 	//CP_Settings_Tint(CP_Color_Create(0, 0, CP_Math_LerpInt(0, 100, lerp), CP_Math_LerpInt(255, 150, lerp)));
 	tile_grid_render(grid_sprite_layer, g_tilemap_map, 32, 32, 64, 64, 64, MAXGRID_I, MAXGRID_J, &g_offset, FALSE);
 

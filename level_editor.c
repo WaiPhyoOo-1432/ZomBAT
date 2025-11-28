@@ -54,7 +54,10 @@ int level_save(char const *filename,int collision_layer[][MAXGRID_J],Entity* col
 	sprintf_s(filepath, 50 , "Assets/maps/%s.txt", filename);
 	FILE *save_file;
 	int err = fopen_s(&save_file,filepath, "w");
-	
+	if (err < 0) {
+		return -1;
+	}
+
 	if (save_file == NULL) {
 		return -1;
 	}
@@ -221,7 +224,7 @@ void editor_menu(int row, int collumn, CP_Vector* index_offset) {
 	CP_Vector mouse_position = CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY());
 	CP_Vector screen = CP_Vector_Set((float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight());
 	float limit = 200;
-	float padding = 20;
+	float local_padding = 20;
 	if (is_area_hovered(screen.x/2, limit/2, screen.x - limit * 2, limit + 50 ,mouse_position.x ,mouse_position.y)) {
 		editor_place_flag = FALSE;
 	}
@@ -233,21 +236,21 @@ void editor_menu(int row, int collumn, CP_Vector* index_offset) {
 	CP_Settings_RectMode(CP_POSITION_CORNER);
 	CP_Graphics_DrawRectAdvanced(limit, 0, screen.x - limit * 2, limit, 0 , 10);
 
-	sprite_draw(g_tilemap_cursor, limit + padding, limit/2 - padding, 32, 32, 4, 13, 11, 20, 1, FALSE, 0, 255);
-	page_change(index_offset,row,collumn, FALSE, CP_Vector_Set(limit + padding, 0), CP_Vector_Set(padding * 2,limit), mouse_position);
+	sprite_draw(g_tilemap_cursor, limit + local_padding, limit/2 - local_padding, 32, 32, 4, 13, 11, 20, 1, FALSE, 0, 255);
+	page_change(index_offset,row,collumn, FALSE, CP_Vector_Set(limit + local_padding, 0), CP_Vector_Set(local_padding * 2,limit), mouse_position);
 
 	for (int i = (int)index_offset->x; i < collumn + index_offset->x; i++) {
 		for (int j = (int)index_offset->y; j < row + index_offset->y; j++) {
 			//int x = i * (64 + padding) + limit + padding * 4;
-			float x = (screen.x - limit * 2.0f - padding * 4.0f) / collumn * ((float)i - index_offset->x)+limit + padding * 2.0f + 20.0f;
-			float y = ((float)j - index_offset->y) * (64.0f + padding) + padding;
+			float x = (screen.x - limit * 2.0f - local_padding * 4.0f) / collumn * ((float)i - index_offset->x)+limit + local_padding * 2.0f + 20.0f;
+			float y = ((float)j - index_offset->y) * (64.0f + local_padding) + local_padding;
 			CP_Settings_Fill(CP_Color_Create(0,0,0,255));
 			editor_pickable_tile(g_tilemap_map, x, y, 64.0f, 64.0f, j, i, 20, 27, mouse_position);
 		}
 	}
 
-	sprite_draw(g_tilemap_cursor, screen.x - limit - padding * 2, limit/2 - padding, 32, 32, 4, 12, 11, 20, 1, FALSE, 0, 255);
-	page_change(index_offset, collumn, row, TRUE, CP_Vector_Set(screen.x - limit - padding, 0), CP_Vector_Set(padding * 2, limit), mouse_position);
+	sprite_draw(g_tilemap_cursor, screen.x - limit - local_padding * 2, limit/2 - local_padding, 32, 32, 4, 12, 11, 20, 1, FALSE, 0, 255);
+	page_change(index_offset, collumn, row, TRUE, CP_Vector_Set(screen.x - limit - local_padding, 0), CP_Vector_Set(local_padding * 2, limit), mouse_position);
 }
 
 
@@ -367,7 +370,7 @@ void level_editor_init() {
 	grid.pos = CP_Vector_Set(grid_pos_X,grid_pos_Y);
 
 	//set colors of grid to all red
-	if(!load_level("map", collidables, grid_collision_layer, collidables, grid_sprite_layer)){
+	if(!load_level("map", collidables, grid_collision_layer, grid_collision_layer, grid_sprite_layer)){
 		for (int a = 0; a < (grid_max_i * grid_max_j); ++a) {
 			if (a % 64 == 0 || a < 64 || (a + 1) % 64 == 0 || ( 4032 <= a && a <= 4096)) {
 				grid_layer_colors[a] = red;
