@@ -169,7 +169,6 @@ void world_init()
 
 	case 1:
 		total_size_to_render = load_level("maps/map_tutorial", collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
-		total_size_to_render = load_level("map1", collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
 		break;
 
 	case 2:
@@ -177,7 +176,7 @@ void world_init()
 		break;
 	}
 
-	random_grid_sprite_init();
+	//random_grid_sprite_init();
 
 	//total_size_to_render = load_level(map_file, &collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
 
