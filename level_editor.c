@@ -51,7 +51,7 @@ int level_save(char const *filename,int collision_layer[][MAXGRID_J],Entity* col
 	int success_ = _mkdir(folder);
 	
 	const char filepath[50] = { 0 };
-	sprintf_s(filepath, 50 , "Levels/%s.txt", filename);
+	sprintf_s(filepath, 50 , "Assets/maps/%s.txt", filename);
 	FILE *save_file;
 	int err = fopen_s(&save_file,filepath, "w");
 	
