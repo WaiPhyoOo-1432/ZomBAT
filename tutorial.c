@@ -1843,7 +1843,6 @@ static void tut_render(void)
         float w = (float)CP_System_GetWindowWidth();
         float h = (float)CP_System_GetWindowHeight();
         float panel_w = w * 0.7f;
-        float panel_h = 150.0f;
         float panel_y = h - 700.0f; // higher than the bottom UI bar
 
       /*  CP_Settings_RectMode(CP_POSITION_CENTER);

@@ -299,12 +299,12 @@ void grid_render() {
 			int cur_grid_i = grid_find_i(grid_start_position.y, grid_max_i, grid_height, CP_Input_GetMouseY());
 			int cur_grid_j = grid_find_j(grid_start_position.x, grid_max_j, grid_width, CP_Input_GetMouseX());
 
-			char grid[50] = { 0 };
-			sprintf_s(grid, 50, "Current Grid: I:%d,J:%d", cur_grid_i , cur_grid_j);
+			char _grid[50] = { 0 };
+			sprintf_s(_grid, 50, "Current Grid: I:%d,J:%d", cur_grid_i , cur_grid_j);
 			CP_Settings_Fill(CP_Color_CreateHex(black));
 			CP_Settings_TextSize(20);
 			CP_Font_Set(g_font);
-			CP_Font_DrawTextBox(grid, 1300, 30, 300);
+			CP_Font_DrawTextBox(_grid, 1300, 30, 300);
 
 			char type_grid[50] = { 0 };
 			char grid_type[10];

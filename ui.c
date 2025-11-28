@@ -256,7 +256,6 @@ void ui_draw_top_hud(const Score* score, const Timer* level_timer, int level) {
 //POWER-UP SLOTS
 void ui_draw_powerup_slots(const Player* pl)
 {
-    const float w = (float)CP_System_GetWindowWidth();
     const float h = (float)CP_System_GetWindowHeight();
 
     const int   slots_to_show = 3;
@@ -453,8 +452,6 @@ void ui_draw_consumable_slots(const Player* pl)
             CP_Settings_Fill(CP_Color_Create(20,50,100,255));
             CP_Settings_NoStroke();
             CP_Graphics_DrawRectAdvanced(x, cy, cslot_w - 6.0f, cslot_h - 6.0f, 0, 5);
-
-            const char* label = consumable_short_name(s->type);
 
             switch (s->type) {
                 case CON_MEDPACK:
