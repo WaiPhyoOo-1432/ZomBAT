@@ -57,6 +57,10 @@ int level_save(char const *filename,int collision_layer[][MAXGRID_J],Entity* col
 		return -1;
 	}
 
+	if (!success_) {
+		return -1;
+	}
+
 	if (save_file == NULL) {
 		return -1;
 	}
