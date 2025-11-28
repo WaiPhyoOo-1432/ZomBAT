@@ -245,7 +245,6 @@ void turn_bottom(TilePiece* tpiece, int current_grid_i,
 	case FLAT: {
 		tpiece->ori = BOTTOM;
 		float center_x = grid_start_x + (current_grid_j * grid_width) + grid_width * 0.5f;
-		float center_y = grid_start_y + (current_grid_i * grid_height) + grid_height * 0.5f;
 
 		int collision_index = current_grid_i * grid_max_i + current_grid_j;
 		//r1
@@ -311,7 +310,6 @@ void turn_top(TilePiece* tpiece, int current_grid_i,
 	case FLAT: {
 		tpiece->ori = TOP;
 		float center_x = grid_start_x + (current_grid_j * grid_width) + grid_width * 0.5f;
-		float center_y = grid_start_y + (current_grid_i * grid_height) + grid_height * 0.5f;
 
 		int collision_index = current_grid_i * grid_max_i + current_grid_j;
 		//r1
