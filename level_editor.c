@@ -138,6 +138,9 @@ void grid_update() {
 			(float)CP_System_GetWindowHeight() * 0.5f,250,100,20,10,1,white);*/
 
 		int err = level_save("map", grid_collision_layer, collidables, grid_sprite_layer);
+		if (!err) {
+			return;
+		}
 	}
 
 	if (editor_place_flag == TRUE && CP_Input_MouseDown(MOUSE_BUTTON_LEFT)) {
