@@ -83,6 +83,7 @@ static void player_start_frenzy(struct Player* p, float duration_sec) {
 		sound_play_spam(14); //Normal
 	}
 	else {
+		sound_play_spam(14); //Normal
 		//SAIKYOOOOOOO!!!!
 	}
 }
@@ -376,7 +377,7 @@ void player_destroy(Player* player) {
 	player->player_body.pos = player_last_pos;
 }
 
-int player_anim_update(Player* player) {
+void player_anim_update(Player* player) {
 	animation_update(&player->attack_animation);
 }
 
@@ -568,23 +569,22 @@ void player_render(Player* player) {
 				}
 				CP_Vector bat_position = math_rotation_matrix(50, 0, bat_lerp_rotation);
 				CP_Image bat_stat = (atk_charged) ? g_bat_charged: g_bat;
-				sprite_draw(bat_stat, bat_position.x + playerX, bat_position.y + playerY, 64, 64, 0, 0, 1, 1, 2, FALSE, bat_lerp_rotation);
+				sprite_draw(bat_stat, bat_position.x + playerX, bat_position.y + playerY, 64, 64, 0, 0, 1, 1, 2, FALSE, bat_lerp_rotation, 255);
 				if (player->hurtbox.can_be_hit == 0) {
 					if (!timer_update(&invul_effect)) {
 						timer_reset(&invul_effect);
 					}
 					if (invul_effect.current_time <= invul_effect.max_time / 2) {
-						sprite_draw(g_tilemap_player_hit, playerX, playerY, player->sprite.size.x, player->sprite.size.y, (int)player->sprite.index.x, (int)player->sprite.index.y, 1, 1, 2.0f, FALSE, rotation);
+						sprite_draw(g_tilemap_player_hit, playerX, playerY, player->sprite.size.x, player->sprite.size.y, (int)player->sprite.index.x, (int)player->sprite.index.y, 1, 1, 2.0f, FALSE, rotation, 255);
 					}
 					else {
-						sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, (int)player->sprite.index.x, (int)player->sprite.index.y, 1, 1, 2.0f, FALSE, rotation);
+						sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, (int)player->sprite.index.x, (int)player->sprite.index.y, 1, 1, 2.0f, FALSE, rotation, 255);
 					}
 				}
 				else {
-					sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, (int)player->sprite.index.x, (int)player->sprite.index.y, 1, 1, 2.0f, FALSE, rotation);
+					sprite_draw(player->sprite.spritesheet, playerX, playerY, player->sprite.size.x, player->sprite.size.y, (int)player->sprite.index.x, (int)player->sprite.index.y, 1, 1, 2.0f, FALSE, rotation, 255);
 
 				}
-				//sprite_draw(g_fx_circle, playerX, playerY, CP_System_GetWindowWidth(), CP_System_GetWindowHeight(), player->sprite.index.x, player->sprite.index.y, 1, 1, 2, FALSE, rotation);
 
 				break;
 			

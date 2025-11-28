@@ -41,9 +41,6 @@ void static particle_update(Particle* pp) {
 	CP_Vector p1;
 	CP_Vector p2;
 	CP_Vector p3;
-	float dt = CP_System_GetDt();
-
-	
 	switch (pp->state) {
 	case PARTICLE_DEAD:
 		break;
@@ -108,7 +105,6 @@ void static particle_render_circle(Particle* pp, CP_Color color, float offset_x,
 }
 
 void static particle_render_static(Particle* pp, CP_Color color, float offset_x, float offset_y, CP_BOOL tint, CP_BOOL color_lerp) {
-	float lerp_size = CP_Math_LerpFloat(pp->size / 2.0f, pp->size * 2.0f, pp->lerp);
 	if (tint == FALSE) {
 		CP_Settings_NoTint();
 	}

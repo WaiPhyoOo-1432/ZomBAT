@@ -87,16 +87,6 @@ void leaderboard_update() {
 	CP_Settings_Fill(CP_Color_Create(255, 255, 255, g_alpha));
 	CP_Font_DrawText("POINTS", window_size.x * 0.72f, window_size.y * 0.184f);
 
-	//debug
-	char mousepos[50] = { 0 };
-	sprintf_s(mousepos, sizeof(mousepos),
-		"Mouse: %d,%d",
-		(int)CP_Input_GetMouseX(),(int)CP_Input_GetMouseY());
-	CP_Font_Set(g_font);
-	CP_Settings_TextSize(20);
-	CP_Settings_Fill(CP_Color_CreateHex(black));
-	CP_Font_DrawText(mousepos,100.0f,100.0f);
-
 	timer_update(&leaderboard_return_button.timer);
 	rect_button_draw(&leaderboard_return_button, g_mouse_position, leaderboard_return, "RETURN", g_alpha, TRUE);
 }

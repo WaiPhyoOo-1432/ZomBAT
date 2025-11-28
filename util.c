@@ -83,7 +83,7 @@ int is_slider_clicked(float left_x, float left_y, float right_x, float right_y, 
 	return (click_x <= right_x && click_x >= left_x && click_y <= right_y && click_y >= left_y)? 1 : 0;
 }
 
-float sliderDrag_return(float left_x, float left_y, float right_x, float right_y, float click_x, float click_y)
+float sliderDrag_return(float left_x, float right_x, float click_x)
 {
 	return (click_x - left_x) / (right_x - left_x);
 }
@@ -99,7 +99,7 @@ int on_grid(float grid_center_x, float grid_center_y, float grid_width, float gr
 
 int load_level(char const* level_name, Entity* collidables, int collisionLayer[][MAXGRID_J], int grid_with_collision[], CP_Vector* grid_sprite) {
 	char level_path[50];
-	sprintf_s(level_path, 50, "Levels/%s.txt", level_name);
+	sprintf_s(level_path, 50, "Assets/maps/%s.txt", level_name);
 	FILE* level_data_file;
 	fopen_s(&level_data_file, level_path, "r");
 	if (level_data_file == NULL) { return -1; }
@@ -145,13 +145,13 @@ int load_level(char const* level_name, Entity* collidables, int collisionLayer[]
 
 void lerp_update(float* lerp, int amount, CP_BOOL increment) {
 	if (increment == TRUE) {
-		*lerp += (1.0f - *lerp) * (float)(1.0 - exp(-CP_System_GetDt() * 10));
+		*lerp += (1.0f - *lerp) * (float)(1.0 - exp(-CP_System_GetDt() * amount));
 		if (*lerp >= 1.0f) {
 			*lerp = 1.0f;
 		}
 	}
 	else {
-		*lerp -= (1.0f - *lerp) * (float)(1.0 - exp(-CP_System_GetDt() * 7));
+		*lerp -= (1.0f - *lerp) * (float)(1.0 - exp(-CP_System_GetDt() * amount));
 		if (*lerp < 0.0f) {
 			*lerp = 0.0f;
 		}
@@ -235,7 +235,7 @@ CP_Vector math_rotation_matrix(int x, int y, float angle) {
 }
 
 CP_Vector math_cubic_bezier(float t, CP_Vector p0, CP_Vector p1, CP_Vector p2, CP_Vector p3) {
-	CP_Vector vector;
+	CP_Vector vector = CP_Vector_Zero();
 	double d_t = (double)t;
 
 	vector.x = (float)(pow(1.0 - d_t, 3.0) * (double)p0.x + (3.0 * pow(1.0 - d_t, 2.0) * d_t * (double)p1.x) + (3.0 * (1.0 - d_t) * pow(d_t, 2.0) * (double)p2.x) + (pow(d_t, 3.0) * (double)p3.x));

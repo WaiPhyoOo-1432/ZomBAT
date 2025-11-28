@@ -2,7 +2,7 @@ Use W A S D to move around.
 While moving, Hold SHIFT to DASH.
 Left Click for LIGHT ATTACK.
 Right Click for HEAVY ATTACK.
-Hold Left Click to CHARGE, then release for a CHARGED ATTACK.
+Hold Right Click to CHARGE, then release for a CHARGED ATTACK.
 Hit the zombie to send it flying, Your cursor directs them. (TIP: Right-Click or Charged ATK for better results)
 Now ELIMINATE the zombie.
 Launch one zombie into another to STUN them. Press 'R' to Reset.

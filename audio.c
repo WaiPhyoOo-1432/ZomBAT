@@ -252,7 +252,7 @@ void audio_update() {
 
 int save_audio_setting() {
 	FILE* config_file = NULL;
-	fopen_s(&config_file, "config.txt", "w");
+	fopen_s(&config_file, "Assets/config.txt", "w");
 	if (config_file == NULL) {
 		return -1;
 	}
@@ -271,7 +271,7 @@ int save_audio_setting() {
 
 int load_audio_setting() {
 	FILE* config_file = NULL;
-	fopen_s(&config_file, "config.txt", "r");
+	fopen_s(&config_file, "Assets/config.txt", "r");
 	if (config_file == NULL) {
 		return -1;
 	}

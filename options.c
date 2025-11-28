@@ -42,7 +42,7 @@ void slider_update(Slider* slider, SoundSetting* setting) {
 	}*/
 	if (CP_Input_MouseDown(MOUSE_BUTTON_1)) {
 		if (is_slider_clicked(slider->max_bar.position.x + 300, slider->max_bar.position.y, right_x, right_y, CP_Input_GetMouseX(), CP_Input_GetMouseY())) {
-			slider->current = sliderDrag_return(slider->max_bar.position.x + 300, slider->max_bar.position.y, right_x, right_y, CP_Input_GetMouseX(), CP_Input_GetMouseY());
+			slider->current = sliderDrag_return(slider->max_bar.position.x + 300, right_x, CP_Input_GetMouseX());
 			slider->current_bar.scale.x = slider->max_bar.scale.x * (slider->current/slider->max);
 			setting->volume = slider->current;
 		}
@@ -53,8 +53,6 @@ void slider_update(Slider* slider, SoundSetting* setting) {
 void slider_render(Slider* slider, SoundSetting* setting, const char* text, int alpha) {
 
 	slider_update(slider, setting);
-
-	int lerp = (int)CP_Math_LerpFloat(200.0f, 255.0f, (slider->timer.max_time - slider->timer.current_time) / slider->timer.max_time);
 
 	slider->current_bar.color = CP_Color_Create(255, 255, 255, alpha);
 	slider->max_bar.color = CP_Color_Create(0, 0, 0, alpha);

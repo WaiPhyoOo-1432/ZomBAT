@@ -15,12 +15,13 @@
 #include "util.h"
 #include "tutorial.h"
 #include "play.h"
+#include "credit.h"
 
 Inputbox inputbox[10];
 
 
-CP_Vector menu_background[64][64];
-CP_Vector menu_foreground[64][64];
+CP_Vector menu_background[64 * 64];
+CP_Vector menu_foreground[64 * 64];
 ParticleSystem particles;
 ParticleSystem particles2;
 
@@ -44,6 +45,7 @@ CP_BOOL g_option_menu;
 CP_BOOL g_play_menu;
 CP_BOOL g_load_level_menu;
 CP_BOOL g_leaderboard_menu;
+CP_BOOL g_credits_menu;
 
 void initialize_inputboxes(Inputbox* _inputbox, int count) {
 	for (int i = 0; i < count; ++i) {
@@ -65,8 +67,8 @@ void background_menu_init() {
 		for (int j = 0; j < 64; j++) {
 			CP_Vector c = CP_Vector_Set(8.0f, 27.0f);
 			CP_Vector a = CP_Vector_Set(7.0f, 23.0f);
-			menu_background[i][j] = CP_Vector_Set(0.0f, (float)CP_Random_RangeInt(0, 4));
-			menu_foreground[i][j] = (CP_Random_RangeInt(0, 50) == 50) ? a : c ;
+			menu_background[i * 64 + j] = CP_Vector_Set(0.0f, (float)CP_Random_RangeInt(0, 4));
+			menu_foreground[i * 64 + j] = (CP_Random_RangeInt(0, 50) == 50) ? a : c ;
 		}
 	}
 }
@@ -98,6 +100,11 @@ void menu_state_option(void) {
 	options_init();
 	g_option_menu = TRUE;
 
+}
+
+void menu_state_credit(void) {
+	credit_init();
+	g_credits_menu = TRUE;
 }
 
 
@@ -208,6 +215,7 @@ void menu_init(void)
 	g_exit_timer = 0;
 	g_option_menu = FALSE;
 	g_play_menu = FALSE;
+	g_credits_menu = FALSE;
 	g_alpha = 0;
 	g_alpha_flag = TRUE;
 
@@ -221,8 +229,10 @@ void menu_init(void)
 
 	button_init(&start_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 - 40), CP_Vector_Set(window_size.x / 5, window_size.y / 9));
 	button_init(&leaderboard_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 80), CP_Vector_Set(window_size.x / 5, window_size.y / 9));
-	button_init(&option_button, CP_Vector_Set(window_size.x / 10 + 25.0f, 5 * window_size.y / 10 + 200), CP_Vector_Set(window_size.x /11 + 10.0f, window_size.y / 9));
-	button_init(&credit_button, CP_Vector_Set(window_size.x/ 10 + 185.0f, 5 * window_size.y / 10 + 200), CP_Vector_Set(window_size.x / 11 + 10.0f, window_size.y / 9));
+
+	button_init(&option_button, CP_Vector_Set(window_size.x / 10 + 25.0f, 5 * window_size.y / 10 + 200), CP_Vector_Set(window_size.x /11 + 5.0f, window_size.y / 9));
+	button_init(&credit_button, CP_Vector_Set(window_size.x/ 10 + 190.0f, 5 * window_size.y / 10 + 200), CP_Vector_Set(window_size.x / 11 + 5.0f, window_size.y / 9));
+
 	button_init(&exit_button, CP_Vector_Set(window_size.x / 6, 5 * window_size.y / 10 + 320), CP_Vector_Set(window_size.x / 5, window_size.y / 9));
 
 }
@@ -319,6 +329,9 @@ void menu_update(void)
 	else if (g_leaderboard_menu) {
 		leaderboard_update();
 	}
+	else if (g_credits_menu) {
+		credit_update();
+	}
 	else {
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
 		ui_draw_text(window_size.x / 4 - 20, window_size.y / 4, 200, "ZomBAT", g_alpha, TRUE );
@@ -326,7 +339,7 @@ void menu_update(void)
 		rect_button_draw(&start_button, g_mouse_position, menu_state_play, "START", g_alpha, TRUE);
 		rect_button_draw(&leaderboard_button, g_mouse_position, menu_state_leaderboard, "LEADERBOARD", g_alpha, TRUE);
 		rect_button_draw(&option_button, g_mouse_position, menu_state_option, "OPTION", g_alpha, TRUE);
-		rect_button_draw(&credit_button, g_mouse_position, menu_quit, "CREDIT", g_alpha, TRUE);
+		rect_button_draw(&credit_button, g_mouse_position, menu_state_credit, "CREDIT", g_alpha, TRUE);
 		rect_button_draw(&exit_button, g_mouse_position, menu_quit, "EXIT", g_alpha, TRUE);
 
 		CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
@@ -342,11 +355,6 @@ void menu_update(void)
 			inputbox_render(&inputbox[i]);
 		}
 	}
-
-	//CP_Settings_RectMode(CP_POSITION_CENTER);
-	//CP_Settings_NoStroke();
-	//CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255 - (g_alpha * 0.75f)));
-	//CP_Graphics_DrawRect((float)CP_System_GetWindowWidth() * 0.5f, (float)CP_System_GetWindowHeight() * 0.5f, (float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight());
 
 	audio_update();
 

@@ -90,7 +90,7 @@ void inputbox_update_text(Inputbox* inputbox) {
     CP_KEY pressed_key = 0;
     int char_value;
 
-    int len = strlen(inputbox->text);
+    int len = (int)strlen(inputbox->text);
 
     //from '0' to '~'
     for (int i = 33; i < 127; ++i) {
@@ -256,7 +256,6 @@ void ui_draw_top_hud(const Score* score, const Timer* level_timer, int level) {
 //POWER-UP SLOTS
 void ui_draw_powerup_slots(const Player* pl)
 {
-    const float w = (float)CP_System_GetWindowWidth();
     const float h = (float)CP_System_GetWindowHeight();
 
     const int   slots_to_show = 3;
@@ -320,16 +319,16 @@ void ui_draw_powerup_slots(const Player* pl)
         if (occ) {
             switch (s->item.type) {
             case PU_ONE_HIT_WONDER:
-                sprite_draw(g_os, x, y, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
+                sprite_draw(g_os, x, y, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 255);
                 break;
             case PU_FURTHER_KNOCKBACK:
-                sprite_draw(g_fk, x, y, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
+                sprite_draw(g_fk, x, y, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 255);
                 break;
             case PU_INVINCIBLE:
-                sprite_draw(g_inv, x, y, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
+                sprite_draw(g_inv, x, y, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 255);
                 break;
             case PU_ARMS_NEVER_TIRED:
-                sprite_draw(g_arm, x, y, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
+                sprite_draw(g_arm, x, y, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 255);
                 break;
             }
         }
@@ -454,26 +453,26 @@ void ui_draw_consumable_slots(const Player* pl)
             CP_Settings_NoStroke();
             CP_Graphics_DrawRectAdvanced(x, cy, cslot_w - 6.0f, cslot_h - 6.0f, 0, 5);
 
-            const char* label = consumable_short_name(s->type);
-
-            char txt[32];
-            sprintf_s(txt, sizeof(txt), "%s x%d", label, s->count);
-
-            CP_Settings_Fill(CP_Color_CreateHex(0xFFFFAA));
-            CP_Settings_TextSize(14);
-            //CP_Font_DrawText(txt, x, cy);
             switch (s->type) {
                 case CON_MEDPACK:
-                    sprite_draw(g_med, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
+                    sprite_draw(g_med, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 200);
                     break;
                 case CON_DAMAGE_PILL:
-                    sprite_draw(g_pills, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
+                    sprite_draw(g_pills, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 200);
                     break;
                 case CON_WATER_BOTTLE:
-                    sprite_draw(g_fx_circle, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0);
+                    sprite_draw(g_fx_circle, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 200);
                     break;
 
             }
+            char txt[32];
+            sprintf_s(txt, sizeof(txt), "x%d",s->count);
+
+            CP_Settings_TextSize(40);
+            CP_Settings_Fill(CP_Color_CreateHex(black));
+            CP_Font_DrawText(txt, x + 20, cy + 22);
+            CP_Settings_Fill(CP_Color_Create(255, 100, 50, 255));
+            CP_Font_DrawText(txt, x + 20, cy + 20);
         } 
    
 

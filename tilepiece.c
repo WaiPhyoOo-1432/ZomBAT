@@ -23,6 +23,10 @@ void tilepiece_initialize_corner(TilePiece* tpiece, int current_grid_i,
 	float r2_width		= grid_width * 0.2f;
 	float r2_height		= grid_height;
 
+
+	r2_center_y = (float)grid_max_j;
+	r2_center_y = center_y;
+
 	static_RectangleEntity_initialize(&collidable[collision_index * 2 + 1], CP_Vector_Set(r2_center_x, r2_center_y), CP_Vector_Set(r2_width, r2_height));
 }
 
@@ -36,7 +40,9 @@ void tilepiece_initialize_flat(TilePiece* tpiece, int current_grid_i,
 	float center_x		= grid_start_x + (current_grid_j * grid_width) + grid_width * 0.5f;
 	float center_y		= grid_start_y + (current_grid_i * grid_height) + grid_height * 0.5f;
 
-	int collision_index = current_grid_i * grid_max_i + current_grid_j;
+	int collision_index = (int)center_y;
+	collision_index = grid_max_j;
+	collision_index = current_grid_i * grid_max_i + current_grid_j;
 
 	float r1_center_x	= center_x;
 	float r1_center_y	= (grid_height * 0.1f) + (grid_start_y + current_grid_i * grid_height);
@@ -54,7 +60,8 @@ void tilepiece_initialize_door(TilePiece* tpiece, int current_grid_i,
 	tpiece->shape = DOOR;
 	tpiece->ori = TOP;
 
-	int collision_index = current_grid_i * grid_max_i + current_grid_j;
+	int collision_index = grid_max_j;
+	collision_index = current_grid_i * grid_max_i + current_grid_j;
 
 	//point at 10% of the grid is the position x of the first rectangle
 	float r1_center_x	= (grid_width * 0.1f) + (grid_start_x + current_grid_j * grid_width);
@@ -75,7 +82,8 @@ void tilepiece_initialize_door(TilePiece* tpiece, int current_grid_i,
 
 void tilepiece_destroy(TilePiece* tpiece, int current_grid_i, int current_grid_j, int grid_max_i, int grid_max_j, Entity* collidable) {
 	tpiece->shape = EMPTY;
-	int collision_index = current_grid_i * grid_max_i + current_grid_j;
+	int collision_index = grid_max_j;
+	collision_index = current_grid_i * grid_max_i + current_grid_j;
 	entity_destroy(&collidable[collision_index * 2 + 0]);
 	entity_destroy(&collidable[collision_index * 2 + 1]);
 }
@@ -94,7 +102,8 @@ void turn_left(TilePiece* tpiece, int current_grid_i,
 		float center_x = grid_start_x + (current_grid_j * grid_width) + grid_width * 0.5f;
 		float center_y = grid_start_y + (current_grid_i * grid_height) + grid_height * 0.5f;
 
-		int collision_index = current_grid_i * grid_max_i + current_grid_j;
+		int collision_index = grid_max_j;
+		collision_index = current_grid_i * grid_max_i + current_grid_j;
 
 		//r1
 		collidable[collision_index * 2 + 0].pos.x  = (grid_width * 0.1f) + (grid_start_x + current_grid_j * grid_width);
@@ -112,7 +121,6 @@ void turn_left(TilePiece* tpiece, int current_grid_i,
 	}
 	case FLAT: {
 		tpiece->ori = LEFT;
-		float center_x = grid_start_x + (current_grid_j * grid_width) + grid_width * 0.5f;
 		float center_y = grid_start_y + (current_grid_i * grid_height) + grid_height * 0.5f;
 
 		int collision_index = current_grid_i * grid_max_i + current_grid_j;
@@ -160,7 +168,8 @@ void turn_right(TilePiece* tpiece, int current_grid_i,
 		float center_x = grid_start_x + (current_grid_j * grid_width) + grid_width * 0.5f;
 		float center_y = grid_start_y + (current_grid_i * grid_height) + grid_height * 0.5f;
 
-		int collision_index = current_grid_i * grid_max_i + current_grid_j;
+		int collision_index = grid_max_j;
+		collision_index = current_grid_i * grid_max_i + current_grid_j;
 
 		//r1
 		collidable[collision_index * 2 + 0].pos.x  = center_x;
@@ -178,7 +187,6 @@ void turn_right(TilePiece* tpiece, int current_grid_i,
 	}
 	case FLAT: {
 		tpiece->ori = RIGHT;
-		float center_x = grid_start_x + (current_grid_j * grid_width) + grid_width * 0.5f;
 		float center_y = grid_start_y + (current_grid_i * grid_height) + grid_height * 0.5f;
 
 		int collision_index = current_grid_i * grid_max_i + current_grid_j;
@@ -226,7 +234,8 @@ void turn_bottom(TilePiece* tpiece, int current_grid_i,
 		float center_x = grid_start_x + (current_grid_j * grid_width) + grid_width * 0.5f;
 		float center_y = grid_start_y + (current_grid_i * grid_height) + grid_height * 0.5f;
 
-		int collision_index = current_grid_i * grid_max_i + current_grid_j;
+		int collision_index = grid_max_j;
+		collision_index = current_grid_i * grid_max_i + current_grid_j;
 
 		//r1
 		collidable[collision_index * 2 + 0].pos.x  = center_x;
@@ -245,7 +254,6 @@ void turn_bottom(TilePiece* tpiece, int current_grid_i,
 	case FLAT: {
 		tpiece->ori = BOTTOM;
 		float center_x = grid_start_x + (current_grid_j * grid_width) + grid_width * 0.5f;
-		float center_y = grid_start_y + (current_grid_i * grid_height) + grid_height * 0.5f;
 
 		int collision_index = current_grid_i * grid_max_i + current_grid_j;
 		//r1
@@ -292,7 +300,8 @@ void turn_top(TilePiece* tpiece, int current_grid_i,
 		float center_x = grid_start_x + (current_grid_j * grid_width) + grid_width * 0.5f;
 		float center_y = grid_start_y + (current_grid_i * grid_height) + grid_height * 0.5f;
 
-		int collision_index = current_grid_i * grid_max_i + current_grid_j;
+		int collision_index = grid_max_j;
+		collision_index = current_grid_i * grid_max_i + current_grid_j;
 
 		//r1
 		collidable[collision_index * 2 + 0].pos.x  = center_x;
@@ -311,7 +320,6 @@ void turn_top(TilePiece* tpiece, int current_grid_i,
 	case FLAT: {
 		tpiece->ori = TOP;
 		float center_x = grid_start_x + (current_grid_j * grid_width) + grid_width * 0.5f;
-		float center_y = grid_start_y + (current_grid_i * grid_height) + grid_height * 0.5f;
 
 		int collision_index = current_grid_i * grid_max_i + current_grid_j;
 		//r1

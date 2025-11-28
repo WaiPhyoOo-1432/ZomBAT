@@ -40,6 +40,8 @@ CP_Image g_fk;
 CP_Image g_arm;
 CP_Image g_med;
 CP_Image g_pills;
+CP_Image g_logo;
+
 //=========================
 int g_ai_status;
 int g_Level;

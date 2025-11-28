@@ -213,42 +213,9 @@ void chest_render_all(const ChestPool* cp, float ox, float oy) {
                 CP_Settings_Fill(CP_Color_Create(40, 40, 40, 230));
                 CP_Graphics_DrawCircle(sx, fy, key_r);          // key background
 
-                // "F" letter
-               /* CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-                CP_Settings_TextSize(20);
-                CP_Font_Set(g_font);
-                CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));*/
-                //CP_Font_DrawText("F", fx, fy);
-                sprite_draw(g_tilemap_keyboard, sx, fy, 64, 64, 9 , 6, 16, 16, 1, FALSE, 0);
+              
+                sprite_draw(g_tilemap_keyboard, sx, fy, 64, 64, 9 , 6, 16, 16, 1, FALSE, 0, 255);
 
-
-
-                //// --- circular progress ring around the key ---
-                //float outer_r = key_r + 4.0f;
-                //float inner_r = key_r - 4.0f;
-
-                //CP_Settings_Stroke(CP_Color_Create(255, 255, 255, 60));
-                //CP_Settings_StrokeWeight(3.0f);
-
-                //// faint full ring background
-                //CP_Settings_NoFill();
-                //CP_Graphics_DrawCircle(fx, fy, outer_r);
-
-                //// --- circular progress halo around the key ---
-                //float outer_r_base = key_r + 4.0f;   // min radius of halo
-                //float outer_r_max = key_r + 10.0f;  // max radius when full
-                //float halo_r = outer_r_base + (outer_r_max - outer_r_base) * t;
-
-                // faint background ring
-            /*    CP_Settings_NoFill();
-                CP_Settings_Stroke(CP_Color_Create(255, 255, 255, 60));
-                CP_Settings_StrokeWeight(3.0f);
-                CP_Graphics_DrawCircle(fx, fy, outer_r_max);*/
-
-                // gold progress halo
-               /* CP_Settings_Stroke(CP_Color_Create(255, 220, 80, 255));
-                CP_Settings_StrokeWeight(4.0f);
-                CP_Graphics_DrawCircle(fx, fy, halo_r);*/
             }
         }
     }
