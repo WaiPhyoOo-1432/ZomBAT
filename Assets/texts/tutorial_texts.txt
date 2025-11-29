@@ -1,5 +1,5 @@
 Use W A S D to move around.
-While moving, Hold SHIFT to DASH.
+While moving, Press SHIFT to DASH.
 Left Click for LIGHT ATTACK.
 Right Click for HEAVY ATTACK.
 Hold Right Click to CHARGE, then release for a CHARGED ATTACK.

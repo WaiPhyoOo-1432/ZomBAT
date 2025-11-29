@@ -447,13 +447,13 @@ void tutorial_update(void)
                 HB_collision_check(&e->hit_box, &g_pl1.player_body, &g_pl1.hurtbox, 1);
             }
 
-            // ---- 3) Player body vs enemy body (no push during dash) ----
+            //Player body vs enemy body (no push during dash)
             if (!g_pl1.is_dashing)
             {
                 entity_collision_check(&g_pl1.player_body, &e->body, 0);
             }
 
-            // ---- 4) Enemy vs walls ----
+            //Enemy vs walls
             int e_indices[18];
             int e_sz = find_surrounding_tiles(
                 e->body.pos.x, e->body.pos.y,
@@ -466,17 +466,17 @@ void tutorial_update(void)
 
                 if (e->body.state == LAUNCHED)
                 {
-                    // dynamic collision while flying
+                    //dynamic collision while flying
                     entity_collision_check(&e->body, &tut_collidables[e_indices[h]], 1);
                 }
                 else
                 {
-                    // normal static collision while walking
+                    //normal static collision while walking
                     entity_collision_check(&e->body, &tut_collidables[e_indices[h]], 0);
                 }
             }
 
-            // ---- 5) Enemy vs enemy (for future multi-zombie, safe to keep) ----
+            //Enemy vs enemy
             for (int j = i + 1; j < MAX_ENEMIES; ++j)
             {
                 Enemy *b = &tut_enemyArr[j];
@@ -491,23 +491,21 @@ void tutorial_update(void)
                     entity_collision_check(&e->body, &b->body, 0);
             }
 
-            // ---- 6) Enemy AI update ----
+            //Enemy AI update
             uint8_t was_alive = (uint8_t)e->is_alive;
             float death_x = e->body.pos.x;
             float death_y = e->body.pos.y;
 
             enemy_update(e, tut_enemyArr);
 
-            // ---- 7) Kill detection for tutorial counters ----
+            //Kill detection for tutorial counters
             if (was_alive && !e->is_alive)
             {
                 tut_kill_count++;
-
-                // Combo and score, same idea as world.c
                 combo_on_kill(&tut_combo);
                 score_on_kill(&tut_score, tut_combo.count);
 
-                // score popup for the kill (same style as world.c)
+                // score popup (same style as world.c)
                 int mult = (tut_combo.count > 0) ? tut_combo.count : 1;
                 int pts = BASE_KILL_POINTS * mult;
 
@@ -515,7 +513,7 @@ void tutorial_update(void)
                 float sy = death_y + g_offset.y;
                 score_popup_spawn(sx, sy, pts);
 
-                // popup duration for COMBO "xN"
+                // popup duration
                 if (tut_combo.count > 0)
                 {
                     tut_combo_popup_value = tut_combo.count;
@@ -544,7 +542,7 @@ void tutorial_update(void)
 
                 if (dynamic)
                 {
-                    // remember flags BEFORE collision check
+                    //flags before collision check
                     int was_coll_a = a->is_collided;
                     int was_coll_b = b->is_collided;
 
@@ -555,7 +553,7 @@ void tutorial_update(void)
                         int now_coll_a = a->is_collided;
                         int now_coll_b = b->is_collided;
 
-                        // Only count if someone JUST became collided this call
+                        // Only count if another just collided during this call
                         int newly_bumped =
                             (now_coll_a && !was_coll_a) ||
                             (now_coll_b && !was_coll_b);
@@ -566,7 +564,7 @@ void tutorial_update(void)
                             int step_b = b->body.bump_chain_step;
 
                             int prev_max = (step_a > step_b) ? step_a : step_b;
-                            int step = prev_max + 1; // 1, 2, 3, ...
+                            int step = prev_max + 1;
 
                             int pts = 50 * step;
                             score_add(&tut_score, pts);
@@ -582,14 +580,14 @@ void tutorial_update(void)
                             a->body.bump_chain_step = step;
                             b->body.bump_chain_step = step;
 
-                            // for stage progression
+                            //passed
                             tut_enemies_bumped = 1;
                         }
                     }
                 }
                 else
                 {
-                    // normal “push” collision when nobody is launched
+                    //normal collision
                     entity_collision_check(&a->body, &b->body, 0);
                 }
             }
@@ -611,15 +609,14 @@ void tutorial_update(void)
     tut_render();
 
     // Tutorial “game over”: if player dies, just go back to menu
+    //shellshocked
     if (!g_pl1.is_alive)
     {
         CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
     }
 }
 
-// --------------------------------------------------
 // EXIT
-// --------------------------------------------------
 
 void tutorial_exit(void)
 {
@@ -849,14 +846,12 @@ static void tut_get_area_tile_bounds(int area_index, int *imin, int *imax, int *
     }
 }
 
-// Spawn 4 powerup orbs around the centre platform in Area 3.
-// Positions are given as tile offsets from g_tut_last_pos.
-// Tweak the offsets (in tiles) if they are a bit off visually.
+// Spawn 4 powerup orbs into the 4 platforms
 static void tut_spawn_area3_powerup_orbs(void)
 {
-    // Centre tile of Area 3 (bottom-left quadrant)
-    const int center_i = 48; // row (Y)
-    const int center_j = 16; // column (X)
+    // Centre tile of Area 3
+    const int center_i = 48;
+    const int center_j = 16;
     const float center_x = (center_j + 0.5f) * GRID_WIDTH;
     const float center_y = (center_i + 0.5f) * GRID_HEIGHT;
 
@@ -899,11 +894,11 @@ static void tut_spawn_area3_powerup_orbs(void)
     }
 }
 
-// Spawn 3 consumables around the centre platform in Area 4 (Q4).
-// We reuse the "diamond" layout from Area 3 but without top-left.
+// Spawn 3 consumables into the Area 4 platforms (Q4).
+// We reuse layout from Area 3 but no top-left.
 static void tut_spawn_area4_consumables(void)
 {
-    // Centre tile of Area 4 (bottom-right quadrant)
+    // Centre of Area 4
     const int center_i = 48; // row (Y)
     const int center_j = 48; // column (X)
     const float center_x = (center_j + 0.5f) * GRID_WIDTH;
@@ -912,10 +907,9 @@ static void tut_spawn_area4_consumables(void)
     const float base_dx_tiles = 5.0f;
     const float base_dy_tiles = 5.0f;
 
-    const float diag_dx_tiles = base_dx_tiles + 1.0f; // 6 tiles
-    const float diag_dy_tiles = base_dy_tiles + 1.0f; // 6 tiles
+    const float diag_dx_tiles = base_dx_tiles + 1.0f; // 6
+    const float diag_dy_tiles = base_dy_tiles + 1.0f; // 6
 
-    // No top-left, only top-right, bottom-left, bottom-right
     const float tile_offsets[TUT_A4_NUM_CONS][2] = {
         {diag_dx_tiles, -diag_dy_tiles}, // top-right
         {-diag_dx_tiles, diag_dy_tiles}, // bottom-left
@@ -962,14 +956,9 @@ static void tut_spawn_area4_chests(void)
     const float diag_dx_tiles = base_dx_tiles + 1.0f; // 6 tiles
     const float diag_dy_tiles = base_dy_tiles + 1.0f; // 6 tiles
 
-    // "0" position: the missing top-left consumable
     float cons0_x = center_x + (-diag_dx_tiles) * GRID_WIDTH;
     float cons0_y = center_y + (-diag_dy_tiles) * GRID_HEIGHT;
 
-    // Chests around that "0" in a 3x3 pattern:
-    // [x] [ ] [x]
-    // [ ] [0] [ ]
-    // [x] [ ] [x]
     const float chest_offsets[4][2] = {
         {-GRID_WIDTH, -GRID_HEIGHT}, // top-left of 0
         {+GRID_WIDTH, -GRID_HEIGHT}, // top-right of 0
@@ -1081,7 +1070,6 @@ static void tut_update_area4_consumable_respawns(float dt)
 
 static void tut_spawn_single_enemy_at(float offset_x, float offset_y)
 {
-    // --- HARD LIMIT: only 1 zombie alive in the tutorial ---
     if (tut_count_alive_enemies() >= 1)
         return;
 
@@ -1090,29 +1078,15 @@ static void tut_spawn_single_enemy_at(float offset_x, float offset_y)
         Enemy *e = &tut_enemyArr[i];
         if (!e->is_alive)
         {
-            CP_Vector pos = CP_Vector_Set(
-                g_pl1.player_body.pos.x + offset_x,
-                g_pl1.player_body.pos.y + offset_y);
-
-            // Use the same movement stats as enemy_zombie_init,
-            // but with a fixed 3 HP and NO g_Level scaling.
+            CP_Vector pos = CP_Vector_Set(g_pl1.player_body.pos.x + offset_x,g_pl1.player_body.pos.y + offset_y);
             e->enemy_type = ET_ZOMBIE;
-            enemy_init(e,
-                       i,
-                       CIRCLE,
-                       pos,
-                       150.0f, // max speed (same as zombie)
-                       200.0f, // speed increase
-                       60.0f,  // drag
-                       3.0f);  // <<< fixed HP for tutorial
-
+            enemy_init(e,i,CIRCLE,pos,150.0f,200.0f,60.0f,3.0f);
             break;
         }
     }
 }
 
-// Spawn `count` zombies inside the given area index (0–3).
-// Uses tighter bounds for Area 2 and the left-room strip for Area 3.
+// Spawn n zombies inside the given area index (0–3).
 static void tut_spawn_enemies_in_area(int area_index, int count)
 {
     if (count <= 0)
@@ -1121,9 +1095,7 @@ static void tut_spawn_enemies_in_area(int area_index, int count)
     int imin, imax, jmin, jmax;
     tut_get_area_tile_bounds(area_index, &imin, &imax, &jmin, &jmax);
 
-    // -----------------------
     // AREA 2 (Q2)
-    // -----------------------
     if (area_index == 1)
     {
         int center_i = (imin + imax) / 2;
@@ -1152,12 +1124,9 @@ static void tut_spawn_enemies_in_area(int area_index, int count)
     {
         int tile_i, tile_j;
 
-        // -----------------------
         // AREA 3 (Q3)
-        // -----------------------
         if (area_index == 2)
         {
-            // ALWAYS spawn here:
             tile_i = 48;
             tile_j = 10;
         }
@@ -1193,10 +1162,9 @@ static void tut_spawn_enemies_in_area(int area_index, int count)
     }
 }
 
-// Spawn TWO zombies close to each other inside a given area (used for "bump them together" stage)
+// Spawn TWO zombies close to each other
 static void tut_spawn_two_enemies_together_in_area(int area_index)
 {
-    // We only want exactly 2 enemies for this exercise.
     // Clear any leftovers just in case.
     for (int i = 0; i < MAX_ENEMIES; ++i)
     {
@@ -1207,7 +1175,6 @@ static void tut_spawn_two_enemies_together_in_area(int area_index)
     int imin, imax, jmin, jmax;
     tut_get_area_tile_bounds(area_index, &imin, &imax, &jmin, &jmax);
 
-    // Use the center of the area as a base position
     int center_i = (imin + imax) / 2;
     int center_j = (jmin + jmax) / 2;
 
@@ -1225,23 +1192,13 @@ static void tut_spawn_two_enemies_together_in_area(int area_index)
         if (!e->is_alive)
         {
             CP_Vector pos = (spawned == 0) ? pos1 : pos2;
-
             e->enemy_type = ET_ZOMBIE;
-            enemy_init(e,
-                       i,
-                       CIRCLE,
-                       pos,
-                       150.0f, // same movement stats as zombies
-                       200.0f,
-                       60.0f,
-                       3.0f); // fixed 3 HP for tutorial
-
+            enemy_init(e,i,CIRCLE,pos,150.0f,200.0f,60.0f,3.0f);
             spawned++;
         }
     }
 }
 
-// Begin fade-out -> teleport -> fade-in transition to a given area
 static void tut_start_transition_to_area(int area_index)
 {
     g_tut_is_transitioning = 1;
@@ -1249,17 +1206,13 @@ static void tut_start_transition_to_area(int area_index)
     g_tut_pending_area = area_index;
 }
 
-// --------------------------------------------------
-// TELEPORT BETWEEN AREAS (QUADRANTS)
-// --------------------------------------------------
+// TELEPORT BETWEEN AREAS
 // area_index: 0 = Area1 (top-left)
 //             1 = Area2 (top-right)
 //             2 = Area3 (bottom-left)
 //             3 = Area4 (bottom-right)
 static void tut_teleport_to_area(int area_index)
 {
-    // Choose tile coordinates (row = i, col = j) for each area.
-    // 64x64 grid, so 0..63 are valid.
     int tile_i = 16; // default
     int tile_j = 16;
 
@@ -1289,7 +1242,7 @@ static void tut_teleport_to_area(int area_index)
         break;
     }
 
-    // Convert tile (i,j) -> world position (center of that tile)
+    //centere of quadrant
     float cx = (tile_j + 0.5f) * GRID_WIDTH;
     float cy = (tile_i + 0.5f) * GRID_HEIGHT;
 
@@ -1297,14 +1250,14 @@ static void tut_teleport_to_area(int area_index)
     g_pl1.player_body.pos.x = cx;
     g_pl1.player_body.pos.y = cy;
 
-    // clear enemies so old ones don't follow across areas
+    // clear enemies
     for (int i = 0; i < MAX_ENEMIES; ++i)
     {
         tut_enemyArr[i].is_alive = 0;
         tut_prev_alive[i] = 0;
     }
 
-    // remember for distance checks in that new area
+    // remember for distance for the area
     g_tut_last_pos = g_pl1.player_body.pos;
 }
 
@@ -1356,14 +1309,13 @@ static void tut_update_stage(void)
 
     case TUT_A1_CHARGED:
     {
-        // rely on player.c's charged flag
         if (!tut_charged_seen && getCharged())
         {
             tut_charged_seen = 1;
         }
         if (tut_charged_seen && !CP_Input_MouseDown(MOUSE_BUTTON_1))
         {
-            // FINISHED AREA 1 -> go to AREA 2 (quadrant 2)
+            //go to AREA 2 (quadrant 2)
             tut_zombie_launched = 0;
             tut_kill_count = 0;
             tut_start_transition_to_area(1); // NEW: fade transition
@@ -1382,7 +1334,6 @@ static void tut_update_stage(void)
             g_tut_enemy_spawned = 1;
         }
 
-        // once knockback system marks it as launched, move on
         if (tut_zombie_launched)
         {
             g_tut_stage = TUT_A2_KILL_ONE;
@@ -1412,14 +1363,12 @@ static void tut_update_stage(void)
             tut_pair_spawned = 1;
         }
 
-        // When a launched zombie collides with another, the main loop sets tut_enemies_bumped = 1
         if (tut_enemies_bumped)
         {
-            // Move on to Frenzy build-up
             g_tut_stage = TUT_A2_FRENZY_KILLS;
             tut_stage_kill_baseline = tut_kill_count;
 
-            // optional clean-up
+            //clean-up
             tut_pair_spawned = 0;
             tut_enemies_bumped = 0;
         }
@@ -1436,10 +1385,8 @@ static void tut_update_stage(void)
         }
         else
         {
-            // keep exactly 0 or 1 zombie alive: spawn only if none are alive
             if (tut_count_alive_enemies() == 0)
             {
-                // Area 2 is quadrant index 1
                 tut_spawn_enemies_in_area(1, 1);
             }
         }
@@ -1448,7 +1395,6 @@ static void tut_update_stage(void)
 
     case TUT_A2_FRENZY_Q:
     {
-        // Wait for player to press Q to activate frenzy once
         if (tut_frenzy_unlocked && g_pl1.frenzy_active)
         {
 
@@ -1661,18 +1607,10 @@ static void tut_env_collision(void)
 static void tut_render(void)
 {
     CP_Settings_Tint(CP_Color_Create(200, 20, 20, 100));
-    camera_update(g_pl1.player_body.pos.x,
-                  g_pl1.player_body.pos.y,
-                  MAXGRID_J * GRID_WIDTH,
-                  MAXGRID_I * GRID_HEIGHT);
+    camera_update(g_pl1.player_body.pos.x,g_pl1.player_body.pos.y,MAXGRID_J * GRID_WIDTH,MAXGRID_I * GRID_HEIGHT);
 
     // draw tile grid
-    tile_grid_render(tut_grid_sprite_layer,
-                     g_tilemap_map,
-                     32, 32, 64, 64, 64,
-                     MAXGRID_I, MAXGRID_J,
-                     &g_offset,
-                     FALSE);
+    tile_grid_render(tut_grid_sprite_layer,g_tilemap_map,32, 32, 64, 64, 64,MAXGRID_I, MAXGRID_J,&g_offset,FALSE);
 
     if (tut_combo.count > 0)
     {
@@ -1725,21 +1663,26 @@ static void tut_render(void)
 
     if (g_pl1.is_alive)
     {
-        // player aura (same as world.c)
-        g_pl1.player_frenzy_effect.position.x = g_pl1.player_body.pos.x - g_pl1.player_body.diameter * 0.5f;
-        g_pl1.player_frenzy_effect.position.y = g_pl1.player_body.pos.y - g_pl1.player_body.diameter * 0.5f;
-        particleSystem_render(&g_pl1.player_frenzy_effect, g_offset.x, g_offset.y);
+        float px = g_pl1.player_body.pos.x - g_pl1.player_body.diameter * 0.5f;
+        float py = g_pl1.player_body.pos.y - g_pl1.player_body.diameter * 0.5f;
 
+        g_pl1.player_frenzy_effect.position.x = px;
+        g_pl1.player_frenzy_effect.position.y = py;
+        g_pl1.player_powerup_effect.position.x = px;
+        g_pl1.player_powerup_effect.position.y = py;
+        g_pl1.player_consume_effect.position.x = px;
+        g_pl1.player_consume_effect.position.y = py;
+
+        particleSystem_render(&g_pl1.player_frenzy_effect, g_offset.x, g_offset.y);
         player_render(&g_pl1);
+        particleSystem_render(&g_pl1.player_powerup_effect, g_offset.x, g_offset.y);
+        particleSystem_render(&g_pl1.player_consume_effect, g_offset.x, g_offset.y);
     }
 
     // blood splats on top of everything
     particleSystem_render(&tut_blood_effect, g_offset.x, g_offset.y);
 
-    ui_draw_frenzy_banner(
-        tut_combo.frenzy_awarded,
-        g_pl1.frenzy_active,
-        &g_frenzy_blink_t);
+    ui_draw_frenzy_banner(tut_combo.frenzy_awarded,g_pl1.frenzy_active,&g_frenzy_blink_t);
 
     //render tutorial chests & loot
     chest_render_all(&tut_chests, g_offset.x, g_offset.y);

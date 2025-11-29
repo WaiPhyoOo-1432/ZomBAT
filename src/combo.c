@@ -7,19 +7,16 @@
 #include "score.h"
 #include "audio.h"
 
-void combo_init(ComboTracker* c, float window) {
-    c->count = 0;
-    c->time_left = 0.0f;
-    c->window = window;
-    c->decay_timer = 0.0f;
-    c->frenzy_awarded = 0;
-}
-
 void combo_reset(ComboTracker* c) {
     c->count = 0;
     c->time_left = 0.0f;
     c->decay_timer = 0.0f;
     c->frenzy_awarded = 0;
+}
+
+void combo_init(ComboTracker* c, float window) {
+    c->window = window;
+    combo_reset(c);
 }
 
 //tuan this is combo tracker on kill. do c->count to determine your conditions
