@@ -1,3 +1,9 @@
+//AUTHOR:	 Zejin Kendreich Dayap Chen
+//           PHAM MINH TUAN
+//EMAIL:	 chen.z@digipen.edu
+//           minhtuan.pham@digipen.edu
+
+
 #ifndef TUTORIAL_H_
 #define TUTORIAL_H_
 

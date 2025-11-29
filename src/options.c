@@ -1,3 +1,6 @@
+//AUTHOR:	 PHAM MINH TUAN
+//EMAIL:	 minhtuan.pham@digipen.edu
+
 #include "cprocessing.h"
 #include "menu.h"
 #include "world.h"

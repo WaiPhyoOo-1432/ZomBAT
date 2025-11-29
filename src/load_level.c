@@ -1,3 +1,6 @@
+//AUTHOR:	 Wai Pyoo Ooo
+//EMAIL:	 w.phyooo@digipen.edu
+
 #include "cprocessing.h"
 #include "Global.h"
 #include "menu.h"

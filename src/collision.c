@@ -1,3 +1,6 @@
+//AUTHOR:	 Wai Pyoo Ooo
+//EMAIL:	 w.phyooo@digipen.edu
+
 #include "collision.h"
 #include "util.h"
 #include "camera.h"

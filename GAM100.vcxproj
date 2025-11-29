@@ -83,7 +83,7 @@
     <ProjectGuid>{9303d40c-06cb-4bd1-ab0f-bb34978be725}</ProjectGuid>
     <RootNamespace>ImgaeManipulation</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
-    <ProjectName>GAM100</ProjectName>
+    <ProjectName>ZomBAT</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">

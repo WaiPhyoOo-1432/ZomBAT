@@ -1,4 +1,6 @@
-#pragma once
+//AUTHOR:	 Wai Pyoo Ooo
+//EMAIL:	 w.phyooo@digipen.edu
+
 #ifndef LOAD_LEVEL_HEADER
 #define LOAD_LEVEL_HEADER
 

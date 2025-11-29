@@ -1,4 +1,6 @@
-#pragma once
+//AUTHOR:	 Wai Pyoo Ooo
+//EMAIL:	 w.phyooo@digipen.edu
+
 #ifndef HB_HEADER
 #define HB_HEADER
 

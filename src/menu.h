@@ -1,4 +1,9 @@
-#pragma once
+//AUTHOR:	 Wai Pyoo Ooo
+//		 	 PHAM MINH TUAN
+//EMAIL:	 w.phyooo@digipen.edu
+//			 minhtuan.pham@digipen.edu
+
+
 #ifndef MENU_HEADER
 #define MENU_HEADER
 

@@ -1,3 +1,5 @@
+//AUTHOR:	 PHAM MINH TUAN
+//EMAIL:	 minhtuan.pham@digipen.edu
 
 #ifndef PARTICLE_H
 #define PARTICLE_H

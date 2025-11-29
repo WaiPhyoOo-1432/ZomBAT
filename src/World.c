@@ -1,3 +1,10 @@
+//AUTHOR:	 Wai Pyoo Ooo
+//		 	 PHAM MINH TUAN
+//			 Zejin Kendreich Dayap Chen
+//EMAIL:	 w.phyooo@digipen.edu
+//			 minhtuan.pham@digipen.edu
+//			 chen.z@digipen.edu
+
 #include "util.h"
 #include "collision.h"
 #include "entity.h"
@@ -168,10 +175,6 @@ void world_init()
 		break;
 
 	case 1:
-		total_size_to_render = load_level("maps/map_tutorial", collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
-		break;
-
-	case 2:
 		total_size_to_render = load_level("map_tutorial", collidables, grid_collision_layer, r_grid_with_collision, grid_sprite_layer);
 		break;
 	}

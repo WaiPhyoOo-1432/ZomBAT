@@ -1,4 +1,6 @@
-#pragma once
+//AUTHOR:	 PHAM MINH TUAN
+//EMAIL:	 minhtuan.pham@digipen.edu
+
 #ifndef LOGO_HEADER
 #define LOGO_HEADER
 

@@ -1,5 +1,6 @@
-#pragma once
-#pragma once
+//AUTHOR:	 Wai Pyoo Ooo
+//EMAIL:	 w.phyooo@digipen.edu
+
 #ifndef LEADERBOARD_HEADER
 #define LEADERBOARD_HEADER
 

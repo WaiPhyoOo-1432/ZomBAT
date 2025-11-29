@@ -1,3 +1,9 @@
+//AUTHOR:	 PHAM MINH TUAN
+//			 Wai Pyoo Ooo
+//EMAIL:	 minhtuan.pham@digipen.edu
+//			 w.phyooo@digipen.edu
+
+
 #ifndef AUDIO_HEADER
 #define AUDIO_HEADER
 #include "cprocessing.h"

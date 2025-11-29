@@ -1,4 +1,7 @@
-﻿#include "powerups.h"
+﻿//AUTHOR:	 Zejin Kendreich Dayap Chen
+//EMAIL:	 chen.z@digipen.edu
+
+#include "powerups.h"
 
 //Internal helpers
 static PowerUp make_base(PowerUpType t, float duration_sec, PowerUpMods m, int stackable) {

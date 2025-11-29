@@ -1,3 +1,8 @@
+//AUTHOR:	 Wai Pyoo Ooo
+//		 	 PHAM MINH TUAN
+//EMAIL:	 w.phyooo@digipen.edu
+//			 minhtuan.pham@digipen.edu
+
 #include "cprocessing.h"
 #include "world.h"
 #include <math.h>

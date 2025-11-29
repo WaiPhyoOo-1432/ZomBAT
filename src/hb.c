@@ -1,3 +1,7 @@
+//AUTHOR:	 Wai Pyoo Ooo
+//EMAIL:	 w.phyooo@digipen.edu
+
+
 #include "hb.h"
 #include "cprocessing.h"
 #include "camera.h"

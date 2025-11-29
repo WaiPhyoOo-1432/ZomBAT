@@ -1,4 +1,8 @@
-#pragma once
+//AUTHOR:	 PHAM MINH TUAN
+//			 Wai Pyoo Ooo
+//EMAIL:	 minhtuan.pham@digipen.edu
+//			 w.phyooo@digipen.edu
+
 #ifndef LEVEL_EDITOR_HEADER
 #define LEVEL_EDITOR_HEADER
 

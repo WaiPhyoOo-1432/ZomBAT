@@ -1,4 +1,9 @@
-#pragma once
+//AUTHOR:	 PHAM MINH TUAN
+//			 Wai Pyoo Ooo
+//EMAIL:	 minhtuan.pham@digipen.edu
+//			 w.phyooo@digipen.edu
+
+
 #ifndef UTIL_HEADER
 #define UTIL_HEADER
 

@@ -1,4 +1,7 @@
-﻿#include "loot.h"
+﻿//AUTHOR:	 Zejin Kendreich Dayap Chen
+//EMAIL:	 chen.z@digipen.edu
+
+#include "loot.h"
 #include <math.h>
 #include "audio.h"
 

@@ -1,3 +1,11 @@
+//AUTHOR:	 Wai Pyoo Ooo
+//		 	 PHAM MINH TUAN
+//			 Zejin Kendreich Dayap Chen
+//EMAIL:	 w.phyooo@digipen.edu
+//			 minhtuan.pham@digipen.edu
+//			 chen.z@digipen.edu
+
+
 #include "cprocessing.h"
 #include "Global.h"
 #include "util.h"

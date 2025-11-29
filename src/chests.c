@@ -1,4 +1,7 @@
-﻿#include "chests.h"
+﻿//AUTHOR:	 Zejin Kendreich Dayap Chen
+//EMAIL:	 chen.z@digipen.edu
+
+#include "chests.h"
 #include "Global.h"       // colors
 #include "powerups.h"
 #include "consumables.h"

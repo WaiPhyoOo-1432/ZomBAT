@@ -1,4 +1,5 @@
-#pragma once
+//AUTHOR:	 Zejin Kendreich Dayap Chen
+//EMAIL:	 chen.z@digipen.edu
 
 #ifndef SCORE_HEADER
 #define SCORE_HEADER

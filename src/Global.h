@@ -1,3 +1,10 @@
+//AUTHOR:	 Wai Pyoo Ooo
+//		 	 PHAM MINH TUAN
+//			 Zejin Kendreich Dayap Chen
+//EMAIL:	 w.phyooo@digipen.edu
+//			 minhtuan.pham@digipen.edu
+//			 chen.z@digipen.edu
+
 #ifndef GLOBAL_HEADER
 #define GLOBAL_HEADER
 

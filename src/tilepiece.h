@@ -1,4 +1,6 @@
-#pragma once
+//AUTHOR:	 Wai Pyoo Ooo
+//EMAIL:	 w.phyooo@digipen.edu
+
 #ifndef TILE_PIECE_HEADER
 #define TILE_PIECE_HEADER
 

@@ -1,3 +1,6 @@
+//AUTHOR:	 Wai Pyoo Ooo
+//EMAIL:	 w.phyooo@digipen.edu
+
 #include "entity.h"
 #include "Global.h"
 #include "util.h"

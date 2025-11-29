@@ -1,3 +1,9 @@
+//AUTHOR:	 PHAM MINH TUAN
+//			 Wai Pyoo Ooo
+//EMAIL:	 minhtuan.pham@digipen.edu
+//			 w.phyooo@digipen.edu
+
+
 #include "util.h"
 #include "cprocessing.h"
 #include "Entity.h"

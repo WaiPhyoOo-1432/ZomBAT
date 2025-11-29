@@ -1,3 +1,7 @@
+//AUTHOR:	 PHAM MINH TUAN
+//EMAIL:	 minhtuan.pham@digipen.edu
+
+
 #include "cprocessing.h"
 #include "timer.h"
 #include "anim.h"

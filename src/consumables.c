@@ -1,3 +1,6 @@
+//AUTHOR:	 Zejin Kendreich Dayap Chen
+//EMAIL:	 chen.z@digipen.edu
+
 #include "consumables.h"
 #include "player.h"
 #include "audio.h"

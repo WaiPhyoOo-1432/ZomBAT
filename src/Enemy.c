@@ -1,4 +1,7 @@
-﻿#include "enemy.h"
+﻿//AUTHOR:	 Wai Pyoo Ooo
+//EMAIL:	 w.phyooo@digipen.edu
+
+#include "enemy.h"
 #include "cprocessing.h"
 #include "camera.h"
 #include <math.h>

@@ -1,4 +1,7 @@
-﻿#include "player.h"
+﻿//AUTHOR:	 Wai Pyoo Ooo
+//EMAIL:	 w.phyooo@digipen.edu
+
+#include "player.h"
 #include "World.h"
 #include "cprocessing.h"
 #include "camera.h"

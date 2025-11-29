@@ -1,3 +1,6 @@
+//AUTHOR:	 PHAM MINH TUAN
+//EMAIL:	 minhtuan.pham@digipen.edu
+
 #include "cprocessing.h"
 #include "entity.h"
 #include "anim.h"
@@ -30,6 +33,7 @@ Particle static particle_init(float position_x, float position_y, float width, f
 	return pp;
 }
 
+//update individual particles
 void static particle_update(Particle* pp) {
 	
 	timer_update(&pp->alive_timer);

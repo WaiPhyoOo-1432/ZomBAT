@@ -1,3 +1,6 @@
+//AUTHOR:	 Zejin Kendreich Dayap Chen
+//EMAIL:	 chen.z@digipen.edu
+
 #include "combo.h"
 #include "powerups.h"
 #include "global.h"

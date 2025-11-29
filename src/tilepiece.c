@@ -1,3 +1,6 @@
+//AUTHOR:	 Wai Pyoo Ooo
+//EMAIL:	 w.phyooo@digipen.edu
+
 #include "tilepiece.h"
 
 void tilepiece_initialize_corner(TilePiece* tpiece, int current_grid_i,

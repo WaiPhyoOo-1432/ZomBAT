@@ -1,4 +1,6 @@
-#pragma once
+//AUTHOR:	 Wai Pyoo Ooo
+//EMAIL:	 w.phyooo@digipen.edu
+
 #ifndef ENTITY_HEADER
 #define ENTITY_HEADER
 

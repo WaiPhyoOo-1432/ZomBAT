@@ -1,7 +1,15 @@
-#pragma once
+//AUTHOR:	 Zejin Kendreich Dayap Chen
+//EMAIL:	 chen.z@digipen.edu
+
+
+#ifndef CHESTS_H
+#define CHESTS_H
+
 #include "cprocessing.h"
 #include "loot.h"    
 #include "player.h"
+
+
 
 typedef struct Chest {
     int      alive;
@@ -40,3 +48,4 @@ void chest_refresh_every_n_levels(
     float      world_w,
     float      world_h,
     int        num_chests);
+#endif // !CHESTS_H

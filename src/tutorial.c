@@ -1,4 +1,10 @@
-﻿#include "util.h"
+﻿//AUTHOR:	 Zejin Kendreich Dayap Chen
+//           PHAM MINH TUAN
+//EMAIL:	 chen.z@digipen.edu
+//           minhtuan.pham@digipen.edu
+
+
+#include "util.h"
 #include "collision.h"
 #include "entity.h"
 #include "hb.h"

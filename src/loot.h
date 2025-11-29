@@ -1,4 +1,9 @@
-#pragma once
+//AUTHOR:	 Zejin Kendreich Dayap Chen
+//EMAIL:	 chen.z@digipen.edu
+
+#ifndef LOOT_H
+#define LOOT_H
+
 #include <stdint.h>
 #include "cprocessing.h"
 #include "powerups.h"
@@ -47,3 +52,4 @@ void loot_spawn_consumable_at_cursor_world(LootPool* lp, ConsumableType ct, floa
 
 int  loot_spawn_consumable(LootPool* lp, ConsumableType ct, CP_Vector pos);
 void loot_enemy_drop(LootPool* lp, CP_Vector base_pos);
+#endif // !LOOT_H

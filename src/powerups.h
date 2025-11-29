@@ -1,4 +1,10 @@
-﻿#pragma once
+﻿//AUTHOR:	 Zejin Kendreich Dayap Chen
+//EMAIL:	 chen.z@digipen.edu
+
+#ifndef POWERUPS_H
+#define POWERUPS_H
+
+
 #include <stdint.h> //for unsigned innt, dont want neg values
 
 //enum
@@ -72,3 +78,4 @@ PowerUp     powerup_make_arms_never_tired(float dur);
 PowerUp     powerup_make_frenzy_mode(float dur);
 PowerUp     powerup_make_further_knockback(float dur);
 PowerUp     powerup_make_invincible(float dur);   // NEW
+#endif // !POWERUPS_H

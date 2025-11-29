@@ -1,5 +1,10 @@
-#pragma once
+//AUTHOR:	 Zejin Kendreich Dayap Chen
+//EMAIL:	 chen.z@digipen.edu
 #include "player.h"
+
+#ifndef COMBO_H
+#define COMBO_H
+
 
 typedef struct ComboTracker {
     int   count;          //0 = off
@@ -15,3 +20,4 @@ void combo_init(ComboTracker* c, float window);
 void combo_reset(ComboTracker* c);
 void combo_on_kill(ComboTracker* c);
 void combo_update(ComboTracker* c, float dt);
+#endif // !COMBO_H

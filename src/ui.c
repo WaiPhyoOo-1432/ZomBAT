@@ -1,3 +1,8 @@
+//AUTHOR:	 Zejin Kendreich Dayap Chen
+//           PHAM MINH TUAN
+//EMAIL:	 chen.z@digipen.edu
+//           minhtuan.pham@digipen.edu
+
 #include "cprocessing.h"
 #include <stdio.h>
 #include <math.h>           // for fmodf
@@ -474,6 +479,25 @@ void ui_draw_consumable_slots(const Player* pl)
             CP_Settings_Fill(CP_Color_Create(255, 100, 50, 255));
             CP_Font_DrawText(txt, x + 20, cy + 20);
         } 
+
+        switch (i) {
+        case 0:
+            CP_Settings_Fill(CP_Color_Create(0, 0, 0, 0));
+            ui_draw_text(x - 20, cy + 20, 20, "1", 255, FALSE);
+            break;
+        case 1:
+            CP_Settings_Fill(CP_Color_Create(0, 0, 0, 0));
+            ui_draw_text(x - 20, cy + 20, 20, "2", 255, FALSE);
+            break;
+        case 2:
+            CP_Settings_Fill(CP_Color_Create(0, 0, 0, 0));
+            ui_draw_text(x - 20, cy + 20, 20, "3", 255, FALSE);
+            break;
+        case 3:
+            CP_Settings_Fill(CP_Color_Create(0, 0, 0, 0));
+            ui_draw_text(x - 20, cy + 20, 20, "4", 255, FALSE);
+            break;
+        }
    
 
         // --- hover detection ---

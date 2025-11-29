@@ -1,9 +1,11 @@
-#include "cprocessing.h"
-#include "timer.h"
+//AUTHOR:	 PHAM MINH TUAN
+//EMAIL:	 minhtuan.pham@digipen.edu
 
 #ifndef ANIMATION_PLAYER_H
 #define ANIMATION_PLAYER_H
 
+#include "cprocessing.h"
+#include "timer.h"
 typedef struct Anim{
 	Timer timer;
 	float duration;

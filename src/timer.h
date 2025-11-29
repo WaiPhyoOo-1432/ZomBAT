@@ -1,4 +1,6 @@
-#pragma once
+//AUTHOR:	 PHAM MINH TUAN
+//EMAIL:	 minhtuan.pham@digipen.edu
+
 #ifndef TIMER_HEADER
 #define TIMER_HEADER
 #include "cprocessing.h"

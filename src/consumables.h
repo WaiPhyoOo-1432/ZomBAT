@@ -1,4 +1,6 @@
-#pragma once
+//AUTHOR:	 Zejin Kendreich Dayap Chen
+//EMAIL:	 chen.z@digipen.edu
+
 #ifndef CONSUMABLES_HEADER
 #define CONSUMABLES_HEADER
 

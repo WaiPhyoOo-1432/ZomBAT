@@ -1,9 +1,11 @@
-#pragma once
-#include "cprocessing.h"
+//AUTHOR:	 PHAM MINH TUAN
+//EMAIL:	 minhtuan.pham@digipen.edu
+
 
 #ifndef TILE_HEADER
 #define TILE_HEADER
 
+#include "cprocessing.h"
 //sprite 
 typedef struct Sprite {
 	CP_Image spritesheet;

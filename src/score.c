@@ -1,3 +1,7 @@
+//AUTHOR:	 Zejin Kendreich Dayap Chen
+//EMAIL:	 chen.z@digipen.edu
+
+
 #include "score.h"
 #include "cprocessing.h"
 

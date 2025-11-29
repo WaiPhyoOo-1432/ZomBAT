@@ -1,4 +1,5 @@
-#pragma once
+//AUTHOR:	 PHAM MINH TUAN
+//EMAIL:	 minhtuan.pham@digipen.edu
 
 #ifndef OPTIONS_HEADER
 #define OPTIONS_HEADER
