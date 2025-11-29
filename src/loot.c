@@ -60,11 +60,11 @@ int loot_spawn_consumable(LootPool* lp, ConsumableType ct, CP_Vector pos) {
             L->kind = LOOT_KIND_CONSUMABLE;
             L->type = PU_NONE;
             L->ctype = ct;
-            L->duration = 0.0f;           // ignore for consumables
+            L->duration = 0.0f;             // ignore for consumables
             L->pos = pos;
             L->radius = LOOT_VIS_RADIUS;
             L->t = 0.0f;
-            L->max_time = 6.5f;   // normal powerup lifetime
+            L->max_time = 6.5f;             //normal loot lifetime (doesnt really matter)
             return i;
         }
     }
@@ -256,18 +256,15 @@ void loot_enemy_drop(LootPool* lp, CP_Vector base_pos)
 {
     if (!lp) return;
 
-    // random position around the given point (player)
+    // random position around given point
     float ang = CP_Random_RangeFloat(0.0f, 2.0f * 3.1415926f);
     float dist = CP_Random_RangeFloat(40.0f, 120.0f);
-    CP_Vector drop_pos = CP_Vector_Set(
-        base_pos.x + cosf(ang) * dist,
-        base_pos.y + sinf(ang) * dist
-    );
+    CP_Vector drop_pos = CP_Vector_Set(base_pos.x + cosf(ang) * dist,base_pos.y + sinf(ang) * dist);
 
     // kind_roll:
     //   < 20  → 20% powerup
-    //   20-50 → 30% consumable
-    //   ≥ 50  → 50% nothing
+    //   20-40 → 20% consumable
+    //   ≥ 40  → 60% nothing
     float kind_roll = CP_Random_RangeFloat(0.0f, 100.0f);
 
     if (kind_roll < 20.0f) {
@@ -281,15 +278,15 @@ void loot_enemy_drop(LootPool* lp, CP_Vector base_pos)
         float r = CP_Random_RangeFloat(0.0f, total);
 
         if (r < w_fk) {
-            // Further Knockback (50%)
+            // Further Knockback (60%)
             loot_spawn(lp, PU_FURTHER_KNOCKBACK, 5.0f, drop_pos);
         }
         else if (r < w_fk + w_arms) {
-            // Arms Never Tired (35%)
+            // Arms Never Tired (30%)
             loot_spawn(lp, PU_ARMS_NEVER_TIRED, 10.0f, drop_pos);
         }
         else if (r < w_fk + w_arms + w_inv) {
-            // Invincible (10%)
+            // Invincible (5%)
             loot_spawn(lp, PU_INVINCIBLE, 7.0f, drop_pos);
         }
         else {
@@ -300,7 +297,7 @@ void loot_enemy_drop(LootPool* lp, CP_Vector base_pos)
     else if (kind_roll < 40.0f) {
         //CONSUMABLE DROP PROBABILITY
         float r = CP_Random_RangeFloat(0.0f, 100.0f);
-        //80% medpack, 5% H20, 5% Pills, 10% extra medpack
+        //60% medpack, 5% H20, 5% Pills, 20% extra medpack
 
         if (r < 60.0f) {
             loot_spawn_consumable(lp, CON_MEDPACK, drop_pos);

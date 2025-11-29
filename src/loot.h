@@ -17,7 +17,7 @@ typedef enum LootKind {
 
 typedef struct Loot {
     uint8_t     alive;          // 1 = visible on floor
-    LootKind    kind;           // powerup vs consumable
+    LootKind    kind;           // powerup/consumable
 
     PowerUpType    type;
     ConsumableType ctype;
@@ -31,7 +31,7 @@ typedef struct Loot {
 
 #define LOOT_MAX          64
 #define LOOT_PICK_RADIUS  60.0f     
-#define LOOT_VIS_RADIUS   20.0f // draw
+#define LOOT_VIS_RADIUS   20.0f
 
 typedef struct LootPool {
     Loot items[LOOT_MAX];

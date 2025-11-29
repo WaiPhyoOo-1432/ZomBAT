@@ -12,8 +12,8 @@ typedef enum PowerUpType {
     PU_NONE = 0,
     PU_ONE_HIT_WONDER,
     PU_ARMS_NEVER_TIRED,
-    PU_FURTHER_KNOCKBACK, 
-    PU_INVINCIBLE,          //NEW
+    PU_FURTHER_KNOCKBACK,
+    PU_INVINCIBLE,
     PU_FRENZY_MODE,
     PU__COUNT
 } PowerUpType;
@@ -35,14 +35,14 @@ typedef struct {
 //powerup structure
 typedef struct {
     PowerUpType type;
-    uint8_t     active;     // 1 = on, 0 = expired
-    uint8_t     stackable;  // 1 = can stack ; 0 = exclusive (i.e. frenzy)
-    float       duration;   // total duration (seconds), 0 = permanent
-    float       time_left;  // remaining time (seconds)
-    PowerUpMods mods;       // modifiers this power-up grants
+    uint8_t     active;             // 1 = on, 0 = expired
+    uint8_t     stackable;          // 1 = can stack ; 0 = exclusive (i.e. frenzy)
+    float       duration;           // total duration (seconds), 0 = permanent
+    float       time_left;          // remaining time (seconds)
+    PowerUpMods mods;               // modifiers
 } PowerUp;
 
-//Invensotry slots
+//Inventory slots
 #define MAX_POWERUP_SLOTS 3
 
 typedef struct {
@@ -54,19 +54,19 @@ typedef struct {
     PowerUpSlot slots[MAX_POWERUP_SLOTS];
 } PowerUpSlots;
 
-//API (init, add, remove, tick, clear)
+//API
 void     powerup_slots_init(PowerUpSlots* ps);
 int      powerup_slots_add(PowerUpSlots* ps, const PowerUp* p);
 void     powerup_slots_remove(PowerUpSlots* ps, int index);
 void     powerup_tick(PowerUp* p, float dt);
 
-// Inventory helpers for UI/inactive-grant & mass-activate
+//Inventory helpers for UI/inactive-grant & mass-activate
 void powerup_grant_unactivated(PowerUpSlots* inv, PowerUpType t, float duration_sec);
 void powerup_activate_slot(PowerUpSlots* inv, int slot_index);
 int powerup_activate_all_non_frenzy(PowerUpSlots* inv);
 
 
-//Name & Desc of PowerUp for display 
+//Name & Desc of PowerUp
 const char* powerup_type_name(PowerUpType t);
 const char* powerup_type_desc(PowerUpType t);
 
@@ -77,5 +77,5 @@ PowerUp     powerup_make_one_hit_wonder(float dur);
 PowerUp     powerup_make_arms_never_tired(float dur);
 PowerUp     powerup_make_frenzy_mode(float dur);
 PowerUp     powerup_make_further_knockback(float dur);
-PowerUp     powerup_make_invincible(float dur);   // NEW
+PowerUp     powerup_make_invincible(float dur);
 #endif // !POWERUPS_H

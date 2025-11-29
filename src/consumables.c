@@ -31,11 +31,11 @@ static void consumable_consume_slot(ConsumableSlot* s)
 void player_add_consumable(struct Player* p, ConsumableType t)
 {
     if (!p || t == CON_NONE) return;
-    //Try to stack onto existing slot
+    //Try stack onto existing slot
     for (int i = 0; i < MAX_CONSUMABLE_SLOTS; ++i) {
         ConsumableSlot* s = &p->bag.slots[i];
         if (s->type == t && s->count < 3) {
-            s->count++;
+            s->count++; //max 3 stacks
             return;
         }
     }
@@ -69,7 +69,7 @@ void player_use_consumable(struct Player* p, ConsumableType t)
 
     switch (t) {
     case CON_MEDPACK:
-        // heal 1 HP, clamp to max HP
+        // heal 2 HP, clamp to max HP
         p->hurtbox.curHP += 2.0f;
         if (p->hurtbox.curHP > p->hurtbox.maxHP)
             p->hurtbox.curHP = p->hurtbox.maxHP;
@@ -88,9 +88,6 @@ void player_use_consumable(struct Player* p, ConsumableType t)
         p->stamina_max += 20.0f;
         if (p->stamina_max > STAM_CAP)
             p->stamina_max = STAM_CAP;
-
-        // boost regen a bit
-        // p->stamina_regen_rate += 5.0f;
 
         // feel-good effect: refill to new max
         p->stamina = p->stamina_max;
@@ -122,18 +119,19 @@ const char* consumable_desc(ConsumableType t)
     case CON_MEDPACK:
         return  "Med Pack\n\n"
             "Yeowchh! That's a Deep Wound. Better Patch it up Quick!\n\n"
-            "Heals HP by 3";
+            "Heals HP by 2";
     case CON_DAMAGE_PILL:
         return  "Pills\n\n"
             "I don't think this is Legal... But the world is already ending soooo...\n\n"
-            "Increases DMG by 1 (Permanent)";
+            "Increases DMG by 2 (Permanent)";
     case CON_WATER_BOTTLE:
         return  "H20\n\n"
             "Remember to drink it everyday!\n\n"
-            "Increases Max Stamina & Stamina Regen\n"
+            "Increases Max Stamina\n"
             "(Permanent)";
     case CON_NONE:
     default:
         return "";
     }
 }
+

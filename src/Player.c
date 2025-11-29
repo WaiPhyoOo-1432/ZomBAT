@@ -1,5 +1,7 @@
 ﻿//AUTHOR:	 Wai Pyoo Ooo
+//			 Zejin Kendreich Dayap Chen
 //EMAIL:	 w.phyooo@digipen.edu
+//			 chen.z@digipen.edu
 
 #include "player.h"
 #include "World.h"
@@ -50,7 +52,7 @@ void player_init_powerups(Player* p) {
 	p->mod_dmg_add = 0.0f;
 	p->mod_dmg_mult = 1.0f;
 	p->mod_atkcd_mult = 1.0f;
-	p->mod_knockback_mult = 1.0f; // -> NEW
+	p->mod_knockback_mult = 1.0f;
 
 	// Derived
 	p->attack_CD = p->base_attack_cd;
@@ -62,10 +64,6 @@ void player_init_powerups(Player* p) {
 	p->frenzy_active = 0;
 	p->frenzy_time_left = 0.0f;
 	p->frenzy_duration = 0.0f;
-
-	// Cache Frenzy modifiers from the factory (duration doesn’t matter here)
-	PowerUp f = powerup_make_frenzy_mode(0.0f);
-	p->frenzy_mods = f.mods;
 }
 
 static void player_start_frenzy(struct Player* p, float duration_sec) {
@@ -94,7 +92,7 @@ static void player_start_frenzy(struct Player* p, float duration_sec) {
 void player_activate_powerup(Player* p, PowerUpType t, float duration_sec) {
 	if (!p) return;
 
-	// Frenzy is a state — not an inventory item
+	// Frenzy is a state - not an inventory item
 	if (t == PU_FRENZY_MODE) {
 		player_start_frenzy(p, duration_sec);
 		return;
@@ -102,10 +100,10 @@ void player_activate_powerup(Player* p, PowerUpType t, float duration_sec) {
 	// Regular slot-based powerups
 	PowerUp pu = powerup_default();
 	switch (t) {
-	case PU_ONE_HIT_WONDER:		pu = powerup_make_one_hit_wonder(duration_sec);   break;
-	case PU_ARMS_NEVER_TIRED:	pu = powerup_make_arms_never_tired(duration_sec); break;
-	case PU_FURTHER_KNOCKBACK:	pu = powerup_make_further_knockback(duration_sec); break;
-	case PU_INVINCIBLE:         pu = powerup_make_invincible(duration_sec);       break; // NEW
+	case PU_ONE_HIT_WONDER:		pu = powerup_make_one_hit_wonder(duration_sec);		break;
+	case PU_ARMS_NEVER_TIRED:	pu = powerup_make_arms_never_tired(duration_sec);	break;
+	case PU_FURTHER_KNOCKBACK:	pu = powerup_make_further_knockback(duration_sec);	break;
+	case PU_INVINCIBLE:         pu = powerup_make_invincible(duration_sec);			break;
 	default: return;
 	}
 
@@ -135,14 +133,13 @@ void player_powerups_tick(Player* p, float dt) {
 		}
 	}
 
-	//Tick Frenzy (alone not part of any slots)
+	//Tick Frenzy (alone)
 	if (p->frenzy_active) {
 		p->frenzy_time_left -= dt;
 		if (p->frenzy_time_left <= 0.0f) {
 			p->frenzy_time_left = 0.0f;
 			p->frenzy_active = 0;
 			// Reset mods container
-			p->frenzy_mods = powerup_mods_default();
 			p->player_body.cur_maxSpeed = p->player_body.initial_max_speed;	//reset to initial maxSpeed
 			p->player_body.accel = p->player_body.initial_accel;			//reset to initial accel
 		}
@@ -207,28 +204,8 @@ void player_activate_slot(struct Player* p, int slot) {
 	PowerUpSlot* s = &p->inv.slots[slot];
 	if (!s->occupied) return;
 
-	// If it's already active, ignore so spam
+	// If it's already active, ignore so no spam
 	if (s->item.active) return;
-
-	// Handle Frenzy exclusivity
-	if (s->item.type == PU_FRENZY_MODE) {
-		// If Frenzy is already active, ignore (no refresh)
-		if (p->frenzy_active) return;
-
-		// Clear others, start Frenzy fresh in this slot
-		powerup_slots_init(&p->inv);
-		p->frenzy_active = 1;
-
-		// rebind s because inventory was re-init
-		s = &p->inv.slots[slot];
-		s->occupied = 1;
-		s->item = powerup_make_frenzy_mode(s->item.duration);
-		s->item.active = 1;
-		s->item.time_left = s->item.duration;
-
-		player_recompute_mods(p);
-		return;
-	}
 
 	// If Frenzy is active, block non-frenzy activations
 	if (p->frenzy_active && s->item.type != PU_FRENZY_MODE) return;
@@ -250,41 +227,29 @@ void player_activate_slot(struct Player* p, int slot) {
 
 //Consumable helpers
 void player_use_consumable_slot(Player* p, int slot) {
-    if (!p) return;
-    if (slot < 0 || slot >= MAX_CONSUMABLE_SLOTS) return;
+	if (!p) return;
+	if (slot < 0 || slot >= MAX_CONSUMABLE_SLOTS) return;
 
-    ConsumableSlot* s = &p->bag.slots[slot];  // use bag, not consumables
-
-    // Slot empty or no more items
-    if (s->type == CON_NONE || s->count <= 0) return;
+	ConsumableSlot* s = &p->bag.slots[slot];
+	if (s->type == CON_NONE || s->count <= 0) return;
 
 	particleSystem_spawn(&p->player_consume_effect, 400, 0, 0);
-    switch (s->type) {
-    case CON_MEDPACK:
-		player_use_consumable(&g_pl1, CON_MEDPACK);
-        break;
 
-    case CON_DAMAGE_PILL:
-		player_use_consumable(&g_pl1, CON_DAMAGE_PILL);
-        break;
-	
-	case CON_WATER_BOTTLE:
-		player_use_consumable(&g_pl1, CON_WATER_BOTTLE);
+	switch (s->type) {
+	case CON_MEDPACK:
+		player_use_consumable(p, CON_MEDPACK);
 		break;
+	case CON_DAMAGE_PILL:
+		player_use_consumable(p, CON_DAMAGE_PILL);
+		break;
+	case CON_WATER_BOTTLE:
+		player_use_consumable(p, CON_WATER_BOTTLE);
+		break;
+	default:
+		break;
+	}
 
-    default:
-        break;
-    }
-
-    //consume one from the stack
-    s->count--;
-
-    //clear the slot
-    if (s->count <= 0) {
-        s->type = CON_NONE;
-    }
-
-    player_recompute_mods(p);
+	player_recompute_mods(p); //updtae if pills or h20 was consumed
 }
 
 void player_init(Player* player, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease, float drag, float maxHP) {
@@ -306,7 +271,7 @@ void player_init(Player* player, enum EntityShape shape, CP_Vector pos, float ma
 		if (saved_inv.slots[i].occupied) { had_any = 1; break; }
 	}
 
-	// (Re)initialize power-up bookkeeping
+	// (Re)initialize power-up
 	player_init_powerups(player);
 	if (had_any) {
 		player->inv = saved_inv;
@@ -431,7 +396,7 @@ int player_update(Player* player) {
 			player->stamina = 0.0f;
 
 		//power-ups tick timers & recompute modifiers for each frame
-		player_powerups_tick(player, CP_System_GetDt());
+		player_powerups_tick(player, dt);
 		player_recompute_mods(player);
 
 		switch (player->state)
@@ -613,14 +578,14 @@ void attack(Player* player) {
 	float dt = CP_System_GetDt();
 
 	//how fast charging consumes stamina
-	const float charge_stamina_drain = 20.0f;  //30 stamina/s
+	const float charge_stamina_drain = 20.0f;  //20 stamina/s
 
 	//Charging Logic
 	if (mouse_LMB_down && !click_spent_this_press) {  //dont attack if already auto-attacking
 		
 		is_charging = 1;
 
-		//Drain stamina holding FIRST but never let it go negative
+		//Drain stamina while holding
 		if (player->stamina > 0.0f) {
 			player->stamina -= charge_stamina_drain * dt;
 			if (player->stamina < 0.0f) player->stamina = 0.0f;
@@ -631,7 +596,7 @@ void attack(Player* player) {
 			cur_charge_time += dt;
 			if (cur_charge_time >= charge_time) {
 				cur_charge_time = charge_time;
-				atk_charged = 1;    //fully charged
+				atk_charged = 1;		//fully charged
 				sound_play_spam(17);
 			}
 		}

@@ -49,10 +49,10 @@ PowerUp powerup_make_one_hit_wonder(float duration_sec) {
 }
 
 // "Arms Never Tired": increases swing speed (2s -> 1s).
-// multiplier, 0.5x CD.
+// multiplier, 0.2x (was 0.5x) CD.
 PowerUp powerup_make_arms_never_tired(float duration_sec) {
     PowerUpMods m = powerup_mods_default();
-    m.atk_cd_mult = 0.2f;       // halve the cooldown
+    m.atk_cd_mult = 0.2f;
     return make_base(PU_ARMS_NEVER_TIRED, duration_sec, m, /*stackable=*/0);
 }
 
@@ -60,13 +60,13 @@ PowerUp powerup_make_arms_never_tired(float duration_sec) {
 // multiplier, 1.5x (was 2x) on velocity
 PowerUp powerup_make_further_knockback(float duration_sec) {
     PowerUpMods m = powerup_mods_default();
-    m.knockback_mult = 1.5f;   // tune this (2.0–3.0 feels “fly far”)
+    m.knockback_mult = 1.5f;
     return make_base(PU_FURTHER_KNOCKBACK, duration_sec, m, /*stackable=*/0);
 }
 
 PowerUp powerup_make_invincible(float duration_sec) {
     PowerUpMods m = powerup_mods_default();
-    m.invincible = 1;    // mark this PU as giving invincibility
+    m.invincible = 1;
     return make_base(PU_INVINCIBLE, duration_sec, m, /*stackable=*/0);
 }
 
@@ -150,7 +150,7 @@ const char* powerup_type_desc(PowerUpType t) {
         return "\"THINK, MARK, THINK!\"\n\n"
             "Take no damage for a period of time;\n"
             "truly... In-";
-    case PU_FRENZY_MODE:
+    case PU_FRENZY_MODE: //kept incase, dont think it will be used. 
         return "Blood rush!\n\n"
             "+10 damage and 0.2× attack cooldown for a short time.";
     case PU_NONE:
@@ -167,7 +167,7 @@ void powerup_grant_unactivated(PowerUpSlots* inv, PowerUpType t, float duration_
     case PU_ONE_HIT_WONDER:     p = powerup_make_one_hit_wonder(duration_sec);   break;
     case PU_ARMS_NEVER_TIRED:   p = powerup_make_arms_never_tired(duration_sec); break;
     case PU_FURTHER_KNOCKBACK:  p = powerup_make_further_knockback(duration_sec); break;
-    case PU_INVINCIBLE:         p = powerup_make_invincible(duration_sec);       break; // NEW
+    case PU_INVINCIBLE:         p = powerup_make_invincible(duration_sec);       break;
     default: return;
     }
     p.active = 0;
@@ -181,9 +181,9 @@ void powerup_activate_slot(PowerUpSlots* inv, int slot_index) {
     if (!inv->slots[slot_index].occupied) return;
 
     PowerUp* it = &inv->slots[slot_index].item;
-    if (it->type == PU_FRENZY_MODE) return; // exclude Frenzy from slots per spec
+    if (it->type == PU_FRENZY_MODE) return; //exclude Frenzy from slots
     it->active = 1;
-    it->time_left = it->duration; // reset timer on activation
+    it->time_left = it->duration; //reset timer on activation
 }
 
 int powerup_activate_all_non_frenzy(PowerUpSlots* inv) {
@@ -193,7 +193,7 @@ int powerup_activate_all_non_frenzy(PowerUpSlots* inv) {
     for (int i = 0; i < MAX_POWERUP_SLOTS; ++i) {
         PowerUpSlot* s = &inv->slots[i];
         if (!s->occupied) continue;
-        if (s->item.type == PU_FRENZY_MODE) continue;   // exclude Frenzy
+        if (s->item.type == PU_FRENZY_MODE) continue;   //exclude Frenzy
         if (!s->item.active) {
             s->item.active = 1;
             s->item.time_left = s->item.duration;

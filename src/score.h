@@ -16,7 +16,6 @@ typedef struct Score {
     int points;
 } Score;
 
-// NEW
 typedef struct ScorePopup {
     float x, y;      // screen-space position
     int amount;      // +points to display

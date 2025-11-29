@@ -9,9 +9,9 @@
 //Types
 typedef enum ConsumableType {
     CON_NONE = 0,
-    CON_MEDPACK,        // +3 HP (clamped to max)
+    CON_MEDPACK,        // +2 HP
     CON_DAMAGE_PILL,    // +2 base damage (permanent)
-    CON_WATER_BOTTLE,   // +stamina cap & regen
+    CON_WATER_BOTTLE,   // +stamina cap
     CON__COUNT
 } ConsumableType;
 

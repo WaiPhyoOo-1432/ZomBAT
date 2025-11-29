@@ -53,27 +53,20 @@ static void chest_open(Chest* C, LootPool* loot) {
     CP_Vector base_pos = C->pos;
 
     // Number of items: 2–3
-    // NOTE: If CP_Random_RangeInt is [min, max), this gives 2 or 3.
-    //       If it's [min, max], you'll get 2–4; then change 4 -> 3.
     int drops = CP_Random_RangeInt(2, 4);   // 2 or 3 items
 
     for (int i = 0; i < drops; ++i) {
-        // small spread around chest
+        //spawn around chest; small radius
         float ang = CP_Random_RangeFloat(0.0f, 2.0f * 3.1415926f);
         float dist = CP_Random_RangeFloat(20.0f, 70.0f);
-        CP_Vector drop_pos = CP_Vector_Set(
-            base_pos.x + cosf(ang) * dist,
-            base_pos.y + sinf(ang) * dist
-        );
-
-        // Per-item type:
-        //  0–60  → powerup (60%)
-        //  60–100 → consumable (40%)
+        CP_Vector drop_pos = CP_Vector_Set(base_pos.x + cosf(ang) * dist,base_pos.y + sinf(ang) * dist);
+        
+        // powerup (60%), consumable (40%)
         float kind_roll = CP_Random_RangeFloat(0.0f, 100.0f);
 
         if (kind_roll < 60.0f) {
-            // ---- POWERUP BRANCH ----
-            // Chest powerup distribution (buffed OHW/Invincible):
+            //POWERUP
+            //(buffed OHW/Invincible):
             //   Further Knockback : 30%
             //   Arms Never Tired  : 30%
             //   Invincible        : 20%
@@ -82,7 +75,7 @@ static void chest_open(Chest* C, LootPool* loot) {
             float w_arms = 30.0f;
             float w_inv = 20.0f;
             float w_ohw = 20.0f;
-            float total = w_fk + w_arms + w_inv + w_ohw; // 100
+            float total = w_fk + w_arms + w_inv + w_ohw;
 
             float r = CP_Random_RangeFloat(0.0f, total);
 
@@ -100,16 +93,17 @@ static void chest_open(Chest* C, LootPool* loot) {
             }
         }
         else {
-            // CONSUMABLE (40% MED, 40% PILL, 10% WATER BOTTLE)
+            //CONSUMABLE (40% MED, 40% PILL, 10% WATER BOTTLE, 10% EXTRA MED)
+            //BUFFED PILLS & WATER
             float r = CP_Random_RangeFloat(0.0f, 100.0f);
 
-            if (r < 30.0f) {
+            if (r < 40.0f) {
                 loot_spawn_consumable(loot, CON_MEDPACK, drop_pos);
             }
-            else if (r < 30.0f) {
+            else if (r < 80.0f) {
                 loot_spawn_consumable(loot, CON_DAMAGE_PILL, drop_pos);
             }
-            else if (r < 50.0f) {
+            else if (r < 90.0f) {
                 loot_spawn_consumable(loot, CON_WATER_BOTTLE, drop_pos);
             }
             else {
@@ -127,10 +121,10 @@ void chest_update_all(ChestPool* cp, float dt, LootPool* loot) {
 
         if (C->opened) continue;
 
-        // in-range check in WORLD space
+        //check if within radius
         float r = C->radius;
         if (dist2(C->pos, g_pl1.player_body.pos) <= r * r) {
-            // holding F?
+            //check if holding f
             if (CP_Input_KeyDown(KEY_F)) {
                 C->open_timer += dt;
                 sound_play(18);
@@ -161,15 +155,15 @@ void chest_render_all(const ChestPool* cp, float ox, float oy) {
         float sx = C->pos.x + ox;
         float sy = C->pos.y + oy;
 
-        // -------- chest body --------
+        //chest body
         CP_Settings_Stroke(CP_Color_Create(0, 0, 0, 255));
         CP_Settings_StrokeWeight(3.0f);
 
         if (!C->opened) {
-            CP_Settings_Fill(CP_Color_Create(140, 90, 40, 255));   // closed
+            CP_Settings_Fill(CP_Color_Create(140, 90, 40, 255));    // closed
         }
         else {
-            CP_Settings_Fill(CP_Color_Create(80, 80, 80, 200));    // opened
+            CP_Settings_Fill(CP_Color_Create(80, 80, 80, 200));     // opened
         }
 
         // bigger chest
@@ -183,7 +177,7 @@ void chest_render_all(const ChestPool* cp, float ox, float oy) {
         CP_Graphics_DrawLine(sx - w * 0.5f, sy - h * 0.1f,
             sx + w * 0.5f, sy - h * 0.1f);
 
-        // -------- interaction UI --------
+        //interaction UI
         if (!C->opened) {
             float r = C->radius;
             if (dist2(C->pos, g_pl1.player_body.pos) <= r * r) {
@@ -206,7 +200,7 @@ void chest_render_all(const ChestPool* cp, float ox, float oy) {
                 CP_Graphics_DrawRect(fx, fy + 40, 100 * t , 10);
 
 
-                // --- draw key circle bg ---
+                //draw key circle bg
                 float key_r = 18.0f;
 
                 CP_Settings_NoStroke();
@@ -236,9 +230,8 @@ void chest_spawn_random_batch(
     if (num_chests > CHEST_MAX)
         num_chests = CHEST_MAX;
 
-    // derive grid size from world size and tile size
-    int cols = (int)(world_w / GRID_WIDTH);   // how many cells horizontally
-    int rows = (int)(world_h / GRID_HEIGHT);  // how many cells vertically
+    int cols = (int)(world_w / GRID_WIDTH);
+    int rows = (int)(world_h / GRID_HEIGHT);
 
     if (cols <= 0 || rows <= 0)
         return;
@@ -246,23 +239,23 @@ void chest_spawn_random_batch(
     for (int i = 0; i < num_chests; ++i) {
         int tries = 0;
         while (tries < 16) {
-            // pick a random grid cell
-            int cell_i = CP_Random_RangeInt(0, rows); // row
-            int cell_j = CP_Random_RangeInt(0, cols); // col
+            //pick a random grid
+            int cell_i = CP_Random_RangeInt(0, rows);
+            int cell_j = CP_Random_RangeInt(0, cols);
 
-            // center of that grid cell
+            //center grid
             float x = (cell_j + 0.5f) * GRID_WIDTH;
             float y = (cell_i + 0.5f) * GRID_HEIGHT;
             CP_Vector pos = CP_Vector_Set(x, y);
 
-            // keep some distance from the player
+            //make sure it spawns away from the player
             float dx = pos.x - player_pos.x;
             float dy = pos.y - player_pos.y;
             float d2 = dx * dx + dy * dy;
 
             if (d2 < min_dist_from_player * min_dist_from_player) {
                 ++tries;
-                continue;   // too close, try another cell
+                continue; //pick another spot if too near
             }
 
             chest_spawn(cp, pos);
@@ -285,18 +278,11 @@ void chest_refresh_every_n_levels(
         return;
 
     if (current_level - *last_refresh_level < levels_per_cycle)
-        return;    // not time yet
+        return;     //dont spawn yet
 
     // wipe existing and spawn a fresh batch
     chest_init(cp);
-    chest_spawn_random_batch(
-        cp,
-        num_chests,
-        player_pos,
-        world_w,
-        world_h,
-        400.0f   // min distance from player, tweak if you want
-    );
+    chest_spawn_random_batch(cp,num_chests,player_pos,world_w,world_h, 400.0f/*min distance to player*/);
 
     *last_refresh_level = current_level;
 }
