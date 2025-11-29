@@ -1,8 +1,9 @@
 //AUTHOR:	 Zejin Kendreich Dayap Chen
 //           PHAM MINH TUAN
+//           Wai Phyo Oo
 //EMAIL:	 chen.z@digipen.edu
 //           minhtuan.pham@digipen.edu
-
+//           w.phyooo@digipen.edu
 
 #ifndef UI_HEADER
 #define UI_HEADER

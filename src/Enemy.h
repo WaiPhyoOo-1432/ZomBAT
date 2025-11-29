@@ -1,3 +1,5 @@
+//AUTHOR:	 Wai Pyoo Ooo
+//EMAIL:	 w.phyooo@digipen.edu
 
 #ifndef ENEMY_HEADER
 #define ENEMY_HEADER
