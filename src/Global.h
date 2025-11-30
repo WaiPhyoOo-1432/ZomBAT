@@ -73,6 +73,7 @@ extern CP_Image g_arm;
 extern CP_Image g_med;
 extern CP_Image g_pills;
 extern CP_Image g_logo;
+extern CP_Image g_bottle;
 
 extern int g_ai_status;
 extern int g_Level;

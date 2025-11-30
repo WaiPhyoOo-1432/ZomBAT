@@ -48,6 +48,7 @@ CP_Image g_fk;
 CP_Image g_arm;
 CP_Image g_med;
 CP_Image g_pills;
+CP_Image g_bottle;
 CP_Image g_logo;
 
 //=========================

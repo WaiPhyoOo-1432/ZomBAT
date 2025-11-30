@@ -468,7 +468,7 @@ void ui_draw_consumable_slots(const Player* pl)
                     sprite_draw(g_pills, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 200);
                     break;
                 case CON_WATER_BOTTLE:
-                    sprite_draw(g_fx_circle, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 200);
+                    sprite_draw(g_bottle, x, cy, 64, 64, 0, 0, 1, 1, 1.5, FALSE, 0, 200);
                     break;
 
             }

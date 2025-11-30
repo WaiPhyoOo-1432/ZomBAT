@@ -132,6 +132,7 @@ static void tut_jump_next_area(void);
 
 static void tut_clear_enemies_and_score(void);
 static void tut_effect_init(void);
+void tut_draw_reset_guide(void);
 
 // INIT
 
@@ -1694,6 +1695,7 @@ static void tut_render(void)
     ui_draw_powerup_slots(&g_pl1);
     ui_draw_consumable_slots(&g_pl1);
     ui_draw_score_popups();
+    tut_draw_reset_guide();
 
     // Tutorial message bar
     const char *msg = "";
@@ -1802,4 +1804,16 @@ static void tut_load_messages(const char *filename)
     }
 
     fclose(f);
+}
+
+void tut_draw_reset_guide(void) {
+    const float w = (float)CP_System_GetWindowWidth();
+    const float h = (float)CP_System_GetWindowHeight();
+
+    
+
+
+    ui_draw_text(w * 0.5f, h - 200.0f, 40, "R - RESET, B - PREVIOUS AREA, N - NEXT AREA", 255, TRUE);
+
+
 }

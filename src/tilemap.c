@@ -50,6 +50,7 @@ void tilesheet_init() {
 	//items
 	g_med	= CP_Image_Load("Assets/sprite/items/med.png");
 	g_pills = CP_Image_Load("Assets/sprite/items/pills.png");
+	g_bottle = CP_Image_Load("Assets/sprite/items/bottle.png");
 }
 
 //initialize the sprite details
