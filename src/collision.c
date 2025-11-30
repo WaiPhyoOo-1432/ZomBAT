@@ -2,19 +2,21 @@
 //EMAIL:	 w.phyooo@digipen.edu
 
 #include "collision.h"
-#include "util.h"
 #include "camera.h"
 #include "audio.h"
-#include "Enemy.h"
+#include <math.h>
 
+//collision check for entities
 int entity_collision_check(Entity* entity1,Entity* entity2,int dynamic_col) {
 	int intersect = 0;
+	//circle to circle
 	if (entity1->shapeType == CIRCLE && entity2->shapeType == CIRCLE) {
 		intersect = circle2circle_intersect(entity1->pos.x, entity1->pos.y, entity1->diameter, entity2->pos.x, entity2->pos.y, entity2->diameter);
 		if (intersect) {
 			CTC_collision_resolve(entity1, entity2, dynamic_col);
 		}
 	}
+	//circle to rectangle
 	else if ((entity1->shapeType == CIRCLE && entity2->shapeType == RECTANGLE)  || (entity1->shapeType == RECTANGLE && entity2->shapeType == CIRCLE)) 
 	{
 		intersect = (entity1->shapeType == CIRCLE) ?
@@ -31,14 +33,16 @@ int entity_collision_check(Entity* entity1,Entity* entity2,int dynamic_col) {
 	return intersect;
 }
 
+//seperate collision check unique to Enemy struct. 
 int enemy_collision_check(Enemy* enemy1, Enemy* enemy2, int dynamic_col) {
 	int intersect = 0;
 	if (enemy1->body.shapeType == CIRCLE && enemy2->body.shapeType == CIRCLE) {
 		intersect = circle2circle_intersect(enemy1->body.pos.x, enemy1->body.pos.y, enemy1->body.diameter, enemy2->body.pos.x, enemy2->body.pos.y, enemy2->body.diameter);
 		if (intersect) {
+			//Check if launched enemy hit another unlaunched enemy, if so set is_collided flag
 			if (enemy1->body.state == LAUNCHED && enemy2->body.state != LAUNCHED) {
 				--enemy2->hurt_box.curHP;
-				//if the zombie hp drop to 0 being collided then tehy becomes dying
+				//if the zombie hp drop to 0 being collided then they becomes dying
 				if (enemy2->hurt_box.curHP <= 0.0f) enemy2->is_dying = 1;
 				enemy2->body.cur_co_drag = enemy2->body.ini_co_drag * 0.04f;
 				enemy2->ai_status = 0;
@@ -47,20 +51,22 @@ int enemy_collision_check(Enemy* enemy1, Enemy* enemy2, int dynamic_col) {
 			}
 			else if (enemy2->body.state == LAUNCHED && enemy1->body.state != LAUNCHED) {
 				--enemy1->hurt_box.curHP;
+				//if the zombie hp drop to 0 being collided then they becomes dying
+				if (enemy1->hurt_box.curHP <= 0.0f) enemy1->is_dying = 1;
 				enemy1->body.cur_co_drag = enemy1->body.ini_co_drag * 0.04f;
 				enemy1->ai_status = 0;
 				enemy1->is_collided = 1;
-
+				enemy1->body.is_moving = 0;
 				//Zejin
 				if (!enemy2->is_collided) {
 					enemy2->is_collided = 1;
 					enemy2->bump_scored = 0;    // just joined the bump chain
 				}
-
-				enemy1->body.is_moving = 0;
 			}
 			else;
 
+			//check if collided the enemy collides with not collided. if collision happen
+			//set the non-colided enemy to collided for chain reaction
 			if (enemy1->is_collided && !enemy2->is_collided) {
 				enemy2->body.cur_co_drag = enemy2->body.ini_co_drag * 0.02f;
 				enemy2->ai_status = 0;
@@ -145,6 +151,7 @@ int CTR_collision_resolve(Entity* rect,Entity* cir, int dynamic_col) {
 		if (!rect->is_static) { currentVelocity_rect = rect->velocity; }
 		if (!cir->is_static) { currentVelocity_cir = cir->velocity; }
 
+		//determine closest point of intersection
 		float r_min_x = rect->pos.x - rect->area.x * 0.5f;
 		float r_max_x = rect->pos.x + rect->area.x * 0.5f;
 		float r_min_y = rect->pos.y - rect->area.y * 0.5f;
@@ -152,9 +159,9 @@ int CTR_collision_resolve(Entity* rect,Entity* cir, int dynamic_col) {
 
 		float closest_x = CP_Math_ClampFloat(cir->pos.x,r_min_x,r_max_x);
 		float closest_y = CP_Math_ClampFloat(cir->pos.y,r_min_y,r_max_y);
-
 		CP_Vector closest_point = CP_Vector_Set(closest_x, closest_y);
 
+		//nust set the velocty and acceleartion to 0 or tunneling happens
 		if (!rect->is_static) { rect->acceleration = CP_Vector_Zero(); }
 		if (!cir->is_static) { cir->acceleration = CP_Vector_Zero(); }
 
@@ -167,12 +174,13 @@ int CTR_collision_resolve(Entity* rect,Entity* cir, int dynamic_col) {
 		float dy = cir->pos.y - rect->pos.y;
 
 		CP_Vector direction = CP_Vector_Normalize(CP_Vector_Set(dx, dy));
-
+		//static collision
 		if (rect->is_static && !cir->is_static) {
 			cir->pos.x += (total_depth + 0.5f) * direction.x;
 			cir->pos.y += (total_depth + 0.5f) * direction.y;
 		}
 
+		//if dynamic collision flag is true then apply dynamic collision to the body
 		if (dynamic_col) {
 			float tx = -direction.y;
 			float ty = direction.x;

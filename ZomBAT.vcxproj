@@ -49,7 +49,7 @@
     <ClInclude Include="src\audio.h" />
     <ClInclude Include="src\camera.h" />
     <ClInclude Include="src\chests.h" />
-    <ClInclude Include="src\Collision.h" />
+    <ClInclude Include="src\collision.h" />
     <ClInclude Include="src\combo.h" />
     <ClInclude Include="src\consumables.h" />
     <ClInclude Include="src\credit.h" />

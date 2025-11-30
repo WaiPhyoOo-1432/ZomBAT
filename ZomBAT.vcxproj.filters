@@ -125,7 +125,7 @@
     <ClInclude Include="src\chests.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Collision.h">
+    <ClInclude Include="src\collision.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\combo.h">
