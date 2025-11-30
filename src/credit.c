@@ -60,6 +60,7 @@ void credit_update(void) {
 		timer_reset(&scene_transition_timer);
 	}
 
+	//switch between scene
 	switch (scene_index) {
 	case 0:
 		ui_draw_text(window_size.x/2, window_size.y/2 - 50, 200, "ZOMBAT", credit_alpha, TRUE);

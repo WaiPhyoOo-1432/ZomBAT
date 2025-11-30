@@ -48,7 +48,7 @@ float grid_height = (float)GRID_HEIGHT;
 
 float padding = 1.0f;
 
-
+//save level to the maps folder
 int level_save(char const *filename,int collision_layer[][MAXGRID_J],Entity* collision_array, CP_Vector* _grid_sprite_layer) {
 
 	char const folder[10] = "Levels";
@@ -102,7 +102,7 @@ int level_save(char const *filename,int collision_layer[][MAXGRID_J],Entity* col
 	fclose(save_file);
 	return 1;
 }
-
+//switch between pages of tile
 void page_change(CP_Vector* offset, int collumn, int row, CP_BOOL next, CP_Vector pos, CP_Vector scale, CP_Vector mouse_position) {
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT)) {
 
