@@ -51,7 +51,7 @@ int alive_enemies_count;
 float lerp;
 
 // initial values
-float p_maxSpeed = 300.0f, p_speedIncrease = 1500.0f, p_drag = 60.0f, p_HP = 15.0f; // MAX = 15 (Zejin)
+float p_maxSpeed = 300.0f, p_speedIncrease = 1500.0f, p_drag = 60.0f, p_HP = 15.0f;
 
 // level
 Timer leave_timer;

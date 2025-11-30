@@ -162,7 +162,7 @@ void tutorial_init(void)
     g_hit_bool = FALSE;
 
     // Spawn player
-    player_init(&g_pl1, CIRCLE, CP_Vector_Set(800.0f, 800.0f),300.0f, 400.0f, 30.0f, 15.0f);
+    player_init(&g_pl1, CIRCLE, CP_Vector_Set(800.0f, 800.0f),300.0f, 1500.0f, 60.0f, 15.0f);
 
     tut_effect_init();
     tut_clear_enemies_and_score();
