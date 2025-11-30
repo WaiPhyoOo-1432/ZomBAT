@@ -33,7 +33,7 @@ void enemy_runner_init(Enemy* enemy, CP_Vector pos, int id) {
 }
 
 void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, float maxSpd, float speedincrease,float drag,float maxHP) {
-	enemy->id = id;
+	enemy->id = id;	//index of enemy inside the enemy array
 	float diameter = 50.0f;
 	float padding = 0.0f;	//hurtbox padding for actual body
 
@@ -49,6 +49,7 @@ void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, flo
 		sprite_init(&enemy->sprite, g_zombie_runner, 0, 0, 35, 43);
 		break;
 	}
+	//unimplemented feature
 	case ET_HEAVY: {
 		sprite_init(&enemy->sprite, g_zombie, 0, 0, 35, 43);
 		break;
@@ -90,25 +91,23 @@ void enemy_init(Enemy* enemy, int id, enum EntityShape shape, CP_Vector pos, flo
 	//AI Logic
 	enemy->ai_status = 1;
 	enemy->alerted = 0;
-	enemy->detect_radius = 99999.0f;   // tweak to taste
+	enemy->detect_radius = 99999.0f;   // detect radius put large value for infinite detection
 	enemy->lose_radius = 99999.0f;   // must be > detect_radius
-
 	enemy->steer_range = 100.0f;
 
+	//Enemy flags
 	enemy->enemy_state = E_NORMAL;
 	enemy->is_collided = 0;
-
-	enemy->body.bump_chain_step = 0;
-	enemy->bump_scored = 0;		//NEW
-
 	enemy->is_dying = 0;
-	enemy->dying_cur_time = 0.0f;
+	enemy->body.bump_chain_step = 0;
+	enemy->bump_scored = 0;		//initialize bump score
 
 	init_HP_BAR(&enemy->hp_bar, 0.0f, 0.0f, enemy->body.diameter, 13.0f);
 
 	float px = CP_Random_RangeFloat(0.0f, (float)CP_System_GetWindowWidth()) + g_offset.x;
 	float py = CP_Random_RangeFloat(0.0f, (float)CP_System_GetWindowHeight()) + g_offset.y;
 	enemy->direction_faced = CP_Vector_Set(px, py);
+	enemy->dying_cur_time = 0.0f;
 }
 int enemy_update(Enemy* enemy, Enemy* enemyArray){
 	if (!enemy->hurt_box.is_active || enemy->hurt_box.curHP < 0.0f) { 
@@ -235,7 +234,7 @@ void run_AI(Enemy* enemy, Enemy* enemyArray) {
 	float detect2 = enemy->detect_radius * enemy->detect_radius;
 	float lose2 = enemy->lose_radius * enemy->lose_radius;
 
-	//blind vs alerted
+	//alerted logic
 	if (!enemy->alerted) {
 		//become alerted if player is close enough
 		if (d2 <= detect2) enemy->alerted = 1;
@@ -283,6 +282,7 @@ void run_AI(Enemy* enemy, Enemy* enemyArray) {
 			accel_move(&enemy->body, direction);
 		}
 	}
+	//if ai is not alerted then set the body to not moving
 	if (g_ai_status && enemy->ai_status && !enemy->alerted) {
 		enemy->body.is_moving = 0;
 		enemy->body.acceleration = CP_Vector_Zero();

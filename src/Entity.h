@@ -28,13 +28,15 @@ typedef struct Entity {
 	CP_Vector applied_force;
 }Entity;
 
+//initialization of entities
 void static_RectangleEntity_initialize(Entity* targetEntity, CP_Vector pos, CP_Vector area);
 void static_CircleEntity_initialize(Entity* targetEntity, CP_Vector pos, float diameter);
 void RectangleEntity_initialize(Entity* targetEntity, CP_Vector pos, CP_Vector area, float MaxSpeed, float speedIncrease,float drag);
 void circle_initialize(Entity* targetEntity, CP_Vector pos, float diameter, float MaxSpeed, float speedIncrease,float drag);
-void entity_destroy(Entity* targetEntity);
 
-void entity_update(Entity* targetEntity);
-void accel_move(Entity* target, CP_Vector direction);
-void vel_move(Entity* target, CP_Vector direction);
+//Entity updates
+void entity_destroy(Entity* targetEntity);		//destroy entity by assigning 0 to all the values
+void entity_update(Entity* targetEntity);		//update entity's features 
+void accel_move(Entity* target, CP_Vector direction);	//move by acceleration
+void vel_move(Entity* target, CP_Vector direction);		//move by velocity
 #endif // !ENTITY_HEADER
