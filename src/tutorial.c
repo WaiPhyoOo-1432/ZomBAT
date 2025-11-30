@@ -161,6 +161,10 @@ void tutorial_init(void)
 
     g_hit_bool = FALSE;
 
+    // loot / chests
+    loot_init(&tut_loot);
+    chest_init(&tut_chests);
+
     // Spawn player
     player_init(&g_pl1, CIRCLE, CP_Vector_Set(800.0f, 800.0f),300.0f, 1500.0f, 60.0f, 15.0f);
 
@@ -181,9 +185,7 @@ void tutorial_init(void)
     powerup_slots_init(&g_pl1.inv);
     consumable_inv_init(&g_pl1.bag);
 
-    // loot / chests
-    loot_init(&tut_loot);
-    chest_init(&tut_chests);
+    
 
     // ORB SLOTS (Area 3)
     for (int i = 0; i < TUT_A3_NUM_ORBS; ++i)
@@ -1649,6 +1651,10 @@ static void tut_render(void)
         CP_Font_DrawText(popup_buf, px, y);
     }
 
+    //render tutorial chests & loot
+    chest_render_all(&tut_chests, g_offset.x, g_offset.y);
+    loot_render_all(&tut_loot, g_offset.x, g_offset.y);
+
     // player + enemies
     CP_Settings_Stroke(CP_Color_CreateHex(black));
     CP_Settings_StrokeWeight(3.0f);
@@ -1685,11 +1691,7 @@ static void tut_render(void)
 
     ui_draw_frenzy_banner(tut_combo.frenzy_awarded,g_pl1.frenzy_active,&g_frenzy_blink_t);
 
-    //render tutorial chests & loot
-    chest_render_all(&tut_chests, g_offset.x, g_offset.y);
-    loot_render_all(&tut_loot, g_offset.x, g_offset.y);
-
-    // basic HUD (reusing your UI)
+    // basic HUD
     ui_draw_status_bar(&g_pl1);
     ui_draw_top_hud(&tut_score, &tut_timer, 0);
     ui_draw_powerup_slots(&g_pl1);
