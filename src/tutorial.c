@@ -1815,7 +1815,7 @@ void tut_draw_reset_guide(void) {
     
 
 
-    ui_draw_text(w * 0.5f, h - 200.0f, 40, "R - RESET, B - PREVIOUS AREA, N - NEXT AREA", 255, TRUE);
+    ui_draw_text(w * 0.5f, h - 200.0f, 40, "R - RESET, B - PREVIOUS AREA, N - NEXT AREA", 255, FALSE);
 
 
 }
